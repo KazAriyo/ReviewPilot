@@ -1,0 +1,15 @@
+diff --git a/shopapp/utils.py b/shopapp/utils.py
+--- a/shopapp/utils.py
++++ b/shopapp/utils.py
+@@ -12,3 +12,11 @@
+ 
+ def hash_password(password: str, salt: bytes) -> bytes:
+     return hashlib.pbkdf2_hmac("sha256", password.encode(), salt, 600_000)
++
++
++def format_price(pence: int) -> str:
++    """Format an integer amount in pence as a GBP string, e.g. 1999 -> '£19.99'."""
++    if pence < 0:
++        raise ValueError("price cannot be negative")
++    pounds, rem = divmod(pence, 100)
++    return f"£{pounds:,}.{rem:02d}"

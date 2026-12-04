@@ -1,0 +1,11 @@
+id: ex-logic-page
+set: D1-dev
+title: Add page count to product listing
+body: The listing now shows 'page X of Y'.
+defects:
+- id: d1
+  file: shopapp/orders.py
+  line_start: 13
+  line_end: 13
+  category: logic
+  description: 'off-by-one: pages start at 1, so page 1 skips the first page'

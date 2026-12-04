@@ -1,0 +1,5 @@
+id: ex-clean-format
+set: D1-dev
+title: Add price formatting helper
+body: Formats prices for display in GBP.
+defects: []

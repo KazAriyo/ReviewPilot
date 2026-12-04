@@ -1,0 +1,11 @@
+id: ex-logic-none
+set: D1-dev
+title: Support coupon codes at checkout
+body: Applies a percentage discount from a coupon code.
+defects:
+- id: d1
+  file: shopapp/orders.py
+  line_start: 20
+  line_end: 20
+  category: logic
+  description: unknown code returns None -> TypeError; no None check

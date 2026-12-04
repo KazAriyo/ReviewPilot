@@ -1,0 +1,14 @@
+diff --git a/shopapp/db.py b/shopapp/db.py
+--- a/shopapp/db.py
++++ b/shopapp/db.py
+@@ -9,3 +9,10 @@
+ def find_user(cur, username: str):
+     cur.execute("SELECT id, username, email FROM users WHERE username = ?", (username,))
+     return cur.fetchone()
++
++
++def search_products(cur, term: str, limit: int = 20):
++    """Return products whose name contains `term`."""
++    query = f"SELECT id, name, price FROM products WHERE name LIKE '%{term}%' LIMIT {limit}"
++    cur.execute(query)
++    return cur.fetchall()

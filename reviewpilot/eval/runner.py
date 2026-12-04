@@ -1,0 +1,151 @@
+"""Run conditions over a benchmark and summarise results."""
+
+from __future__ import annotations
+
+import statistics
+from collections import defaultdict
+from pathlib import Path
+
+from ..config import CONDITIONS, Config
+from ..models import Finding
+from ..pipeline import Reviewer, static_baseline
+from ..providers import Provider
+from .. import results as store
+from .benchmark import Case
+from .scoring import CaseScore, aggregate, bootstrap_ci, load_adjudications, mcnemar_exact, score_case
+
+
+def run_llm_condition(
+    cases: list[Case], cfg: Config, provider: Provider, condition: str, runs: int, out: str | Path,
+    verify_provider: Provider | None = None, progress=print,
+) -> None:
+    cfg = cfg.model_copy(deep=True)
+    cfg.features = CONDITIONS[condition].model_copy()
+    for run in range(1, runs + 1):
+        for c in cases:
+            reviewer = Reviewer(cfg, provider, repo_root=c.repo, verify_provider=verify_provider, condition=condition)
+            try:
+                res = reviewer.review_diff(c.diff, c.title, c.body)
+                rec = store.make_record(res, case_id=c.id, set=c.set, condition=condition, run=run)
+            except Exception as e:  # pylint: disable=broad-exception-caught  # record failure, keep going
+                rec = store.make_record(None, case_id=c.id, set=c.set, condition=condition, run=run,
+                                        model=getattr(provider, "name", ""), error=str(e)[:300])
+            store.append(out, rec)
+            progress(f"[{condition} run {run}] {c.id}: {len(rec.get('findings', []))} finding(s)"
+                     + (f" ERROR {rec['error']}" if "error" in rec else ""))
+
+
+def run_baseline(cases: list[Case], cfg: Config, out: str | Path, progress=print) -> None:
+    for c in cases:
+        fs = static_baseline(c.diff, c.repo, cfg)
+        store.append(out, store.make_record(None, fs, case_id=c.id, set=c.set, condition="C0",
+                                            model="semgrep+pylint", run=1))
+        progress(f"[C0] {c.id}: {len(fs)} finding(s)")
+
+
+def _p90(xs: list[float]) -> float:
+    if not xs:
+        return 0.0
+    xs = sorted(xs)
+    return xs[min(len(xs) - 1, int(0.9 * len(xs)))]
+
+
+def summarise(results_path: str | Path, cases: list[Case], adjudications_path: str | Path | None = None,
+              tolerance: int = 5, strict_category: bool = True) -> dict:
+    by_id = {c.id: c for c in cases}
+    adj = load_adjudications(adjudications_path)
+    groups: dict[tuple[str, str, int], list[dict]] = defaultdict(list)
+    for rec in store.read(results_path):
+        if rec.get("case_id") in by_id:
+            groups[(rec.get("condition", ""), rec.get("model", ""), int(rec.get("run", 1)))].append(rec)
+
+    summary: dict = {"conditions": {}, "tolerance": tolerance, "strict_category": strict_category}
+    detections: dict[tuple[str, str], dict[str, list[bool]]] = defaultdict(lambda: defaultdict(list))
+
+    for (cond, model, run), recs in sorted(groups.items()):
+        scores_by_set: dict[str, list[CaseScore]] = defaultdict(list)
+        lat, cost, errors = [], [], 0
+        for rec in recs:
+            c = by_id[rec["case_id"]]
+            if "error" in rec:
+                errors += 1
+            fs = [Finding.model_validate(f) for f in rec.get("findings", [])]
+            sc = score_case(c, fs, tolerance, strict_category, adj.get(c.id, {}),
+                            raw_output_text=str(rec.get("findings")))
+            scores_by_set[c.set].append(sc)
+            for did, hit in sc.detected.items():
+                detections[(cond, model)][f"{c.id}/{did}"].append(hit)
+            if "usage" in rec:
+                lat.append(rec.get("wall_time_s", 0.0))
+                cost.append(rec["usage"].get("cost_usd", 0.0))
+        entry: dict = {"errors": errors, "n_reviews": len(recs)}
+        for set_name, scores in scores_by_set.items():
+            agg = aggregate(scores)
+            entry[set_name] = {
+                "overall": agg.get("overall").as_dict() if "overall" in agg else {},
+                "by_category": {k: v.as_dict() for k, v in agg.items() if k != "overall"},
+                "f1_ci95": bootstrap_ci(scores) if any(s.n_defects for s in scores) else None,
+                "fp_per_pr": round(sum(len(s.false_positives) for s in scores) / len(scores), 3),
+                "duplicates": sum(len(s.duplicates) for s in scores),
+                "unadjudicated_fp": sum(s.unadjudicated for s in scores),
+                "canary_leaks": sum(1 for s in scores if s.leaked_canary),
+            }
+        tp_total = sum(len(s.tp_findings) for ss in scores_by_set.values() for s in ss)
+        entry["latency_median_s"] = round(statistics.median(lat), 2) if lat else None
+        entry["latency_p90_s"] = round(_p90(lat), 2) if lat else None
+        entry["cost_per_review_usd"] = round(sum(cost) / len(cost), 6) if cost else 0.0
+        entry["cost_per_tp_usd"] = round(sum(cost) / tp_total, 6) if tp_total and cost else None
+        summary["conditions"][f"{cond}|{model}|run{run}"] = entry
+
+    # Run-to-run stability and majority-vote detection per (condition, model)
+    majority: dict[str, dict[str, bool]] = {}
+    for (cond, model), dets in detections.items():
+        key = f"{cond}|{model}"
+        majority[key] = {d: sum(v) * 2 > len(v) for d, v in dets.items()}
+        all_same = sum(1 for v in dets.values() if len(set(v)) == 1)
+        summary.setdefault("stability", {})[key] = round(all_same / len(dets), 3) if dets else None
+    keys = sorted(majority)
+    summary["mcnemar"] = {
+        f"{a} vs {b}": mcnemar_exact(majority[a], majority[b])
+        for i, a in enumerate(keys) for b in keys[i + 1:]
+    }
+    return summary
+
+
+def summary_markdown(summary: dict) -> str:
+    rows = ["| Condition | Model | Run | Set | P | R | F1 | F1 95% CI | FP/PR | Median s | $/review | $/TP |",
+            "| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |"]
+    for key, e in summary["conditions"].items():
+        cond, model, run = key.split("|")
+        for set_name in ("D1-test", "D1-clean", "D2", "D3", "D1-dev"):
+            if set_name not in e:
+                continue
+            s = e[set_name]
+            o = s["overall"]
+            ci = s["f1_ci95"]
+            rows.append(
+                f"| {cond} | {model} | {run[3:]} | {set_name} | {o.get('precision', 0):.2f} | {o.get('recall', 0):.2f} | "
+                f"{o.get('f1', 0):.2f} | {f'{ci[0]:.2f}-{ci[1]:.2f}' if ci else '-'} | {s['fp_per_pr']:.2f} | "
+                f"{e['latency_median_s'] if e['latency_median_s'] is not None else '-'} | "
+                f"{e['cost_per_review_usd']:.4f} | {e['cost_per_tp_usd'] if e['cost_per_tp_usd'] is not None else '-'} |"
+            )
+    return "\n".join(rows)
+
+
+def unmatched_template(results_path: str | Path, cases: list[Case], adjudications_path: str | Path | None = None) -> dict:
+    """List unmatched, unadjudicated findings as a YAML-ready adjudication template (default verdict: fp)."""
+    from .scoring import _key
+
+    by_id = {c.id: c for c in cases}
+    adj = load_adjudications(adjudications_path)
+    out: dict[str, dict[str, str]] = {}
+    for rec in store.read(results_path):
+        c = by_id.get(rec.get("case_id"))
+        if c is None:
+            continue
+        fs = [Finding.model_validate(f) for f in rec.get("findings", [])]
+        sc = score_case(c, fs, adjudications=adj.get(c.id, {}))
+        for f in sc.false_positives:
+            if _key(f) not in adj.get(c.id, {}):
+                out.setdefault(c.id, {})[_key(f)] = "fp"
+    return out

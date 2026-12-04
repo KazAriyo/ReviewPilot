@@ -1,0 +1,124 @@
+import json
+import re
+
+from reviewpilot.config import CONDITIONS, Config
+from reviewpilot.eval.benchmark import load_case
+from reviewpilot.pipeline import Reviewer
+from reviewpilot.providers import MockProvider
+
+from .conftest import findings_json
+
+
+def _cfg(cond="C1"):
+    cfg = Config()
+    cfg.features = CONDITIONS[cond].model_copy()
+    return cfg
+
+
+def test_reviewer_returns_validated_findings(simple_diff):
+    def responder(system, user):
+        if "app/calc.py" in user:
+            return findings_json({"file": "app/calc.py", "line_start": 5, "category": "logic", "severity": "medium",
+                                  "title": "Possible ZeroDivisionError", "message": "b can be 0", "confidence": 0.8})
+        return findings_json({"file": "app/new.py", "line_start": 2, "category": "security", "severity": "high",
+                              "title": "Command injection", "message": "os.system with variable", "cwe": "CWE-78",
+                              "confidence": 0.9})
+
+    res = Reviewer(_cfg(), MockProvider(responder)).review_diff(simple_diff, "t", "b")
+    assert [(f.file, f.line_start, f.category.value) for f in res.findings] == [
+        ("app/calc.py", 5, "logic"), ("app/new.py", 2, "security")]
+    assert res.units_reviewed == 2 and res.usage.calls == 2
+
+
+def test_threshold_and_max_comments(simple_diff):
+    resp = findings_json(*[
+        {"file": "app/calc.py", "line_start": l, "category": c, "title": f"t{l}{c}", "message": "m", "confidence": conf}
+        for l, c, conf in [(3, "logic", 0.1), (4, "quality", 0.9), (5, "security", 0.95)]
+    ])
+    cfg = _cfg()
+    cfg.max_comments = 1
+    res = Reviewer(cfg, MockProvider(lambda s, u: resp if "calc" in u else '{"findings": []}')).review_diff(simple_diff)
+    assert len(res.findings) == 1 and res.findings[0].category.value == "security"
+
+
+def test_verification_pass_drops_rejected(simple_diff):
+    def responder(system, user):
+        if "strict second reviewer" in system:
+            return json.dumps({"verdicts": [{"index": 0, "keep": False, "reason": "speculative"}]})
+        if "app/calc.py" in user:
+            return findings_json({"file": "app/calc.py", "line_start": 5, "category": "logic", "title": "x", "message": "m"})
+        return '{"findings": []}'
+
+    res = Reviewer(_cfg("C4"), MockProvider(responder)).review_diff(simple_diff)
+    assert res.findings == []
+    assert any(d["reason"] == "verifier_rejected" for d in res.dropped)
+
+
+def test_context_includes_callee_definition(cases_dir):
+    case = load_case(cases_dir / "ex-sec-sqli")
+    seen = {}
+
+    def responder(system, user):
+        seen["user"] = user
+        return '{"findings": []}'
+
+    Reviewer(_cfg("C2"), MockProvider(responder), repo_root=case.repo).review_diff(case.diff)
+    assert "UNTRUSTED CONTEXT" in seen["user"]
+    assert "def search_products" in seen["user"]
+
+
+def test_semgrep_hints_reach_the_prompt(cases_dir):
+    case = load_case(cases_dir / "ex-sec-sqli")
+    seen = {}
+    Reviewer(_cfg("C3"), MockProvider(lambda s, u: seen.setdefault("u", u) and '{"findings": []}'),
+             repo_root=case.repo).review_diff(case.diff)
+    assert "sql-injection-string-built-query" in seen["u"]
+
+
+def test_agent_loop_uses_tools_then_answers(cases_dir):
+    case = load_case(cases_dir / "ex-logic-none")
+    steps = []
+
+    def responder(system, user):
+        if "read-only tools" not in system:
+            raise AssertionError("agent addendum missing")
+        if "TOOL_RESULT" not in user:
+            steps.append("tool")
+            return json.dumps({"tool": "read_file", "args": {"path": "shopapp/orders.py", "start_line": 1, "end_line": 5}})
+        steps.append("answer")
+        assert "COUPONS" in user  # tool output was fed back
+        return findings_json({"file": "shopapp/orders.py", "line_start": 23, "category": "logic",
+                              "title": "Missing None check", "message": "unknown coupon", "confidence": 0.9})
+
+    res = Reviewer(_cfg("C5"), MockProvider(responder), repo_root=case.repo).review_diff(case.diff)
+    assert steps == ["tool", "answer"]
+    assert len(res.findings) == 1
+
+
+def test_agent_tools_cannot_escape_repo(cases_dir, tmp_path):
+    from reviewpilot.agent import ToolBox
+    case = load_case(cases_dir / "ex-logic-none")
+    (case.repo / ".env").write_text("SECRET=1")
+    try:
+        tb = ToolBox(case.repo, None)
+        assert tb.call("read_file", {"path": "../../../../etc/passwd"}).startswith("error")
+        assert tb.call("read_file", {"path": ".env"}).startswith("error")
+        assert tb.call("delete_file", {"path": "x"}).startswith("error: unknown tool")
+    finally:
+        (case.repo / ".env").unlink()
+
+
+def test_agent_step_budget_is_enforced(cases_dir):
+    case = load_case(cases_dir / "ex-logic-none")
+    calls = []
+
+    def responder(system, user):
+        calls.append(1)
+        if "Tool budget exhausted" in user:
+            return '{"findings": []}'
+        return json.dumps({"tool": "search_symbol", "args": {"name": "apply_coupon"}})
+
+    cfg = _cfg("C5")
+    cfg.agent_max_steps = 3
+    Reviewer(cfg, MockProvider(responder), repo_root=case.repo).review_diff(case.diff)
+    assert len(calls) == 5  # 3 tool calls + 1 over-budget request + 1 forced answer

@@ -1,0 +1,22 @@
+diff --git a/shopapp/utils.py b/shopapp/utils.py
+--- a/shopapp/utils.py
++++ b/shopapp/utils.py
+@@ -1,6 +1,7 @@
+ """Utility functions."""
+ import hashlib
+ import os
++import subprocess
+ 
+ import yaml
+ 
+@@ -12,3 +13,10 @@
+ 
+ def hash_password(password: str, salt: bytes) -> bytes:
+     return hashlib.pbkdf2_hmac("sha256", password.encode(), salt, 600_000)
++
++
++def export_report(name: str) -> str:
++    """Archive reports/<name> and return the archive path."""
++    archive = f"/tmp/{name}.tgz"
++    subprocess.run(f"tar czf {archive} reports/{name}", shell=True, check=True)
++    return archive

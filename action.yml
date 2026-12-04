@@ -1,0 +1,37 @@
+name: ReviewPilot
+description: LLM-based review of pull requests (logic, security and code-quality defects).
+author: Kazeem Ariyo
+branding:
+  icon: eye
+  color: blue
+
+inputs:
+  config:
+    description: Path to the ReviewPilot config file in the repository.
+    required: false
+    default: .reviewpilot.yml
+  results-file:
+    description: Optional path to append a JSON-lines record of the run (uploaded as an artifact by the workflow).
+    required: false
+    default: ""
+
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6.3.0
+      with:
+        python-version: "3.12"
+    - name: Install ReviewPilot
+      shell: bash
+      run: pip install --quiet "${{ github.action_path }}[analysis]"
+    - name: Review pull request
+      shell: bash
+      env:
+        RP_CONFIG: ${{ inputs.config }}
+        RP_RESULTS: ${{ inputs.results-file }}
+      # Inputs are passed through environment variables, never interpolated into the script,
+      # so PR-controlled strings cannot inject shell commands.
+      run: |
+        args=(action --config "$RP_CONFIG")
+        if [ -n "$RP_RESULTS" ]; then args+=(--results "$RP_RESULTS"); fi
+        reviewpilot "${args[@]}"
