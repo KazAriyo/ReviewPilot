@@ -61,7 +61,7 @@ def test_anthropic_request_shape_usage_and_cost(monkeypatch):
                           client=httpx.Client(transport=httpx.MockTransport(handler)))
     c = p.complete("sys", "user")
     assert captured["headers"]["x-api-key"] == "k-test"
-    assert captured["body"]["system"] == "sys" and captured["body"]["temperature"] == 0.0
+    assert captured["body"]["system"] == "sys" and "temperature" not in captured["body"]
     assert c.usage.cost_usd == pytest.approx(0.0015)
 
 
@@ -109,3 +109,16 @@ def test_action_skips_fork_pr_without_secret(tmp_path, monkeypatch):
 def test_action_ignores_pull_request_target(monkeypatch):
     monkeypatch.setenv("GITHUB_EVENT_NAME", "pull_request_target")
     assert cli.main(["action"]) == 0
+
+
+def test_temperature_sent_only_when_configured(monkeypatch):
+    monkeypatch.setenv("ANTHROPIC_API_KEY", "k")
+    bodies = []
+
+    def handler(req):
+        bodies.append(json.loads(req.content))
+        return httpx.Response(200, json={"content": [], "usage": {}})
+
+    client = httpx.Client(transport=httpx.MockTransport(handler))
+    AnthropicProvider(ModelConfig(name="m", temperature=0.2), client=client).complete("s", "u")
+    assert bodies[-1]["temperature"] == 0.2

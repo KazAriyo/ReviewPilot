@@ -89,10 +89,11 @@ class AnthropicProvider(_HttpProvider):
         body = {
             "model": self.cfg.name,
             "max_tokens": self.cfg.max_output_tokens,
-            "temperature": self.cfg.temperature,
             "system": system,
             "messages": [{"role": "user", "content": user}],
         }
+        if self.cfg.temperature is not None:
+            body["temperature"] = self.cfg.temperature
         headers = {"x-api-key": key, "anthropic-version": "2023-06-01", "content-type": "application/json"}
         t0 = time.perf_counter()
         data = self._post(self.cfg.base_url or self.URL, headers, body)
@@ -122,6 +123,7 @@ class OpenAICompatibleProvider(_HttpProvider):
             body["max_completion_tokens"] = self.cfg.max_output_tokens
         else:
             body["max_tokens"] = self.cfg.max_output_tokens
+        if self.cfg.temperature is not None:
             body["temperature"] = self.cfg.temperature
         t0 = time.perf_counter()
         data = self._post(base.rstrip("/") + "/chat/completions", headers, body)
