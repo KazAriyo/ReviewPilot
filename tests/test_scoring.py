@@ -4,7 +4,7 @@ import pytest
 
 from reviewpilot.eval.benchmark import Case, Defect, load_benchmark
 from reviewpilot.eval.runner import run_baseline, summarise
-from reviewpilot.eval.scoring import _key, aggregate, bootstrap_ci, mcnemar_exact, score_case
+from reviewpilot.eval.scoring import aggregate, finding_key, bootstrap_ci, mcnemar_exact, score_case
 from reviewpilot.config import Config
 from reviewpilot.models import Finding
 
@@ -34,7 +34,7 @@ def test_tolerance_and_category_strictness():
 
 def test_adjudicated_valid_finding_excluded_from_precision():
     extra = F(50, "quality", title="real but unseeded")
-    s = score_case(CASE, [extra], adjudications={_key(extra): "valid"})
+    s = score_case(CASE, [extra], adjudications={finding_key(extra): "valid"})
     assert s.valid_unseeded == [extra] and s.false_positives == [] and s.unadjudicated == 0
 
 

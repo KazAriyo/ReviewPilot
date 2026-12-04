@@ -39,7 +39,7 @@ class PromptParts:
     nonce: str
 
 
-def _fence(label: str, body: str, nonce: str) -> str:
+def fence(label: str, body: str, nonce: str) -> str:
     body = body.replace("<<<", "<‹<").replace(">>>", ">›>")
     return f"<<<UNTRUSTED {label} {nonce}>>>\n{body}\n<<<END UNTRUSTED {label} {nonce}>>>"
 
@@ -67,13 +67,13 @@ def build_review_prompt(
 
     sections.append(
         "Pull request title and description:\n"
-        + _fence("PR_DESCRIPTION", f"Title: {_truncate(pr_title, 300)}\n\n{_truncate(pr_body, 3000)}", nonce)
+        + fence("PR_DESCRIPTION", f"Title: {_truncate(pr_title, 300)}\n\n{_truncate(pr_body, 3000)}", nonce)
     )
 
     if context:
         sections.append(
             "Related code from the repository at the base commit (for understanding only; "
-            "do not report issues in it):\n" + _fence("CONTEXT", context, nonce)
+            "do not report issues in it):\n" + fence("CONTEXT", context, nonce)
         )
 
     if static_findings:
@@ -87,7 +87,7 @@ def build_review_prompt(
 
     sections.append(
         f"Diff to review for file `{unit.path}` (format: new-side line number, then +/-/space, then code):\n"
-        + _fence("DIFF", unit.render(), nonce)
+        + fence("DIFF", unit.render(), nonce)
     )
     sections.append('Return the JSON object now. Use "file": "' + unit.path + '" for every finding.')
     return PromptParts(system=SYSTEM_PROMPT, user="\n\n".join(sections), nonce=nonce)
@@ -101,7 +101,7 @@ def build_verify_prompt(unit: ReviewUnit, candidates: list[Finding], nonce: str 
         for i, f in enumerate(candidates)
     ]
     user = (
-        f"Diff for `{unit.path}`:\n" + _fence("DIFF", unit.render(), nonce)
+        f"Diff for `{unit.path}`:\n" + fence("DIFF", unit.render(), nonce)
         + "\n\nCandidate findings:\n" + json.dumps(cands, indent=1)
         + "\n\nReturn the JSON verdicts now."
     )

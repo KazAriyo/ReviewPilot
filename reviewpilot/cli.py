@@ -6,11 +6,15 @@ import os
 import sys
 from pathlib import Path
 
+import yaml
+
+from . import results as store
 from .config import CONDITIONS, load_config
+from .eval.benchmark import load_benchmark, make_diff
+from .eval.runner import run_baseline, run_llm_condition, summarise, summary_markdown, unmatched_template
 from .github_client import GitHubClient, GitHubError, format_summary
 from .pipeline import Reviewer
 from .providers import KEY_ENV, ProviderError, make_provider
-from . import results as store
 
 
 def _log(msg: str) -> None:
@@ -20,7 +24,7 @@ def _log(msg: str) -> None:
 def cmd_action(args: argparse.Namespace) -> int:
     event_name = os.environ.get("GITHUB_EVENT_NAME", "")
     if event_name != "pull_request":
-        _log(f"event '{event_name}' is not supported; ReviewPilot only runs on 'pull_request'. Skipping.")
+        _log(f"skipping: event '{event_name}' is not pull_request")
         return 0
     event = json.loads(Path(os.environ["GITHUB_EVENT_PATH"]).read_text(encoding="utf-8"))
     pr = event["pull_request"]
@@ -32,10 +36,10 @@ def cmd_action(args: argparse.Namespace) -> int:
     is_fork = pr["head"]["repo"]["full_name"] != pr["base"]["repo"]["full_name"]
     if key_env and not os.environ.get(key_env):
         why = "fork pull requests do not receive repository secrets" if is_fork else f"{key_env} is not set"
-        _log(f"skipping review: {why}.")
+        _log(f"skipping: {why}")
         return 0
     if pr.get("draft") and not args.review_drafts:
-        _log("draft pull request; skipping.")
+        _log("skipping: draft pull request")
         return 0
 
     gh = GitHubClient(os.environ.get("GITHUB_TOKEN", ""), os.environ.get("GITHUB_API_URL", "https://api.github.com"))
@@ -43,7 +47,7 @@ def cmd_action(args: argparse.Namespace) -> int:
     secrets = tuple(v for k, v in os.environ.items() if k.endswith(("_API_KEY", "_TOKEN")) and v)
     reviewer = Reviewer(cfg, make_provider(cfg.model), repo_root=workspace, known_secrets=secrets)
     result = reviewer.review_diff(diff, pr.get("title", ""), pr.get("body") or "")
-    _log(f"{len(result.findings)} finding(s), {result.usage.calls} model call(s), {result.wall_time_s:.1f}s, "
+    _log(f"{len(result.findings)} findings, {result.usage.calls} model calls, {result.wall_time_s:.1f}s, "
          f"${result.usage.cost_usd:.4f}")
     gh.post_review(repo, pr["number"], pr["head"]["sha"], format_summary(result), result.findings)
     if args.results:
@@ -69,9 +73,6 @@ def cmd_review(args: argparse.Namespace) -> int:
 
 
 def cmd_eval(args: argparse.Namespace) -> int:
-    from .eval.benchmark import load_benchmark, make_diff
-    from .eval.runner import run_baseline, run_llm_condition, summarise, summary_markdown
-
     if args.eval_cmd == "make-diff":
         sys.stdout.write(make_diff(args.before, args.after))
         return 0
@@ -94,12 +95,9 @@ def cmd_eval(args: argparse.Namespace) -> int:
         for k, v in s.get("mcnemar", {}).items():
             print(f"McNemar {k}: {v}")
         if args.dump_unmatched:
-            import yaml
-            from .eval.runner import unmatched_template
             tmpl = unmatched_template(args.out, cases, args.adjudications)
             Path(args.dump_unmatched).write_text(yaml.safe_dump(tmpl, sort_keys=True, allow_unicode=True), encoding="utf-8")
-            print(f"wrote {sum(len(v) for v in tmpl.values())} unmatched finding(s) to {args.dump_unmatched}; "
-                  "change 'fp' to 'valid' for real unseeded issues, then merge into your adjudications file")
+            print(f"wrote {sum(len(v) for v in tmpl.values())} unmatched finding(s) to {args.dump_unmatched}")
     return 0
 
 

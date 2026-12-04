@@ -3,7 +3,7 @@ from __future__ import annotations
 import re
 from dataclasses import dataclass, field
 
-_HUNK_RE = re.compile(r"^@@ -(\d+)(?:,(\d+))? \+(\d+)(?:,(\d+))? @@(.*)$")
+_HUNK_RE = re.compile(r"^@@ -\d+(?:,\d+)? \+(\d+)(?:,(\d+))? @@")
 
 
 @dataclass
@@ -11,23 +11,21 @@ class DiffLine:
     kind: str
     text: str
     new_lineno: int | None
-    old_lineno: int | None
 
 
 @dataclass
 class Hunk:
     header: str
     new_start: int
-    new_len: int
     lines: list[DiffLine] = field(default_factory=list)
 
     @property
-    def added_lines(self) -> set[int]:
-        return {l.new_lineno for l in self.lines if l.kind == "+" and l.new_lineno}
+    def new_lines(self) -> set[int]:
+        return {l.new_lineno for l in self.lines if l.new_lineno is not None}
 
     @property
-    def new_range(self) -> tuple[int, int]:
-        return self.new_start, max(self.new_start, self.new_start + self.new_len - 1)
+    def added_code_lines(self) -> list[int]:
+        return [l.new_lineno for l in self.lines if l.kind == "+" and l.new_lineno and l.text.strip()]
 
     def render(self) -> str:
         out = [self.header]
@@ -40,83 +38,51 @@ class Hunk:
 @dataclass
 class FilePatch:
     path: str
-    old_path: str | None
     hunks: list[Hunk] = field(default_factory=list)
-    is_deleted: bool = False
-    is_binary: bool = False
-
-    @property
-    def added_lines(self) -> set[int]:
-        s: set[int] = set()
-        for h in self.hunks:
-            s |= h.added_lines
-        return s
 
     @property
     def commentable_lines(self) -> set[int]:
-        s: set[int] = set()
-        for h in self.hunks:
-            s |= {l.new_lineno for l in h.lines if l.new_lineno is not None}
-        return s
+        return set().union(*(h.new_lines for h in self.hunks))
 
 
 def _strip_prefix(p: str) -> str:
-    p = p.strip()
-    if p.startswith(("a/", "b/")):
-        return p[2:]
-    return p
+    p = p.split("\t")[0].strip()
+    return p[2:] if p.startswith(("a/", "b/")) else p
 
 
 def parse_unified_diff(text: str) -> list[FilePatch]:
     files: list[FilePatch] = []
     cur: FilePatch | None = None
     hunk: Hunk | None = None
-    old_no = new_no = 0
-    old_path: str | None = None
+    new_no = 0
 
     for raw in text.splitlines():
-        if raw.startswith("diff --git "):
-            cur, hunk, old_path = None, None, None
-            continue
-        if raw.startswith("Binary files"):
-            if cur is not None:
-                cur.is_binary = True
+        if raw.startswith("diff --git ") or raw.startswith("Binary files"):
+            cur, hunk = None, None
             continue
         if raw.startswith("--- "):
-            p = raw[4:].split("\t")[0]
-            old_path = None if p.strip() == "/dev/null" else _strip_prefix(p)
             hunk = None
             continue
         if raw.startswith("+++ "):
-            p = raw[4:].split("\t")[0]
-            deleted = p.strip() == "/dev/null"
-            path = old_path if deleted else _strip_prefix(p)
-            cur = FilePatch(path=path or "", old_path=old_path, is_deleted=deleted)
-            files.append(cur)
+            path = _strip_prefix(raw[4:])
+            cur = None if path == "/dev/null" else FilePatch(path)
+            if cur:
+                files.append(cur)
             hunk = None
             continue
         m = _HUNK_RE.match(raw)
         if m and cur is not None:
-            old_no = int(m.group(1))
-            new_no = int(m.group(3))
-            new_len = int(m.group(4)) if m.group(4) is not None else 1
-            hunk = Hunk(header=raw, new_start=new_no, new_len=new_len)
+            new_no = int(m.group(1))
+            hunk = Hunk(header=raw, new_start=new_no)
             cur.hunks.append(hunk)
             continue
-        if hunk is None:
-            continue
-        if raw.startswith("\\"):
+        if hunk is None or raw.startswith("\\"):
             continue
         kind, body = (raw[:1], raw[1:]) if raw else (" ", "")
-        if kind == "+":
-            hunk.lines.append(DiffLine("+", body, new_no, None))
-            new_no += 1
-        elif kind == "-":
-            hunk.lines.append(DiffLine("-", body, None, old_no))
-            old_no += 1
-        else:
-            hunk.lines.append(DiffLine(" ", body, new_no, old_no))
-            new_no += 1
-            old_no += 1
+        if kind == "-":
+            hunk.lines.append(DiffLine("-", body, None))
+            continue
+        hunk.lines.append(DiffLine("+" if kind == "+" else " ", body, new_no))
+        new_no += 1
 
-    return [f for f in files if f.path and not f.is_deleted and not f.is_binary]
+    return files

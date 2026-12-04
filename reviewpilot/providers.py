@@ -15,9 +15,7 @@ DEFAULT_PRICES: dict[str, tuple[float, float]] = {
     "claude-haiku-5-5": (0.10, 0.50),
     "claude-sonnet-5-5": (2.00, 10.00),
     "gpt-5-mini": (0.25, 2.00),
-    "gpt-5.4-mini": (0.75, 4.50),
     "gemini-3.8-flash": (0.75, 3.75),
-    "gemini-3.1-flash-lite": (0.25, 1.50),
 }
 
 OPENAI_COMPATIBLE_BASES = {
@@ -139,10 +137,8 @@ class MockProvider:
     def __init__(self, responder: Callable[[str, str], str] | None = None, name: str = "mock"):
         self.responder = responder or (lambda s, u: '{"findings": []}')
         self.name = name
-        self.calls: list[tuple[str, str]] = []
 
     def complete(self, system: str, user: str) -> Completion:
-        self.calls.append((system, user))
         text = self.responder(system, user)
         return Completion(text, Usage(input_tokens=len(system + user) // 4, output_tokens=len(text) // 4, calls=1))
 

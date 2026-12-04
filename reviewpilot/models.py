@@ -16,6 +16,10 @@ class Severity(str, Enum):
     MEDIUM = "medium"
     HIGH = "high"
 
+    @property
+    def rank(self) -> int:
+        return ("low", "medium", "high").index(self.value)
+
 
 class Source(str, Enum):
     LLM = "llm"
@@ -40,10 +44,7 @@ class Finding(BaseModel):
     @field_validator("line_end")
     @classmethod
     def _end_after_start(cls, v: int, info) -> int:
-        start = info.data.get("line_start")
-        if start is not None and v < start:
-            return start
-        return v
+        return max(v, info.data.get("line_start") or v)
 
     def overlaps(self, start: int, end: int, tolerance: int = 0) -> bool:
         return self.line_start - tolerance <= end and start <= self.line_end + tolerance
@@ -72,3 +73,4 @@ class ReviewResult(BaseModel):
     model: str = ""
     condition: str = ""
     units_reviewed: int = 0
+    tool_calls: int = 0

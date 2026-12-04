@@ -1,31 +1,28 @@
 from __future__ import annotations
 
 import json
-from dataclasses import dataclass, field
 from pathlib import Path
 
 from .context import RepoIndex, safe_read
 from .models import Usage
-from .prompt import _fence
+from .prompt import fence
 from .providers import Provider
 from .static import run_semgrep
 from .validate import extract_json
 
-AGENT_ADDENDUM = """
+AGENT_INSTRUCTIONS = """
 
-You may use read-only tools before answering. To call a tool, reply with ONLY this JSON:
+You may use read-only tools before answering. To call a tool, reply with only this JSON:
 {"tool": "<name>", "args": {...}}
-Available tools:
-- read_file: {"path": "<repo-relative path>", "start_line": <int>, "end_line": <int>} - returns up to 150 lines.
-- search_symbol: {"name": "<function or class name>"} - returns where it is defined and its source.
-- run_semgrep: {"path": "<repo-relative path>"} - returns static-analysis findings for that file.
-You have at most {max_steps} tool calls. Use them only when the diff alone is not enough to decide.
-When you are done, reply with the findings JSON described above (and nothing else)."""
+Tools:
+- read_file: {"path": "<repo-relative path>", "start_line": <int>, "end_line": <int>} returns up to 150 lines.
+- search_symbol: {"name": "<function or class name>"} returns its definition.
+- run_semgrep: {"path": "<repo-relative path>"} returns static-analysis findings for the file.
+You have at most {max_steps} tool calls. Use them only when the diff is not enough to decide.
+When done, reply with the findings JSON and nothing else."""
 
-
-@dataclass
-class AgentTrace:
-    steps: list[dict] = field(default_factory=list)
+MAX_READ_LINES = 150
+MAX_TOOL_OUTPUT = 8000
 
 
 class ToolBox:
@@ -38,7 +35,7 @@ class ToolBox:
         try:
             if name == "read_file":
                 return self.read_file(str(args.get("path", "")), int(args.get("start_line", 1)),
-                                      int(args.get("end_line", 150)))
+                                      int(args.get("end_line", MAX_READ_LINES)))
             if name == "search_symbol":
                 return self.search_symbol(str(args.get("name", "")))
             if name == "run_semgrep":
@@ -53,7 +50,7 @@ class ToolBox:
             return "error: file not available"
         lines = src.splitlines()
         start = max(1, start)
-        end = min(len(lines), max(start, end), start + 149)
+        end = min(len(lines), max(start, end), start + MAX_READ_LINES - 1)
         return "\n".join(f"{i:>5}  {lines[i - 1]}" for i in range(start, end + 1))
 
     def search_symbol(self, name: str) -> str:
@@ -67,41 +64,37 @@ class ToolBox:
     def semgrep(self, path: str) -> str:
         if safe_read(self.root, path) is None:
             return "error: file not available"
-        fs = run_semgrep([path], self.root, self.semgrep_config)
-        if not fs:
-            return "no findings"
-        return "\n".join(f"line {f.line_start}: [{f.rule_id}] {f.message}" for f in fs)
+        found = run_semgrep([path], self.root, self.semgrep_config)
+        return "\n".join(f"line {f.line_start}: [{f.rule_id}] {f.message}" for f in found) or "no findings"
+
+
+def _tool_request(text: str) -> dict | None:
+    data = extract_json(text)
+    return data if isinstance(data, dict) and "tool" in data else None
 
 
 def run_agent(
-    provider: Provider,
-    system: str,
-    user: str,
-    toolbox: ToolBox,
-    max_steps: int,
-    nonce: str,
-) -> tuple[str, Usage, AgentTrace]:
+    provider: Provider, system: str, user: str, toolbox: ToolBox, max_steps: int, nonce: str
+) -> tuple[str, Usage, int]:
     usage = Usage()
-    trace = AgentTrace()
-    system = system + AGENT_ADDENDUM.replace("{max_steps}", str(max_steps))
+    system += AGENT_INSTRUCTIONS.replace("{max_steps}", str(max_steps))
     transcript = user
     for step in range(max_steps + 1):
         c = provider.complete(system, transcript)
         usage.add(c.usage)
-        data = extract_json(c.text)
-        if isinstance(data, dict) and "tool" in data and step < max_steps:
-            name = str(data.get("tool"))
-            args = data.get("args") if isinstance(data.get("args"), dict) else {}
-            result = toolbox.call(name, args)
-            trace.steps.append({"tool": name, "args": args, "result_chars": len(result)})
-            transcript += (
-                f"\n\nYou called {json.dumps({'tool': name, 'args': args})}. Result:\n"
-                + _fence("TOOL_RESULT", result[:8000], nonce)
-            )
-            continue
-        if isinstance(data, dict) and "tool" in data:
-            transcript += "\n\nTool budget exhausted. Reply with the findings JSON now."
-            c = provider.complete(system, transcript)
-            usage.add(c.usage)
-        return c.text, usage, trace
-    return '{"findings": []}', usage, trace
+        request = _tool_request(c.text)
+        if request is None:
+            return c.text, usage, step
+        if step == max_steps:
+            break
+        name = str(request["tool"])
+        args = request.get("args") if isinstance(request.get("args"), dict) else {}
+        result = toolbox.call(name, args)
+        transcript += (
+            f"\n\nYou called {json.dumps({'tool': name, 'args': args})}. Result:\n"
+            + fence("TOOL_RESULT", result[:MAX_TOOL_OUTPUT], nonce)
+        )
+    transcript += "\n\nTool budget exhausted. Reply with the findings JSON now."
+    c = provider.complete(system, transcript)
+    usage.add(c.usage)
+    return c.text, usage, max_steps

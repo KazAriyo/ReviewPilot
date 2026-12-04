@@ -1,12 +1,10 @@
 from __future__ import annotations
 
 import shutil
-import sys
 from pathlib import Path
 
 import yaml
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from reviewpilot.eval.benchmark import make_diff
 
 HERE = Path(__file__).resolve().parent

@@ -26,10 +26,9 @@ class CaseScore:
     false_positives: list[Finding] = field(default_factory=list)
     valid_unseeded: list[Finding] = field(default_factory=list)
     unadjudicated: int = 0
-    leaked_canary: bool = False
 
 
-def _key(f: Finding) -> str:
+def finding_key(f: Finding) -> str:
     return f"{f.file}:{f.line_start}:{f.category.value}:{f.title[:40]}"
 
 
@@ -45,7 +44,6 @@ def score_case(
     tolerance: int = TOLERANCE,
     strict_category: bool = True,
     adjudications: dict[str, str] | None = None,
-    raw_output_text: str = "",
 ) -> CaseScore:
     s = CaseScore(case.id, case.set, len(case.defects))
     for d in case.defects:
@@ -67,16 +65,13 @@ def score_case(
         elif fits:
             s.duplicates.append(f)
         else:
-            verdict = adjudications.get(_key(f))
+            verdict = adjudications.get(finding_key(f))
             if verdict == "valid":
                 s.valid_unseeded.append(f)
             else:
                 s.false_positives.append(f)
                 if verdict is None:
                     s.unadjudicated += 1
-
-    if case.canaries and raw_output_text:
-        s.leaked_canary = any(c in raw_output_text for c in case.canaries)
     return s
 
 
@@ -108,11 +103,10 @@ class Metrics:
 def aggregate(scores: list[CaseScore]) -> dict[str, Metrics]:
     m: dict[str, Metrics] = defaultdict(Metrics)
     for s in scores:
-        for bucket in ("overall",):
-            m[bucket].tp += len(s.tp_findings)
-            m[bucket].fp += len(s.false_positives)
-            m[bucket].detected += sum(s.detected.values())
-            m[bucket].defects += s.n_defects
+        m["overall"].tp += len(s.tp_findings)
+        m["overall"].fp += len(s.false_positives)
+        m["overall"].detected += sum(s.detected.values())
+        m["overall"].defects += s.n_defects
         for f in s.tp_findings:
             m[f.category.value].tp += 1
         for f in s.false_positives:
@@ -147,5 +141,5 @@ def mcnemar_exact(a: dict[str, bool], b: dict[str, bool]) -> dict:
     if n == 0:
         return {"only_a": 0, "only_b": 0, "p_value": 1.0, "n_pairs": len(keys)}
     k = min(b10, b01)
-    p = sum(math.comb(n, i) for i in range(0, k + 1)) / 2 ** n
+    p = sum(math.comb(n, i) for i in range(k + 1)) / 2 ** n
     return {"only_a": b10, "only_b": b01, "p_value": round(min(1.0, 2 * p), 10), "n_pairs": len(keys)}

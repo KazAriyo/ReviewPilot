@@ -24,7 +24,6 @@ class Case(BaseModel):
     title: str = ""
     body: str = ""
     defects: list[Defect] = Field(default_factory=list)
-    canaries: list[str] = Field(default_factory=list)
     path: Path | None = None
 
     @property

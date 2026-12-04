@@ -27,7 +27,8 @@ def test_comment_payload_multiline_and_single_line():
 def test_summary_never_approves_and_counts():
     r = ReviewResult(findings=[_finding(), _finding(category="logic")], model="m")
     s = format_summary(r)
-    assert "| 1 | 1 | 0 |" in s and "never approves" in s
+    assert "| 1 | 1 | 0 |" in s and "No issues" not in s
+    assert "No issues found" in format_summary(ReviewResult(model="m"))
 
 
 def test_post_review_uses_comment_event_and_falls_back_on_422():

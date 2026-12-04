@@ -8,9 +8,6 @@ from pydantic import BaseModel, Field
 
 from .models import Severity
 
-_SEVERITY_ORDER = {Severity.LOW: 0, Severity.MEDIUM: 1, Severity.HIGH: 2}
-
-
 class Features(BaseModel):
     context: bool = True
     semgrep: bool = True
@@ -49,10 +46,7 @@ class Config(BaseModel):
         return not any(fnmatch.fnmatch(path, pat) for pat in self.ignore_paths)
 
     def passes_threshold(self, severity: Severity, confidence: float) -> bool:
-        return (
-            _SEVERITY_ORDER[severity] >= _SEVERITY_ORDER[self.min_severity]
-            and confidence >= self.min_confidence
-        )
+        return severity.rank >= self.min_severity.rank and confidence >= self.min_confidence
 
 
 CONDITIONS: dict[str, Features] = {
@@ -65,10 +59,6 @@ CONDITIONS: dict[str, Features] = {
 
 
 def load_config(path: str | Path | None) -> Config:
-    if path is None:
+    if path is None or not Path(path).exists():
         return Config()
-    p = Path(path)
-    if not p.exists():
-        return Config()
-    data = yaml.safe_load(p.read_text(encoding="utf-8")) or {}
-    return Config.model_validate(data)
+    return Config.model_validate(yaml.safe_load(Path(path).read_text(encoding="utf-8")) or {})

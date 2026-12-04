@@ -76,7 +76,7 @@ tests/                  pytest suite (unit, integration and end-to-end with a mo
 python -m venv .venv && source .venv/bin/activate
 pip install -e ".[analysis,dev,dashboard]"
 python benchmark/build_examples.py            # example cases
-python -m pytest                              # 39 tests
+python -m pytest
 
 export ANTHROPIC_API_KEY=...                  # or use --provider ollama with a local model
 reviewpilot review --diff benchmark/cases/ex-sec-sqli/change.diff \

@@ -18,30 +18,24 @@ class ReviewUnit:
     def path(self) -> str:
         return self.patch.path
 
-    def render(self) -> str:
-        return "\n".join(h.render() for h in self.hunks)
-
     @property
     def commentable_lines(self) -> set[int]:
-        s: set[int] = set()
-        for h in self.hunks:
-            s |= {l.new_lineno for l in h.lines if l.new_lineno is not None}
-        return s
+        return set().union(*(h.new_lines for h in self.hunks))
+
+    def render(self) -> str:
+        return "\n".join(h.render() for h in self.hunks)
 
 
 def make_units(patches: list[FilePatch], max_tokens: int) -> list[ReviewUnit]:
     units: list[ReviewUnit] = []
     for p in patches:
-        if not p.hunks:
-            continue
-        cur = ReviewUnit(patch=p)
+        cur = ReviewUnit(p)
         used = 0
         for h in p.hunks:
             t = estimate_tokens(h.render())
             if cur.hunks and used + t > max_tokens:
                 units.append(cur)
-                cur = ReviewUnit(patch=p)
-                used = 0
+                cur, used = ReviewUnit(p), 0
             cur.hunks.append(h)
             used += t
         if cur.hunks:

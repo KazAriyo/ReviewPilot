@@ -1,15 +1,15 @@
 from __future__ import annotations
 
 import argparse
-import sys
 from collections import Counter
 from pathlib import Path
 
 import pandas as pd
 import streamlit as st
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from reviewpilot import results as store
+from reviewpilot.eval.benchmark import load_benchmark
+from reviewpilot.eval.runner import summarise
 
 parser = argparse.ArgumentParser()
 parser.add_argument("--results", default="results/eval.jsonl")
@@ -62,9 +62,6 @@ with right:
         st.bar_chart(df.dropna(subset=["latency_s"]).groupby("condition")["latency_s"].median())
 
 if Path(bench_path).exists():
-    from reviewpilot.eval.benchmark import load_benchmark
-    from reviewpilot.eval.runner import summarise
-
     st.subheader("Scores against ground truth")
     s = summarise(results_path, load_benchmark(bench_path))
     score_rows = []
