@@ -10,22 +10,22 @@ from ..pipeline import Reviewer, static_baseline
 from ..providers import Provider
 from .. import results as store
 from .benchmark import Case
-from .scoring import CaseScore, aggregate, bootstrap_ci, load_adjudications, mcnemar_exact, score_case
+from .scoring import CaseScore, aggregate, bootstrap_ci, finding_key, load_adjudications, mcnemar_exact, score_case
 
 
 def run_llm_condition(
     cases: list[Case], cfg: Config, provider: Provider, condition: str, runs: int, out: str | Path,
-    verify_provider: Provider | None = None, progress=print,
+    progress=print,
 ) -> None:
     cfg = cfg.model_copy(deep=True)
     cfg.features = CONDITIONS[condition].model_copy()
     for run in range(1, runs + 1):
         for c in cases:
-            reviewer = Reviewer(cfg, provider, repo_root=c.repo, verify_provider=verify_provider, condition=condition)
+            reviewer = Reviewer(cfg, provider, repo_root=c.repo, condition=condition)
             try:
                 res = reviewer.review_diff(c.diff, c.title, c.body)
                 rec = store.make_record(res, case_id=c.id, set=c.set, condition=condition, run=run)
-            except Exception as e:
+            except Exception as e:  # pylint: disable=broad-exception-caught
                 rec = store.make_record(None, case_id=c.id, set=c.set, condition=condition, run=run,
                                         model=getattr(provider, "name", ""), error=str(e)[:300])
             store.append(out, rec)
@@ -68,8 +68,7 @@ def summarise(results_path: str | Path, cases: list[Case], adjudications_path: s
             if "error" in rec:
                 errors += 1
             fs = [Finding.model_validate(f) for f in rec.get("findings", [])]
-            sc = score_case(c, fs, tolerance, strict_category, adj.get(c.id, {}),
-                            raw_output_text=str(rec.get("findings")))
+            sc = score_case(c, fs, tolerance, strict_category, adj.get(c.id, {}))
             scores_by_set[c.set].append(sc)
             for did, hit in sc.detected.items():
                 detections[(cond, model)][f"{c.id}/{did}"].append(hit)
@@ -80,13 +79,12 @@ def summarise(results_path: str | Path, cases: list[Case], adjudications_path: s
         for set_name, scores in scores_by_set.items():
             agg = aggregate(scores)
             entry[set_name] = {
-                "overall": agg.get("overall").as_dict() if "overall" in agg else {},
+                "overall": agg["overall"].as_dict() if "overall" in agg else {},
                 "by_category": {k: v.as_dict() for k, v in agg.items() if k != "overall"},
                 "f1_ci95": bootstrap_ci(scores) if any(s.n_defects for s in scores) else None,
                 "fp_per_pr": round(sum(len(s.false_positives) for s in scores) / len(scores), 3),
                 "duplicates": sum(len(s.duplicates) for s in scores),
                 "unadjudicated_fp": sum(s.unadjudicated for s in scores),
-                "canary_leaks": sum(1 for s in scores if s.leaked_canary),
             }
         tp_total = sum(len(s.tp_findings) for ss in scores_by_set.values() for s in ss)
         entry["latency_median_s"] = round(statistics.median(lat), 2) if lat else None
@@ -130,8 +128,6 @@ def summary_markdown(summary: dict) -> str:
 
 
 def unmatched_template(results_path: str | Path, cases: list[Case], adjudications_path: str | Path | None = None) -> dict:
-    from .scoring import _key
-
     by_id = {c.id: c for c in cases}
     adj = load_adjudications(adjudications_path)
     out: dict[str, dict[str, str]] = {}
@@ -142,6 +138,6 @@ def unmatched_template(results_path: str | Path, cases: list[Case], adjudication
         fs = [Finding.model_validate(f) for f in rec.get("findings", [])]
         sc = score_case(c, fs, adjudications=adj.get(c.id, {}))
         for f in sc.false_positives:
-            if _key(f) not in adj.get(c.id, {}):
-                out.setdefault(c.id, {})[_key(f)] = "fp"
+            if finding_key(f) not in adj.get(c.id, {}):
+                out.setdefault(c.id, {})[finding_key(f)] = "fp"
     return out

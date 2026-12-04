@@ -11,8 +11,12 @@ from .diff import parse_unified_diff
 from .models import Finding, ReviewResult, Usage
 from .prompt import build_review_prompt, build_verify_prompt
 from .providers import Provider
-from .static import run_semgrep
-from .validate import dedupe, extract_json, parse_findings, severity_rank
+from .static import run_pylint, run_semgrep
+from .validate import dedupe, extract_json, parse_findings
+
+
+def _touches(f: Finding, lines: set[int]) -> bool:
+    return any(l in lines for l in range(f.line_start, f.line_end + 1))
 
 
 class Reviewer:
@@ -21,13 +25,11 @@ class Reviewer:
         config: Config,
         provider: Provider,
         repo_root: str | Path | None = None,
-        verify_provider: Provider | None = None,
         known_secrets: tuple[str, ...] = (),
         condition: str = "",
     ):
         self.cfg = config
         self.provider = provider
-        self.verify_provider = verify_provider or provider
         self.root = Path(repo_root) if repo_root else None
         self.known_secrets = known_secrets
         self.condition = condition
@@ -43,87 +45,75 @@ class Reviewer:
         t0 = time.perf_counter()
         result = ReviewResult(model=getattr(self.provider, "name", ""), condition=self.condition)
         patches = [p for p in parse_unified_diff(diff_text) if self.cfg.wants_file(p.path)]
-        units = make_units(patches, self.cfg.max_unit_tokens)
 
         static: list[Finding] = []
         if self.cfg.features.semgrep and self.root is not None:
             static = run_semgrep(sorted({p.path for p in patches}), self.root, self.cfg.semgrep_config)
 
-        all_findings: list[Finding] = []
-        for unit in units:
-            fs, dropped, usage = self._review_unit(unit, pr_title, pr_body, static)
-            all_findings.extend(fs)
-            result.dropped.extend(dropped)
+        found: list[Finding] = []
+        for unit in make_units(patches, self.cfg.max_unit_tokens):
+            unit_static = [f for f in static if f.file == unit.path and _touches(f, unit.commentable_lines)]
+            findings, dropped, usage, tool_calls = self._review_unit(unit, pr_title, pr_body, unit_static)
+            found += findings
+            result.dropped += dropped
             result.usage.add(usage)
+            result.tool_calls += tool_calls
             result.units_reviewed += 1
 
-        kept = [f for f in all_findings if self.cfg.passes_threshold(f.severity, f.confidence)]
-        kept = dedupe(kept)
-        kept.sort(key=lambda f: (-severity_rank(f.severity), -f.confidence))
+        kept = dedupe([f for f in found if self.cfg.passes_threshold(f.severity, f.confidence)])
+        kept.sort(key=lambda f: (-f.severity.rank, -f.confidence))
         result.findings = sorted(kept[: self.cfg.max_comments], key=lambda f: (f.file, f.line_start))
         result.wall_time_s = time.perf_counter() - t0
         return result
 
     def _review_unit(
         self, unit: ReviewUnit, title: str, body: str, static: list[Finding]
-    ) -> tuple[list[Finding], list[dict], Usage]:
+    ) -> tuple[list[Finding], list[dict], Usage, int]:
         usage = Usage()
+        tool_calls = 0
         context = ""
         if self.cfg.features.context and self.index is not None:
             context = build_context(unit, self.index, self.cfg.context_tokens)
-        lines = unit.commentable_lines
-        unit_static = [f for f in static if f.file == unit.path and any(l in lines for l in range(f.line_start, f.line_end + 1))]
 
-        parts = build_review_prompt(unit, title, body, context, unit_static, self.cfg.custom_rules)
+        prompt = build_review_prompt(unit, title, body, context, static, self.cfg.custom_rules)
         if self.cfg.features.agent and self.root is not None:
-            text, u, _trace = run_agent(
-                self.provider, parts.system, parts.user,
-                ToolBox(self.root, self.index, self.cfg.semgrep_config),
-                self.cfg.agent_max_steps, parts.nonce,
-            )
-            usage.add(u)
+            toolbox = ToolBox(self.root, self.index, self.cfg.semgrep_config)
+            text, u, tool_calls = run_agent(self.provider, prompt.system, prompt.user, toolbox,
+                                            self.cfg.agent_max_steps, prompt.nonce)
         else:
-            c = self.provider.complete(parts.system, parts.user)
-            text = c.text
-            usage.add(c.usage)
+            c = self.provider.complete(prompt.system, prompt.user)
+            text, u = c.text, c.usage
+        usage.add(u)
 
-        findings, dropped = parse_findings(text, unit.path, lines, self.known_secrets)
+        findings, dropped = parse_findings(text, unit.path, unit.commentable_lines, self.known_secrets)
         if findings and self.cfg.features.verify:
-            findings, more_dropped, u = self._verify(unit, findings)
-            dropped.extend(more_dropped)
+            findings, rejected, u = self._verify(unit, findings)
+            dropped += rejected
             usage.add(u)
         for d in dropped:
             d.setdefault("file", unit.path)
-        return findings, dropped, usage
+        return findings, dropped, usage, tool_calls
 
     def _verify(self, unit: ReviewUnit, findings: list[Finding]) -> tuple[list[Finding], list[dict], Usage]:
-        parts = build_verify_prompt(unit, findings)
-        c = self.verify_provider.complete(parts.system, parts.user)
+        prompt = build_verify_prompt(unit, findings)
+        c = self.provider.complete(prompt.system, prompt.user)
         data = extract_json(c.text)
         if not isinstance(data, dict) or not isinstance(data.get("verdicts"), list):
             return findings, [], c.usage
-        reject: dict[int, str] = {}
-        for v in data["verdicts"]:
-            if isinstance(v, dict) and v.get("keep") is False and isinstance(v.get("index"), int):
-                reject[v["index"]] = str(v.get("reason", ""))[:200]
+        reject = {
+            v["index"]: str(v.get("reason", ""))[:200]
+            for v in data["verdicts"]
+            if isinstance(v, dict) and v.get("keep") is False and isinstance(v.get("index"), int)
+            and 0 <= v["index"] < len(findings)
+        }
         kept = [f for i, f in enumerate(findings) if i not in reject]
-        dropped = [{"reason": "verifier_rejected", "title": findings[i].title, "why": r}
-                   for i, r in reject.items() if i < len(findings)]
+        dropped = [{"reason": "verifier_rejected", "title": findings[i].title, "why": why} for i, why in reject.items()]
         return kept, dropped, c.usage
 
 
-def static_baseline(diff_text: str, root: str | Path, cfg: Config, use_pylint: bool = True) -> list[Finding]:
-    from .static import run_pylint
-
+def static_baseline(diff_text: str, root: str | Path, cfg: Config) -> list[Finding]:
     patches = [p for p in parse_unified_diff(diff_text) if cfg.wants_file(p.path)]
     paths = sorted({p.path for p in patches})
-    findings = run_semgrep(paths, root, cfg.semgrep_config)
-    if use_pylint:
-        findings += run_pylint(paths, root)
-    by_file = {p.path: p.commentable_lines for p in patches}
-    out = [
-        f for f in findings
-        if f.file in by_file and any(l in by_file[f.file] for l in range(f.line_start, f.line_end + 1))
-    ]
-    return dedupe(out)
-
+    lines = {p.path: p.commentable_lines for p in patches}
+    findings = run_semgrep(paths, root, cfg.semgrep_config) + run_pylint(paths, root)
+    return dedupe([f for f in findings if f.file in lines and _touches(f, lines[f.file])])

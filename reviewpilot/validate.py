@@ -6,7 +6,7 @@ from typing import Any, Iterable
 
 from pydantic import ValidationError
 
-from .models import Finding, Severity, Source
+from .models import Finding, Source
 
 _CATEGORY_ALIASES = {
     "bug": "logic", "correctness": "logic", "functional": "logic", "logic": "logic", "error": "logic",
@@ -129,7 +129,7 @@ def parse_findings(
         if not span & commentable_lines:
             near = [l for l in commentable_lines if abs(l - f.line_start) <= 2]
             if near:
-                f.line_start = f.line_end = min(near, key=lambda l: abs(l - f.line_start))
+                f.line_start = f.line_end = min((abs(l - f.line_start), l) for l in near)[1]
             else:
                 dropped.append({"reason": "outside_diff", "raw": raw})
                 continue
@@ -142,6 +142,7 @@ def parse_findings(
 
 def dedupe(findings: list[Finding], tolerance: int = 2) -> list[Finding]:
     out: list[Finding] = []
+
     def clashes(f: Finding) -> bool:
         return any(
             g.file == f.file and g.category == f.category and g.overlaps(f.line_start, f.line_end, tolerance)
@@ -152,8 +153,4 @@ def dedupe(findings: list[Finding], tolerance: int = 2) -> list[Finding]:
         if not clashes(f):
             out.append(f)
     return sorted(out, key=lambda x: (x.file, x.line_start))
-
-
-def severity_rank(s: Severity) -> int:
-    return {Severity.LOW: 0, Severity.MEDIUM: 1, Severity.HIGH: 2}[s]
 

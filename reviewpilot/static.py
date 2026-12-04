@@ -8,106 +8,102 @@ from pathlib import Path
 
 from .models import Category, Finding, Severity, Source
 
-_SEMGREP_SEV = {"ERROR": Severity.HIGH, "WARNING": Severity.MEDIUM, "INFO": Severity.LOW}
+_SEMGREP_SEVERITY = {"ERROR": Severity.HIGH, "WARNING": Severity.MEDIUM, "INFO": Severity.LOW}
 
-PYLINT_ENABLE = [
-    "E",
-    "W0101", "W0102", "W0104", "W0106", "W0107", "W0108", "W0120", "W0123", "W0125", "W0143",
-    "W0150", "W0199", "W0201", "W0212", "W0221", "W0222", "W0231", "W0404", "W0612", "W0613",
-    "W0621", "W0631", "W0640", "W0702", "W0703", "W0706", "W0707", "W0718", "W0719", "W1113",
-    "W1114", "W1503", "W1508", "W1510", "W1514", "W3101",
-    "R1704", "R1710", "R1714", "R1716", "R1718", "R1721", "R1732",
-]
-_PYLINT_SECURITY = {"W0123", "W1510"}
-_PYLINT_LOGIC_WARNINGS = {
-    "W0104", "W0106", "W0120", "W0125", "W0143", "W0199", "W0221", "W0222", "W0631", "W0640",
-    "W1113", "W1114", "W1503", "W1508", "R1710", "R1714",
+PYLINT_CHECKS = {
+    Category.SECURITY: ["eval-used", "exec-used", "subprocess-run-check"],
+    Category.LOGIC: [
+        "E", "unreachable", "pointless-statement", "expression-not-assigned", "unnecessary-lambda",
+        "comparison-with-itself", "comparison-with-callable", "undefined-loop-variable", "cell-var-from-loop",
+        "arguments-differ", "signature-differs", "redundant-unittest-assert", "bad-open-mode",
+        "inconsistent-return-statements", "consider-using-in", "lost-exception", "return-in-finally",
+    ],
+    Category.QUALITY: [
+        "dangerous-default-value", "bare-except", "broad-exception-caught", "broad-exception-raised",
+        "try-except-raise", "raise-missing-from", "unused-variable", "unused-argument", "redefined-outer-name",
+        "reimported", "protected-access", "attribute-defined-outside-init", "unspecified-encoding",
+        "consider-using-with", "unnecessary-pass",
+    ],
 }
+_PYLINT_CATEGORY = {name: cat for cat, names in PYLINT_CHECKS.items() for name in names}
 
 
 def bundled_rules_path() -> str:
     return str(resources.files("reviewpilot") / "rules" / "reviewpilot-python.yml")
 
 
-def semgrep_available() -> bool:
-    return shutil.which("semgrep") is not None
+def _run_json(cmd: list[str], root: Path, timeout: int):
+    proc = subprocess.run(cmd, cwd=root, capture_output=True, text=True, timeout=timeout, check=False)
+    try:
+        return json.loads(proc.stdout or "null")
+    except json.JSONDecodeError:
+        return None
+
+
+def _existing(paths: list[str], root: Path) -> list[str]:
+    return [p for p in paths if (root / p).is_file()]
+
+
+def _cwe(meta: dict) -> str | None:
+    cwe = meta.get("cwe")
+    if isinstance(cwe, list):
+        cwe = cwe[0] if cwe else None
+    return cwe.split(":")[0] if isinstance(cwe, str) else None
 
 
 def run_semgrep(paths: list[str], root: str | Path, config: str | None = None, timeout: int = 120) -> list[Finding]:
-    if not paths or not semgrep_available():
-        return []
     root = Path(root)
-    existing = [p for p in paths if (root / p).is_file()]
-    if not existing:
+    files = _existing(paths, root)
+    if not files or shutil.which("semgrep") is None:
         return []
     cmd = ["semgrep", "scan", "--config", config or bundled_rules_path(), "--json", "--metrics=off",
-           "--quiet", "--disable-version-check", *existing]
-    proc = subprocess.run(cmd, cwd=root, capture_output=True, text=True, timeout=timeout, check=False)
-    try:
-        data = json.loads(proc.stdout or "{}")
-    except json.JSONDecodeError:
-        return []
-    out: list[Finding] = []
+           "--quiet", "--disable-version-check", *files]
+    data = _run_json(cmd, root, timeout) or {}
+    findings = []
     for r in data.get("results", []):
         extra = r.get("extra", {})
-        meta = extra.get("metadata", {}) or {}
-        cat = meta.get("category", "security")
-        cwe = meta.get("cwe")
-        if isinstance(cwe, list):
-            cwe = cwe[0] if cwe else None
-        if isinstance(cwe, str) and ":" in cwe:
-            cwe = cwe.split(":")[0]
-        out.append(Finding(
+        meta = extra.get("metadata") or {}
+        rule = r.get("check_id", "semgrep").split(".")[-1]
+        category = meta.get("category", "security")
+        findings.append(Finding(
             file=Path(r["path"]).as_posix(),
             line_start=r["start"]["line"],
             line_end=r["end"]["line"],
-            category=Category(cat) if cat in {c.value for c in Category} else Category.SECURITY,
-            severity=_SEMGREP_SEV.get(extra.get("severity", "WARNING"), Severity.MEDIUM),
-            title=r.get("check_id", "semgrep").split(".")[-1],
+            category=category if category in {c.value for c in Category} else Category.SECURITY,
+            severity=_SEMGREP_SEVERITY.get(extra.get("severity"), Severity.MEDIUM),
+            title=rule,
             message=extra.get("message", ""),
             confidence=0.8,
-            cwe=cwe,
+            cwe=_cwe(meta),
             source=Source.SEMGREP,
-            rule_id=r.get("check_id", "").split(".")[-1],
+            rule_id=rule,
         ))
-    return out
+    return findings
 
 
 def run_pylint(paths: list[str], root: str | Path, timeout: int = 180) -> list[Finding]:
-    if not paths or shutil.which("pylint") is None:
-        return []
     root = Path(root)
-    existing = [p for p in paths if (root / p).is_file()]
-    if not existing:
+    files = _existing(paths, root)
+    if not files or shutil.which("pylint") is None:
         return []
-    cmd = ["pylint", "--output-format=json", "--disable=all", f"--enable={','.join(PYLINT_ENABLE)}",
-           "--score=n", "--persistent=n", *existing]
-    proc = subprocess.run(cmd, cwd=root, capture_output=True, text=True, timeout=timeout, check=False)
-    try:
-        data = json.loads(proc.stdout or "[]")
-    except json.JSONDecodeError:
-        return []
-    out: list[Finding] = []
-    for m in data:
-        mid = m.get("message-id", "")
-        if mid in _PYLINT_SECURITY:
-            cat = Category.SECURITY
-        elif mid.startswith("E") or mid in _PYLINT_LOGIC_WARNINGS:
-            cat = Category.LOGIC
-        else:
-            cat = Category.QUALITY
+    enable = ",".join(_PYLINT_CATEGORY)
+    cmd = ["pylint", "--output-format=json", "--disable=all", f"--enable={enable}", "--score=n",
+           "--persistent=n", *files]
+    findings = []
+    for m in _run_json(cmd, root, timeout) or []:
+        symbol, msg_id = m.get("symbol", ""), m.get("message-id", "")
+        category = _PYLINT_CATEGORY.get(symbol) or (Category.LOGIC if msg_id.startswith("E") else Category.QUALITY)
         line = max(1, int(m.get("line") or 1))
-        end = m.get("endLine") or line
-        out.append(Finding(
+        findings.append(Finding(
             file=Path(m["path"]).as_posix(),
             line_start=line,
-            line_end=max(line, int(end)),
-            category=cat,
-            severity=Severity.HIGH if mid.startswith("E") else Severity.MEDIUM,
-            title=m.get("symbol", mid),
+            line_end=max(line, int(m.get("endLine") or line)),
+            category=category,
+            severity=Severity.HIGH if msg_id.startswith("E") else Severity.MEDIUM,
+            title=symbol or msg_id,
             message=m.get("message", ""),
             confidence=0.8,
             source=Source.PYLINT,
-            rule_id=mid,
+            rule_id=msg_id,
         ))
-    return out
+    return findings

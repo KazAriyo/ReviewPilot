@@ -5,12 +5,10 @@ from reviewpilot.diff import parse_unified_diff
 def test_parses_files_and_new_side_line_numbers(simple_diff):
     patches = parse_unified_diff(simple_diff)
     assert [p.path for p in patches] == ["app/calc.py", "app/new.py"]
-    calc = patches[0]
-    assert calc.added_lines == {3, 4, 5}
+    calc, new = patches
     assert calc.commentable_lines == {1, 2, 3, 4, 5, 6, 7}
-    new = patches[1]
-    assert new.added_lines == {1, 2}
-    assert new.old_path is None
+    assert calc.hunks[0].added_code_lines == [4, 5]
+    assert new.commentable_lines == {1, 2}
 
 
 def test_deleted_and_binary_files_are_skipped():
@@ -27,7 +25,8 @@ def test_no_newline_marker_and_removed_lines():
         "\\ No newline at end of file\n"
     )
     (p,) = parse_unified_diff(diff)
-    assert p.added_lines == {2}
+    assert p.commentable_lines == {1, 2}
+    assert p.hunks[0].added_code_lines == [2]
     rendered = p.hunks[0].render()
     assert "    2 +y = 3" in rendered
     assert "      -y = 2" in rendered

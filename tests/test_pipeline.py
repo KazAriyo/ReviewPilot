@@ -92,7 +92,7 @@ def test_agent_loop_uses_tools_then_answers(cases_dir):
 
     res = Reviewer(_cfg("C5"), MockProvider(responder), repo_root=case.repo).review_diff(case.diff)
     assert steps == ["tool", "answer"]
-    assert len(res.findings) == 1
+    assert len(res.findings) == 1 and res.tool_calls == 1
 
 
 def test_agent_tools_cannot_escape_repo(cases_dir, tmp_path):
@@ -120,5 +120,6 @@ def test_agent_step_budget_is_enforced(cases_dir):
 
     cfg = _cfg("C5")
     cfg.agent_max_steps = 3
-    Reviewer(cfg, MockProvider(responder), repo_root=case.repo).review_diff(case.diff)
+    res = Reviewer(cfg, MockProvider(responder), repo_root=case.repo).review_diff(case.diff)
     assert len(calls) == 5
+    assert res.tool_calls == 3

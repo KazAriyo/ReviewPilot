@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import ast
 import builtins
+import keyword
 import re
 from dataclasses import dataclass
 from pathlib import Path
@@ -10,9 +11,9 @@ from .chunker import ReviewUnit, estimate_tokens
 
 _SKIP_DIRS = {".git", ".venv", "venv", "node_modules", "__pycache__", ".tox", "build", "dist", ".mypy_cache"}
 _CALL_RE = re.compile(r"\b([A-Za-z_][A-Za-z0-9_]*)\s*\(")
-_BUILTINS = set(dir(builtins))
-_KEYWORDS = {"if", "for", "while", "return", "print", "len", "str", "int", "dict", "list", "set", "tuple",
-             "isinstance", "super", "range", "open", "with", "elif", "not", "and", "or", "in", "lambda"}
+_NOT_USER_CODE = set(dir(builtins)) | set(keyword.kwlist)
+_DEF_NODES = (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)
+MAX_ENCLOSING_LINES = 300
 
 
 @dataclass
@@ -44,6 +45,7 @@ class RepoIndex:
         self.root = Path(root)
         self.defs: dict[str, list[Definition]] = {}
         self._sources: dict[str, str] = {}
+        self._trees: dict[str, ast.AST | None] = {}
         self._build(max_files)
 
     def _iter_py(self, max_files: int):
@@ -66,13 +68,14 @@ class RepoIndex:
             try:
                 tree = ast.parse(src)
             except SyntaxError:
+                self._trees[rel] = None
                 continue
+            self._trees[rel] = tree
             lines = src.splitlines()
             for node in ast.walk(tree):
-                if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
-                    end = getattr(node, "end_lineno", node.lineno)
-                    start = min([d.lineno for d in getattr(node, "decorator_list", [])] + [node.lineno])
-                    d = Definition(node.name, rel, start, end, "\n".join(lines[start - 1 : end]))
+                if isinstance(node, _DEF_NODES):
+                    start = min([d.lineno for d in node.decorator_list] + [node.lineno])
+                    d = Definition(node.name, rel, start, node.end_lineno, "\n".join(lines[start - 1 : node.end_lineno]))
                     self.defs.setdefault(node.name, []).append(d)
 
     def source(self, rel: str) -> str | None:
@@ -83,24 +86,24 @@ class RepoIndex:
     def lookup(self, name: str) -> list[Definition]:
         return self.defs.get(name, [])
 
+    def _tree(self, rel: str) -> ast.AST | None:
+        if rel not in self._trees:
+            src = self.source(rel)
+            try:
+                self._trees[rel] = ast.parse(src) if src is not None else None
+            except SyntaxError:
+                self._trees[rel] = None
+        return self._trees[rel]
+
     def enclosing(self, rel: str, line: int) -> Definition | None:
-        src = self.source(rel)
-        if src is None:
+        tree = self._tree(rel)
+        if tree is None:
             return None
-        try:
-            tree = ast.parse(src)
-        except SyntaxError:
+        spans = [n for n in ast.walk(tree) if isinstance(n, _DEF_NODES) and n.lineno <= line <= n.end_lineno]
+        if not spans:
             return None
-        best: ast.AST | None = None
-        for node in ast.walk(tree):
-            if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
-                end = getattr(node, "end_lineno", node.lineno)
-                if node.lineno <= line <= end:
-                    if best is None or (end - node.lineno) < (best.end_lineno - best.lineno):
-                        best = node
-        if best is None:
-            return None
-        lines = src.splitlines()
+        best = min(spans, key=lambda n: n.end_lineno - n.lineno)
+        lines = self.source(rel).splitlines()
         return Definition(best.name, rel, best.lineno, best.end_lineno,
                           "\n".join(lines[best.lineno - 1 : best.end_lineno]))
 
@@ -113,7 +116,7 @@ def called_names(unit: ReviewUnit) -> list[str]:
                 continue
             for m in _CALL_RE.finditer(l.text):
                 n = m.group(1)
-                if n not in _KEYWORDS and n not in _BUILTINS and n not in names:
+                if n not in _NOT_USER_CODE and n not in names:
                     names.append(n)
     return names
 
@@ -141,10 +144,9 @@ def build_context(unit: ReviewUnit, index: RepoIndex, budget_tokens: int) -> str
         seen.add(key)
         return True
 
-    for h in unit.hunks:
-        lo, _ = h.new_range
-        enc = index.enclosing(unit.path, lo + max(0, len(h.lines) // 2))
-        if enc and (enc.end - enc.start) < 300:
+    for line in (l for h in unit.hunks for l in h.added_code_lines):
+        enc = index.enclosing(unit.path, line)
+        if enc and enc.end - enc.start < MAX_ENCLOSING_LINES:
             add("enclosing definition (after change)", enc)
 
     for name in called_names(unit):

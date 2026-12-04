@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-import datetime as _dt
+from datetime import datetime, timezone
 import json
 from pathlib import Path
 from typing import Iterator
@@ -12,7 +12,7 @@ from .providers import PRICE_SNAPSHOT_DATE
 
 def make_record(result: ReviewResult | None, findings: list[Finding] | None = None, **meta) -> dict:
     rec: dict = {
-        "timestamp": _dt.datetime.now(_dt.timezone.utc).isoformat(timespec="seconds"),
+        "timestamp": datetime.now(timezone.utc).isoformat(timespec="seconds"),
         "reviewpilot_version": __version__,
         "price_snapshot": PRICE_SNAPSHOT_DATE,
         **meta,
@@ -21,6 +21,7 @@ def make_record(result: ReviewResult | None, findings: list[Finding] | None = No
         rec.update({
             "model": result.model,
             "condition": result.condition or meta.get("condition", ""),
+            "tool_calls": result.tool_calls,
             "findings": [f.model_dump(mode="json") for f in result.findings],
             "dropped": len(result.dropped),
             "usage": result.usage.model_dump(),
