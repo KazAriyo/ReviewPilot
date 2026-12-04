@@ -38,7 +38,7 @@ class Reviewer:
     @property
     def index(self) -> RepoIndex | None:
         if self._index is None and self.root is not None:
-            self._index = RepoIndex(self.root)
+            self._index = RepoIndex(self.root, self.cfg.ignore_paths)
         return self._index
 
     def review_diff(self, diff_text: str, pr_title: str = "", pr_body: str = "") -> ReviewResult:

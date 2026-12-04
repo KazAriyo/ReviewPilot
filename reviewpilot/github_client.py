@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import re
 import time
 
 import httpx
@@ -8,6 +9,8 @@ from .models import Category, Finding, ReviewResult
 from .providers import PRICE_SNAPSHOT_DATE
 
 API_VERSION = "2022-11-28"
+_SIGNATURE = "<sub>ReviewPilot · "
+_TITLE_RE = re.compile(r"^\*\*(.+?)\*\*")
 
 
 class GitHubError(RuntimeError):
@@ -43,6 +46,21 @@ class GitHubClient:
             raise GitHubError(f"get_diff: HTTP {r.status_code}")
         return r.text
 
+    def posted_findings(self, repo: str, number: int) -> set[tuple[str, str]]:
+        keys: set[tuple[str, str]] = set()
+        for page in range(1, 11):
+            r = self._request("GET", f"/repos/{repo}/pulls/{number}/comments", params={"per_page": 100, "page": page})
+            if r.status_code != 200 or not r.json():
+                break
+            for c in r.json():
+                body = c.get("body") or ""
+                if _SIGNATURE not in body:
+                    continue
+                keys.add((c["path"], f"line:{c.get('line') or c.get('original_line')}"))
+                if m := _TITLE_RE.match(body):
+                    keys.add((c["path"], m.group(1)))
+        return keys
+
     def post_review(self, repo: str, number: int, commit_sha: str, body: str, findings: list[Finding]) -> dict:
         url = f"/repos/{repo}/pulls/{number}/reviews"
         comments = [comment_payload(f) for f in findings]
@@ -55,6 +73,10 @@ class GitHubClient:
         if r.status_code not in (200, 201):
             raise GitHubError(f"post_review: HTTP {r.status_code}: {r.text[:300]}")
         return r.json()
+
+
+def already_posted(f: Finding, posted: set[tuple[str, str]]) -> bool:
+    return (f.file, f"line:{f.line_end}") in posted or (f.file, f.title) in posted
 
 
 def comment_payload(f: Finding) -> dict:
@@ -74,12 +96,14 @@ def format_comment(f: Finding) -> str:
     return "\n".join(parts)
 
 
-def format_summary(result: ReviewResult) -> str:
+def format_summary(result: ReviewResult, repeated: int = 0) -> str:
     counts = {c: sum(f.category == c for f in result.findings) for c in Category}
     u = result.usage
     lines = ["### ReviewPilot review", ""]
     if not result.findings:
         lines += ["No issues found in the changed lines.", ""]
+    if repeated:
+        lines += [f"Already reported in an earlier review, not repeated: {repeated}.", ""]
     lines += [
         "| Logic | Security | Quality |",
         "| --- | --- | --- |",
