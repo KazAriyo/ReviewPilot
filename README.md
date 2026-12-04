@@ -127,9 +127,9 @@ Fencing reduces but does not eliminate prompt injection; the real protection is 
 
 Cost is computed from token counts and the price snapshot in `reviewpilot/providers.py` (taken 4 December 2026). Report the snapshot date with every cost figure; prices change (Gemini 3.8 Flash doubles on 1 January 2027). Override prices in `.reviewpilot.yml`.
 
-## Academic integrity
+## Status
 
-This project was developed with AI assistance (Claude, Anthropic) for parts of the implementation. Declare this in the final report in line with London Met's policy on generative AI. All evaluation results must come from real runs of this code; the analysis and critical evaluation in the report are the author's own.
+Feasibility build (v0.1.0): the pipeline, Action and evaluation harness are implemented and tested against a mock model. First live run pending.
 
 ## Licence
 
