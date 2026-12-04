@@ -19,7 +19,7 @@ class ModelConfig(BaseModel):
     provider: str = "anthropic"
     name: str = "claude-haiku-5-5"
     base_url: str | None = None
-    temperature: float = 0.0
+    temperature: float | None = None
     max_output_tokens: int = 2000
     input_price_per_mtok: float | None = None
     output_price_per_mtok: float | None = None

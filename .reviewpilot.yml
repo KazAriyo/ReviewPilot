@@ -1,7 +1,6 @@
 model:
   provider: anthropic
   name: claude-haiku-5-5
-  temperature: 0
   max_output_tokens: 4000
 
 features:
