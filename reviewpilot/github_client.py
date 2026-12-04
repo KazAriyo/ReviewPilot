@@ -10,7 +10,8 @@ from .providers import PRICE_SNAPSHOT_DATE
 
 API_VERSION = "2022-11-28"
 _SIGNATURE = "<sub>ReviewPilot · "
-_TITLE_RE = re.compile(r"^\*\*(.+?)\*\*")
+_HEADER_RE = re.compile(r"^\*\*.+?\*\* · (logic|security|quality) · ")
+REPEAT_DISTANCE = 3
 
 
 class GitHubError(RuntimeError):
@@ -46,20 +47,19 @@ class GitHubClient:
             raise GitHubError(f"get_diff: HTTP {r.status_code}")
         return r.text
 
-    def posted_findings(self, repo: str, number: int) -> set[tuple[str, str]]:
-        keys: set[tuple[str, str]] = set()
+    def posted_findings(self, repo: str, number: int) -> list[tuple[str, str, int]]:
+        posted: list[tuple[str, str, int]] = []
         for page in range(1, 11):
             r = self._request("GET", f"/repos/{repo}/pulls/{number}/comments", params={"per_page": 100, "page": page})
             if r.status_code != 200 or not r.json():
                 break
             for c in r.json():
                 body = c.get("body") or ""
-                if _SIGNATURE not in body:
-                    continue
-                keys.add((c["path"], f"line:{c.get('line') or c.get('original_line')}"))
-                if m := _TITLE_RE.match(body):
-                    keys.add((c["path"], m.group(1)))
-        return keys
+                m = _HEADER_RE.match(body)
+                line = c.get("line") or c.get("original_line")
+                if _SIGNATURE in body and m and line:
+                    posted.append((c["path"], m.group(1), int(line)))
+        return posted
 
     def post_review(self, repo: str, number: int, commit_sha: str, body: str, findings: list[Finding]) -> dict:
         url = f"/repos/{repo}/pulls/{number}/reviews"
@@ -75,8 +75,12 @@ class GitHubClient:
         return r.json()
 
 
-def already_posted(f: Finding, posted: set[tuple[str, str]]) -> bool:
-    return (f.file, f"line:{f.line_end}") in posted or (f.file, f.title) in posted
+def already_posted(f: Finding, posted: list[tuple[str, str, int]]) -> bool:
+    return any(
+        path == f.file and category == f.category.value
+        and f.line_start - REPEAT_DISTANCE <= line <= f.line_end + REPEAT_DISTANCE
+        for path, category, line in posted
+    )
 
 
 def comment_payload(f: Finding) -> dict:
