@@ -49,6 +49,16 @@ jobs:
           reviewpilot eval score --bench benchmark/cases --sets "$SETS" --out results/eval.jsonl \
             --json results/summary.json --dump-unmatched results/unmatched.yaml > results/summary.md
           cat results/summary.md >> "$GITHUB_STEP_SUMMARY"
+          cat results/summary.md results/unmatched.yaml
+          python -c "
+          import json
+          for line in open('results/eval.jsonl'):
+              r = json.loads(line)
+              found = [(f['line_start'], f['category'], f['title'][:70]) for f in r['findings']]
+              print(r['condition'], r['case_id'], r.get('tool_calls', ''), round(r.get('usage', {}).get('cost_usd', 0), 5), found)
+          s = json.load(open('results/summary.json'))
+          print('stability', s.get('stability'))
+          "
       - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
         with:
           name: evaluation-results
