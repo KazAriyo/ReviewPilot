@@ -1,0 +1,37 @@
+# Copy to .github/workflows/reviewpilot.yml in the repository you want reviewed.
+#
+# Security notes
+# - Uses `pull_request` (not `pull_request_target`): fork PRs get a read-only token and no
+#   secrets, so ReviewPilot skips them instead of exposing the API key. GitHub blocks
+#   `pull_request_target` by default in public repositories from 2 December 2026.
+# - The checkout is only READ (for context and Semgrep). No code from the PR is built,
+#   installed or executed.
+# - Least-privilege token: read contents, write PR review comments, nothing else.
+name: ReviewPilot
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+
+permissions:
+  contents: read
+  pull-requests: write
+
+concurrency:
+  group: reviewpilot-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  review:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          persist-credentials: false
+      - uses: YOUR-GITHUB-USER/reviewpilot@main  # pin to a commit SHA once published
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}  # or OPENAI_API_KEY / GEMINI_API_KEY
+        with:
+          config: .reviewpilot.yml

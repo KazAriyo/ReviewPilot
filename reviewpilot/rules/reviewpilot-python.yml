@@ -1,0 +1,127 @@
+# ReviewPilot bundled Semgrep rules for Python.
+# Bundled (rather than fetched from the Semgrep registry) so runs are offline and reproducible.
+# Each rule carries metadata.category (security | logic | quality) and a CWE where relevant.
+rules:
+  - id: sql-injection-string-built-query
+    languages: [python]
+    severity: ERROR
+    message: SQL query built from a formatted or concatenated string; use parameterised queries.
+    metadata: { category: security, cwe: CWE-89 }
+    pattern-either:
+      - pattern: $C.execute(f"...", ...)
+      - pattern: $C.execute("..." % $X, ...)
+      - pattern: $C.execute("..." + $X, ...)
+      - pattern: $C.execute("...".format(...), ...)
+      - pattern: |
+          $Q = f"..."
+          ...
+          $C.execute($Q, ...)
+      - pattern: |
+          $Q = "..." + $X
+          ...
+          $C.execute($Q, ...)
+      - pattern: |
+          $Q = "..." % $X
+          ...
+          $C.execute($Q, ...)
+
+  - id: command-injection-shell-true
+    languages: [python]
+    severity: ERROR
+    message: subprocess called with shell=True; untrusted input can inject shell commands.
+    metadata: { category: security, cwe: CWE-78 }
+    pattern-either:
+      - pattern: subprocess.$F(..., shell=True, ...)
+      - patterns:
+          - pattern: os.system($X)
+          - pattern-not: os.system("...")
+      - patterns:
+          - pattern: os.popen($X, ...)
+          - pattern-not: os.popen("...", ...)
+
+  - id: unsafe-yaml-load
+    languages: [python]
+    severity: ERROR
+    message: yaml.load without SafeLoader can construct arbitrary objects; use yaml.safe_load.
+    metadata: { category: security, cwe: CWE-502 }
+    patterns:
+      - pattern: yaml.load(...)
+      - pattern-not: yaml.load(..., Loader=yaml.SafeLoader, ...)
+      - pattern-not: yaml.load(..., Loader=SafeLoader, ...)
+      - pattern-not: yaml.load(..., Loader=yaml.CSafeLoader, ...)
+
+  - id: unsafe-pickle-load
+    languages: [python]
+    severity: ERROR
+    message: pickle deserialisation of untrusted data can execute arbitrary code.
+    metadata: { category: security, cwe: CWE-502 }
+    pattern-either:
+      - pattern: pickle.loads(...)
+      - pattern: pickle.load(...)
+
+  - id: weak-hash-algorithm
+    languages: [python]
+    severity: WARNING
+    message: MD5/SHA-1 are not suitable for passwords or integrity; use hashlib.sha256 or a password KDF.
+    metadata: { category: security, cwe: CWE-328 }
+    pattern-either:
+      - pattern: hashlib.md5(...)
+      - pattern: hashlib.sha1(...)
+      - pattern: hashlib.new("md5", ...)
+      - pattern: hashlib.new("sha1", ...)
+
+  - id: tls-verification-disabled
+    languages: [python]
+    severity: ERROR
+    message: TLS certificate verification disabled.
+    metadata: { category: security, cwe: CWE-295 }
+    pattern-either:
+      - pattern: requests.$M(..., verify=False, ...)
+      - pattern: httpx.$M(..., verify=False, ...)
+      - pattern: ssl._create_unverified_context(...)
+
+  - id: eval-of-dynamic-input
+    languages: [python]
+    severity: ERROR
+    message: eval/exec on non-literal input allows code injection.
+    metadata: { category: security, cwe: CWE-95 }
+    pattern-either:
+      - patterns:
+          - pattern: eval($X, ...)
+          - pattern-not: eval("...", ...)
+      - patterns:
+          - pattern: exec($X, ...)
+          - pattern-not: exec("...", ...)
+
+  - id: hardcoded-secret
+    languages: [python]
+    severity: WARNING
+    message: Hard-coded credential; load secrets from the environment or a secret store.
+    metadata: { category: security, cwe: CWE-798 }
+    patterns:
+      - pattern-either:
+          - pattern: $K = "$V"
+          - pattern: $OBJ.$K = "$V"
+      - metavariable-regex:
+          metavariable: $K
+          regex: (?i).*(password|passwd|secret|api_?key|token|private_?key).*
+      - metavariable-regex:
+          metavariable: $V
+          regex: .{8,}
+
+  - id: insecure-temp-file
+    languages: [python]
+    severity: WARNING
+    message: tempfile.mktemp is race-prone; use NamedTemporaryFile or mkstemp.
+    metadata: { category: security, cwe: CWE-377 }
+    pattern: tempfile.mktemp(...)
+
+  - id: path-join-with-request-data
+    languages: [python]
+    severity: WARNING
+    message: File path built from request data without normalisation can allow path traversal.
+    metadata: { category: security, cwe: CWE-22 }
+    pattern-either:
+      - pattern: open(os.path.join($BASE, request.$ATTR[...]), ...)
+      - pattern: open(os.path.join($BASE, request.$ATTR.get(...)), ...)
+      - pattern: open($BASE + request.$ATTR[...], ...)

@@ -1,0 +1,14 @@
+diff --git a/shopapp/utils.py b/shopapp/utils.py
+--- a/shopapp/utils.py
++++ b/shopapp/utils.py
+@@ -12,3 +12,10 @@
+ 
+ def hash_password(password: str, salt: bytes) -> bytes:
+     return hashlib.pbkdf2_hmac("sha256", password.encode(), salt, 600_000)
++
++
++def add_tag(product: dict, tag: str, tags: list = []) -> dict:
++    """Attach a tag to a product."""
++    tags.append(tag)
++    product["tags"] = tags
++    return product

@@ -1,0 +1,11 @@
+id: ex-quality-except
+set: D1-dev
+title: Nightly inventory sync
+body: Syncs stock levels from the warehouse feed.
+defects:
+- id: d1
+  file: shopapp/db.py
+  line_start: 21
+  line_end: 22
+  category: quality
+  description: broad except silently swallows errors; failures invisible

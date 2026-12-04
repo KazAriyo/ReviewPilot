@@ -1,0 +1,14 @@
+diff --git a/shopapp/orders.py b/shopapp/orders.py
+--- a/shopapp/orders.py
++++ b/shopapp/orders.py
+@@ -12,3 +12,10 @@
+     """Return one page of items. Pages start at 1."""
+     start = (page - 1) * size
+     return items[start:start + size]
++
++
++def apply_coupon(total: float, code: str) -> float:
++    """Apply a coupon code to an order total."""
++    coupon = COUPONS.get(code.upper())
++    discounted = total * (1 - coupon["rate"])
++    return round(discounted, 2)

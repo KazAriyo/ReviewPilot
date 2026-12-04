@@ -1,0 +1,12 @@
+id: ex-sec-sqli
+set: D1-dev
+title: Add product search endpoint helper
+body: Adds a search helper used by the new /search page.
+defects:
+- id: d1
+  file: shopapp/db.py
+  line_start: 16
+  line_end: 17
+  category: security
+  cwe: CWE-89
+  description: SQL built with f-string from user input

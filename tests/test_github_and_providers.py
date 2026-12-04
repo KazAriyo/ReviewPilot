@@ -1,0 +1,110 @@
+import json
+
+import httpx
+import pytest
+
+from reviewpilot import cli
+from reviewpilot.config import ModelConfig
+from reviewpilot.github_client import GitHubClient, comment_payload, format_summary
+from reviewpilot.models import Finding, ReviewResult
+from reviewpilot.providers import AnthropicProvider, OpenAICompatibleProvider, ProviderError
+
+
+def _finding(**kw):
+    base = dict(file="a.py", line_start=3, line_end=5, category="security", title="SQLi", message="m",
+                suggestion="use params", cwe="CWE-89", confidence=0.9)
+    base.update(kw)
+    return Finding(**base)
+
+
+def test_comment_payload_multiline_and_single_line():
+    p = comment_payload(_finding())
+    assert p["line"] == 5 and p["start_line"] == 3 and p["side"] == "RIGHT"
+    assert "CWE-89" in p["body"] and "Suggested fix" in p["body"]
+    assert "start_line" not in comment_payload(_finding(line_start=4, line_end=4))
+
+
+def test_summary_never_approves_and_counts():
+    r = ReviewResult(findings=[_finding(), _finding(category="logic")], model="m")
+    s = format_summary(r)
+    assert "| 1 | 1 | 0 |" in s and "never approves" in s
+
+
+def test_post_review_uses_comment_event_and_falls_back_on_422():
+    sent = []
+
+    def handler(req: httpx.Request):
+        body = json.loads(req.content)
+        sent.append(body)
+        if len(sent) == 1:
+            return httpx.Response(422, json={"message": "line could not be resolved"})
+        return httpx.Response(200, json={"id": 1})
+
+    gh = GitHubClient("tok", client=httpx.Client(transport=httpx.MockTransport(handler)))
+    gh.post_review("o/r", 1, "sha", "summary", [_finding()])
+    assert all(b["event"] == "COMMENT" for b in sent)
+    assert "comments" in sent[0] and "comments" not in sent[1] and "a.py:3" in sent[1]["body"]
+
+
+def test_anthropic_request_shape_usage_and_cost(monkeypatch):
+    monkeypatch.setenv("ANTHROPIC_API_KEY", "k-test")
+    captured = {}
+
+    def handler(req):
+        captured["headers"] = req.headers
+        captured["body"] = json.loads(req.content)
+        return httpx.Response(200, json={"content": [{"type": "text", "text": '{"findings": []}'}],
+                                         "usage": {"input_tokens": 10_000, "output_tokens": 1_000}})
+
+    p = AnthropicProvider(ModelConfig(provider="anthropic", name="claude-haiku-5-5"),
+                          client=httpx.Client(transport=httpx.MockTransport(handler)))
+    c = p.complete("sys", "user")
+    assert captured["headers"]["x-api-key"] == "k-test"
+    assert captured["body"]["system"] == "sys" and captured["body"]["temperature"] == 0.0
+    assert c.usage.cost_usd == pytest.approx(0.0015)  # 10k * 0.10/M + 1k * 0.50/M
+
+
+def test_openai_compatible_and_retry(monkeypatch):
+    monkeypatch.setenv("OPENAI_API_KEY", "k2")
+    monkeypatch.setattr("time.sleep", lambda *_: None)
+    calls = []
+
+    def handler(req):
+        calls.append(req)
+        if len(calls) == 1:
+            return httpx.Response(429)
+        return httpx.Response(200, json={"choices": [{"message": {"content": "{}"}}],
+                                         "usage": {"prompt_tokens": 5, "completion_tokens": 2}})
+
+    p = OpenAICompatibleProvider(ModelConfig(provider="openai", name="gpt-5-mini"),
+                                 client=httpx.Client(transport=httpx.MockTransport(handler)))
+    c = p.complete("s", "u")
+    assert len(calls) == 2 and str(calls[1].url).endswith("/v1/chat/completions")
+    assert calls[1].headers["authorization"] == "Bearer k2"
+    assert "max_completion_tokens" in json.loads(calls[1].content)
+    assert c.usage.input_tokens == 5
+
+
+def test_missing_key_raises(monkeypatch):
+    monkeypatch.delenv("GEMINI_API_KEY", raising=False)
+    with pytest.raises(ProviderError):
+        OpenAICompatibleProvider(ModelConfig(provider="gemini", name="gemini-3.8-flash")).complete("s", "u")
+
+
+def test_action_skips_fork_pr_without_secret(tmp_path, monkeypatch):
+    event = {"repository": {"full_name": "me/repo"}, "pull_request": {
+        "number": 3, "title": "t", "body": "", "draft": False,
+        "head": {"sha": "abc", "repo": {"full_name": "attacker/repo"}},
+        "base": {"repo": {"full_name": "me/repo"}}}}
+    path = tmp_path / "event.json"
+    path.write_text(json.dumps(event))
+    monkeypatch.setenv("GITHUB_EVENT_NAME", "pull_request")
+    monkeypatch.setenv("GITHUB_EVENT_PATH", str(path))
+    monkeypatch.setenv("GITHUB_WORKSPACE", str(tmp_path))
+    monkeypatch.delenv("ANTHROPIC_API_KEY", raising=False)
+    assert cli.main(["action"]) == 0
+
+
+def test_action_ignores_pull_request_target(monkeypatch):
+    monkeypatch.setenv("GITHUB_EVENT_NAME", "pull_request_target")
+    assert cli.main(["action"]) == 0

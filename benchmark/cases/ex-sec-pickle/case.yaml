@@ -1,0 +1,12 @@
+id: ex-sec-pickle
+set: D1-dev
+title: Restore shopping basket from cookie
+body: Stores the basket client-side to save a DB round trip.
+defects:
+- id: d1
+  file: shopapp/orders.py
+  line_start: 22
+  line_end: 22
+  category: security
+  cwe: CWE-502
+  description: pickle on attacker-controlled cookie

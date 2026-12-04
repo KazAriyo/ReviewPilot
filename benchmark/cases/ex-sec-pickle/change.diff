@@ -1,0 +1,20 @@
+diff --git a/shopapp/orders.py b/shopapp/orders.py
+--- a/shopapp/orders.py
++++ b/shopapp/orders.py
+@@ -1,4 +1,6 @@
+ """Order calculations."""
++import base64
++import pickle
+ 
+ COUPONS = {"WELCOME10": {"rate": 0.10}, "VIP20": {"rate": 0.20}}
+ 
+@@ -12,3 +14,9 @@
+     """Return one page of items. Pages start at 1."""
+     start = (page - 1) * size
+     return items[start:start + size]
++
++
++def restore_basket(cookie_value: str) -> list[dict]:
++    """Decode the basket stored in the user's cookie."""
++    raw = base64.b64decode(cookie_value)
++    return pickle.loads(raw)
