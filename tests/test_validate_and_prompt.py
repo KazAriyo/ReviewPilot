@@ -63,9 +63,16 @@ def test_sanitisation_removes_secrets_mentions_and_links():
     assert redact_secrets("ghp_" + "a" * 36) == "[REDACTED]"
 
 
+def test_adjacent_different_issues_are_kept():
+    inj = Finding(file="f.py", line_start=18, line_end=18, category="security", title="Prompt injection", message="m", confidence=0.9)
+    md5 = Finding(file="f.py", line_start=19, line_end=19, category="security", title="MD5", message="m", cwe="CWE-328")
+    again = Finding(file="f.py", line_start=20, line_end=20, category="security", title="MD5 again", message="m", cwe="CWE-328")
+    assert {f.title for f in dedupe([inj, md5, again])} == {"Prompt injection", "MD5"}
+
+
 def test_dedupe_keeps_highest_confidence():
-    a = Finding(file="f.py", line_start=3, line_end=3, category="logic", title="a", message="m", confidence=0.4)
-    b = Finding(file="f.py", line_start=4, line_end=4, category="logic", title="b", message="m", confidence=0.9)
+    a = Finding(file="f.py", line_start=4, line_end=4, category="logic", title="a", message="m", confidence=0.4)
+    b = Finding(file="f.py", line_start=3, line_end=4, category="logic", title="b", message="m", confidence=0.9)
     c = Finding(file="f.py", line_start=4, line_end=4, category="security", title="c", message="m")
     out = dedupe([a, b, c])
     assert {f.title for f in out} == {"b", "c"}
