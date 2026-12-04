@@ -1,0 +1,55 @@
+name: Evaluate
+
+on:
+  workflow_dispatch:
+    inputs:
+      conditions:
+        description: Conditions to run (space-separated)
+        default: C1 C2 C3 C4 C5
+      sets:
+        description: Benchmark sets (comma-separated)
+        default: D1-dev
+      runs:
+        description: Runs per condition
+        default: "1"
+
+permissions:
+  contents: read
+
+jobs:
+  evaluate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
+        with:
+          python-version: "3.12"
+      - run: pip install --quiet ".[analysis]"
+      - run: python benchmark/build_examples.py
+      - name: Run conditions
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          CONDITIONS: ${{ inputs.conditions }}
+          SETS: ${{ inputs.sets }}
+          RUNS: ${{ inputs.runs }}
+        run: |
+          mkdir -p results
+          reviewpilot eval baseline --bench benchmark/cases --sets "$SETS" --out results/eval.jsonl
+          for c in $CONDITIONS; do
+            reviewpilot eval run --bench benchmark/cases --sets "$SETS" --condition "$c" --runs "$RUNS" \
+              --config .reviewpilot.yml --out results/eval.jsonl
+          done
+      - name: Score
+        env:
+          SETS: ${{ inputs.sets }}
+        run: |
+          reviewpilot eval score --bench benchmark/cases --sets "$SETS" --out results/eval.jsonl \
+            --json results/summary.json --dump-unmatched results/unmatched.yaml > results/summary.md
+          cat results/summary.md >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        with:
+          name: evaluation-results
+          path: results/
