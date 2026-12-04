@@ -61,12 +61,16 @@ class _HttpProvider:
 
     def _post(self, url: str, headers: dict, body: dict) -> dict:
         last: Exception | None = None
-        for attempt in range(3):
+        for attempt in range(4):
             try:
                 r = self.client.post(url, headers=headers, json=body)
                 if r.status_code in (429, 500, 502, 503, 504, 529):
                     last = ProviderError(f"HTTP {r.status_code}")
-                    time.sleep(2 ** attempt)
+                    try:
+                        wait = float(r.headers.get("retry-after", ""))
+                    except ValueError:
+                        wait = 5 * 2 ** attempt
+                    time.sleep(min(60.0, wait))
                     continue
                 if r.status_code >= 400:
                     raise ProviderError(f"HTTP {r.status_code}: {r.text[:300]}")

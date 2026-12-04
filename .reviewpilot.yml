@@ -1,0 +1,19 @@
+model:
+  provider: gemini
+  name: gemini-3.8-flash
+  temperature: 0
+  max_output_tokens: 8000
+
+features:
+  context: true
+  semgrep: true
+  verify: false
+  agent: false
+
+min_severity: low
+min_confidence: 0.3
+max_comments: 25
+include_extensions: [".py"]
+ignore_paths:
+  - "tests/**"
+  - "benchmark/cases/**"
