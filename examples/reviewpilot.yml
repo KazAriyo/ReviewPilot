@@ -1,19 +1,16 @@
-# Example .reviewpilot.yml - put it in the root of the reviewed repository.
 model:
-  provider: anthropic          # anthropic | openai | gemini | ollama
-  name: claude-haiku-5-5       # any model id your provider accepts
+  provider: anthropic
+  name: claude-haiku-5-5
   temperature: 0
   max_output_tokens: 2000
-  # input_price_per_mtok: 0.10 # override the bundled price snapshot if needed
-  # output_price_per_mtok: 0.50
 
-features:                      # the evaluation conditions are combinations of these
-  context: true                # C2: add enclosing functions and called definitions
-  semgrep: true                # C3: give Semgrep findings to the model
-  verify: false                # C4: second-pass verification filter
-  agent: false                 # C5: bounded read-only tool loop
+features:
+  context: true
+  semgrep: true
+  verify: false
+  agent: false
 
-min_severity: low              # low | medium | high
+min_severity: low
 min_confidence: 0.3
 max_comments: 25
 ignore_paths:
@@ -21,6 +18,6 @@ ignore_paths:
   - "tests/fixtures/**"
 include_extensions: [".py"]
 
-custom_rules:                  # plain-language team rules, added to the prompt as trusted text
+custom_rules:
   - Database access must go through the repository layer in app/db.py, not raw cursors.
   - Never log personal data such as emails or passwords.

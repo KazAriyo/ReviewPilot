@@ -1,10 +1,3 @@
-"""Parse unified diffs (as returned by the GitHub API or `git diff`) into structured patches.
-
-Only the new side (the code after the change) is reviewed, so each hunk keeps the
-new-side line number of every line. Those numbers are what GitHub needs to place a
-review comment and what the scorer compares against ground truth.
-"""
-
 from __future__ import annotations
 
 import re
@@ -15,10 +8,10 @@ _HUNK_RE = re.compile(r"^@@ -(\d+)(?:,(\d+))? \+(\d+)(?:,(\d+))? @@(.*)$")
 
 @dataclass
 class DiffLine:
-    kind: str  # "+", "-" or " "
+    kind: str
     text: str
-    new_lineno: int | None  # None for removed lines
-    old_lineno: int | None  # None for added lines
+    new_lineno: int | None
+    old_lineno: int | None
 
 
 @dataclass
@@ -37,7 +30,6 @@ class Hunk:
         return self.new_start, max(self.new_start, self.new_start + self.new_len - 1)
 
     def render(self) -> str:
-        """Render the hunk with explicit new-side line numbers for the model."""
         out = [self.header]
         for l in self.lines:
             num = f"{l.new_lineno:>5}" if l.new_lineno is not None else "     "
@@ -62,7 +54,6 @@ class FilePatch:
 
     @property
     def commentable_lines(self) -> set[int]:
-        """Every new-side line that appears in the diff (added or context)."""
         s: set[int] = set()
         for h in self.hunks:
             s |= {l.new_lineno for l in h.lines if l.new_lineno is not None}
@@ -114,7 +105,7 @@ def parse_unified_diff(text: str) -> list[FilePatch]:
             continue
         if hunk is None:
             continue
-        if raw.startswith("\\"):  # "\ No newline at end of file"
+        if raw.startswith("\\"):
             continue
         kind, body = (raw[:1], raw[1:]) if raw else (" ", "")
         if kind == "+":

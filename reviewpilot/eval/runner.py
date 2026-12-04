@@ -1,5 +1,3 @@
-"""Run conditions over a benchmark and summarise results."""
-
 from __future__ import annotations
 
 import statistics
@@ -27,7 +25,7 @@ def run_llm_condition(
             try:
                 res = reviewer.review_diff(c.diff, c.title, c.body)
                 rec = store.make_record(res, case_id=c.id, set=c.set, condition=condition, run=run)
-            except Exception as e:  # pylint: disable=broad-exception-caught  # record failure, keep going
+            except Exception as e:
                 rec = store.make_record(None, case_id=c.id, set=c.set, condition=condition, run=run,
                                         model=getattr(provider, "name", ""), error=str(e)[:300])
             store.append(out, rec)
@@ -97,7 +95,6 @@ def summarise(results_path: str | Path, cases: list[Case], adjudications_path: s
         entry["cost_per_tp_usd"] = round(sum(cost) / tp_total, 6) if tp_total and cost else None
         summary["conditions"][f"{cond}|{model}|run{run}"] = entry
 
-    # Run-to-run stability and majority-vote detection per (condition, model)
     majority: dict[str, dict[str, bool]] = {}
     for (cond, model), dets in detections.items():
         key = f"{cond}|{model}"
@@ -133,7 +130,6 @@ def summary_markdown(summary: dict) -> str:
 
 
 def unmatched_template(results_path: str | Path, cases: list[Case], adjudications_path: str | Path | None = None) -> dict:
-    """List unmatched, unadjudicated findings as a YAML-ready adjudication template (default verdict: fp)."""
     from .scoring import _key
 
     by_id = {c.id: c for c in cases}

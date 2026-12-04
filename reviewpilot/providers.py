@@ -1,10 +1,3 @@
-"""Provider-agnostic LLM interface.
-
-Every provider exposes `complete(system, user) -> Completion`. Cloud providers are called
-over plain HTTPS with httpx (no vendor SDKs), so adding one is a few lines.
-API keys are read from environment variables only; they are never logged.
-"""
-
 from __future__ import annotations
 
 import os
@@ -17,15 +10,13 @@ import httpx
 from .config import ModelConfig
 from .models import Usage
 
-# USD per million tokens (input, output). Snapshot taken 4 December 2026 from published
-# price lists; override in .reviewpilot.yml. Report the snapshot date with any cost result.
 PRICE_SNAPSHOT_DATE = "2026-12-04"
 DEFAULT_PRICES: dict[str, tuple[float, float]] = {
     "claude-haiku-5-5": (0.10, 0.50),
     "claude-sonnet-5-5": (2.00, 10.00),
     "gpt-5-mini": (0.25, 2.00),
     "gpt-5.4-mini": (0.75, 4.50),
-    "gemini-3.8-flash": (0.75, 3.75),  # doubles to 1.50/7.50 from 1 January 2027
+    "gemini-3.8-flash": (0.75, 3.75),
     "gemini-3.1-flash-lite": (0.25, 1.50),
 }
 
@@ -78,7 +69,6 @@ class _HttpProvider:
                     time.sleep(2 ** attempt)
                     continue
                 if r.status_code >= 400:
-                    # Never include headers (they hold the key) in errors.
                     raise ProviderError(f"HTTP {r.status_code}: {r.text[:300]}")
                 return r.json()
             except httpx.TransportError as e:
@@ -113,8 +103,6 @@ class AnthropicProvider(_HttpProvider):
 
 
 class OpenAICompatibleProvider(_HttpProvider):
-    """OpenAI, Google Gemini (OpenAI-compatible endpoint) and local Ollama."""
-
     def complete(self, system: str, user: str) -> Completion:
         provider = self.cfg.provider
         base = self.cfg.base_url or OPENAI_COMPATIBLE_BASES[provider]
@@ -144,11 +132,6 @@ class OpenAICompatibleProvider(_HttpProvider):
 
 
 class MockProvider:
-    """Deterministic provider for tests and offline demos.
-
-    `responder(system, user) -> str` returns the raw model text.
-    """
-
     def __init__(self, responder: Callable[[str, str], str] | None = None, name: str = "mock"):
         self.responder = responder or (lambda s, u: '{"findings": []}')
         self.name = name

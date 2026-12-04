@@ -1,12 +1,3 @@
-"""Repository context retrieval (condition C2).
-
-For each review unit we add (a) the whole enclosing function/class of every changed hunk,
-and (b) definitions of functions and classes that the changed lines call but that live
-elsewhere in the repository. Everything is found with Python's `ast` module and only read,
-never executed. Output is capped at a token budget, because more context is not always
-better (Kumar, 2026, SWE-PRBench) - that is exactly what the C1 vs C2 comparison measures.
-"""
-
 from __future__ import annotations
 
 import ast
@@ -34,7 +25,6 @@ class Definition:
 
 
 def safe_read(root: Path, rel: str, max_bytes: int = 400_000) -> str | None:
-    """Read a file only if it resolves inside `root` and is not a secret-looking file."""
     try:
         p = (root / rel).resolve()
         if not p.is_relative_to(root.resolve()) or not p.is_file():
@@ -50,8 +40,6 @@ def safe_read(root: Path, rel: str, max_bytes: int = 400_000) -> str | None:
 
 
 class RepoIndex:
-    """Index of top-level and nested function/class definitions across a repository."""
-
     def __init__(self, root: str | Path, max_files: int = 3000):
         self.root = Path(root)
         self.defs: dict[str, list[Definition]] = {}
@@ -108,13 +96,13 @@ class RepoIndex:
             if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
                 end = getattr(node, "end_lineno", node.lineno)
                 if node.lineno <= line <= end:
-                    if best is None or (end - node.lineno) < (best.end_lineno - best.lineno):  # type: ignore[attr-defined]
+                    if best is None or (end - node.lineno) < (best.end_lineno - best.lineno):
                         best = node
         if best is None:
             return None
         lines = src.splitlines()
-        return Definition(best.name, rel, best.lineno, best.end_lineno,  # type: ignore[attr-defined]
-                          "\n".join(lines[best.lineno - 1 : best.end_lineno]))  # type: ignore[attr-defined]
+        return Definition(best.name, rel, best.lineno, best.end_lineno,
+                          "\n".join(lines[best.lineno - 1 : best.end_lineno]))
 
 
 def called_names(unit: ReviewUnit) -> list[str]:
@@ -162,7 +150,7 @@ def build_context(unit: ReviewUnit, index: RepoIndex, budget_tokens: int) -> str
     for name in called_names(unit):
         for d in index.lookup(name)[:2]:
             if d.path == unit.path and any(d.start <= l <= d.end for l in unit.commentable_lines):
-                continue  # already visible in the diff
+                continue
             if not add(f"definition of `{name}`", d):
                 return "\n\n".join(parts)
     return "\n\n".join(parts)

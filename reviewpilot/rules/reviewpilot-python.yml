@@ -1,6 +1,3 @@
-# ReviewPilot bundled Semgrep rules for Python.
-# Bundled (rather than fetched from the Semgrep registry) so runs are offline and reproducible.
-# Each rule carries metadata.category (security | logic | quality) and a CWE where relevant.
 rules:
   - id: sql-injection-string-built-query
     languages: [python]

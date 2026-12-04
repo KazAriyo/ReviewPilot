@@ -1,9 +1,3 @@
-"""Minimal GitHub REST client: read a PR and post one COMMENT review.
-
-ReviewPilot never approves or requests changes; it always posts event=COMMENT, so a
-prompt-injected model cannot approve a malicious pull request.
-"""
-
 from __future__ import annotations
 
 import time
@@ -44,12 +38,6 @@ class GitHubClient:
             return r
         return r
 
-    def get_pr(self, repo: str, number: int) -> dict:
-        r = self._req("GET", f"/repos/{repo}/pulls/{number}")
-        if r.status_code != 200:
-            raise GitHubError(f"get_pr: HTTP {r.status_code}")
-        return r.json()
-
     def get_diff(self, repo: str, number: int) -> str:
         r = self._req("GET", f"/repos/{repo}/pulls/{number}", headers={"accept": "application/vnd.github.diff"})
         if r.status_code != 200:
@@ -61,7 +49,6 @@ class GitHubClient:
         payload = {"commit_id": commit_sha, "body": body, "event": "COMMENT", "comments": comments}
         r = self._req("POST", f"/repos/{repo}/pulls/{number}/reviews", json=payload)
         if r.status_code == 422 and comments:
-            # A line GitHub cannot anchor to: fall back to a single summary review listing findings.
             fallback = body + "\n\n" + "\n".join(f"- `{f.file}:{f.line_start}` {format_comment(f)}" for f in findings)
             r = self._req("POST", f"/repos/{repo}/pulls/{number}/reviews",
                           json={"commit_id": commit_sha, "body": fallback[:65000], "event": "COMMENT"})

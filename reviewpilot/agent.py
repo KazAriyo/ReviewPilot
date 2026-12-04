@@ -1,13 +1,3 @@
-"""Bounded tool loop (condition C5): the "agent" in ReviewPilot.
-
-The model may request read-only tools before giving its findings. The protocol is plain
-JSON in text, so it works with every provider (including local models without native
-tool calling). Safety properties:
-  * tools are read-only and confined to the repository root;
-  * at most `max_steps` tool calls, then the model must answer;
-  * tool output is fenced as untrusted data, like the diff itself.
-"""
-
 from __future__ import annotations
 
 import json
@@ -91,7 +81,6 @@ def run_agent(
     max_steps: int,
     nonce: str,
 ) -> tuple[str, Usage, AgentTrace]:
-    """Run the loop and return the final raw model text (expected: findings JSON)."""
     usage = Usage()
     trace = AgentTrace()
     system = system + AGENT_ADDENDUM.replace("{max_steps}", str(max_steps))

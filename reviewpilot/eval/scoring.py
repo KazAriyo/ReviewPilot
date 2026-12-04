@@ -1,19 +1,3 @@
-"""Pre-registered scoring rule and statistics.
-
-Matching rule (fixed before any results were collected):
-  1. A finding matches a ground-truth defect if it is in the same file, its line range
-     overlaps the defect's range within +/- TOLERANCE lines, and its category equals the
-     defect's category (or any category when `strict_category=False`, for sensitivity checks).
-  2. Each defect is matched at most once. Further findings on an already-matched defect are
-     DUPLICATES: reported separately, not counted as false positives.
-  3. Unmatched findings are FALSE POSITIVES unless a human adjudication marks them
-     "valid" (a real issue that was not seeded); valid-unseeded findings are excluded
-     from precision and counted separately.
-
-Precision = matched findings / (matched findings + false positives)
-Recall    = detected defects / all defects
-"""
-
 from __future__ import annotations
 
 import math
@@ -28,7 +12,6 @@ from ..models import Finding
 from .benchmark import Case
 
 TOLERANCE = 5
-CATEGORIES = ("logic", "security", "quality")
 
 
 @dataclass
@@ -36,7 +19,7 @@ class CaseScore:
     case_id: str
     set: str
     n_defects: int
-    detected: dict[str, bool] = field(default_factory=dict)  # defect id -> detected
+    detected: dict[str, bool] = field(default_factory=dict)
     defect_category: dict[str, str] = field(default_factory=dict)
     tp_findings: list[Finding] = field(default_factory=list)
     duplicates: list[Finding] = field(default_factory=list)
@@ -51,7 +34,6 @@ def _key(f: Finding) -> str:
 
 
 def load_adjudications(path: str | Path | None) -> dict[str, dict[str, str]]:
-    """YAML: {case_id: {"<file>:<line>:<category>:<title40>": "fp" | "valid"}}"""
     if not path or not Path(path).exists():
         return {}
     return yaml.safe_load(Path(path).read_text(encoding="utf-8")) or {}
@@ -124,8 +106,6 @@ class Metrics:
 
 
 def aggregate(scores: list[CaseScore]) -> dict[str, Metrics]:
-    """Overall and per-category metrics. Precision is bucketed by the finding's category,
-    recall by the defect's category."""
     m: dict[str, Metrics] = defaultdict(Metrics)
     for s in scores:
         for bucket in ("overall",):
@@ -146,7 +126,6 @@ def aggregate(scores: list[CaseScore]) -> dict[str, Metrics]:
 
 def bootstrap_ci(scores: list[CaseScore], metric: str = "f1", n: int = 2000, seed: int = 7,
                  alpha: float = 0.05) -> tuple[float, float]:
-    """Percentile bootstrap CI over cases (resampling pull requests)."""
     if not scores:
         return (0.0, 0.0)
     rng = random.Random(seed)
@@ -161,7 +140,6 @@ def bootstrap_ci(scores: list[CaseScore], metric: str = "f1", n: int = 2000, see
 
 
 def mcnemar_exact(a: dict[str, bool], b: dict[str, bool]) -> dict:
-    """Exact McNemar test on paired per-defect detection between two conditions."""
     keys = sorted(set(a) & set(b))
     b10 = sum(1 for k in keys if a[k] and not b[k])
     b01 = sum(1 for k in keys if b[k] and not a[k])

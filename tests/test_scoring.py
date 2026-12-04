@@ -26,9 +26,9 @@ def test_match_duplicate_and_false_positive():
 
 
 def test_tolerance_and_category_strictness():
-    assert not score_case(CASE, [F(16)]).detected["d1"]          # 6 lines away > 5
-    assert score_case(CASE, [F(15)]).detected["d1"]              # exactly 5 lines away
-    assert not score_case(CASE, [F(10, "logic")]).detected["d1"]  # wrong category
+    assert not score_case(CASE, [F(16)]).detected["d1"]
+    assert score_case(CASE, [F(15)]).detected["d1"]
+    assert not score_case(CASE, [F(10, "logic")]).detected["d1"]
     assert score_case(CASE, [F(10, "logic")], strict_category=False).detected["d1"]
 
 
@@ -66,6 +66,5 @@ def test_static_baseline_on_examples(cases_dir, tmp_path):
     run_baseline(cases, Config(), out, progress=lambda *_: None)
     s = summarise(out, cases)
     dev = s["conditions"]["C0|semgrep+pylint|run1"]["D1-dev"]
-    # static tools find the security and quality examples but not the logic bugs
     assert dev["by_category"]["security"]["detected"] >= 3
     assert dev["by_category"]["logic"]["detected"] == 0

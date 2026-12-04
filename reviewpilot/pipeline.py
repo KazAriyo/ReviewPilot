@@ -1,9 +1,3 @@
-"""The review pipeline: diff -> units -> (context, Semgrep) -> model -> validate -> findings.
-
-The same `Reviewer` is used by the GitHub Action and by the evaluation harness, so the
-system that is evaluated is exactly the system that ships.
-"""
-
 from __future__ import annotations
 
 import time
@@ -14,7 +8,7 @@ from .chunker import ReviewUnit, make_units
 from .config import Config
 from .context import RepoIndex, build_context
 from .diff import parse_unified_diff
-from .models import Finding, ReviewResult, Source, Usage
+from .models import Finding, ReviewResult, Usage
 from .prompt import build_review_prompt, build_verify_prompt
 from .providers import Provider
 from .static import run_semgrep
@@ -45,7 +39,6 @@ class Reviewer:
             self._index = RepoIndex(self.root)
         return self._index
 
-    # ------------------------------------------------------------------ public API
     def review_diff(self, diff_text: str, pr_title: str = "", pr_body: str = "") -> ReviewResult:
         t0 = time.perf_counter()
         result = ReviewResult(model=getattr(self.provider, "name", ""), condition=self.condition)
@@ -71,7 +64,6 @@ class Reviewer:
         result.wall_time_s = time.perf_counter() - t0
         return result
 
-    # ------------------------------------------------------------------ internals
     def _review_unit(
         self, unit: ReviewUnit, title: str, body: str, static: list[Finding]
     ) -> tuple[list[Finding], list[dict], Usage]:
@@ -109,7 +101,7 @@ class Reviewer:
         c = self.verify_provider.complete(parts.system, parts.user)
         data = extract_json(c.text)
         if not isinstance(data, dict) or not isinstance(data.get("verdicts"), list):
-            return findings, [], c.usage  # fail open: keep findings if the verifier misbehaves
+            return findings, [], c.usage
         reject: dict[int, str] = {}
         for v in data["verdicts"]:
             if isinstance(v, dict) and v.get("keep") is False and isinstance(v.get("index"), int):
@@ -121,7 +113,6 @@ class Reviewer:
 
 
 def static_baseline(diff_text: str, root: str | Path, cfg: Config, use_pylint: bool = True) -> list[Finding]:
-    """Condition C0: Semgrep + Pylint, restricted to lines that appear in the diff."""
     from .static import run_pylint
 
     patches = [p for p in parse_unified_diff(diff_text) if cfg.wants_file(p.path)]
@@ -136,5 +127,3 @@ def static_baseline(diff_text: str, root: str | Path, cfg: Config, use_pylint: b
     ]
     return dedupe(out)
 
-
-__all__ = ["Reviewer", "static_baseline", "Source"]

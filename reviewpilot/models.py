@@ -1,9 +1,3 @@
-"""Core data model shared by the pipeline, the baseline and the evaluation harness.
-
-A Finding is the single unit everything revolves around: the LLM produces findings,
-Semgrep/Pylint produce findings, and the scorer matches findings to ground truth.
-"""
-
 from __future__ import annotations
 
 from enum import Enum
@@ -30,8 +24,6 @@ class Source(str, Enum):
 
 
 class Finding(BaseModel):
-    """One issue reported on a line range of a file (new-side line numbers)."""
-
     file: str
     line_start: int = Field(ge=1)
     line_end: int = Field(ge=1)
@@ -74,7 +66,7 @@ class Usage(BaseModel):
 
 class ReviewResult(BaseModel):
     findings: list[Finding] = Field(default_factory=list)
-    dropped: list[dict] = Field(default_factory=list)  # rejected model output, with reason
+    dropped: list[dict] = Field(default_factory=list)
     usage: Usage = Field(default_factory=Usage)
     wall_time_s: float = 0.0
     model: str = ""

@@ -1,11 +1,3 @@
-"""Command-line entry points.
-
-  reviewpilot action                      run inside a GitHub Actions job (pull_request event)
-  reviewpilot review --diff F [--repo D]  review a local diff and print findings
-  reviewpilot eval baseline|run|score     evaluation harness
-  reviewpilot eval make-diff BEFORE AFTER author a benchmark case
-"""
-
 from __future__ import annotations
 
 import argparse
