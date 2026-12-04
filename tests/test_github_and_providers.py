@@ -122,3 +122,23 @@ def test_temperature_sent_only_when_configured(monkeypatch):
     client = httpx.Client(transport=httpx.MockTransport(handler))
     AnthropicProvider(ModelConfig(name="m", temperature=0.2), client=client).complete("s", "u")
     assert bodies[-1]["temperature"] == 0.2
+
+
+def test_posted_findings_are_not_repeated():
+    from reviewpilot.github_client import already_posted, format_comment
+
+    existing = [
+        {"path": "a.py", "line": 5, "body": format_comment(_finding())},
+        {"path": "a.py", "line": 9, "body": "a human comment"},
+    ]
+
+    def handler(req):
+        page = int(req.url.params.get("page", 1))
+        return httpx.Response(200, json=existing if page == 1 else [])
+
+    gh = GitHubClient("tok", client=httpx.Client(transport=httpx.MockTransport(handler)))
+    posted = gh.posted_findings("o/r", 1)
+    assert already_posted(_finding(), posted)
+    assert already_posted(_finding(line_start=30, line_end=30), posted)
+    assert not already_posted(_finding(title="Other", line_start=9, line_end=9), posted)
+    assert "not repeated: 1." in format_summary(ReviewResult(findings=[_finding()], model="m"), repeated=1)

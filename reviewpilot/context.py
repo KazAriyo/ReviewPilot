@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import ast
 import builtins
+import fnmatch
 import keyword
 import re
 from dataclasses import dataclass
@@ -11,6 +12,7 @@ from .chunker import ReviewUnit, estimate_tokens
 
 _SKIP_DIRS = {".git", ".venv", "venv", "node_modules", "__pycache__", ".tox", "build", "dist", ".mypy_cache"}
 _CALL_RE = re.compile(r"\b([A-Za-z_][A-Za-z0-9_]*)\s*\(")
+_DEF_RE = re.compile(r"^\s*(?:async\s+)?(?:def|class)\s+([A-Za-z_][A-Za-z0-9_]*)")
 _NOT_USER_CODE = set(dir(builtins)) | set(keyword.kwlist)
 _DEF_NODES = (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)
 MAX_ENCLOSING_LINES = 300
@@ -41,8 +43,9 @@ def safe_read(root: Path, rel: str, max_bytes: int = 400_000) -> str | None:
 
 
 class RepoIndex:
-    def __init__(self, root: str | Path, max_files: int = 3000):
+    def __init__(self, root: str | Path, ignore: list[str] | tuple[str, ...] = (), max_files: int = 3000):
         self.root = Path(root)
+        self.ignore = list(ignore)
         self.defs: dict[str, list[Definition]] = {}
         self._sources: dict[str, str] = {}
         self._trees: dict[str, ast.AST | None] = {}
@@ -51,7 +54,10 @@ class RepoIndex:
     def _iter_py(self, max_files: int):
         n = 0
         for p in self.root.rglob("*.py"):
-            if any(part in _SKIP_DIRS for part in p.relative_to(self.root).parts):
+            rel = p.relative_to(self.root)
+            if any(part in _SKIP_DIRS for part in rel.parts):
+                continue
+            if any(fnmatch.fnmatch(rel.as_posix(), pat) for pat in self.ignore):
                 continue
             n += 1
             if n > max_files:
@@ -109,15 +115,14 @@ class RepoIndex:
 
 
 def called_names(unit: ReviewUnit) -> list[str]:
+    added = [l.text for h in unit.hunks for l in h.lines if l.kind == "+"]
+    defined = {m.group(1) for text in added if (m := _DEF_RE.match(text))}
     names: list[str] = []
-    for h in unit.hunks:
-        for l in h.lines:
-            if l.kind != "+":
-                continue
-            for m in _CALL_RE.finditer(l.text):
-                n = m.group(1)
-                if n not in _NOT_USER_CODE and n not in names:
-                    names.append(n)
+    for text in added:
+        for m in _CALL_RE.finditer(text):
+            n = m.group(1)
+            if n not in _NOT_USER_CODE and n not in defined and n not in names:
+                names.append(n)
     return names
 
 

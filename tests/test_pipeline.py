@@ -123,3 +123,21 @@ def test_agent_step_budget_is_enforced(cases_dir):
     res = Reviewer(cfg, MockProvider(responder), repo_root=case.repo).review_diff(case.diff)
     assert len(calls) == 5
     assert res.tool_calls == 3
+
+
+def test_context_skips_names_defined_in_the_diff_and_ignored_paths(tmp_path):
+    from reviewpilot.chunker import make_units
+    from reviewpilot.context import RepoIndex, build_context, called_names
+    from reviewpilot.diff import parse_unified_diff
+
+    (tmp_path / "app").mkdir()
+    (tmp_path / "fixtures").mkdir()
+    (tmp_path / "app" / "util.py").write_text("def helper(x):\n    return x * 2\n")
+    (tmp_path / "fixtures" / "copy.py").write_text("def paginate(items):\n    return items\n")
+    (tmp_path / "app" / "main.py").write_text("from app.util import helper\n\n\ndef paginate(items):\n    return helper(items)\n")
+    diff = ("diff --git a/app/main.py b/app/main.py\n--- /dev/null\n+++ b/app/main.py\n@@ -0,0 +1,5 @@\n"
+            "+from app.util import helper\n+\n+\n+def paginate(items):\n+    return helper(items)\n")
+    unit = make_units(parse_unified_diff(diff), 6000)[0]
+    assert called_names(unit) == ["helper"]
+    ctx = build_context(unit, RepoIndex(tmp_path, ["fixtures/**"]), 2000)
+    assert "def helper" in ctx and "fixtures/copy.py" not in ctx
