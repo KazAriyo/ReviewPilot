@@ -138,7 +138,8 @@ def test_posted_findings_are_not_repeated():
 
     gh = GitHubClient("tok", client=httpx.Client(transport=httpx.MockTransport(handler)))
     posted = gh.posted_findings("o/r", 1)
-    assert already_posted(_finding(), posted)
-    assert already_posted(_finding(line_start=30, line_end=30), posted)
-    assert not already_posted(_finding(title="Other", line_start=9, line_end=9), posted)
+    assert posted == [("a.py", "security", 5)]
+    assert already_posted(_finding(title="Reworded", line_start=7, line_end=7), posted)
+    assert not already_posted(_finding(line_start=9, line_end=9), posted)
+    assert not already_posted(_finding(category="logic"), posted)
     assert "not repeated: 1." in format_summary(ReviewResult(findings=[_finding()], model="m"), repeated=1)
