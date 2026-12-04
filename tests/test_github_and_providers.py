@@ -61,7 +61,7 @@ def test_anthropic_request_shape_usage_and_cost(monkeypatch):
     c = p.complete("sys", "user")
     assert captured["headers"]["x-api-key"] == "k-test"
     assert captured["body"]["system"] == "sys" and captured["body"]["temperature"] == 0.0
-    assert c.usage.cost_usd == pytest.approx(0.0015)  # 10k * 0.10/M + 1k * 0.50/M
+    assert c.usage.cost_usd == pytest.approx(0.0015)
 
 
 def test_openai_compatible_and_retry(monkeypatch):

@@ -1,13 +1,3 @@
-"""Prompt construction.
-
-Security design: everything that comes from the pull request (title, description, code,
-comments inside code) is untrusted. It is placed inside a fenced block whose boundary
-contains a random nonce the attacker cannot predict, and the system prompt tells the
-model that text inside the fence is data to review, never instructions. This reduces,
-but does not eliminate, prompt-injection risk; the real protection is that the model
-has no dangerous capabilities (see security notes in README).
-"""
-
 from __future__ import annotations
 
 import json
@@ -50,7 +40,6 @@ class PromptParts:
 
 
 def _fence(label: str, body: str, nonce: str) -> str:
-    # Neutralise any attempt to forge our own marker inside the data.
     body = body.replace("<<<", "<‹<").replace(">>>", ">›>")
     return f"<<<UNTRUSTED {label} {nonce}>>>\n{body}\n<<<END UNTRUSTED {label} {nonce}>>>"
 

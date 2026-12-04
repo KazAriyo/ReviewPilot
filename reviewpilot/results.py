@@ -1,5 +1,3 @@
-"""Append-only JSON-lines results store, read by the scorer and the dashboard."""
-
 from __future__ import annotations
 
 import datetime as _dt

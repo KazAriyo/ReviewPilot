@@ -86,7 +86,7 @@ def test_agent_loop_uses_tools_then_answers(cases_dir):
             steps.append("tool")
             return json.dumps({"tool": "read_file", "args": {"path": "shopapp/orders.py", "start_line": 1, "end_line": 5}})
         steps.append("answer")
-        assert "COUPONS" in user  # tool output was fed back
+        assert "COUPONS" in user
         return findings_json({"file": "shopapp/orders.py", "line_start": 23, "category": "logic",
                               "title": "Missing None check", "message": "unknown coupon", "confidence": 0.9})
 
@@ -121,4 +121,4 @@ def test_agent_step_budget_is_enforced(cases_dir):
     cfg = _cfg("C5")
     cfg.agent_max_steps = 3
     Reviewer(cfg, MockProvider(responder), repo_root=case.repo).review_diff(case.diff)
-    assert len(calls) == 5  # 3 tool calls + 1 over-budget request + 1 forced answer
+    assert len(calls) == 5

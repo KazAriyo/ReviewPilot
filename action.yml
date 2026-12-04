@@ -18,7 +18,7 @@ inputs:
 runs:
   using: composite
   steps:
-    - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6.3.0
+    - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
       with:
         python-version: "3.12"
     - name: Install ReviewPilot
@@ -29,8 +29,6 @@ runs:
       env:
         RP_CONFIG: ${{ inputs.config }}
         RP_RESULTS: ${{ inputs.results-file }}
-      # Inputs are passed through environment variables, never interpolated into the script,
-      # so PR-controlled strings cannot inject shell commands.
       run: |
         args=(action --config "$RP_CONFIG")
         if [ -n "$RP_RESULTS" ]; then args+=(--results "$RP_RESULTS"); fi

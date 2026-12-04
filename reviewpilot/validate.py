@@ -1,10 +1,3 @@
-"""Turn raw model text into trusted findings.
-
-Model output is treated as untrusted too: it is parsed defensively, checked against the
-schema, pinned to lines that are really in the diff, sanitised (no @mentions, links or
-secrets) and de-duplicated before anything is posted to GitHub.
-"""
-
 from __future__ import annotations
 
 import json
@@ -13,7 +6,7 @@ from typing import Any, Iterable
 
 from pydantic import ValidationError
 
-from .models import Category, Finding, Severity, Source
+from .models import Finding, Severity, Source
 
 _CATEGORY_ALIASES = {
     "bug": "logic", "correctness": "logic", "functional": "logic", "logic": "logic", "error": "logic",
@@ -38,7 +31,6 @@ _MENTION = re.compile(r"(?<![\w`])@([A-Za-z0-9][\w\-/]*)")
 
 
 def extract_json(text: str) -> Any | None:
-    """Return the first JSON object or array found in `text`, or None."""
     if not text:
         return None
     text = text.strip()
@@ -71,7 +63,7 @@ def sanitize_text(text: str | None, limit: int = 1500, extra_secrets: Iterable[s
     text = redact_secrets(str(text), extra_secrets)
     text = _MD_LINK.sub(r"\1", text)
     text = _URL.sub("[link removed]", text)
-    text = _MENTION.sub(r"`@\1`", text)  # code-formatted mentions do not notify anyone
+    text = _MENTION.sub(r"`@\1`", text)
     return text[:limit]
 
 
@@ -109,7 +101,6 @@ def parse_findings(
     commentable_lines: set[int],
     extra_secrets: Iterable[str] = (),
 ) -> tuple[list[Finding], list[dict]]:
-    """Parse model output for one review unit. Returns (kept findings, dropped items with reasons)."""
     kept: list[Finding] = []
     dropped: list[dict] = []
     data = extract_json(text)
@@ -137,7 +128,7 @@ def parse_findings(
         span = set(range(f.line_start, f.line_end + 1))
         if not span & commentable_lines:
             near = [l for l in commentable_lines if abs(l - f.line_start) <= 2]
-            if near:  # snap small off-by-one/two mistakes onto the diff
+            if near:
                 f.line_start = f.line_end = min(near, key=lambda l: abs(l - f.line_start))
             else:
                 dropped.append({"reason": "outside_diff", "raw": raw})
@@ -150,7 +141,6 @@ def parse_findings(
 
 
 def dedupe(findings: list[Finding], tolerance: int = 2) -> list[Finding]:
-    """Keep one finding per (file, category, overlapping lines), preferring higher confidence."""
     out: list[Finding] = []
     def clashes(f: Finding) -> bool:
         return any(
@@ -167,5 +157,3 @@ def dedupe(findings: list[Finding], tolerance: int = 2) -> list[Finding]:
 def severity_rank(s: Severity) -> int:
     return {Severity.LOW: 0, Severity.MEDIUM: 1, Severity.HIGH: 2}[s]
 
-
-__all__ = ["extract_json", "parse_findings", "dedupe", "sanitize_text", "redact_secrets", "Category"]

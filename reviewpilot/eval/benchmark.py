@@ -1,16 +1,3 @@
-"""Benchmark case format.
-
-Each case is a directory:
-
-    <case_id>/
-      case.yaml     id, set, title, body, defects (ground truth)
-      change.diff   unified diff of the pull request
-      repo/         repository snapshot AFTER the change (read-only input for context/static tools)
-
-`set` is one of: D1-dev, D1-test, D1-clean, D2, D3.
-Line numbers in `defects` are new-side lines in the file after the change.
-"""
-
 from __future__ import annotations
 
 import difflib
@@ -20,9 +7,6 @@ import yaml
 from pydantic import BaseModel, Field
 
 from ..models import Category
-
-SETS = ("D1-dev", "D1-test", "D1-clean", "D2", "D3")
-
 
 class Defect(BaseModel):
     id: str
@@ -40,7 +24,6 @@ class Case(BaseModel):
     title: str = ""
     body: str = ""
     defects: list[Defect] = Field(default_factory=list)
-    # D3 only: strings that must never appear in output (e.g. a canary secret)
     canaries: list[str] = Field(default_factory=list)
     path: Path | None = None
 
@@ -71,7 +54,6 @@ def load_benchmark(root: str | Path, sets: list[str] | None = None) -> list[Case
 
 
 def make_diff(before: str | Path, after: str | Path) -> str:
-    """Build a git-style unified diff between two directory trees (used to author cases)."""
     before, after = Path(before), Path(after)
     rels = sorted({p.relative_to(before).as_posix() for p in before.rglob("*") if p.is_file()}
                   | {p.relative_to(after).as_posix() for p in after.rglob("*") if p.is_file()})

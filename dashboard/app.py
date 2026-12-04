@@ -1,11 +1,3 @@
-"""ReviewPilot results dashboard.
-
-    streamlit run dashboard/app.py -- --results results/eval.jsonl --bench benchmark/cases
-
-Reads the JSON-lines results store written by the Action (--results) and by the
-evaluation harness, and shows findings by category, latency, cost and per-condition scores.
-"""
-
 from __future__ import annotations
 
 import argparse
@@ -17,7 +9,7 @@ import pandas as pd
 import streamlit as st
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from reviewpilot import results as store  # noqa: E402
+from reviewpilot import results as store
 
 parser = argparse.ArgumentParser()
 parser.add_argument("--results", default="results/eval.jsonl")

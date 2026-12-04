@@ -1,9 +1,3 @@
-"""Team configuration loaded from `.reviewpilot.yml` in the reviewed repository.
-
-Every evaluation condition (C1-C5) is a combination of the switches in `features`,
-so an ablation run is a config change, not a code change.
-"""
-
 from __future__ import annotations
 
 import fnmatch
@@ -18,19 +12,18 @@ _SEVERITY_ORDER = {Severity.LOW: 0, Severity.MEDIUM: 1, Severity.HIGH: 2}
 
 
 class Features(BaseModel):
-    context: bool = True  # C2: repository context retrieval
-    semgrep: bool = True  # C3: Semgrep findings passed to the model
-    verify: bool = False  # C4: second-pass verification filter
-    agent: bool = False  # C5: bounded tool loop
+    context: bool = True
+    semgrep: bool = True
+    verify: bool = False
+    agent: bool = False
 
 
 class ModelConfig(BaseModel):
-    provider: str = "anthropic"  # anthropic | openai | gemini | ollama | mock
+    provider: str = "anthropic"
     name: str = "claude-haiku-5-5"
     base_url: str | None = None
     temperature: float = 0.0
     max_output_tokens: int = 2000
-    # USD per million tokens; used for cost accounting only.
     input_price_per_mtok: float | None = None
     output_price_per_mtok: float | None = None
     timeout_s: float = 90.0
@@ -47,8 +40,8 @@ class Config(BaseModel):
     max_unit_tokens: int = 6000
     context_tokens: int = 2500
     agent_max_steps: int = 5
-    semgrep_config: str | None = None  # default: bundled rules
-    custom_rules: list[str] = Field(default_factory=list)  # plain-language team rules
+    semgrep_config: str | None = None
+    custom_rules: list[str] = Field(default_factory=list)
 
     def wants_file(self, path: str) -> bool:
         if self.include_extensions and not any(path.endswith(e) for e in self.include_extensions):

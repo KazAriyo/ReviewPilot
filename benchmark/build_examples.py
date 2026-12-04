@@ -1,16 +1,3 @@
-"""Generate the example benchmark cases in benchmark/cases/.
-
-These 9 cases are DEVELOPMENT examples (set D1-dev): they demonstrate the format and are
-used to build and debug the pipeline. They must never be reported as evaluation results.
-The real test set (D1-test, D1-clean, D2, D3) is authored separately, from a defect
-catalogue written before any prompt tuning (see benchmark/README.md).
-
-Ground-truth line numbers are computed from unique `anchor` strings, so editing a case
-cannot silently break its labels.
-
-Run:  python benchmark/build_examples.py
-"""
-
 from __future__ import annotations
 
 import shutil
@@ -20,7 +7,7 @@ from pathlib import Path
 import yaml
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from reviewpilot.eval.benchmark import make_diff  # noqa: E402
+from reviewpilot.eval.benchmark import make_diff
 
 HERE = Path(__file__).resolve().parent
 OUT = HERE / "cases"

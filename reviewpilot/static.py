@@ -1,7 +1,3 @@
-"""Static analysis: Semgrep (fed to the model in C3, and part of the C0 baseline) and
-Pylint (C0 baseline only). Both run on files on disk; neither executes the code.
-"""
-
 from __future__ import annotations
 
 import json
@@ -14,18 +10,15 @@ from .models import Category, Finding, Severity, Source
 
 _SEMGREP_SEV = {"ERROR": Severity.HIGH, "WARNING": Severity.MEDIUM, "INFO": Severity.LOW}
 
-# Pylint checks used for the baseline: all errors (likely bugs) plus warnings that map to
-# the project's defect categories. Pure style checks are excluded so the baseline is not
-# penalised for noise it would never be configured to produce in practice.
 PYLINT_ENABLE = [
-    "E",  # errors: undefined names, wrong call signatures, etc.
+    "E",
     "W0101", "W0102", "W0104", "W0106", "W0107", "W0108", "W0120", "W0123", "W0125", "W0143",
     "W0150", "W0199", "W0201", "W0212", "W0221", "W0222", "W0231", "W0404", "W0612", "W0613",
     "W0621", "W0631", "W0640", "W0702", "W0703", "W0706", "W0707", "W0718", "W0719", "W1113",
     "W1114", "W1503", "W1508", "W1510", "W1514", "W3101",
     "R1704", "R1710", "R1714", "R1716", "R1718", "R1721", "R1732",
 ]
-_PYLINT_SECURITY = {"W0123", "W1510"}  # eval-used, subprocess-run-check
+_PYLINT_SECURITY = {"W0123", "W1510"}
 _PYLINT_LOGIC_WARNINGS = {
     "W0104", "W0106", "W0120", "W0125", "W0143", "W0199", "W0221", "W0222", "W0631", "W0640",
     "W1113", "W1114", "W1503", "W1508", "R1710", "R1714",
