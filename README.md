@@ -92,6 +92,10 @@ reviewpilot review --diff change.diff --provider ollama --model gpt-oss:20b
 
 ### 3. Run the evaluation
 
+In GitHub: **Actions -> Evaluate -> Run workflow**, choose conditions, sets and runs. It uses the `ANTHROPIC_API_KEY` secret, prints the score table in the job summary and log, and uploads `results/` as an artifact.
+
+Locally:
+
 ```bash
 B=benchmark/cases; R=results/eval.jsonl
 reviewpilot eval baseline --bench $B --sets D1-test,D1-clean,D2 --out $R
