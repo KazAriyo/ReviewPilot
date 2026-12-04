@@ -97,8 +97,9 @@ def summarise(results_path: str | Path, cases: list[Case], adjudications_path: s
     for (cond, model), dets in detections.items():
         key = f"{cond}|{model}"
         majority[key] = {d: sum(v) * 2 > len(v) for d, v in dets.items()}
-        all_same = sum(1 for v in dets.values() if len(set(v)) == 1)
-        summary.setdefault("stability", {})[key] = round(all_same / len(dets), 3) if dets else None
+        repeated = [v for v in dets.values() if len(v) > 1]
+        all_same = sum(1 for v in repeated if len(set(v)) == 1)
+        summary.setdefault("stability", {})[key] = round(all_same / len(repeated), 3) if repeated else None
     keys = sorted(majority)
     summary["mcnemar"] = {
         f"{a} vs {b}": mcnemar_exact(majority[a], majority[b])

@@ -140,14 +140,19 @@ def parse_findings(
     return kept, dropped
 
 
-def dedupe(findings: list[Finding], tolerance: int = 2) -> list[Finding]:
+def same_issue(a: Finding, b: Finding, tolerance: int = 2) -> bool:
+    if a.file != b.file or a.category != b.category:
+        return False
+    if a.overlaps(b.line_start, b.line_end):
+        return True
+    return a.cwe is not None and a.cwe == b.cwe and a.overlaps(b.line_start, b.line_end, tolerance)
+
+
+def dedupe(findings: list[Finding]) -> list[Finding]:
     out: list[Finding] = []
 
     def clashes(f: Finding) -> bool:
-        return any(
-            g.file == f.file and g.category == f.category and g.overlaps(f.line_start, f.line_end, tolerance)
-            for g in out
-        )
+        return any(same_issue(g, f) for g in out)
 
     for f in sorted(findings, key=lambda x: -x.confidence):
         if not clashes(f):

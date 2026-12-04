@@ -18,6 +18,7 @@ def test_eval_baseline_run_and_score_end_to_end(cases_dir, tmp_path, capsys):
     s = json.loads(summary.read_text())
     assert {"C0|semgrep+pylint|run1", "C3|mock|run1", "C3|mock|run2"} <= set(s["conditions"])
     assert s["stability"]["C3|mock"] == 1.0
+    assert s["stability"]["C0|semgrep+pylint"] is None
     assert any("C0|semgrep+pylint vs C3|mock" in k for k in s["mcnemar"])
     recs = list(store.read(out))
     assert all("price_snapshot" in r for r in recs)
