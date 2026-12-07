@@ -92,6 +92,8 @@ def _coerce(item: dict, default_file: str) -> dict:
     item.setdefault("title", (item.get("message") or "Issue")[:80])
     item.setdefault("message", item.get("title", ""))
     item["source"] = Source.LLM.value
+    item.pop("witness", None)
+    item.pop("witness_test", None)
     return item
 
 

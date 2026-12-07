@@ -1,14 +1,16 @@
 from __future__ import annotations
 
 import statistics
+import time
 from collections import defaultdict
 from pathlib import Path
 
 from ..config import CONDITIONS, Config
-from ..models import Finding
+from ..models import Finding, WitnessOutcome
 from ..pipeline import Reviewer, static_baseline
 from ..providers import Provider
 from .. import results as store
+from ..witness import Sandbox, attach, execute, gate
 from .benchmark import Case
 from .scoring import (CaseScore, aggregate, bootstrap_ci, finding_key, holm, load_adjudications, mcnemar_exact,
                       score_case)
@@ -16,22 +18,54 @@ from .scoring import (CaseScore, aggregate, bootstrap_ci, finding_key, holm, loa
 
 def run_llm_condition(
     cases: list[Case], cfg: Config, provider: Provider, condition: str, runs: int, out: str | Path,
-    progress=print,
+    progress=print, exec_map: dict | None = None,
 ) -> None:
     cfg = cfg.model_copy(deep=True)
     cfg.features = CONDITIONS[condition].model_copy()
     for run in range(1, runs + 1):
         for c in cases:
-            reviewer = Reviewer(cfg, provider, repo_root=c.repo, condition=condition)
-            try:
-                res = reviewer.review_diff(c.diff, c.title, c.body)
-                rec = store.make_record(res, case_id=c.id, set=c.set, condition=condition, run=run)
-            except Exception as e:
-                rec = store.make_record(None, case_id=c.id, set=c.set, condition=condition, run=run,
-                                        model=getattr(provider, "name", ""), error=str(e)[:300])
+            rec = _review_case(c, cfg, provider, condition, run, exec_map or {})
             store.append(out, rec)
             progress(f"[{condition} run {run}] {c.id}: {len(rec.get('findings', []))} finding(s)"
                      + (f" ERROR {rec['error']}" if "error" in rec else ""))
+
+
+def _review_case(c: Case, cfg: Config, provider: Provider, condition: str, run: int, exec_map: dict) -> dict:
+    env = exec_map.get(c.id)
+    if cfg.features.witness and env is None:
+        return store.make_record(None, case_id=c.id, set=c.set, condition=condition, run=run,
+                                 model=getattr(provider, "name", ""), error="no execution environment")
+    reviewer = Reviewer(cfg, provider, repo_root=c.repo, condition=condition)
+    try:
+        res = reviewer.review_diff(c.diff, c.title, c.body)
+        if cfg.features.witness:
+            sandbox = Sandbox(python=env["python"], root=Path(env["root"]),
+                              extra_paths=tuple(env.get("paths", ())))
+            started = time.perf_counter()
+            res.findings, usage, witnesses = attach(res.findings, provider, sandbox)
+            res.usage.add(usage)
+            res.wall_time_s += time.perf_counter() - started
+            rec = store.make_record(res, case_id=c.id, set=c.set, condition=condition, run=run)
+            rec["witness_isolated"] = all(w.isolated for w in witnesses) if witnesses else None
+            rec["witness_seconds"] = round(sum(w.seconds for w in witnesses), 2)
+            if env.get("fixed_root"):
+                rec["oracle"] = _oracle(res.findings, sandbox, Path(env["fixed_root"]))
+            return rec
+        return store.make_record(res, case_id=c.id, set=c.set, condition=condition, run=run)
+    except Exception as e:
+        return store.make_record(None, case_id=c.id, set=c.set, condition=condition, run=run,
+                                 model=getattr(provider, "name", ""), error=str(e)[:300])
+
+
+def _oracle(findings: list[Finding], sandbox: Sandbox, fixed_root: Path) -> list[dict]:
+    fixed = Sandbox(python=sandbox.python, root=fixed_root, timeout=sandbox.timeout,
+                    isolate_network=sandbox.isolate_network, extra_paths=sandbox.extra_paths)
+    out = []
+    for i, f in enumerate(findings):
+        if f.witness == WitnessOutcome.WITNESSED and f.witness_test:
+            outcome, _, _ = execute(f.witness_test, fixed)
+            out.append({"index": i, "on_fixed": outcome.value})
+    return out
 
 
 def run_baseline(cases: list[Case], cfg: Config, out: str | Path, progress=print) -> None:
@@ -68,7 +102,7 @@ def summarise(results_path: str | Path, cases: list[Case], adjudications_path: s
             c = by_id[rec["case_id"]]
             if "error" in rec:
                 errors += 1
-            fs = [Finding.model_validate(f) for f in rec.get("findings", [])]
+            fs = gate([Finding.model_validate(f) for f in rec.get("findings", [])], "balanced")
             sc = score_case(c, fs, tolerance, strict_category, adj.get(c.id, {}))
             scores_by_set[c.set].append(sc)
             for did, hit in sc.detected.items():

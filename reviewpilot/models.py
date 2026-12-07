@@ -27,6 +27,13 @@ class Source(str, Enum):
     PYLINT = "pylint"
 
 
+class WitnessOutcome(str, Enum):
+    WITNESSED = "witnessed"
+    REFUTED = "refuted"
+    BROKEN = "broken"
+    TIMEOUT = "timeout"
+
+
 class Finding(BaseModel):
     file: str
     line_start: int = Field(ge=1)
@@ -40,6 +47,8 @@ class Finding(BaseModel):
     cwe: str | None = None
     source: Source = Source.LLM
     rule_id: str | None = None
+    witness: WitnessOutcome | None = None
+    witness_test: str | None = Field(default=None, max_length=8000)
 
     @field_validator("line_end")
     @classmethod

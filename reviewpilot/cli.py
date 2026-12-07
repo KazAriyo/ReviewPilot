@@ -84,7 +84,8 @@ def _run_condition(args: argparse.Namespace, cases: list, cfg) -> None:
     if args.shard:
         k, n = (int(x) for x in args.shard.split("/"))
         cases = cases[k - 1::n]
-    run_llm_condition(cases, cfg, make_provider(cfg.model), args.condition, args.runs, args.out)
+    exec_map = json.loads(Path(args.exec_map).read_text(encoding="utf-8")) if args.exec_map else None
+    run_llm_condition(cases, cfg, make_provider(cfg.model), args.condition, args.runs, args.out, exec_map=exec_map)
 
 
 def cmd_eval(args: argparse.Namespace) -> int:
@@ -137,6 +138,7 @@ def _add_eval_parser(sub) -> None:
             x.add_argument("--timeout", type=float, help="seconds per model call")
             x.add_argument("--reasoning-effort", help="passed to OpenAI-compatible providers")
             x.add_argument("--shard", help="k/n: run every n-th case starting at case k")
+            x.add_argument("--exec-map", help="JSON map of case id to {python, root} for witness execution")
         if name == "judge":
             x.add_argument("--adjudications", required=True)
             x.add_argument("--model", default="claude-sonnet-5-5")

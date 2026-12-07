@@ -13,6 +13,7 @@ class Features(BaseModel):
     semgrep: bool = True
     verify: bool = False
     agent: bool = False
+    witness: bool = False
 
 
 class ModelConfig(BaseModel):
@@ -56,6 +57,7 @@ CONDITIONS: dict[str, Features] = {
     "C3": Features(context=True, semgrep=True, verify=False, agent=False),
     "C4": Features(context=True, semgrep=True, verify=True, agent=False),
     "C5": Features(context=True, semgrep=True, verify=False, agent=True),
+    "C6": Features(context=True, semgrep=True, verify=False, agent=False, witness=True),
 }
 
 

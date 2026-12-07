@@ -108,4 +108,16 @@ with the model key and no execution, execution with neither key nor network, pos
 
 ## Deviations
 
-None yet.
+Clarifications made on 7 December 2026 while implementing the method, before any witness was generated on any
+benchmark case:
+
+1. C6 is applied to the findings of the same C3 review, not to an independent C3 run. Each C6 record stores every C3
+   finding with its witness outcome, so the C3 view (policy `none`) and both gating policies are scored on identical
+   reviews and every comparison is paired.
+2. A model answer of `NOT_TESTABLE` is recorded as `broken` with the detail "not testable", so it is posted as
+   unverified under the balanced policy.
+3. Under the strict policy, `quality` findings, which are never witnessed, pass through unchanged; only `logic` and
+   `security` findings must be witnessed.
+4. The analysis is implemented in `analysis/witness_analysis.py`, committed before any data exists. Precision and
+   recall differences use a case-level paired bootstrap; the one-sided p-value for H7 is the share of resamples with
+   no improvement, and the p-value for H8 is the share at or below the margin.
