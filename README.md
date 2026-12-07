@@ -152,7 +152,7 @@ Costs are computed from token counts and the price table in `reviewpilot/provide
 
 ## Citing
 
-Citation metadata is in `CITATION.cff`; GitHub shows it under "Cite this repository". Each tagged release is archived on Zenodo with a DOI.
+Citation metadata is in `CITATION.cff`; GitHub shows it under "Cite this repository". The DOI of the archived release will be added here once it is published on Zenodo.
 
 ## Licence
 
