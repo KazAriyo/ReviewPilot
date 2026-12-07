@@ -14,6 +14,7 @@ from reviewpilot.eval.runner import summarise
 parser = argparse.ArgumentParser()
 parser.add_argument("--results", default="results/eval.jsonl")
 parser.add_argument("--bench", default="benchmark/cases")
+parser.add_argument("--adjudications", default="results/adjudications.yaml")
 args, _ = parser.parse_known_args()
 
 st.set_page_config(page_title="ReviewPilot", layout="wide")
@@ -21,6 +22,7 @@ st.title("ReviewPilot dashboard")
 
 results_path = st.sidebar.text_input("Results file (JSON lines)", args.results)
 bench_path = st.sidebar.text_input("Benchmark folder (for scores)", args.bench)
+adj_path = st.sidebar.text_input("Judge adjudications (real bugs)", args.adjudications)
 records = list(store.read(results_path))
 if not records:
     st.info(f"No records found in `{results_path}`. Run the Action with --results or `reviewpilot eval run`.")
@@ -63,7 +65,7 @@ with right:
 
 if Path(bench_path).exists():
     st.subheader("Scores against ground truth")
-    s = summarise(results_path, load_benchmark(bench_path))
+    s = summarise(results_path, load_benchmark(bench_path), adj_path if Path(adj_path).exists() else None)
     score_rows = []
     for key, e in s["conditions"].items():
         cond, model, run = key.split("|")
@@ -79,7 +81,8 @@ if Path(bench_path).exists():
     if score_rows:
         sdf = pd.DataFrame(score_rows)
         st.dataframe(sdf, width='stretch')
-        st.bar_chart(sdf.groupby("condition")[["precision", "recall", "f1"]].mean())
+        set_pick = st.selectbox("Benchmark set", sorted(sdf["set"].unique()))
+        st.bar_chart(sdf[sdf["set"] == set_pick].groupby("condition")[["precision", "recall", "f1"]].mean())
 
 st.subheader("All runs")
 st.dataframe(df.sort_values("timestamp", ascending=False), width='stretch')
