@@ -1,0 +1,102 @@
+rec-aiohttp-13468:
+  aiohttp/web_protocol.py:820:quality:Queue-pause logic duplicated from data_r: fp
+  aiohttp/web_protocol.py:825:quality:Runtime invariant enforced with assert: fp
+  aiohttp/web_protocol.py:827:quality:Runtime invariant enforced with assert: fp
+rec-attrs-1593:
+  src/attr/_make.py:306:logic:ClassVar prefix match has no word bounda: fp
+  src/attr/_make.py:306:logic:Prefix match also accepts names that mer: fp
+  'src/attr/_make.py:306:logic:Prefix match can accept unrelated class ': fp
+  'src/attr/_make.py:306:logic:Prefix match can accept unrelated names ': fp
+  'src/attr/_make.py:306:logic:Prefix match can misclassify user types ': fp
+  src/attr/_make.py:306:logic:Prefix match has no word boundary: fp
+rec-click-3764:
+  src/click/_termui_impl.py:598:quality:Comment describes splitting that the cod: fp
+  src/click/_termui_impl.py:599:quality:Duplicated _nullpager fallback block: fp
+  src/click/_termui_impl.py:602:quality:Duplicated fallback branch: fp
+  src/click/_termui_impl.py:610:logic:Pager arguments are silently dropped: fp
+  src/click/_termui_impl.py:613:quality:Duplicated fallback block: fp
+  src/click/_termui_impl.py:613:quality:Duplicated stdout fallback block: fp
+  src/click/_termui_impl.py:613:quality:Duplicated stdout fallback logic: fp
+  src/click/_termui_impl.py:614:quality:Duplicated fallback branch: fp
+  src/click/_termui_impl.py:614:quality:Duplicated no-pager fallback block: fp
+  src/click/_termui_impl.py:616:quality:Duplicated fallback block: fp
+  src/click/_termui_impl.py:616:quality:Duplicated fallback branch: fp
+  src/click/_termui_impl.py:628:logic:Encoding reported to caller does not mat: fp
+  src/click/_termui_impl.py:628:logic:Encoding returned to caller may not matc: fp
+  src/click/_termui_impl.py:631:quality:Comment contradicts the implementation: fp
+  src/click/_termui_impl.py:634:logic:Temp file is opened with the default enc: fp
+rec-dateutil-950abb6d:
+  src/dateutil/rrule.py:1649:logic:Whitespace split breaks TZID names conta: fp
+  src/dateutil/rrule.py:1661:quality:Unreachable empty-line check: fp
+  src/dateutil/rrule.py:1704:logic:import-error: fp
+  src/dateutil/rrule.py:1710:logic:RDATE values bypass _parse_date_value, s: fp
+  src/dateutil/rrule.py:1725:logic:IndexError instead of ValueError when no: fp
+  src/dateutil/rrule.py:1725:logic:IndexError when input contains no RRULE: fp
+  src/dateutil/rrule.py:1725:logic:IndexError when input has no RRULE: fp
+  src/dateutil/rrule.py:1725:logic:IndexError when input has no RRULE, RDAT: fp
+  src/dateutil/rrule.py:1725:logic:IndexError when no RRULE is present: fp
+  'src/dateutil/rrule.py:1725:logic:IndexError when no RRULE is present and ': fp
+  src/dateutil/rrule.py:1725:logic:IndexError when the input has no RRULE: fp
+rec-mitmproxy-8537:
+  mitmproxy/flowfilter.py:748:logic:Bare URL regex can swallow the & and | o: fp
+rec-networkx-8800:
+  networkx/algorithms/isomorphism/ismags.py:611:quality:Edge/node attribute lookup duplicated in: fp
+  networkx/algorithms/isomorphism/ismags.py:614:quality:Edge-lookup logic duplicated from the ma: fp
+  networkx/algorithms/isomorphism/ismags.py:614:quality:Edge/node lookup logic duplicated from s: fp
+  networkx/algorithms/isomorphism/ismags.py:614:quality:Element lookup duplicates the sg_match/g: fp
+  networkx/algorithms/isomorphism/ismags.py:617:quality:Comment refers to a nonexistent `match_p: fp
+rec-pandas-66160:
+  pandas/core/dtypes/missing.py:499:quality:Duplicated non-contiguous fallback compa: fp
+  pandas/core/dtypes/missing.py:500:quality:Duplicated NaN-aware comparison expressi: fp
+  pandas/core/dtypes/missing.py:500:quality:Duplicated NaN-aware elementwise compari: fp
+  pandas/core/dtypes/missing.py:500:quality:Duplicated fallback comparison expressio: fp
+  pandas/core/dtypes/missing.py:500:quality:Fallback comparison expression is duplic: fp
+  pandas/core/dtypes/missing.py:503:logic:Possible dtype mismatch when calling lib: fp
+  pandas/core/dtypes/missing.py:503:logic:Possible dtype mismatch when passing flo: fp
+rec-pip-tools-2507:
+  piptools/sync.py:191:logic:Iterable consumed twice: fp
+  'piptools/sync.py:191:logic:installed_dists is an Iterable that may ': fp
+  piptools/sync.py:191:logic:installed_dists is consumed twice and br: fp
+  piptools/sync.py:191:logic:installed_dists is consumed twice and ma: fp
+  'piptools/sync.py:191:logic:installed_dists is consumed twice, so a ': fp
+  piptools/sync.py:191:logic:installed_dists is iterated twice and ma: fp
+  piptools/sync.py:191:logic:installed_dists is iterated twice but ty: fp
+  'piptools/sync.py:191:logic:installed_dists may be exhausted before ': fp
+rec-pipenv-6818:
+  pipenv/utils/dependencies.py:231:logic:import-error: fp
+  pipenv/utils/dependencies.py:236:quality:Redundant copy: fp
+  pipenv/utils/dependencies.py:236:quality:Redundant copy after dict(): fp
+  pipenv/utils/dependencies.py:236:quality:Redundant dict copy: fp
+  pipenv/utils/dependencies.py:236:quality:Redundant double copy of the input mappi: fp
+rec-poetry-11175:
+  src/poetry/console/commands/source/add.py:108:logic:Unverified call to content.install on th: fp
+  src/poetry/console/commands/source/add.py:51:logic:import-error: fp
+  src/poetry/console/commands/source/add.py:58:logic:PyPI source can be saved with an empty U: fp
+  src/poetry/console/commands/source/add.py:86:logic:Updating an existing source silently res: fp
+rec-pydantic-13632:
+  pydantic/json_schema.py:1393:logic:Empty oneOf emitted when every choice is: fp
+  pydantic/json_schema.py:1400:logic:Discriminator mapping can contain inline: fp
+  pydantic/json_schema.py:1400:logic:Discriminator mapping can contain schema: fp
+  'pydantic/json_schema.py:1400:logic:Discriminator mapping can contain whole ': fp
+  pydantic/json_schema.py:1400:logic:Discriminator mapping may contain non-st: fp
+  pydantic/json_schema.py:1400:logic:Discriminator mapping value can be a ful: fp
+  pydantic/json_schema.py:1400:logic:Discriminator mapping value can be a sch: fp
+  pydantic/json_schema.py:1400:logic:Discriminator mapping value is not a str: fp
+  pydantic/json_schema.py:1400:logic:OpenAPI discriminator mapping can contai: fp
+rec-scikit-learn-35216:
+  sklearn/ensemble/_hist_gradient_boosting/binning.py:101:quality:Duplicated percentile computation across: fp
+  sklearn/ensemble/_hist_gradient_boosting/binning.py:28:logic:import-error: fp
+  sklearn/ensemble/_hist_gradient_boosting/binning.py:99:quality:Runtime validation implemented with asse: fp
+rec-tornado-3842:
+  tornado/web.py:705:logic:Deprecated kwargs validation rejects leg: fp
+  'tornado/web.py:705:security:Deprecated kwargs allow comma-separated ': fp
+  tornado/web.py:712:quality:attribute-defined-outside-init: fp
+  tornado/web.py:713:logic:Cookie state is partially mutated before: fp
+  tornado/web.py:720:logic:datetime.UTC requires Python 3.11 or new: fp
+  tornado/web.py:720:logic:datetime.UTC requires Python 3.11+: fp
+  tornado/web.py:723:logic:expires=0 is treated as no expiry: fp
+  tornado/web.py:727:logic:max_age=0 is silently dropped: fp
+  tornado/web.py:727:logic:max_age=0 is silently ignored: fp
+  tornado/web.py:745:security:Deprecated kwargs can set max-age withou: fp
+rec-yt-dlp-17841:
+  'yt_dlp/utils/_utils.py:277:quality:Error message shows the raw list when a ': fp

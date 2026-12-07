@@ -1,0 +1,237 @@
+rec-aiohttp-13468:
+  aiohttp/web_protocol.py:802:quality:Docstring describes a return value the f: wrong_reason
+  aiohttp/web_protocol.py:802:quality:Docstring does not match return type: wrong_reason
+  aiohttp/web_protocol.py:806:quality:Docstring does not match return value: wrong_reason
+  aiohttp/web_protocol.py:809:quality:protected-access: wrong_reason
+  aiohttp/web_protocol.py:814:logic:Parser error from buffered tail is not h: wrong_reason
+  aiohttp/web_protocol.py:814:logic:Parser errors from buffered tail are not: wrong_reason
+  aiohttp/web_protocol.py:814:logic:Parser errors from the buffered tail are: wrong_reason
+  aiohttp/web_protocol.py:814:logic:Parser errors on buffered tail are not h: wrong_reason
+  'aiohttp/web_protocol.py:814:logic:Parser errors on buffered tail data are ': wrong_reason
+  aiohttp/web_protocol.py:814:logic:Parser errors on the buffered tail are n: wrong_reason
+  aiohttp/web_protocol.py:814:logic:Unhandled HttpProcessingError when re-pa: wrong_reason
+  aiohttp/web_protocol.py:814:logic:Upgrade state from replayed message tail: correct
+  aiohttp/web_protocol.py:814:logic:Upgraded flag from buffered tail is disc: correct
+rec-beets-6912:
+  'beetsplug/discogs/__init__.py:296:logic:per_page is set after the search object ': wrong_reason
+rec-black-5564:
+  src/black/linegen.py:410:quality:unused-argument: wrong_reason
+rec-celery-10836:
+  celery/backends/base.py:301:logic:get_state is called for every chain elem: correct
+  celery/backends/base.py:301:quality:Backend lookup runs for every chain elem: correct
+  celery/backends/base.py:301:quality:Backend state lookup runs for every chai: correct
+rec-click-3764:
+  src/click/_termui_impl.py:634:logic:Encoding reported does not match how the: wrong_reason
+  src/click/_termui_impl.py:634:logic:Temp file is written with default encodi: wrong_reason
+  src/click/_termui_impl.py:634:logic:Temp file opened in text mode but yielde: wrong_reason
+  src/click/_termui_impl.py:634:logic:Written encoding may not match the encod: wrong_reason
+  src/click/_termui_impl.py:634:quality:Temp file handle is not closed if the ca: correct
+  src/click/_termui_impl.py:634:quality:Temporary file handle is not closed if t: correct
+  src/click/_termui_impl.py:634:quality:Temporary file is not closed when the co: correct
+  'src/click/_termui_impl.py:635:quality:Temp file is not closed when the caller ': correct
+  src/click/_termui_impl.py:635:quality:Temp file not closed on the error path b: correct
+  src/click/_termui_impl.py:635:quality:Temp file not closed when an exception o: correct
+  src/click/_termui_impl.py:635:quality:Temporary file is not closed if the call: correct
+  src/click/_termui_impl.py:636:quality:Misleading cast to BinaryIO on a text-mo: wrong_reason
+  'src/click/_termui_impl.py:636:quality:Temp file is not closed when the caller ': correct
+  src/click/_termui_impl.py:636:quality:Temporary file is not closed when the bo: correct
+  src/click/_termui_impl.py:636:quality:Text-mode file cast to BinaryIO: wrong_reason
+  src/click/_termui_impl.py:637:quality:Temporary file handle is not closed when: correct
+  src/click/_termui_impl.py:637:quality:Temporary file is not closed if the call: correct
+  src/click/_termui_impl.py:638:quality:File is not closed if flush or close fai: correct
+  src/click/_termui_impl.py:639:logic:Extra command parameters are silently dr: wrong_reason
+  src/click/_termui_impl.py:639:logic:Pager arguments after the command name a: wrong_reason
+  src/click/_termui_impl.py:639:logic:Pager arguments are dropped: wrong_reason
+  src/click/_termui_impl.py:639:logic:Pager arguments are silently dropped: wrong_reason
+  src/click/_termui_impl.py:639:logic:Pager arguments from cmd_parts are disca: wrong_reason
+  src/click/_termui_impl.py:639:logic:Pager arguments from cmd_parts are dropp: wrong_reason
+  src/click/_termui_impl.py:639:logic:Pager arguments from cmd_parts are silen: wrong_reason
+  src/click/_termui_impl.py:639:logic:Pager arguments in cmd_parts are silentl: wrong_reason
+  src/click/_termui_impl.py:640:logic:Temp file may still be open when it is u: correct
+  src/click/_termui_impl.py:640:quality:Temp file is not closed on the exception: correct
+  src/click/_termui_impl.py:641:quality:Temporary file handle leaks if the calle: correct
+rec-dateutil-950abb6d:
+  src/dateutil/rrule.py:1668:quality:Dead check on str.split result: wrong_reason
+  src/dateutil/rrule.py:1668:quality:Unreachable empty-parms check: wrong_reason
+  src/dateutil/rrule.py:1669:quality:Dead check on str.split result: wrong_reason
+  'src/dateutil/rrule.py:1669:quality:Dead check: str.split never returns an e': wrong_reason
+  src/dateutil/rrule.py:1669:quality:Dead empty-check on split result: wrong_reason
+  src/dateutil/rrule.py:1669:quality:Unreachable empty-parms check: wrong_reason
+  src/dateutil/rrule.py:1669:quality:Unreachable empty-property check: wrong_reason
+  src/dateutil/rrule.py:1674:quality:Loop that always raises on its first ite: wrong_reason
+  src/dateutil/rrule.py:1674:quality:Loop used as a conditional raises only o: wrong_reason
+  src/dateutil/rrule.py:1675:quality:Loop used as a conditional: wrong_reason
+rec-django-37242:
+  django/contrib/gis/gdal/field.py:216:logic:None from as_datetime() is not handled: correct
+  django/contrib/gis/gdal/field.py:216:logic:Unpacking None from as_datetime() raises: correct
+  django/contrib/gis/gdal/field.py:216:logic:Unpacking None raises an uncaught TypeEr: correct
+  django/contrib/gis/gdal/field.py:216:logic:Unset field causes TypeError because as_: correct
+  'django/contrib/gis/gdal/field.py:216:logic:Unset field makes tuple unpacking raise ': correct
+  'django/contrib/gis/gdal/field.py:216:logic:Unset field raises TypeError instead of ': correct
+  django/contrib/gis/gdal/field.py:216:quality:unused-variable: wrong_reason
+  django/contrib/gis/gdal/field.py:217:logic:Fractional seconds are always zero: wrong_reason
+  django/contrib/gis/gdal/field.py:217:logic:Rounding seconds fraction can overflow a: wrong_reason
+  'django/contrib/gis/gdal/field.py:218:logic:Fractional seconds can round up to 1000 ': wrong_reason
+  django/contrib/gis/gdal/field.py:218:logic:Fractional seconds near 1.0 round to 100: wrong_reason
+  django/contrib/gis/gdal/field.py:218:logic:Fractional seconds near 1.0 silently pro: wrong_reason
+  django/contrib/gis/gdal/field.py:218:logic:Fractional seconds that round to 1000 ms: wrong_reason
+  django/contrib/gis/gdal/field.py:218:logic:Fractional seconds that round up to 1000: wrong_reason
+  'django/contrib/gis/gdal/field.py:218:logic:Millisecond rounding can reach 1000 and ': wrong_reason
+  django/contrib/gis/gdal/field.py:218:logic:Millisecond rounding to 1000 produces an: wrong_reason
+  'django/contrib/gis/gdal/field.py:218:logic:Rounding fractional seconds can produce ': wrong_reason
+  django/contrib/gis/gdal/field.py:218:logic:Rounding milliseconds can produce an out: wrong_reason
+  django/contrib/gis/gdal/field.py:218:logic:Rounding milliseconds to 1000 produces a: wrong_reason
+  django/contrib/gis/gdal/field.py:220:quality:Broad except silently converts invalid d: wrong_reason
+  django/contrib/gis/gdal/field.py:220:quality:Errors are silently converted to None: wrong_reason
+rec-luigi-3491:
+  luigi/safe_extractor.py:77:security:Path containment check accepts sibling d: correct
+  luigi/safe_extractor.py:77:security:Path containment check is a string-prefi: correct
+  luigi/safe_extractor.py:77:security:Path containment check is bypassable via: correct
+  luigi/safe_extractor.py:77:security:Path containment check is fooled by sibl: correct
+  luigi/safe_extractor.py:77:security:Path traversal check bypassable via stri: correct
+  luigi/safe_extractor.py:77:security:Path traversal check bypassed by string-: correct
+  'luigi/safe_extractor.py:77:security:Path traversal check passes for sibling ': correct
+  luigi/safe_extractor.py:77:security:Prefix check accepts sibling directories: correct
+  'luigi/safe_extractor.py:77:security:Sibling-directory prefix match bypasses ': correct
+  luigi/safe_extractor.py:77:security:Sibling-prefix path check lets archive m: correct
+  luigi/safe_extractor.py:77:security:String-prefix check lets sibling directo: correct
+rec-marshmallow-5761beab:
+  src/marshmallow/fields.py:712:logic:Lookup of field_name in schema.fields ca: wrong_reason
+  src/marshmallow/fields.py:712:logic:Possible KeyError when field_name is mis: wrong_reason
+  src/marshmallow/fields.py:712:logic:Unguarded dict lookup in _field_data_key: wrong_reason
+rec-matplotlib-32067:
+  lib/matplotlib/animation.py:363:logic:Abstract method returns the exception in: correct
+  lib/matplotlib/animation.py:363:logic:Base _args returns the exception instead: correct
+  lib/matplotlib/animation.py:363:logic:Base method returns the NotImplementedEr: correct
+  'lib/matplotlib/animation.py:363:logic:NotImplementedError is returned instead ': correct
+  lib/matplotlib/animation.py:363:logic:Stub returns the exception instead of ra: correct
+rec-networkx-8800:
+  'networkx/algorithms/isomorphism/ismags.py:649:quality:Padding uses one shared mutable set via ': wrong_reason
+  networkx/algorithms/isomorphism/ismags.py:649:quality:Padding uses one shared set object repea: wrong_reason
+  networkx/algorithms/isomorphism/ismags.py:649:quality:Same empty set object repeated as placeh: wrong_reason
+  networkx/algorithms/isomorphism/ismags.py:649:quality:Same empty set object repeated in padded: wrong_reason
+  networkx/algorithms/isomorphism/ismags.py:649:quality:Same empty set object repeated in placeh: wrong_reason
+  networkx/algorithms/isomorphism/ismags.py:649:quality:Same empty set object repeated in return: wrong_reason
+  networkx/algorithms/isomorphism/ismags.py:649:quality:Same empty set object repeated in the re: wrong_reason
+  networkx/algorithms/isomorphism/ismags.py:649:quality:Same set object repeated in padded parti: wrong_reason
+rec-pandas-66160:
+  pandas/core/dtypes/missing.py:486:logic:No shape check before comparing arrays: wrong_reason
+  pandas/core/dtypes/missing.py:488:logic:Complex NaN handling differs between the: wrong_reason
+  'pandas/core/dtypes/missing.py:488:quality:Same NaN-aware comparison is duplicated ': wrong_reason
+  pandas/core/dtypes/missing.py:489:logic:Complex NaN check treats values with dif: wrong_reason
+  pandas/core/dtypes/missing.py:489:logic:Complex NaN equality depends on memory l: wrong_reason
+  pandas/core/dtypes/missing.py:489:logic:Complex NaN handling differs between con: wrong_reason
+  pandas/core/dtypes/missing.py:489:logic:Complex NaN handling differs between the: wrong_reason
+  pandas/core/dtypes/missing.py:489:logic:Non-contiguous complex NaN comparison ig: wrong_reason
+  pandas/core/dtypes/missing.py:489:quality:Duplicated NaN-aware comparison expressi: wrong_reason
+  pandas/core/dtypes/missing.py:489:quality:Duplicated NaN-aware elementwise compari: wrong_reason
+  pandas/core/dtypes/missing.py:489:quality:Duplicated NaN-aware fallback comparison: wrong_reason
+  pandas/core/dtypes/missing.py:489:quality:Duplicated elementwise NaN-aware compari: wrong_reason
+  pandas/core/dtypes/missing.py:491:logic:No dtype check before viewing right as l: wrong_reason
+  pandas/core/dtypes/missing.py:491:logic:Viewed complex64 data is passed to a flo: wrong_reason
+  pandas/core/dtypes/missing.py:492:logic:Complex view applied to right without ch: wrong_reason
+  pandas/core/dtypes/missing.py:492:logic:Complex view fails for 0-d arrays: wrong_reason
+  pandas/core/dtypes/missing.py:492:logic:Complex-to-float view is applied to both: wrong_reason
+  pandas/core/dtypes/missing.py:492:logic:Viewing a 0-d complex array as floats ra: wrong_reason
+rec-pipenv-6818:
+  pipenv/utils/dependencies.py:246:logic:os_name marker is silently dropped: wrong_reason
+  pipenv/utils/dependencies.py:247:logic:os_name constraint is silently dropped: wrong_reason
+  pipenv/utils/dependencies.py:247:logic:os_name entries are dropped instead of t: wrong_reason
+  pipenv/utils/dependencies.py:247:logic:os_name entries are dropped without bein: wrong_reason
+  pipenv/utils/dependencies.py:247:logic:os_name entries are removed from the Pip: wrong_reason
+  pipenv/utils/dependencies.py:247:logic:os_name entries are removed from the ent: wrong_reason
+  pipenv/utils/dependencies.py:247:logic:os_name entries are silently dropped: wrong_reason
+  pipenv/utils/dependencies.py:247:logic:os_name entries are silently dropped fro: wrong_reason
+  pipenv/utils/dependencies.py:247:logic:os_name entries are silently dropped ins: wrong_reason
+  pipenv/utils/dependencies.py:247:logic:os_name key is left in the returned entr: wrong_reason
+  'pipenv/utils/dependencies.py:247:logic:os_name marker is dropped without being ': wrong_reason
+  pipenv/utils/dependencies.py:247:logic:os_name marker is silently dropped: wrong_reason
+  pipenv/utils/dependencies.py:247:logic:os_name marker key is removed without be: wrong_reason
+  pipenv/utils/dependencies.py:251:logic:Joining markers with 'and' breaks entrie: correct
+  'pipenv/utils/dependencies.py:251:logic:Joining markers with ''and'' ignores ''or'' ': correct
+  pipenv/utils/dependencies.py:251:logic:Marker clauses containing 'or' are joine: correct
+  pipenv/utils/dependencies.py:251:logic:Marker clauses joined with 'and' without: correct
+  pipenv/utils/dependencies.py:251:logic:Marker clauses joined with `and` without: correct
+  pipenv/utils/dependencies.py:251:logic:Marker clauses with 'or' are not parenth: correct
+  pipenv/utils/dependencies.py:252:quality:Conditional expression does nothing: wrong_reason
+  pipenv/utils/dependencies.py:252:quality:Conditional expression has identical bra: wrong_reason
+  pipenv/utils/dependencies.py:252:quality:Conditional expression has no effect: wrong_reason
+  pipenv/utils/dependencies.py:252:quality:Conditional expression is a no-op: wrong_reason
+  pipenv/utils/dependencies.py:252:quality:Conditional f-string has identical branc: wrong_reason
+  pipenv/utils/dependencies.py:252:quality:Conditional f-string has no effect: wrong_reason
+  pipenv/utils/dependencies.py:252:quality:No-op conditional expression: wrong_reason
+  pipenv/utils/dependencies.py:252:quality:No-op conditional in marker join: wrong_reason
+  pipenv/utils/dependencies.py:252:quality:No-op f-string in conditional expression: wrong_reason
+rec-poetry-11175:
+  src/poetry/console/commands/source/add.py:71:logic:Updating an existing source without --pr: wrong_reason
+  src/poetry/console/commands/source/add.py:78:logic:Invalid --priority value raises an unhan: correct
+  src/poetry/console/commands/source/add.py:78:logic:Invalid priority value raises an unhandl: correct
+  src/poetry/console/commands/source/add.py:78:logic:Unknown --priority value raises an unhan: correct
+  src/poetry/console/commands/source/add.py:78:logic:Unknown priority name raises an uncaught: correct
+  src/poetry/console/commands/source/add.py:78:logic:Unvalidated priority name raises an unca: correct
+  src/poetry/console/commands/source/add.py:78:logic:Unvalidated priority string raises KeyEr: correct
+  src/poetry/console/commands/source/add.py:78:logic:Unvalidated priority string raises an un: correct
+  src/poetry/console/commands/source/add.py:81:logic:Source may be created with a None URL fo: wrong_reason
+  src/poetry/console/commands/source/add.py:81:logic:Updating an existing source silently res: wrong_reason
+rec-pydantic-13632:
+  pydantic/json_schema.py:1386:logic:Choice keys that stringify identically s: wrong_reason
+  pydantic/json_schema.py:1386:logic:Choice keys that stringify to the same v: wrong_reason
+  pydantic/json_schema.py:1386:logic:Choices with colliding string keys silen: wrong_reason
+  pydantic/json_schema.py:1386:logic:Distinct choice keys can collide after s: wrong_reason
+rec-scikit-learn-35216:
+  sklearn/ensemble/_hist_gradient_boosting/binning.py:79:logic:Crash on empty input after NaN or zero-w: correct
+  sklearn/ensemble/_hist_gradient_boosting/binning.py:79:logic:Crash when no non-missing or non-zero-we: correct
+  sklearn/ensemble/_hist_gradient_boosting/binning.py:79:logic:Crash when no values remain after filter: correct
+  sklearn/ensemble/_hist_gradient_boosting/binning.py:79:logic:Empty input crashes when a column has no: correct
+  sklearn/ensemble/_hist_gradient_boosting/binning.py:79:logic:IndexError when no non-missing values re: correct
+  sklearn/ensemble/_hist_gradient_boosting/binning.py:79:logic:IndexError when no non-missing, non-zero: correct
+  sklearn/ensemble/_hist_gradient_boosting/binning.py:79:logic:IndexError when no valid values remain a: correct
+  sklearn/ensemble/_hist_gradient_boosting/binning.py:80:logic:Crash on empty input after NaN or zero-w: correct
+  sklearn/ensemble/_hist_gradient_boosting/binning.py:80:logic:IndexError when no non-missing values re: correct
+  sklearn/ensemble/_hist_gradient_boosting/binning.py:80:logic:IndexError when no values remain after f: correct
+rec-scrapy-8113:
+  scrapy/utils/datatypes.py:95:logic:limit == 0 silently drops all writes: wrong_reason
+  'scrapy/utils/datatypes.py:97:logic:Overwriting an existing key at capacity ': correct
+  scrapy/utils/datatypes.py:97:logic:Overwriting an existing key can evict an: correct
+  scrapy/utils/datatypes.py:97:logic:Overwriting an existing key evicts anoth: correct
+  scrapy/utils/datatypes.py:97:logic:Overwriting an existing key in a full ca: correct
+  scrapy/utils/datatypes.py:97:logic:Updating an existing key at capacity evi: correct
+  scrapy/utils/datatypes.py:97:logic:Updating an existing key can evict an un: correct
+  scrapy/utils/datatypes.py:97:logic:Updating an existing key evicts an unrel: correct
+  'scrapy/utils/datatypes.py:97:logic:Updating an existing key evicts another ': correct
+rec-streamlit-15949:
+  lib/streamlit/web/bootstrap.py:41:quality:unused-argument: wrong_reason
+rec-sympy-30955:
+  sympy/combinatorics/fp_groups.py:714:logic:Free subgroup rank assumed equal to numb: wrong_reason
+  sympy/combinatorics/fp_groups.py:714:logic:Free-group branch returns a FreeGroup an: wrong_reason
+  sympy/combinatorics/fp_groups.py:715:logic:Free-group branch builds an unrelated fr: wrong_reason
+  sympy/combinatorics/fp_groups.py:716:logic:Method named to_FpGroup returns a FreeGr: wrong_reason
+  sympy/combinatorics/fp_groups.py:716:logic:Returned free group ignores the subgroup: wrong_reason
+  sympy/combinatorics/fp_groups.py:716:logic:Returns a FreeGroup element instead of a: wrong_reason
+  sympy/combinatorics/fp_groups.py:716:logic:Returns a FreeGroup instead of a group e: wrong_reason
+  sympy/combinatorics/fp_groups.py:716:logic:Returns a FreeGroup instead of an FpGrou: wrong_reason
+  sympy/combinatorics/fp_groups.py:716:logic:Returns the FreeGroup instead of an FpGr: wrong_reason
+  'sympy/combinatorics/fp_groups.py:716:logic:Returns the FreeGroup object instead of ': wrong_reason
+  sympy/combinatorics/fp_groups.py:717:logic:subgroup() called without its required `: correct
+  sympy/combinatorics/fp_groups.py:717:logic:subgroup() called without its required g: correct
+  sympy/combinatorics/fp_groups.py:717:logic:subgroup() called without required `gens: correct
+  sympy/combinatorics/fp_groups.py:717:logic:subgroup() called without required gener: correct
+  'sympy/combinatorics/fp_groups.py:717:logic:subgroup() called without required gens ': correct
+  sympy/combinatorics/fp_groups.py:717:logic:subgroup() called without the required g: correct
+rec-tqdm-1714:
+  tqdm/asyncio.py:26:logic:Async iterables that only define __aiter: correct
+  tqdm/asyncio.py:26:logic:`iterable_next` is never set when `itera: wrong_reason
+  'tqdm/asyncio.py:26:logic:iterable_next is left undefined when no ': wrong_reason
+  tqdm/asyncio.py:26:logic:iterable_next is left unset when iterabl: wrong_reason
+  tqdm/asyncio.py:27:logic:Async iterables that only define __aiter: correct
+  tqdm/asyncio.py:30:logic:Sync `__next__` branch leaves `iterable_: wrong_reason
+rec-yt-dlp-17841:
+  yt_dlp/utils/_utils.py:268:logic:Empty xpath list leaves `n` unbound: correct
+  yt_dlp/utils/_utils.py:268:logic:Empty xpath list raises UnboundLocalErro: correct
+  yt_dlp/utils/_utils.py:268:logic:Empty xpath sequence leaves `n` unbound: correct
+  yt_dlp/utils/_utils.py:268:logic:Empty xpath sequence raises UnboundLocal: correct
+  yt_dlp/utils/_utils.py:268:logic:Unbound variable when an empty list of X: correct
+  'yt_dlp/utils/_utils.py:268:logic:Unbound variable when xpath is an empty ': correct
+  yt_dlp/utils/_utils.py:268:logic:UnboundLocalError when xpath is an empty: correct
+  yt_dlp/utils/_utils.py:273:logic:Empty xpath list raises UnboundLocalErro: correct
+  yt_dlp/utils/_utils.py:273:logic:UnboundLocalError when xpath is an empty: correct

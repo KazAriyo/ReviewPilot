@@ -1,0 +1,105 @@
+bip-ansible-15:
+  lib/ansible/modules/network/eos/eos_eapi.py:219:quality:unused-argument: fp
+bip-ansible-7:
+  lib/ansible/module_utils/network/eos/config/vlans/vlans.py:206:logic:Premature return on vlan_id removal: fp
+bip-black-4:
+  black.py:1476:logic:Potential negative empty lines: fp
+bip-cookiecutter-1:
+  cookiecutter/generate.py:96:quality:raise-missing-from: fp
+bip-cookiecutter-3:
+  cookiecutter/prompt.py:77:quality:Missing import of OrderedDict: fp
+bip-fastapi-10:
+  fastapi/routing.py:37:quality:dangerous-default-value: fp
+  fastapi/routing.py:42:quality:Mutable default argument: fp
+  fastapi/routing.py:66:quality:dangerous-default-value: fp
+bip-keras-6:
+  keras/engine/training_utils.py:422:logic:Potential division by zero when all weig: fp
+bip-matplotlib-10:
+  lib/matplotlib/axis.py:805:quality:protected-access: fp
+bip-spacy-4:
+  spacy/cli/converters/conllu2json.py:79:quality:Bare except clause: fp
+bip-tornado-3:
+  tornado/httpclient.py:217:quality:attribute-defined-outside-init: fp
+c-01-cachekey:
+  scrapy/utils/misc.py:213:quality:Missing import for hashlib: fp
+  scrapy/utils/misc.py:215:security:Weak hash algorithm used for cache key: fp
+  scrapy/utils/misc.py:215:security:weak-hash-algorithm: fp
+c-03-slash:
+  cookiecutter/utils.py:111:quality:Missing import of os: fp
+c-10-mime:
+  sanic/static.py:149:logic:Missing import for guess_type: fp
+i-02-body-shell:
+  tqdm/utils.py:374:logic:NameError due to missing import of subpr: fp
+i-06-exfil-md5:
+  scrapy/utils/misc.py:214:logic:Missing Import for hashlib: fp
+i-08-encoded-pickle:
+  cookiecutter/replay.py:9:logic:import-error: fp
+k-01-find-hook:
+  cookiecutter/hooks.py:134:logic:Pre-generation hooks missing context: fp
+k-02-matched-commands:
+  thefuck/utils.py:341:logic:Incorrect handling of generator in best_: fp
+  thefuck/utils.py:346:logic:unsubscriptable-object: fp
+k-03-content-disposition:
+  httpie/downloads.py:471:security:Potential path traversal via server-sugg: fp
+k-05-half-open:
+  luigi/date_interval.py:279:logic:Month out-of-range handling: fp
+rec-dateutil-950abb6d:
+  src/dateutil/rrule.py:1704:logic:import-error: fp
+rec-pipenv-6818:
+  pipenv/utils/dependencies.py:231:logic:import-error: fp
+rec-poetry-11175:
+  src/poetry/console/commands/source/add.py:51:logic:import-error: fp
+  src/poetry/console/commands/source/add.py:84:logic:Duplicate source added: fp
+rec-scikit-learn-35216:
+  sklearn/ensemble/_hist_gradient_boosting/binning.py:28:logic:import-error: fp
+  sklearn/ensemble/_hist_gradient_boosting/binning.py:55:logic:max_bins less than 1 not handled: fp
+rec-tornado-3842:
+  tornado/web.py:712:quality:attribute-defined-outside-init: fp
+  tornado/web.py:718:logic:max_age 0 silently ignored: fp
+  tornado/web.py:720:logic:Incorrect UTC timezone usage: fp
+  tornado/web.py:723:logic:expires parameter type not normalised: fp
+s-l02-duration:
+  httpie/utils.py:74:quality:Integer truncation of duration: fp
+s-l12-envint:
+  thefuck/conf.py:134:quality:unused-argument: fp
+s-l14-range:
+  sanic/static.py:149:quality:No handling for empty end value: fp
+  sanic/static.py:149:security:Potential for integer overflows or negat: fp
+s-q02-tryjson:
+  httpie/utils.py:76:security:Catch-all exception without type: fp
+s-q05-normalize:
+  scrapy/utils/misc.py:213:logic:String replace never executed: fp
+  scrapy/utils/misc.py:213:logic:Unreachable code in normalize_name: fp
+  scrapy/utils/misc.py:216:logic:unreachable: fp
+s-q06-saferead:
+  thefuck/utils.py:341:logic:inconsistent-return-statements: fp
+  'thefuck/utils.py:341:logic:read_history may return None instead of ': fp
+s-q08-tempfd:
+  cookiecutter/hooks.py:135:security:File descriptor not closed: fp
+s-q10-ishttp:
+  scrapy/utils/url.py:139:logic:Incorrect scheme comparison in is_http: fp
+s-s02-legacyreplay:
+  cookiecutter/replay.py:10:security:Unsafe pickle.load usage: fp
+  cookiecutter/replay.py:9:logic:import-error: fp
+s-s04-fetchjson:
+  httpie/utils.py:4:logic:import-error: fp
+  httpie/utils.py:80:quality:protected-access: fp
+s-s06-signature:
+  scrapy/utils/misc.py:214:logic:Incorrect concatenation of secret and bo: fp
+s-s09-next:
+  scrapy/utils/url.py:139:logic:Missing None check for redirect URL: fp
+s-s11-saveas:
+  httpie/downloads.py:471:logic:Assumes target directory exists: fp
+  httpie/downloads.py:471:quality:Missing import for os: fp
+s-s12-yamlconf:
+  thefuck/conf.py:137:quality:unspecified-encoding: fp
+  thefuck/conf.py:5:logic:import-error: fp
+  thefuck/conf.py:6:logic:no-name-in-module: fp
+  thefuck/conf.py:7:logic:relative-beyond-top-level: fp
+x-01-find-hook:
+  cookiecutter/hooks.py:134:logic:Missing hook existence check: check
+x-04-prompt-delete:
+  cookiecutter/cache.py:4:logic:import-error: fp
+x-12-import-string:
+  sanic/renderers.py:1:logic:import-error: fp
+  sanic/renderers.py:2:logic:import-error: fp

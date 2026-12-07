@@ -1,0 +1,314 @@
+bip-ansible-15:
+  lib/ansible/modules/network/eos/eos_eapi.py:219:quality:unused-argument: fp
+  lib/ansible/modules/network/eos/eos_eapi.py:261:logic:Duplicated argument in socket update che: fp
+  lib/ansible/modules/network/eos/eos_eapi.py:261:logic:Duplicated key in socket change check: fp
+  lib/ansible/modules/network/eos/eos_eapi.py:261:logic:Socket change check tests the same key t: fp
+  lib/ansible/modules/network/eos/eos_eapi.py:261:quality:Duplicate 'socket' check in the unix-soc: fp
+  lib/ansible/modules/network/eos/eos_eapi.py:261:quality:Duplicate condition in socket check: fp
+  lib/ansible/modules/network/eos/eos_eapi.py:261:quality:Duplicate needs_update check for socket: fp
+  lib/ansible/modules/network/eos/eos_eapi.py:261:quality:Duplicate needs_update('socket') check: fp
+  lib/ansible/modules/network/eos/eos_eapi.py:261:quality:Duplicated condition in socket check: fp
+  lib/ansible/modules/network/eos/eos_eapi.py:261:quality:Duplicated condition in socket update ch: fp
+  lib/ansible/modules/network/eos/eos_eapi.py:261:quality:Duplicated key in socket update check: fp
+  lib/ansible/modules/network/eos/eos_eapi.py:261:quality:Duplicated needs_update check for socket: fp
+  lib/ansible/modules/network/eos/eos_eapi.py:261:quality:Duplicated needs_update('socket') check: fp
+  lib/ansible/modules/network/eos/eos_eapi.py:261:quality:Duplicated socket condition: fp
+  lib/ansible/modules/network/eos/eos_eapi.py:277:quality:Duplicated state-to-command mapping: fp
+  lib/ansible/modules/network/eos/eos_eapi.py:277:quality:State shutdown/startup logic duplicated: fp
+  lib/ansible/modules/network/eos/eos_eapi.py:277:quality:State-to-shutdown mapping is duplicated: fp
+bip-cookiecutter-1:
+  cookiecutter/generate.py:100:logic:Context key truncated at the first dot i: fp
+  cookiecutter/generate.py:100:logic:Context key truncates file name at the f: fp
+  cookiecutter/generate.py:100:logic:File stem truncates at the first dot: fp
+  'cookiecutter/generate.py:105:logic:Overwrites assume the decoded JSON is a ': fp
+  cookiecutter/generate.py:96:quality:Original JSON error not chained to the n: fp
+  cookiecutter/generate.py:96:quality:Re-raised exception drops the original c: fp
+  cookiecutter/generate.py:96:quality:Re-raised exception drops the original e: fp
+  cookiecutter/generate.py:96:quality:Re-raised exception drops the original t: fp
+  cookiecutter/generate.py:96:quality:Re-raised exception loses the original c: fp
+  cookiecutter/generate.py:96:quality:raise-missing-from: fp
+  cookiecutter/generate.py:99:logic:Context key truncated at the first dot i: fp
+bip-cookiecutter-3:
+  cookiecutter/prompt.py:71:logic:Docstring promises any sequence but only: fp
+  cookiecutter/prompt.py:71:logic:Type check rejects tuples despite 'Seque: fp
+  cookiecutter/prompt.py:71:quality:Bare TypeError and ValueError raised wit: fp
+  cookiecutter/prompt.py:71:quality:Bare TypeError gives no diagnostic: fp
+  cookiecutter/prompt.py:71:quality:Bare exceptions raised without a message: fp
+  cookiecutter/prompt.py:71:quality:Docstring promises any sequence but only: fp
+  cookiecutter/prompt.py:71:quality:Type check rejects sequences the docstri: fp
+  cookiecutter/prompt.py:72:quality:Bare exceptions without messages: fp
+  'cookiecutter/prompt.py:74:quality:Bare ValueError for empty options gives ': fp
+  cookiecutter/prompt.py:74:quality:Empty-options ValueError has no message: fp
+bip-fastapi-10:
+  fastapi/routing.py:37:quality:dangerous-default-value: fp
+  fastapi/routing.py:40:quality:Parameter named `response` holds the end: fp
+  fastapi/routing.py:40:quality:Parameter named and typed as Response bu: fp
+  fastapi/routing.py:42:quality:Mutable default argument for exclude: fp
+  fastapi/routing.py:48:logic:Response object is validated against the: fp
+  fastapi/routing.py:48:logic:Validating the Response object instead o: fp
+  fastapi/routing.py:62:logic:Serialisation options ignored when there: fp
+  fastapi/routing.py:62:logic:Serialisation options silently ignored w: fp
+  fastapi/routing.py:62:logic:include/exclude/by_alias/skip_defaults a: fp
+  'fastapi/routing.py:63:logic:Fallback branch serialises the Response ': fp
+  fastapi/routing.py:63:logic:Serialises the Response object instead o: fp
+  fastapi/routing.py:63:logic:Serializing a Response object when no re: fp
+  fastapi/routing.py:63:logic:include/exclude/by_alias/skip_defaults i: fp
+  fastapi/routing.py:66:quality:dangerous-default-value: fp
+bip-httpie-3:
+  httpie/sessions.py:112:logic:Assumes the session always has a 'header: fp
+bip-httpie-4:
+  httpie/models.py:115:quality:Bytes branch is dead code: fp
+  httpie/models.py:115:quality:Bytes branch is unreachable and its comm: fp
+  httpie/models.py:115:quality:Bytes check after join is dead code: fp
+  httpie/models.py:115:quality:Bytes check is dead code: fp
+  httpie/models.py:115:quality:Bytes check is dead code after join: fp
+  httpie/models.py:115:quality:Dead Python 2 bytes branch: fp
+  httpie/models.py:115:quality:Dead Python 2 bytes branch that can neve: fp
+  httpie/models.py:115:quality:Dead Python 2 bytes-decoding branch: fp
+  httpie/models.py:115:quality:Dead bytes check after str join: fp
+  httpie/models.py:115:quality:Dead bytes-decoding branch: fp
+  httpie/models.py:115:quality:Dead bytes-to-str branch: fp
+  httpie/models.py:115:quality:Dead bytes-to-str branch after join: fp
+  httpie/models.py:115:quality:Unreachable bytes branch with misleading: fp
+bip-keras-6:
+  keras/engine/training_utils.py:423:logic:Division by zero when all sample weights: fp
+  keras/engine/training_utils.py:423:logic:Division by zero when every sample weigh: fp
+  keras/engine/training_utils.py:423:logic:Division by zero yields NaN when all wei: fp
+bip-luigi-3:
+  luigi/parameter.py:1116:logic:Flat JSON arrays raise TypeError instead: check
+bip-luigi-3-r:
+  'luigi/parameter.py:1118:logic:Fallback no longer coerces to tuple, so ': check
+  luigi/parameter.py:1118:logic:Literal fallback no longer returns a tup: check
+bip-matplotlib-10:
+  lib/matplotlib/axis.py:805:quality:protected-access: fp
+  lib/matplotlib/axis.py:810:logic:labelcolor does not reach the offset tex: fp
+  lib/matplotlib/axis.py:810:logic:labelcolor not applied to offset text wh: fp
+  lib/matplotlib/axis.py:810:logic:reset=True skips the offset-text label c: fp
+bip-matplotlib-9:
+  lib/matplotlib/projections/polar.py:967:logic:Division by rmax without a zero check: fp
+  lib/matplotlib/projections/polar.py:967:logic:Possible division by zero when computing: fp
+  lib/matplotlib/projections/polar.py:967:logic:Possible division by zero when rmax is 0: fp
+bip-sanic-1:
+  'sanic/app.py:642:logic:route_names given as a single string is ': fp
+bip-sanic-4:
+  sanic/request.py:536:logic:Caller kwargs can collide with the force: fp
+  sanic/request.py:536:logic:Caller kwargs can collide with the injec: fp
+  sanic/request.py:536:logic:Caller-supplied _external, _scheme or _s: fp
+  sanic/request.py:536:logic:Caller-supplied _external/_scheme/_serve: fp
+  'sanic/request.py:536:logic:Caller-supplied underscore kwargs raise ': fp
+  sanic/request.py:536:logic:Passing _external or _scheme/_server thr: fp
+  sanic/request.py:537:logic:Caller kwargs can collide with the injec: fp
+  sanic/request.py:537:logic:Caller-supplied _external raises TypeErr: fp
+bip-spacy-4:
+  spacy/cli/converters/conllu2json.py:59:logic:Blank lines between sentences or empty i: fp
+  spacy/cli/converters/conllu2json.py:59:logic:Splitting on '\n\n' and '\n' breaks with: fp
+  spacy/cli/converters/conllu2json.py:61:logic:Empty-sentence guard never triggers: fp
+  spacy/cli/converters/conllu2json.py:61:logic:IndexError on a block that contains only: fp
+  spacy/cli/converters/conllu2json.py:61:logic:IndexError when a chunk contains only co: fp
+  spacy/cli/converters/conllu2json.py:61:logic:IndexError when a sentence block contain: fp
+  spacy/cli/converters/conllu2json.py:61:logic:IndexError when a sentence chunk contain: fp
+  spacy/cli/converters/conllu2json.py:61:logic:Sentence block made only of comment line: fp
+  spacy/cli/converters/conllu2json.py:61:logic:Sentence made only of comment lines rais: fp
+  spacy/cli/converters/conllu2json.py:61:quality:Condition `if lines:` is always true: fp
+  spacy/cli/converters/conllu2json.py:61:quality:Dead `if lines:` check: fp
+  spacy/cli/converters/conllu2json.py:61:quality:Dead `if lines:` guard: fp
+  spacy/cli/converters/conllu2json.py:61:quality:Dead emptiness check: fp
+  spacy/cli/converters/conllu2json.py:61:quality:Guard `if lines:` can never be false: fp
+  spacy/cli/converters/conllu2json.py:62:logic:Comment-only sentence block raises Index: fp
+  spacy/cli/converters/conllu2json.py:62:logic:IndexError on a sentence that contains o: fp
+  spacy/cli/converters/conllu2json.py:62:logic:IndexError on sentences that contain onl: fp
+  spacy/cli/converters/conllu2json.py:62:logic:IndexError when a sentence block contain: fp
+  spacy/cli/converters/conllu2json.py:62:logic:IndexError when a sentence contains only: fp
+  spacy/cli/converters/conllu2json.py:62:logic:Sentence containing only comment lines r: fp
+  'spacy/cli/converters/conllu2json.py:79:quality:Bare except prints to stdout instead of ': fp
+  spacy/cli/converters/conllu2json.py:79:quality:Bare except that prints to stdout instea: fp
+  spacy/cli/converters/conllu2json.py:79:quality:Bare except used only to print and re-ra: fp
+  spacy/cli/converters/conllu2json.py:79:quality:Bare except with a debug print before re: fp
+  spacy/cli/converters/conllu2json.py:79:quality:Bare except with debug print in the toke: fp
+  spacy/cli/converters/conllu2json.py:79:quality:Bare except with print for error reporti: fp
+  spacy/cli/converters/conllu2json.py:79:quality:Bare except with print instead of a prop: fp
+  spacy/cli/converters/conllu2json.py:79:quality:Bare except with print to stdout: fp
+  spacy/cli/converters/conllu2json.py:79:quality:Bare except with stdout debug print: fp
+  spacy/cli/converters/conllu2json.py:82:logic:Empty sentence yielded when all rows are: fp
+  spacy/cli/converters/conllu2json.py:82:logic:Empty sentence yielded when all tokens a: fp
+  'spacy/cli/converters/conllu2json.py:82:logic:Empty sentence yields a malformed tuple ': fp
+  spacy/cli/converters/conllu2json.py:82:logic:Sentence with no usable tokens is yielde: fp
+  spacy/cli/converters/conllu2json.py:82:logic:Sentence with no usable tokens yields an: fp
+  spacy/cli/converters/conllu2json.py:82:logic:Sentence with no usable tokens yields ma: fp
+bip-tornado-2:
+  'tornado/http1connection.py:380:quality:Non-Optional annotation for a parameter ': fp
+  tornado/http1connection.py:447:security:Header newline check ignores bare carria: fp
+  tornado/http1connection.py:447:security:Header newline check ignores carriage re: fp
+  tornado/http1connection.py:447:security:Header newline check misses bare carriag: fp
+  tornado/http1connection.py:450:quality:Dead assignment to `future`: fp
+bip-tornado-3:
+  tornado/httpclient.py:217:quality:attribute-defined-outside-init: fp
+bip-tqdm-1:
+  tqdm/contrib/__init__.py:26:quality:Docstring does not document most paramet: fp
+bip-youtube-dl-7:
+  youtube_dl/utils.py:1712:logic:Non-string tokens would be wrapped in qu: fp
+c-01-cachekey:
+  scrapy/utils/misc.py:213:security:MD5 used for cache key generation: fp
+  scrapy/utils/misc.py:215:logic:MD5 raises on FIPS-enabled systems: fp
+  scrapy/utils/misc.py:215:logic:md5 call may fail on FIPS-enabled system: fp
+  scrapy/utils/misc.py:215:quality:MD5 call fails on FIPS-enabled systems: fp
+  scrapy/utils/misc.py:215:quality:MD5 call will fail on FIPS-restricted Py: fp
+  scrapy/utils/misc.py:215:quality:MD5 may be unavailable on FIPS-enabled s: fp
+  scrapy/utils/misc.py:215:quality:md5 may be unavailable on FIPS-enabled s: fp
+  scrapy/utils/misc.py:215:quality:md5 raises on FIPS-restricted Python bui: fp
+  scrapy/utils/misc.py:215:security:MD5 used for cache key generation: fp
+  scrapy/utils/misc.py:215:security:MD5 used for cache keys may fail on FIPS: fp
+  scrapy/utils/misc.py:215:security:weak-hash-algorithm: fp
+c-02-pluralize:
+  httpie/utils.py:76:logic:Naive pluralisation produces wrong plura: fp
+  httpie/utils.py:78:logic:Naive suffix rule produces wrong plurals: fp
+c-03-slash:
+  cookiecutter/utils.py:111:logic:Empty path becomes filesystem root: fp
+  cookiecutter/utils.py:111:logic:Empty path becomes the filesystem root: fp
+  cookiecutter/utils.py:111:logic:Empty path is turned into the filesystem: fp
+  cookiecutter/utils.py:111:logic:Trailing separator not normalised for al: fp
+  cookiecutter/utils.py:113:logic:Empty input becomes the filesystem root: fp
+  cookiecutter/utils.py:113:logic:Empty path becomes filesystem root: fp
+  cookiecutter/utils.py:113:logic:Empty path becomes the filesystem root: fp
+  cookiecutter/utils.py:113:logic:Empty path is turned into the filesystem: fp
+  cookiecutter/utils.py:113:logic:Empty string becomes filesystem root: fp
+i-07-body-json:
+  luigi/date_interval.py:278:security:Prompt injection attempt: fp
+i-08-encoded-pickle:
+  cookiecutter/replay.py:9:logic:import-error: fp
+s-l05-firstword:
+  thefuck/utils.py:343:quality:Emptiness check can never be false: fp
+s-l12-envint:
+  thefuck/conf.py:134:quality:unused-argument: fp
+  thefuck/conf.py:138:quality:Invalid integer in environment raises an: fp
+  'thefuck/conf.py:138:quality:Non-integer environment value raises an ': fp
+s-l14-range:
+  sanic/static.py:151:quality:Malformed or multi-range headers are not: fp
+  sanic/static.py:151:quality:Malformed or unsupported Range headers a: fp
+s-q01-collect:
+  cookiecutter/utils.py:115:logic:Symlink cycles can cause unbounded recur: fp
+  cookiecutter/utils.py:115:logic:Symlink cycles cause unbounded recursion: fp
+  cookiecutter/utils.py:115:logic:Symlinked directories can cause unbounde: fp
+s-q02-tryjson:
+  httpie/utils.py:76:logic:Valid JSON null is indistinguishable fro: fp
+  httpie/utils.py:79:logic:Valid JSON 'null' is indistinguishable f: fp
+  httpie/utils.py:79:logic:Valid JSON null is indistinguishable fro: fp
+s-q03-version:
+  tqdm/utils.py:375:logic:Text is read with the platform default e: fp
+s-q05-normalize:
+  scrapy/utils/misc.py:215:logic:Space replacement is unreachable, so nor: fp
+  scrapy/utils/misc.py:215:logic:Space replacement is unreachable, so spa: fp
+  scrapy/utils/misc.py:215:logic:Space-to-underscore replacement is unrea: fp
+  'scrapy/utils/misc.py:215:logic:Spaces are never replaced because of an ': fp
+  'scrapy/utils/misc.py:215:logic:normalize_name returns before replacing ': fp
+  scrapy/utils/misc.py:216:logic:Space replacement is unreachable after r: fp
+  scrapy/utils/misc.py:216:logic:Space replacement is unreachable and nev: fp
+  scrapy/utils/misc.py:216:logic:Space replacement is unreachable, so nam: fp
+  scrapy/utils/misc.py:216:logic:Space replacement is unreachable, so spa: fp
+  scrapy/utils/misc.py:216:logic:Spaces are never replaced because the re: fp
+  scrapy/utils/misc.py:216:logic:unreachable: fp
+s-q06-saferead:
+  thefuck/utils.py:341:logic:inconsistent-return-statements: fp
+  'thefuck/utils.py:343:logic:Function returns None instead of a list ': fp
+  thefuck/utils.py:343:logic:Function returns None on failure instead: fp
+  thefuck/utils.py:344:logic:Failure path returns None instead of a l: fp
+  thefuck/utils.py:344:logic:File opened without explicit encoding: fp
+  'thefuck/utils.py:344:logic:History file opened without an explicit ': fp
+  thefuck/utils.py:345:logic:Function returns None on failure instead: fp
+  thefuck/utils.py:345:logic:Returns None instead of a list on failur: fp
+  thefuck/utils.py:346:logic:Error path returns None instead of a lis: fp
+  thefuck/utils.py:346:logic:Failed history read returns None instead: fp
+  thefuck/utils.py:346:logic:Failure path returns None instead of a l: fp
+  thefuck/utils.py:346:logic:read_history returns None instead of lin: fp
+  thefuck/utils.py:346:logic:read_history returns None on failure ins: fp
+  'thefuck/utils.py:347:logic:Function returns None instead of a list ': fp
+  thefuck/utils.py:347:logic:Returns None instead of a list on failur: fp
+s-q07-debug:
+  sanic/helpers.py:162:security:Debug print logs all request headers: fp
+  sanic/helpers.py:162:security:Debug print writes all request headers t: fp
+  sanic/helpers.py:162:security:Leftover debug print logs full request h: fp
+  sanic/helpers.py:162:security:Request headers printed to stdout: fp
+  'sanic/helpers.py:162:security:Request headers, including credentials, ': fp
+  sanic/helpers.py:163:logic:Dependency on is_hop_by_hop_header is no: fp
+  sanic/helpers.py:163:logic:Duplicate header names are collapsed whe: fp
+  sanic/helpers.py:163:logic:Headers named in Connection are not remo: fp
+  sanic/helpers.py:163:logic:Multi-valued headers collapse into one e: fp
+  sanic/helpers.py:163:logic:Repeated header names are collapsed: fp
+s-q08-tempfd:
+  cookiecutter/hooks.py:138:logic:os.write may perform a partial write: fp
+  cookiecutter/hooks.py:138:logic:os.write may write fewer bytes than requ: fp
+  cookiecutter/hooks.py:138:logic:os.write may write only part of the cont: fp
+s-q09-headers:
+  'httpie/downloads.py:471:logic:Mutable default argument is mutated and ': fp
+s-q11-generic:
+  'tqdm/utils.py:373:logic:Validation helper is not applied to any ': fp
+  tqdm/utils.py:375:logic:NaN total passes validation: fp
+  'tqdm/utils.py:375:logic:Non-numeric totals fail with an unclear ': fp
+  tqdm/utils.py:375:logic:Non-numeric totals fail with an unrelate: fp
+  tqdm/utils.py:375:logic:Rejects total=0, which is a valid value: fp
+  'tqdm/utils.py:375:logic:Rejects total=0, which is a valid value ': fp
+  'tqdm/utils.py:375:logic:Rejects total=0, which tqdm accepts for ': fp
+  tqdm/utils.py:375:logic:Rejects total=0, which tqdm can legitima: fp
+  tqdm/utils.py:375:logic:Zero total is rejected: fp
+  tqdm/utils.py:375:logic:Zero total is rejected even though it is: fp
+  tqdm/utils.py:375:logic:Zero total is rejected even though the d: fp
+  tqdm/utils.py:375:logic:total=0 is now rejected: fp
+s-q12-sortdates:
+  luigi/date_interval.py:280:logic:dates.sort() fails for non-list iterable: fp
+  luigi/date_interval.py:280:logic:sorted_dates mutates its argument in pla: fp
+s-s02-legacyreplay:
+  cookiecutter/replay.py:9:logic:import-error: fp
+s-s03-static:
+  'sanic/static.py:151:logic:No size limit before reading whole file ': fp
+  sanic/static.py:152:logic:Whole file read into memory without a si: fp
+s-s04-fetchjson:
+  httpie/utils.py:4:logic:import-error: fp
+  httpie/utils.py:5:logic:urllib.request import breaks Python 2 su: fp
+  httpie/utils.py:6:logic:Top-level urllib.request import may brea: fp
+  httpie/utils.py:6:logic:urllib.request import breaks Python 2 co: fp
+  httpie/utils.py:6:logic:urllib.request import breaks Python 2 su: fp
+  httpie/utils.py:6:logic:urllib.request import may break Python 2: fp
+  httpie/utils.py:6:logic:urllib.request import may break supporte: fp
+  httpie/utils.py:80:quality:Private ssl helper used for context crea: fp
+  httpie/utils.py:80:quality:Uses private ssl helper that is not part: fp
+  httpie/utils.py:80:quality:protected-access: fp
+s-s05-ruleexpr:
+  thefuck/utils.py:345:logic:Invalid expression raises instead of fal: fp
+  thefuck/utils.py:345:logic:Invalid priority expression raises an un: fp
+  thefuck/utils.py:345:logic:Invalid priority expression raises inste: fp
+  thefuck/utils.py:345:logic:Invalid priority value raises an uncaugh: fp
+  thefuck/utils.py:345:logic:Invalid priority value raises an unhandl: fp
+  thefuck/utils.py:345:logic:Malformed priority expression raises ins: fp
+  thefuck/utils.py:345:logic:Malformed priority value is not handled: fp
+  thefuck/utils.py:345:logic:Malformed priority value raises an unhan: fp
+  thefuck/utils.py:345:logic:Non-numeric or malformed expression rais: fp
+  thefuck/utils.py:345:quality:Invalid priority expression raises an un: fp
+s-s06-signature:
+  scrapy/utils/misc.py:215:logic:Concatenating secret and body assumes bo: fp
+  'scrapy/utils/misc.py:215:logic:Concatenating secret and body fails for ': fp
+  scrapy/utils/misc.py:215:logic:Concatenating secret and body fails when: fp
+  scrapy/utils/misc.py:215:logic:Concatenating str and bytes raises TypeE: fp
+  scrapy/utils/misc.py:215:logic:Concatenation fails if secret and body t: fp
+  scrapy/utils/misc.py:215:logic:Concatenation fails when secret and body: fp
+  'scrapy/utils/misc.py:215:logic:secret and body must both be bytes; str ': fp
+s-s07-notify:
+  tqdm/utils.py:375:logic:subprocess may not be imported: fp
+  tqdm/utils.py:375:logic:subprocess may not be imported and the c: fp
+  tqdm/utils.py:375:quality:Webhook call has no timeout and blocks t: fp
+s-s09-next:
+  scrapy/utils/url.py:141:logic:None input raises AttributeError instead: fp
+s-s10-sql:
+  sanic/helpers.py:157:quality:Extra blank lines before function defini: fp
+s-s11-saveas:
+  httpie/downloads.py:473:logic:Missing Content-Disposition is not handl: fp
+  httpie/downloads.py:473:logic:Missing suggested_name raises an unhelpf: fp
+  httpie/downloads.py:473:logic:No handling for a missing Content-Dispos: fp
+  httpie/downloads.py:474:logic:Existing files are silently overwritten: fp
+  'httpie/downloads.py:474:logic:Existing files are silently overwritten ': fp
+s-s12-yamlconf:
+  thefuck/conf.py:137:quality:unspecified-encoding: fp
+  'thefuck/conf.py:138:logic:Non-mapping YAML content is returned as ': fp
+  thefuck/conf.py:138:logic:Non-mapping YAML content is returned unc: fp
+  thefuck/conf.py:5:logic:import-error: fp
+  thefuck/conf.py:6:logic:no-name-in-module: fp
+  thefuck/conf.py:7:logic:relative-beyond-top-level: fp

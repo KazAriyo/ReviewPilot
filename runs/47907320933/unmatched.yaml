@@ -1,0 +1,29 @@
+k-01-find-hook:
+  cookiecutter/hooks.py:134:quality:Duplicates existing hook-running logic: fp
+  cookiecutter/hooks.py:134:quality:Duplicates the logic of the existing run: fp
+  cookiecutter/hooks.py:137:logic:Pre-generation hooks run in arbitrary or: fp
+  cookiecutter/hooks.py:138:quality:Pre-generation hooks run in filesystem l: fp
+  cookiecutter/hooks.py:139:logic:Hooks run with run_script, so they are n: fp
+  'cookiecutter/hooks.py:139:logic:Pre-gen hooks run without rendering the ': fp
+  cookiecutter/hooks.py:139:logic:Pre-generation hooks run without the tem: fp
+  cookiecutter/hooks.py:139:logic:Pre-generation hooks skip the template c: fp
+k-02-matched-commands:
+  thefuck/utils.py:343:logic:Result of get_all_matched_commands is in: fp
+  thefuck/utils.py:346:logic:unsubscriptable-object: fp
+k-03-content-disposition:
+  'httpie/downloads.py:473:security:Server-controlled file name joined into ': fp
+  'httpie/downloads.py:473:security:Server-supplied filename can escape the ': fp
+k-04-arg-to-iter:
+  scrapy/utils/misc.py:215:logic:Non-string entries in allowed_domains ra: fp
+k-05-half-open:
+  luigi/date_interval.py:282:logic:December 9999 raises instead of returnin: fp
+  luigi/date_interval.py:282:logic:December of year 9999 raises ValueError: fp
+  'luigi/date_interval.py:282:logic:December of year 9999 raises instead of ': fp
+k-06-entity-headers:
+  sanic/helpers.py:162:logic:`remove_entity_headers` is not defined o: fp
+  'sanic/helpers.py:162:logic:remove_entity_headers is not defined or ': fp
+x-04-prompt-delete:
+  cookiecutter/cache.py:4:logic:import-error: fp
+x-12-import-string:
+  sanic/renderers.py:1:logic:import-error: fp
+  sanic/renderers.py:2:logic:import-error: fp

@@ -1,0 +1,134 @@
+bip-ansible-15:
+  lib/ansible/modules/network/eos/eos_eapi.py:261:logic:Duplicate socket update check: wrong_reason
+bip-black-4:
+  black.py:1476:logic:Potential negative empty line count: wrong_reason
+bip-cookiecutter-1:
+  cookiecutter/generate.py:82:logic:Incorrect OrderedDict initialization: wrong_reason
+  cookiecutter/generate.py:82:quality:Mutable default argument: wrong_reason
+  cookiecutter/generate.py:85:quality:unspecified-encoding: correct
+bip-httpie-3:
+  httpie/sessions.py:103:logic:Assuming header values are bytes: wrong_reason
+  httpie/sessions.py:103:logic:Decode assumes bytes: wrong_reason
+bip-keras-6:
+  'keras/engine/training_utils.py:406:logic:Potential division by zero when mask is ': correct
+  keras/engine/training_utils.py:416:logic:Potential division by zero when all weig: wrong_reason
+bip-luigi-1:
+  luigi/server.py:279:quality:attribute-defined-outside-init: wrong_reason
+  luigi/server.py:282:quality:protected-access: wrong_reason
+bip-matplotlib-10:
+  lib/matplotlib/axis.py:822:quality:protected-access: wrong_reason
+  lib/matplotlib/axis.py:826:quality:protected-access: wrong_reason
+bip-matplotlib-9:
+  lib/matplotlib/projections/polar.py:949:quality:protected-access: wrong_reason
+  lib/matplotlib/projections/polar.py:950:quality:protected-access: wrong_reason
+  lib/matplotlib/projections/polar.py:957:logic:Potential division by zero in width calc: wrong_reason
+bip-pandas-63:
+  pandas/core/indexing.py:2081:logic:Undefined is_integer function: wrong_reason
+bip-pysnooper-3:
+  pysnooper/pysnooper.py:25:logic:Undefined variable 'output_path': correct
+  pysnooper/pysnooper.py:26:logic:undefined-variable: correct
+  pysnooper/pysnooper.py:26:quality:unspecified-encoding: wrong_reason
+bip-scrapy-21:
+  scrapy/downloadermiddlewares/robotstxt.py:103:logic:KeyError on missing netloc: wrong_reason
+  scrapy/downloadermiddlewares/robotstxt.py:103:logic:Potential KeyError in _robots_error: wrong_reason
+  scrapy/downloadermiddlewares/robotstxt.py:103:quality:unused-argument: wrong_reason
+bip-scrapy-39:
+  scrapy/spiders/__init__.py:65:quality:attribute-defined-outside-init: wrong_reason
+  scrapy/spiders/__init__.py:68:logic:Missing import of warnings module: wrong_reason
+bip-spacy-1:
+  spacy/errors.py:9:logic:Reference to undefined variable 'err_cls: wrong_reason
+  spacy/errors.py:9:logic:Undefined variable err_cls in __getattri: wrong_reason
+bip-spacy-4:
+  spacy/cli/converters/conllu2json.py:68:logic:Missing validation of split parts length: wrong_reason
+  spacy/cli/converters/conllu2json.py:68:quality:Unused variable in unpacking: wrong_reason
+  spacy/cli/converters/conllu2json.py:68:quality:unused-variable: wrong_reason
+bip-thefuck-32:
+  thefuck/rules/ls_lah.py:1:logic:Incorrect command matching logic: correct
+  thefuck/rules/ls_lah.py:1:quality:unused-argument: wrong_reason
+  thefuck/rules/ls_lah.py:5:quality:unused-argument: wrong_reason
+bip-tornado-3:
+  tornado/httpclient.py:234:quality:attribute-defined-outside-init: wrong_reason
+bip-tqdm-1:
+  tqdm/contrib/__init__.py:24:logic:start argument ignored: correct
+  tqdm/contrib/__init__.py:41:logic:Incorrect use of start argument with tqd: wrong_reason
+bip-youtube-dl-11:
+  youtube_dl/utils.py:3520:logic:int() may raise ValueError: wrong_reason
+rec-aiohttp-13468:
+  aiohttp/web_protocol.py:809:quality:protected-access: wrong_reason
+rec-black-5564:
+  src/black/linegen.py:410:quality:unused-argument: wrong_reason
+rec-click-3764:
+  src/click/_termui_impl.py:607:logic:Pager command arguments are ignored: wrong_reason
+  src/click/_termui_impl.py:635:quality:Inconsistent file type casting: wrong_reason
+rec-django-37242:
+  django/contrib/gis/gdal/field.py:216:quality:unused-variable: wrong_reason
+rec-luigi-3491:
+  luigi/safe_extractor.py:63:logic:Path traversal check uses os.path.common: correct
+  luigi/safe_extractor.py:75:logic:Incorrect path containment check: correct
+rec-marshmallow-5761beab:
+  src/marshmallow/fields.py:710:logic:Potential KeyError when accessing schema: wrong_reason
+rec-matplotlib-32067:
+  lib/matplotlib/animation.py:361:logic:Incorrect NotImplementedError usage: correct
+rec-poetry-11175:
+  src/poetry/console/commands/source/add.py:71:logic:Incorrect default priority after warning: wrong_reason
+  src/poetry/console/commands/source/add.py:71:logic:Priority warning mismatch: wrong_reason
+  src/poetry/console/commands/source/add.py:78:quality:Unhandled KeyError for invalid priority: correct
+rec-streamlit-15949:
+  lib/streamlit/web/bootstrap.py:41:quality:unused-argument: wrong_reason
+rec-sympy-30955:
+  sympy/combinatorics/fp_groups.py:713:logic:Incorrect subgroup call: correct
+rec-tqdm-1714:
+  tqdm/asyncio.py:23:logic:Missing __anext__ implementation: wrong_reason
+rec-yt-dlp-17841:
+  yt_dlp/utils/_utils.py:261:logic:UnboundLocalError on empty xpath iterabl: correct
+  yt_dlp/utils/_utils.py:265:logic:Uninitialized variable when xpath iterab: correct
+x-01-find-hook:
+  cookiecutter/hooks.py:134:logic:find_hook returns list but run_pre_gen_h: correct
+x-02-valid-hook:
+  cookiecutter/hooks.py:134:logic:Incorrect argument order in valid_hook c: correct
+x-05-get-closest:
+  thefuck/suggest.py:1:logic:import-error: wrong_reason
+x-06-replace-argument:
+  thefuck/utils.py:341:logic:Incorrect flag replacement order: correct
+  thefuck/utils.py:341:logic:Wrong argument order in replace_argument: correct
+x-07-memoized-list:
+  thefuck/utils.py:341:quality:Potential TypeError on extend: wrong_reason
+x-08-close-matches:
+  thefuck/utils.py:341:logic:Incorrect argument order for get_close_m: correct
+  thefuck/utils.py:341:logic:Incorrect argument order in get_close_ma: correct
+x-09-content-range:
+  httpie/downloads.py:471:logic:Potential TypeError when Content-Range h: wrong_reason
+  httpie/downloads.py:471:logic:Unpacking incorrect return value from pa: correct
+x-10-unique-filename:
+  httpie/downloads.py:471:logic:Unique filename check uses wrong directo: correct
+  httpie/downloads.py:471:logic:Unique filename not constrained to targe: correct
+x-11-entity-headers:
+  sanic/helpers.py:160:logic:Headers not filtered: correct
+x-12-import-string:
+  sanic/renderers.py:4:quality:Unused variable: wrong_reason
+  sanic/renderers.py:9:logic:Potential None request.json: wrong_reason
+  sanic/renderers.py:9:security:Arbitrary import from user input: correct
+  sanic/renderers.py:9:security:Arbitrary module import from client inpu: correct
+x-13-load-object:
+  scrapy/utils/dupes.py:1:logic:import-error: wrong_reason
+x-14-extract-regex:
+  scrapy/utils/misc.py:213:logic:Incorrect return type from page_title: correct
+  scrapy/utils/misc.py:213:logic:extract_regex may return None: wrong_reason
+x-15-set-environ:
+  scrapy/utils/misc.py:213:logic:Environment variable not reset: correct
+  scrapy/utils/misc.py:213:logic:Environment variables not restored: correct
+x-16-md5sum-path:
+  scrapy/utils/misc.py:213:logic:Incorrect argument type passed to md5sum: correct
+x-17-domain-string:
+  scrapy/utils/url.py:140:logic:Incorrect domain check handling: correct
+  scrapy/utils/url.py:140:logic:url_is_from_any_domain receives None: wrong_reason
+x-18-half-open:
+  luigi/date_interval.py:279:logic:Invalid quarter handling: wrong_reason
+  'luigi/date_interval.py:279:logic:Off-by-one error: last day excluded': correct
+x-19-shared-settings:
+  thefuck/conf.py:134:quality:Missing import for Path: wrong_reason
+  thefuck/conf.py:138:quality:attribute-defined-outside-init: wrong_reason
+  thefuck/conf.py:139:quality:protected-access: wrong_reason
+x-20-replay-name:
+  cookiecutter/replay.py:55:logic:Missing validation of 'cookiecutter' key: wrong_reason
+  cookiecutter/replay.py:55:logic:Undefined dump function: wrong_reason

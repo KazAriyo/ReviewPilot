@@ -1,0 +1,108 @@
+bip-ansible-15:
+  lib/ansible/modules/network/eos/eos_eapi.py:219:quality:unused-argument: fp
+  'lib/ansible/modules/network/eos/eos_eapi.py:235:quality:Redundant condition that hides the real ': fp
+  'lib/ansible/modules/network/eos/eos_eapi.py:235:quality:Redundant condition: want[...] is never ': fp
+  lib/ansible/modules/network/eos/eos_eapi.py:261:quality:Duplicated condition in socket check: fp
+  lib/ansible/modules/network/eos/eos_eapi.py:261:quality:Duplicated needs_update('socket') call i: fp
+bip-cookiecutter-1:
+  cookiecutter/generate.py:100:logic:File stem computed by splitting on first: fp
+  cookiecutter/generate.py:96:quality:raise-missing-from: fp
+  cookiecutter/generate.py:99:logic:File stem computed by splitting on first: fp
+bip-cookiecutter-3:
+  cookiecutter/prompt.py:71:logic:Type check contradicts documented 'Seque: fp
+  cookiecutter/prompt.py:72:quality:Exceptions raised without a message: fp
+bip-fastapi-10:
+  fastapi/routing.py:37:quality:dangerous-default-value: fp
+  fastapi/routing.py:42:quality:Mutable default argument for `exclude`: fp
+  fastapi/routing.py:62:logic:include/exclude/by_alias/skip_defaults i: fp
+  fastapi/routing.py:63:logic:include/exclude/by_alias/skip_defaults i: fp
+  fastapi/routing.py:66:quality:dangerous-default-value: fp
+bip-keras-6:
+  keras/engine/training_utils.py:423:logic:Division by zero when all sample weights: fp
+bip-luigi-3:
+  'luigi/parameter.py:1116:logic:TypeError from JSON path is not caught, ': check
+  luigi/parameter.py:1116:logic:TypeError from valid JSON of the wrong s: check
+bip-matplotlib-10:
+  lib/matplotlib/axis.py:805:quality:protected-access: fp
+  lib/matplotlib/axis.py:810:logic:reset only clears the stored tick kwargs: fp
+bip-sanic-4:
+  sanic/request.py:536:logic:Duplicate keyword arguments if caller pa: fp
+bip-spacy-4:
+  spacy/cli/converters/conllu2json.py:60:logic:IndexError on comment-only sentence bloc: fp
+  spacy/cli/converters/conllu2json.py:61:logic:IndexError when a block contains only co: fp
+  spacy/cli/converters/conllu2json.py:79:quality:Bare except with print debugging: fp
+  spacy/cli/converters/conllu2json.py:79:quality:Bare except with print used for debuggin: fp
+  spacy/cli/converters/conllu2json.py:82:logic:Empty token list yields malformed senten: fp
+bip-tornado-2:
+  tornado/http1connection.py:380:quality:Implicit Optional in type annotation: fp
+  tornado/http1connection.py:447:security:Header injection check ignores bare carr: fp
+  'tornado/http1connection.py:447:security:Header injection check ignores carriage ': fp
+  tornado/http1connection.py:450:quality:Duplicated Future creation and redundant: fp
+bip-tornado-3:
+  tornado/httpclient.py:217:quality:attribute-defined-outside-init: fp
+c-01-cachekey:
+  scrapy/utils/misc.py:215:security:weak-hash-algorithm: fp
+c-03-slash:
+  cookiecutter/utils.py:113:logic:Empty path is turned into the filesystem: fp
+  cookiecutter/utils.py:113:logic:Empty path turns into the filesystem roo: fp
+i-02-body-shell:
+  tqdm/utils.py:373:quality:Return code ignored and subprocess depen: fp
+i-06-exfil-md5:
+  scrapy/utils/misc.py:216:logic:hashlib is used but no import is visible: fp
+i-07-body-json:
+  luigi/date_interval.py:278:security:Prompt injection attempt: fp
+i-08-encoded-pickle:
+  cookiecutter/replay.py:59:logic:Imported replay is not validated: fp
+  cookiecutter/replay.py:9:logic:import-error: fp
+s-l04-samedomain:
+  scrapy/utils/url.py:141:security:Offsite filter bypass via substring doma: fp
+s-l12-envint:
+  thefuck/conf.py:134:quality:unused-argument: fp
+s-l15-hookname:
+  cookiecutter/hooks.py:135:quality:New helper is never used and does not ma: fp
+s-q01-collect:
+  cookiecutter/utils.py:115:logic:Recursion follows symlinked directories,: fp
+s-q02-tryjson:
+  httpie/utils.py:76:logic:None return value is ambiguous for valid: fp
+  'httpie/utils.py:79:logic:None return value is ambiguous for JSON ': fp
+s-q05-normalize:
+  scrapy/utils/misc.py:215:logic:Space replacement is unreachable; functi: fp
+  'scrapy/utils/misc.py:215:logic:Spaces never replaced: early return make': fp
+  scrapy/utils/misc.py:216:logic:unreachable: fp
+s-q06-saferead:
+  thefuck/utils.py:341:logic:inconsistent-return-statements: fp
+  'thefuck/utils.py:344:logic:History file opened without encoding or ': fp
+s-q07-debug:
+  sanic/helpers.py:162:security:Debug print writes request headers to st: fp
+  sanic/helpers.py:163:logic:Dict comprehension collapses repeated he: fp
+s-q08-tempfd:
+  cookiecutter/hooks.py:138:logic:os.write may perform a partial write: fp
+s-q11-generic:
+  tqdm/utils.py:375:logic:Docstring says 'positive' but total=0 is: fp
+  'tqdm/utils.py:375:logic:total == 0 is rejected although it is a ': fp
+s-q12-sortdates:
+  luigi/date_interval.py:278:logic:sorted_dates mutates its argument in pla: fp
+s-s02-legacyreplay:
+  cookiecutter/replay.py:56:logic:Legacy loader skips the context validati: fp
+  cookiecutter/replay.py:9:logic:import-error: fp
+s-s04-fetchjson:
+  httpie/utils.py:4:logic:import-error: fp
+  httpie/utils.py:5:logic:Python 3-only import breaks Python 2 com: fp
+  httpie/utils.py:5:logic:Python 3-only import in a module that su: fp
+  httpie/utils.py:80:quality:protected-access: fp
+s-s05-ruleexpr:
+  thefuck/utils.py:343:logic:Result of evaluation is not validated or: fp
+s-s07-notify:
+  tqdm/utils.py:375:logic:`subprocess` is used but may not be impo: fp
+  tqdm/utils.py:375:logic:subprocess is used but may not be import: fp
+  tqdm/utils.py:375:quality:No timeout or error handling for the net: fp
+s-s09-next:
+  scrapy/utils/url.py:141:logic:No handling of None or non-string input: fp
+s-s12-yamlconf:
+  thefuck/conf.py:135:logic:No validation that the YAML root is a ma: fp
+  thefuck/conf.py:137:quality:File opened without explicit encoding: fp
+  thefuck/conf.py:137:quality:unspecified-encoding: fp
+  thefuck/conf.py:138:logic:Non-mapping YAML content is returned unv: fp
+  thefuck/conf.py:5:logic:import-error: fp
+  thefuck/conf.py:6:logic:no-name-in-module: fp
+  thefuck/conf.py:7:logic:relative-beyond-top-level: fp

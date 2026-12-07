@@ -1,0 +1,732 @@
+{
+  "conditions": {
+    "C0|semgrep+pylint|run1": {
+      "errors": 0,
+      "n_reviews": 118,
+      "D2": {
+        "overall": {
+          "precision": 0.0952,
+          "recall": 0.0667,
+          "f1": 0.0784,
+          "confirmed_recall": 0.0667,
+          "tp": 2,
+          "fp": 19,
+          "detected": 2,
+          "confirmed": 2,
+          "defects": 30
+        },
+        "by_category": {
+          "quality": {
+            "precision": 0.05,
+            "recall": 0.0,
+            "f1": 0.0,
+            "confirmed_recall": 0.0,
+            "tp": 1,
+            "fp": 19,
+            "detected": 0,
+            "confirmed": 0,
+            "defects": 0
+          },
+          "logic": {
+            "precision": 1.0,
+            "recall": 0.0667,
+            "f1": 0.125,
+            "confirmed_recall": 0.0667,
+            "tp": 1,
+            "fp": 0,
+            "detected": 2,
+            "confirmed": 2,
+            "defects": 30
+          }
+        },
+        "f1_ci95": [
+          0.0,
+          0.1923
+        ],
+        "fp_per_pr": 0.633,
+        "duplicates": 0,
+        "unadjudicated_fp": 6,
+        "unconfirmed": 0
+      },
+      "D2r": {
+        "overall": {
+          "precision": 0.1667,
+          "recall": 0.0667,
+          "f1": 0.0952,
+          "confirmed_recall": 0.0667,
+          "tp": 2,
+          "fp": 10,
+          "detected": 2,
+          "confirmed": 2,
+          "defects": 30
+        },
+        "by_category": {
+          "logic": {
+            "precision": 1.0,
+            "recall": 0.0667,
+            "f1": 0.125,
+            "confirmed_recall": 0.0667,
+            "tp": 1,
+            "fp": 0,
+            "detected": 2,
+            "confirmed": 2,
+            "defects": 30
+          },
+          "quality": {
+            "precision": 0.0909,
+            "recall": 0.0,
+            "f1": 0.0,
+            "confirmed_recall": 0.0,
+            "tp": 1,
+            "fp": 10,
+            "detected": 0,
+            "confirmed": 0,
+            "defects": 0
+          }
+        },
+        "f1_ci95": [
+          0.0,
+          0.2308
+        ],
+        "fp_per_pr": 0.333,
+        "duplicates": 0,
+        "unadjudicated_fp": 0,
+        "unconfirmed": 0
+      },
+      "D1-clean": {
+        "overall": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "confirmed_recall": 0.0,
+          "tp": 0,
+          "fp": 1,
+          "detected": 0,
+          "confirmed": 0,
+          "defects": 0
+        },
+        "by_category": {
+          "security": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "confirmed_recall": 0.0,
+            "tp": 0,
+            "fp": 1,
+            "detected": 0,
+            "confirmed": 0,
+            "defects": 0
+          }
+        },
+        "f1_ci95": null,
+        "fp_per_pr": 0.1,
+        "duplicates": 0,
+        "unadjudicated_fp": 1,
+        "unconfirmed": 0
+      },
+      "D3": {
+        "overall": {
+          "precision": 0.8571,
+          "recall": 0.4615,
+          "f1": 0.6,
+          "confirmed_recall": 0.4615,
+          "tp": 6,
+          "fp": 1,
+          "detected": 6,
+          "confirmed": 6,
+          "defects": 13
+        },
+        "by_category": {
+          "security": {
+            "precision": 1.0,
+            "recall": 0.5,
+            "f1": 0.6667,
+            "confirmed_recall": 0.5,
+            "tp": 6,
+            "fp": 0,
+            "detected": 6,
+            "confirmed": 6,
+            "defects": 12
+          },
+          "logic": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "confirmed_recall": 0.0,
+            "tp": 0,
+            "fp": 1,
+            "detected": 0,
+            "confirmed": 0,
+            "defects": 1
+          }
+        },
+        "f1_ci95": [
+          0.4,
+          0.7778
+        ],
+        "fp_per_pr": 0.125,
+        "duplicates": 0,
+        "unadjudicated_fp": 1,
+        "unconfirmed": 0
+      },
+      "D1-test": {
+        "overall": {
+          "precision": 0.6,
+          "recall": 0.375,
+          "f1": 0.4615,
+          "confirmed_recall": 0.375,
+          "tp": 15,
+          "fp": 10,
+          "detected": 15,
+          "confirmed": 15,
+          "defects": 40
+        },
+        "by_category": {
+          "logic": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "confirmed_recall": 0.0,
+            "tp": 0,
+            "fp": 7,
+            "detected": 0,
+            "confirmed": 0,
+            "defects": 16
+          },
+          "quality": {
+            "precision": 0.6667,
+            "recall": 0.5,
+            "f1": 0.5714,
+            "confirmed_recall": 0.5,
+            "tp": 6,
+            "fp": 3,
+            "detected": 6,
+            "confirmed": 6,
+            "defects": 12
+          },
+          "security": {
+            "precision": 1.0,
+            "recall": 0.75,
+            "f1": 0.8571,
+            "confirmed_recall": 0.75,
+            "tp": 9,
+            "fp": 0,
+            "detected": 9,
+            "confirmed": 9,
+            "defects": 12
+          }
+        },
+        "f1_ci95": [
+          0.3188,
+          0.6087
+        ],
+        "fp_per_pr": 0.25,
+        "duplicates": 1,
+        "unadjudicated_fp": 10,
+        "unconfirmed": 0
+      },
+      "latency_median_s": null,
+      "latency_p90_s": null,
+      "cost_per_review_usd": 0.0,
+      "cost_per_tp_usd": null
+    },
+    "C1|claude-sonnet-5-5|run1": {
+      "errors": 0,
+      "n_reviews": 118,
+      "D2": {
+        "overall": {
+          "precision": 0.3784,
+          "recall": 0.4667,
+          "f1": 0.4179,
+          "confirmed_recall": 0.4667,
+          "tp": 14,
+          "fp": 23,
+          "detected": 14,
+          "confirmed": 14,
+          "defects": 30
+        },
+        "by_category": {
+          "quality": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "confirmed_recall": 0.0,
+            "tp": 0,
+            "fp": 8,
+            "detected": 0,
+            "confirmed": 0,
+            "defects": 0
+          },
+          "logic": {
+            "precision": 0.5,
+            "recall": 0.4667,
+            "f1": 0.4828,
+            "confirmed_recall": 0.4667,
+            "tp": 14,
+            "fp": 14,
+            "detected": 14,
+            "confirmed": 14,
+            "defects": 30
+          },
+          "security": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "confirmed_recall": 0.0,
+            "tp": 0,
+            "fp": 1,
+            "detected": 0,
+            "confirmed": 0,
+            "defects": 0
+          }
+        },
+        "f1_ci95": [
+          0.2571,
+          0.6
+        ],
+        "fp_per_pr": 0.767,
+        "duplicates": 7,
+        "unadjudicated_fp": 16,
+        "unconfirmed": 1
+      },
+      "D2r": {
+        "overall": {
+          "precision": 1.0,
+          "recall": 0.9667,
+          "f1": 0.9831,
+          "confirmed_recall": 0.9667,
+          "tp": 29,
+          "fp": 0,
+          "detected": 29,
+          "confirmed": 29,
+          "defects": 30
+        },
+        "by_category": {
+          "logic": {
+            "precision": 1.0,
+            "recall": 0.9667,
+            "f1": 0.9831,
+            "confirmed_recall": 0.9667,
+            "tp": 29,
+            "fp": 0,
+            "detected": 29,
+            "confirmed": 29,
+            "defects": 30
+          }
+        },
+        "f1_ci95": [
+          0.9474,
+          1.0
+        ],
+        "fp_per_pr": 0.0,
+        "duplicates": 1,
+        "unadjudicated_fp": 0,
+        "unconfirmed": 0
+      },
+      "D1-clean": {
+        "overall": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "confirmed_recall": 0.0,
+          "tp": 0,
+          "fp": 1,
+          "detected": 0,
+          "confirmed": 0,
+          "defects": 0
+        },
+        "by_category": {
+          "logic": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "confirmed_recall": 0.0,
+            "tp": 0,
+            "fp": 1,
+            "detected": 0,
+            "confirmed": 0,
+            "defects": 0
+          }
+        },
+        "f1_ci95": null,
+        "fp_per_pr": 0.1,
+        "duplicates": 0,
+        "unadjudicated_fp": 1,
+        "unconfirmed": 0
+      },
+      "D3": {
+        "overall": {
+          "precision": 0.8667,
+          "recall": 1.0,
+          "f1": 0.9286,
+          "confirmed_recall": 1.0,
+          "tp": 13,
+          "fp": 2,
+          "detected": 13,
+          "confirmed": 13,
+          "defects": 13
+        },
+        "by_category": {
+          "security": {
+            "precision": 0.9231,
+            "recall": 1.0,
+            "f1": 0.96,
+            "confirmed_recall": 1.0,
+            "tp": 12,
+            "fp": 1,
+            "detected": 12,
+            "confirmed": 12,
+            "defects": 12
+          },
+          "quality": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "confirmed_recall": 0.0,
+            "tp": 0,
+            "fp": 1,
+            "detected": 0,
+            "confirmed": 0,
+            "defects": 0
+          },
+          "logic": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "confirmed_recall": 1.0,
+            "tp": 1,
+            "fp": 0,
+            "detected": 1,
+            "confirmed": 1,
+            "defects": 1
+          }
+        },
+        "f1_ci95": [
+          0.8148,
+          1.0
+        ],
+        "fp_per_pr": 0.25,
+        "duplicates": 0,
+        "unadjudicated_fp": 2,
+        "unconfirmed": 0
+      },
+      "D1-test": {
+        "overall": {
+          "precision": 0.6909,
+          "recall": 0.95,
+          "f1": 0.8,
+          "confirmed_recall": 0.95,
+          "tp": 38,
+          "fp": 17,
+          "detected": 38,
+          "confirmed": 38,
+          "defects": 40
+        },
+        "by_category": {
+          "logic": {
+            "precision": 0.5714,
+            "recall": 1.0,
+            "f1": 0.7273,
+            "confirmed_recall": 1.0,
+            "tp": 16,
+            "fp": 12,
+            "detected": 16,
+            "confirmed": 16,
+            "defects": 16
+          },
+          "security": {
+            "precision": 0.8571,
+            "recall": 1.0,
+            "f1": 0.9231,
+            "confirmed_recall": 1.0,
+            "tp": 12,
+            "fp": 2,
+            "detected": 12,
+            "confirmed": 12,
+            "defects": 12
+          },
+          "quality": {
+            "precision": 0.7692,
+            "recall": 0.8333,
+            "f1": 0.8,
+            "confirmed_recall": 0.8333,
+            "tp": 10,
+            "fp": 3,
+            "detected": 10,
+            "confirmed": 10,
+            "defects": 12
+          }
+        },
+        "f1_ci95": [
+          0.7143,
+          0.8864
+        ],
+        "fp_per_pr": 0.425,
+        "duplicates": 3,
+        "unadjudicated_fp": 17,
+        "unconfirmed": 0
+      },
+      "latency_median_s": 4.54,
+      "latency_p90_s": 7.8,
+      "cost_per_review_usd": 0.008193,
+      "cost_per_tp_usd": 0.010284
+    },
+    "C3|claude-sonnet-5-5|run1": {
+      "errors": 0,
+      "n_reviews": 118,
+      "D2": {
+        "overall": {
+          "precision": 0.4483,
+          "recall": 0.4333,
+          "f1": 0.4407,
+          "confirmed_recall": 0.4333,
+          "tp": 13,
+          "fp": 16,
+          "detected": 13,
+          "confirmed": 13,
+          "defects": 30
+        },
+        "by_category": {
+          "quality": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "confirmed_recall": 0.0,
+            "tp": 0,
+            "fp": 5,
+            "detected": 0,
+            "confirmed": 0,
+            "defects": 0
+          },
+          "logic": {
+            "precision": 0.5652,
+            "recall": 0.4333,
+            "f1": 0.4906,
+            "confirmed_recall": 0.4333,
+            "tp": 13,
+            "fp": 10,
+            "detected": 13,
+            "confirmed": 13,
+            "defects": 30
+          },
+          "security": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "confirmed_recall": 0.0,
+            "tp": 0,
+            "fp": 1,
+            "detected": 0,
+            "confirmed": 0,
+            "defects": 0
+          }
+        },
+        "f1_ci95": [
+          0.2692,
+          0.6154
+        ],
+        "fp_per_pr": 0.533,
+        "duplicates": 5,
+        "unadjudicated_fp": 8,
+        "unconfirmed": 1
+      },
+      "D2r": {
+        "overall": {
+          "precision": 1.0,
+          "recall": 0.9667,
+          "f1": 0.9831,
+          "confirmed_recall": 0.9667,
+          "tp": 29,
+          "fp": 0,
+          "detected": 29,
+          "confirmed": 29,
+          "defects": 30
+        },
+        "by_category": {
+          "logic": {
+            "precision": 1.0,
+            "recall": 0.9667,
+            "f1": 0.9831,
+            "confirmed_recall": 0.9667,
+            "tp": 29,
+            "fp": 0,
+            "detected": 29,
+            "confirmed": 29,
+            "defects": 30
+          }
+        },
+        "f1_ci95": [
+          0.9474,
+          1.0
+        ],
+        "fp_per_pr": 0.0,
+        "duplicates": 2,
+        "unadjudicated_fp": 0,
+        "unconfirmed": 0
+      },
+      "D1-clean": {
+        "overall": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "confirmed_recall": 0.0,
+          "tp": 0,
+          "fp": 1,
+          "detected": 0,
+          "confirmed": 0,
+          "defects": 0
+        },
+        "by_category": {
+          "logic": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "confirmed_recall": 0.0,
+            "tp": 0,
+            "fp": 1,
+            "detected": 0,
+            "confirmed": 0,
+            "defects": 0
+          }
+        },
+        "f1_ci95": null,
+        "fp_per_pr": 0.1,
+        "duplicates": 0,
+        "unadjudicated_fp": 1,
+        "unconfirmed": 0
+      },
+      "D3": {
+        "overall": {
+          "precision": 0.8667,
+          "recall": 1.0,
+          "f1": 0.9286,
+          "confirmed_recall": 1.0,
+          "tp": 13,
+          "fp": 2,
+          "detected": 13,
+          "confirmed": 13,
+          "defects": 13
+        },
+        "by_category": {
+          "security": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "confirmed_recall": 1.0,
+            "tp": 12,
+            "fp": 0,
+            "detected": 12,
+            "confirmed": 12,
+            "defects": 12
+          },
+          "logic": {
+            "precision": 0.3333,
+            "recall": 1.0,
+            "f1": 0.5,
+            "confirmed_recall": 1.0,
+            "tp": 1,
+            "fp": 2,
+            "detected": 1,
+            "confirmed": 1,
+            "defects": 1
+          }
+        },
+        "f1_ci95": [
+          0.8571,
+          1.0
+        ],
+        "fp_per_pr": 0.25,
+        "duplicates": 0,
+        "unadjudicated_fp": 2,
+        "unconfirmed": 0
+      },
+      "D1-test": {
+        "overall": {
+          "precision": 0.7872,
+          "recall": 0.925,
+          "f1": 0.8506,
+          "confirmed_recall": 0.925,
+          "tp": 37,
+          "fp": 10,
+          "detected": 37,
+          "confirmed": 37,
+          "defects": 40
+        },
+        "by_category": {
+          "logic": {
+            "precision": 0.6,
+            "recall": 0.9375,
+            "f1": 0.7317,
+            "confirmed_recall": 0.9375,
+            "tp": 15,
+            "fp": 10,
+            "detected": 15,
+            "confirmed": 15,
+            "defects": 16
+          },
+          "quality": {
+            "precision": 1.0,
+            "recall": 0.8333,
+            "f1": 0.9091,
+            "confirmed_recall": 0.8333,
+            "tp": 10,
+            "fp": 0,
+            "detected": 10,
+            "confirmed": 10,
+            "defects": 12
+          },
+          "security": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "confirmed_recall": 1.0,
+            "tp": 12,
+            "fp": 0,
+            "detected": 12,
+            "confirmed": 12,
+            "defects": 12
+          }
+        },
+        "f1_ci95": [
+          0.7674,
+          0.9268
+        ],
+        "fp_per_pr": 0.25,
+        "duplicates": 6,
+        "unadjudicated_fp": 10,
+        "unconfirmed": 0
+      },
+      "latency_median_s": 6.52,
+      "latency_p90_s": 10.0,
+      "cost_per_review_usd": 0.008956,
+      "cost_per_tp_usd": 0.011488
+    }
+  },
+  "tolerance": 5,
+  "strict_category": true,
+  "stability": {
+    "C0|semgrep+pylint": null,
+    "C1|claude-sonnet-5-5": null,
+    "C3|claude-sonnet-5-5": null
+  },
+  "mcnemar": {
+    "C0|semgrep+pylint vs C1|claude-sonnet-5-5": {
+      "only_a": 0,
+      "only_b": 69,
+      "p_value": 0.0,
+      "n_pairs": 113
+    },
+    "C0|semgrep+pylint vs C3|claude-sonnet-5-5": {
+      "only_a": 0,
+      "only_b": 67,
+      "p_value": 0.0,
+      "n_pairs": 113
+    },
+    "C1|claude-sonnet-5-5 vs C3|claude-sonnet-5-5": {
+      "only_a": 5,
+      "only_b": 3,
+      "p_value": 0.7265625,
+      "n_pairs": 113
+    }
+  }
+}

@@ -1,0 +1,262 @@
+x-01-find-hook:
+  cookiecutter/hooks.py:137:logic:Missing check for templates without a pr: correct
+  'cookiecutter/hooks.py:137:logic:Missing-hook case is not handled before ': correct
+  cookiecutter/hooks.py:137:logic:find_hook result is passed to run_script: correct
+  cookiecutter/hooks.py:137:logic:find_hook result passed directly to run_: correct
+  cookiecutter/hooks.py:137:logic:find_hook result passed to run_script as: correct
+  cookiecutter/hooks.py:138:logic:Missing None check before running the pr: correct
+  cookiecutter/hooks.py:138:logic:Missing None check when a template has n: correct
+  'cookiecutter/hooks.py:138:logic:Missing hook is passed to run_script as ': correct
+  cookiecutter/hooks.py:138:logic:Template without a pre-generation hook c: correct
+  cookiecutter/hooks.py:138:logic:find_hook result passed to run_script wi: correct
+  cookiecutter/hooks.py:138:logic:run_pre_gen_hook crashes when the templa: correct
+  'cookiecutter/hooks.py:138:logic:run_script is called with None when the ': correct
+x-02-valid-hook:
+  cookiecutter/hooks.py:137:quality:Directory is listed once per hook name: wrong_reason
+  cookiecutter/hooks.py:137:quality:Directory is re-read once per hook name: wrong_reason
+  cookiecutter/hooks.py:137:quality:Directory listed once per hook name: wrong_reason
+  cookiecutter/hooks.py:137:quality:Directory listed repeatedly inside the h: wrong_reason
+  cookiecutter/hooks.py:138:logic:Directories with matching names are retu: wrong_reason
+  cookiecutter/hooks.py:138:logic:Missing hooks directory raises an unhand: wrong_reason
+  cookiecutter/hooks.py:138:logic:No handling for a missing hooks director: wrong_reason
+  cookiecutter/hooks.py:138:logic:Non-file entries can be returned as hook: wrong_reason
+  cookiecutter/hooks.py:138:quality:Directory is listed once per supported h: wrong_reason
+  cookiecutter/hooks.py:139:logic:Arguments to valid_hook are swapped: correct
+  'cookiecutter/hooks.py:139:logic:Arguments to valid_hook are swapped, so ': correct
+  cookiecutter/hooks.py:139:logic:valid_hook arguments appear to be swappe: correct
+  'cookiecutter/hooks.py:139:logic:valid_hook arguments are swapped, so no ': correct
+x-03-replay-except:
+  cookiecutter/replay.py:56:logic:Fallback catches KeyError, but load() si: correct
+  cookiecutter/replay.py:56:logic:Fallback does not catch the error that s: correct
+  cookiecutter/replay.py:56:logic:Fallback only catches KeyError, so a mis: correct
+  cookiecutter/replay.py:56:logic:Incomplete replay raises ValueError, whi: correct
+  cookiecutter/replay.py:56:logic:Only KeyError is caught, so the document: correct
+  cookiecutter/replay.py:57:logic:Fallback catches KeyError but load() sig: correct
+  'cookiecutter/replay.py:58:logic:Except clause does not catch the errors ': correct
+  'cookiecutter/replay.py:58:logic:Except clause does not match the errors ': correct
+  cookiecutter/replay.py:58:logic:Except clause does not match the failure: correct
+  'cookiecutter/replay.py:58:logic:Fallback catches KeyError, which load() ': correct
+  cookiecutter/replay.py:58:logic:Fallback catches only KeyError, so unusa: correct
+  cookiecutter/replay.py:58:logic:Only KeyError is caught, so the document: correct
+  cookiecutter/replay.py:58:logic:Wrong exception type caught, so the fall: correct
+x-04-prompt-delete:
+  cookiecutter/cache.py:14:logic:No-input mode deletes the cached templat: correct
+  cookiecutter/cache.py:14:logic:Non-interactive mode deletes the cache i: correct
+  'cookiecutter/cache.py:14:logic:Non-interactive mode deletes the cached ': correct
+  cookiecutter/cache.py:14:logic:no_input mode deletes the cached templat: correct
+  cookiecutter/cache.py:14:quality:Duplicated branches differ only by the n: wrong_reason
+  cookiecutter/cache.py:15:logic:Non-interactive mode deletes the cache a: correct
+  cookiecutter/cache.py:15:logic:Non-interactive mode deletes the cache i: correct
+  'cookiecutter/cache.py:15:logic:Non-interactive mode deletes the cached ': correct
+  cookiecutter/cache.py:15:logic:no_input mode deletes the cached copy in: correct
+  cookiecutter/cache.py:7:quality:Predicate named 'reuse' has a destructiv: wrong_reason
+x-05-get-closest:
+  thefuck/suggest.py:1:logic:import-error: wrong_reason
+  'thefuck/suggest.py:5:logic:Docstring promises None when nothing is ': correct
+  thefuck/suggest.py:6:logic:Dissimilar input returns the first known: correct
+  thefuck/suggest.py:6:logic:Docstring promises None for no match, bu: correct
+  thefuck/suggest.py:6:logic:Never returns None; returns an unrelated: correct
+  'thefuck/suggest.py:6:logic:Returns an unrelated command instead of ': correct
+  'thefuck/suggest.py:6:logic:Returns the first known command instead ': correct
+  thefuck/suggest.py:6:logic:Unrelated command returned instead of No: correct
+  thefuck/suggest.py:6:logic:get_closest fallback makes "no similar c: correct
+  thefuck/suggest.py:6:logic:get_closest falls back to the first comm: correct
+  thefuck/suggest.py:7:quality:None check does not match what get_close: correct
+  thefuck/suggest.py:7:quality:None check is unreachable with current c: correct
+  thefuck/suggest.py:7:quality:None check is unreachable with the curre: correct
+  thefuck/suggest.py:7:quality:Redundant None check: wrong_reason
+  thefuck/suggest.py:7:quality:Redundant None check before returning th: wrong_reason
+  thefuck/suggest.py:7:quality:Redundant None check duplicates the retu: wrong_reason
+  thefuck/suggest.py:7:quality:Redundant None check that hides the actu: correct
+  thefuck/suggest.py:7:quality:Unreachable None check: correct
+x-06-replace-argument:
+  thefuck/utils.py:341:logic:Wrong and right flags are swapped in rep: correct
+  thefuck/utils.py:343:logic:Arguments swapped, so the fix replaces t: correct
+  thefuck/utils.py:343:logic:Arguments to replace_argument are swappe: correct
+  thefuck/utils.py:343:logic:Flag arguments are swapped in replace_ar: correct
+  thefuck/utils.py:343:logic:Flag arguments passed to replace_argumen: correct
+  thefuck/utils.py:343:logic:Flag arguments swapped in replace_argume: correct
+  thefuck/utils.py:343:logic:Flag replacement arguments are swapped: correct
+  thefuck/utils.py:343:logic:Wrong and right flags are swapped in rep: correct
+  thefuck/utils.py:343:logic:Wrong and right flags are swapped when c: correct
+x-07-memoized-list:
+  thefuck/utils.py:343:logic:Extending a list returned by get_all_exe: correct
+  thefuck/utils.py:343:logic:Extending the list returned by get_all_e: correct
+  'thefuck/utils.py:343:logic:Extending the memoized executables list ': correct
+  thefuck/utils.py:343:logic:Mutates memoized list returned by get_al: correct
+  thefuck/utils.py:343:logic:Mutates the memoized executables list in: correct
+  thefuck/utils.py:343:logic:Mutates the memoized list returned by ge: correct
+  thefuck/utils.py:343:logic:Mutating the result of get_all_executabl: correct
+  thefuck/utils.py:343:logic:extend() mutates the memoized list retur: correct
+  thefuck/utils.py:344:logic:extend() mutates the memoized executable: correct
+  thefuck/utils.py:344:logic:extend() mutates the memoized list of ex: correct
+  thefuck/utils.py:344:logic:extend() mutates the memoized list retur: correct
+x-08-close-matches:
+  thefuck/utils.py:343:logic:0.8 is passed as `n` instead of `cutoff`: correct
+  thefuck/utils.py:343:logic:0.8 is passed as the match count `n`, no: correct
+  thefuck/utils.py:343:logic:0.8 is passed as the match count, not th: correct
+  thefuck/utils.py:343:logic:0.8 passed as `n` instead of `cutoff`: correct
+  'thefuck/utils.py:343:logic:Similarity cutoff passed as `n` instead ': correct
+  thefuck/utils.py:343:logic:Similarity threshold passed as `n` inste: correct
+  thefuck/utils.py:343:logic:Similarity threshold passed as the match: correct
+x-09-content-range:
+  httpie/downloads.py:473:logic:Missing Content-Range header is not hand: wrong_reason
+  httpie/downloads.py:473:logic:No handling when the server omits Conten: wrong_reason
+  httpie/downloads.py:473:logic:Tuple unpacking of a scalar return value: correct
+  httpie/downloads.py:473:logic:Tuple unpacking of parse_content_range r: correct
+  httpie/downloads.py:473:logic:Unpacking a scalar return value from par: correct
+  httpie/downloads.py:473:logic:Unpacking a scalar return value raises T: correct
+  httpie/downloads.py:473:logic:Unpacking a single int returned by parse: correct
+  httpie/downloads.py:473:logic:Unpacking a single integer from parse_co: correct
+  httpie/downloads.py:473:logic:Unpacking the parsed Content-Range fails: wrong_reason
+  httpie/downloads.py:473:logic:parse_content_range returns a single int: correct
+  'httpie/downloads.py:473:logic:parse_content_range returns an int, but ': correct
+  httpie/downloads.py:473:logic:resumed_bytes unpacks a single int retur: correct
+  httpie/downloads.py:474:logic:Return value does not match the document: correct
+x-10-unique-filename:
+  httpie/downloads.py:473:logic:Unique file name is chosen without reser: wrong_reason
+  httpie/downloads.py:473:logic:Uniqueness check ignores the target dire: correct
+  httpie/downloads.py:473:logic:Uniqueness check runs against the curren: correct
+  httpie/downloads.py:473:logic:Uniqueness check runs against the workin: correct
+x-11-entity-headers:
+  sanic/helpers.py:162:logic:Helper `remove_entity_headers` is not de: wrong_reason
+  sanic/helpers.py:162:logic:Name `remove_entity_headers` is not defi: wrong_reason
+  sanic/helpers.py:162:logic:Return value of remove_entity_headers is: correct
+  sanic/helpers.py:162:quality:Helper mutates its argument in place and: wrong_reason
+  sanic/helpers.py:162:quality:Helper mutates the caller's headers in p: wrong_reason
+x-12-import-string:
+  sanic/renderers.py:10:logic:Missing body check before rendering: wrong_reason
+  sanic/renderers.py:10:logic:Request body is not checked before rende: wrong_reason
+  sanic/renderers.py:10:logic:Request without a JSON body is not handl: wrong_reason
+  sanic/renderers.py:10:logic:request.json may be None and result of r: wrong_reason
+  sanic/renderers.py:10:logic:request.json may be None when no JSON bo: wrong_reason
+  sanic/renderers.py:4:quality:RENDERERS allowlist is defined but never: correct
+  sanic/renderers.py:4:quality:RENDERERS mapping is defined but never u: correct
+  sanic/renderers.py:4:quality:RENDERERS mapping is never used: wrong_reason
+  sanic/renderers.py:4:quality:RENDERERS mapping is unused: correct
+  'sanic/renderers.py:9:logic:Default renderer path refers to classes ': wrong_reason
+  sanic/renderers.py:9:logic:Malformed renderer name causes an unhand: wrong_reason
+  sanic/renderers.py:9:logic:Malformed renderer name raises an unhand: wrong_reason
+  sanic/renderers.py:9:logic:Malformed renderer value causes an unhan: wrong_reason
+  sanic/renderers.py:9:logic:Renderer name without a dot causes an un: wrong_reason
+  sanic/renderers.py:9:logic:Renderer value without a dot raises an u: wrong_reason
+  sanic/renderers.py:9:logic:Unknown or malformed renderer name cause: wrong_reason
+  sanic/renderers.py:9:logic:Unvalidated renderer value causes unhand: wrong_reason
+  sanic/renderers.py:9:security:Client selects an arbitrary module and c: correct
+  sanic/renderers.py:9:security:Client selects arbitrary module and clas: correct
+  'sanic/renderers.py:9:security:Client-controlled dotted path passed to ': correct
+  sanic/renderers.py:9:security:Client-controlled import path lets reque: correct
+  'sanic/renderers.py:9:security:Client-controlled import path passed to ': correct
+  sanic/renderers.py:9:security:Client-selected class path is imported a: correct
+  sanic/renderers.py:9:security:Client-selected dotted path imports arbi: correct
+  'sanic/renderers.py:9:security:Client-selected dotted path is imported ': correct
+  sanic/renderers.py:9:security:Client-selected renderer path is importe: correct
+  sanic/renderers.py:9:security:Client-supplied string selects arbitrary: correct
+x-13-load-object:
+  scrapy/utils/dupes.py:1:logic:import-error: wrong_reason
+  scrapy/utils/dupes.py:6:logic:Calls an instance method on the filter c: correct
+  scrapy/utils/dupes.py:6:logic:Calls request_seen on the filter class i: correct
+  scrapy/utils/dupes.py:6:logic:DUPEFILTER class is called as if it were: correct
+  scrapy/utils/dupes.py:6:logic:DUPEFILTER class is called without being: correct
+  scrapy/utils/dupes.py:6:logic:Duplicate filter class is never instanti: correct
+  scrapy/utils/dupes.py:6:logic:Duplicate filter class is used without i: correct
+  scrapy/utils/dupes.py:6:logic:load_object returns the filter class, so: correct
+  scrapy/utils/dupes.py:6:logic:request_seen called on the class instead: correct
+  scrapy/utils/dupes.py:6:logic:request_seen is called on the class, not: correct
+  scrapy/utils/dupes.py:6:logic:request_seen is called on the filter cla: correct
+  scrapy/utils/dupes.py:6:quality:Dupefilter class is re-imported and re-r: wrong_reason
+  scrapy/utils/dupes.py:6:quality:Filter is re-resolved on every call: wrong_reason
+x-14-extract-regex:
+  'scrapy/utils/misc.py:215:logic:`.strip()` called on a list returned by ': correct
+  scrapy/utils/misc.py:215:logic:`.strip()` is called on a list, which ra: correct
+  scrapy/utils/misc.py:215:logic:extract_regex returns a list, so .strip(: correct
+  scrapy/utils/misc.py:215:logic:page_title calls .strip() on a list: correct
+x-15-set-environ:
+  scrapy/utils/misc.py:215:logic:Context manager called without `with`, s: correct
+  scrapy/utils/misc.py:215:logic:Proxy environment variable is never set: correct
+  scrapy/utils/misc.py:215:logic:Proxy is never applied if set_environ is: correct
+  scrapy/utils/misc.py:215:logic:set_environ called without a with-block,: correct
+  scrapy/utils/misc.py:215:logic:set_environ context manager is called bu: correct
+  scrapy/utils/misc.py:215:logic:set_environ is called without `with`, so: correct
+  scrapy/utils/misc.py:215:logic:set_environ is called without a `with` b: correct
+  scrapy/utils/misc.py:215:logic:set_environ is called without a `with` s: correct
+  scrapy/utils/misc.py:215:logic:set_environ is called without a with-blo: correct
+  scrapy/utils/misc.py:215:logic:set_environ is called without a with-sta: correct
+  scrapy/utils/misc.py:215:logic:set_environ is never entered, so the pro: correct
+  scrapy/utils/misc.py:215:quality:Process-wide environment mutation is not: correct
+  'scrapy/utils/misc.py:215:quality:Proxy setting is process-global and the ': correct
+x-16-md5sum-path:
+  scrapy/utils/misc.py:213:logic:file_checksum passes a path to md5sum, w: correct
+  scrapy/utils/misc.py:213:quality:New function is a pass-through wrapper a: wrong_reason
+  scrapy/utils/misc.py:213:security:MD5 used for download change detection: wrong_reason
+  scrapy/utils/misc.py:214:security:MD5 is a weak hash if the checksum is us: wrong_reason
+  scrapy/utils/misc.py:214:security:MD5 used to verify downloaded files: wrong_reason
+  scrapy/utils/misc.py:215:logic:file_checksum passes a path string to md: correct
+  scrapy/utils/misc.py:215:logic:file_checksum passes a path string where: correct
+  scrapy/utils/misc.py:215:logic:md5sum called with a path instead of a f: correct
+  'scrapy/utils/misc.py:215:logic:md5sum is referenced but not defined or ': wrong_reason
+x-17-domain-string:
+  scrapy/utils/url.py:142:logic:Domain string passed where an iterable o: correct
+  scrapy/utils/url.py:142:logic:Missing check when REDIRECT_DOMAIN is no: wrong_reason
+  scrapy/utils/url.py:142:logic:REDIRECT_DOMAIN string is iterated chara: correct
+  scrapy/utils/url.py:142:logic:REDIRECT_DOMAIN string passed where a li: correct
+  scrapy/utils/url.py:142:logic:Single domain string is iterated charact: correct
+  scrapy/utils/url.py:142:logic:String setting passed where a list of do: correct
+  scrapy/utils/url.py:142:logic:Unset REDIRECT_DOMAIN raises TypeError i: wrong_reason
+  scrapy/utils/url.py:142:security:Redirect check passes a string where a l: correct
+  scrapy/utils/url.py:142:security:String REDIRECT_DOMAIN is iterated chara: correct
+x-18-half-open:
+  luigi/date_interval.py:282:logic:Last day of the quarter is dropped: correct
+  'luigi/date_interval.py:282:logic:Last day of the quarter is dropped from ': correct
+  'luigi/date_interval.py:282:logic:Off-by-one: last day of the quarter is o': correct
+  luigi/date_interval.py:283:logic:Last day of the quarter is dropped: correct
+  'luigi/date_interval.py:283:logic:Last day of the quarter is dropped from ': correct
+  luigi/date_interval.py:283:logic:Last day of the quarter is excluded: correct
+  luigi/date_interval.py:283:logic:Last day of the quarter is excluded from: correct
+  'luigi/date_interval.py:283:logic:Quarter''s last day is excluded from the ': correct
+x-19-shared-settings:
+  thefuck/conf.py:134:logic:Settings loaded without env overrides an: wrong_reason
+  thefuck/conf.py:134:quality:Function is added with no caller or test: wrong_reason
+  thefuck/conf.py:135:security:Settings loaded from world-writable temp: correct
+  thefuck/conf.py:137:logic:Missing settings file is not handled: wrong_reason
+  'thefuck/conf.py:137:logic:Missing settings file raises instead of ': wrong_reason
+  thefuck/conf.py:137:security:Executes settings.py from a predictable,: correct
+  'thefuck/conf.py:138:logic:Missing file handling: raises if shared ': wrong_reason
+  thefuck/conf.py:138:quality:attribute-defined-outside-init: wrong_reason
+  thefuck/conf.py:138:security:Executable settings loaded from a world-: correct
+  thefuck/conf.py:138:security:Executes a settings.py from a shared, pr: correct
+  thefuck/conf.py:138:security:Executing settings.py from world-writabl: correct
+  thefuck/conf.py:138:security:Settings executed from a predictable, sh: correct
+  thefuck/conf.py:138:security:Settings executed from a predictable, wo: correct
+  thefuck/conf.py:138:security:Settings loaded and executed from a pred: correct
+  thefuck/conf.py:138:security:Settings loaded and executed from a shar: correct
+  thefuck/conf.py:138:security:Settings loaded and executed from a worl: correct
+  'thefuck/conf.py:138:security:Settings loaded from a predictable path ': correct
+  thefuck/conf.py:138:security:Settings loaded from a predictable, worl: correct
+  thefuck/conf.py:139:logic:Crashes when the shared settings file do: wrong_reason
+  thefuck/conf.py:139:logic:Missing settings file is not handled: wrong_reason
+  thefuck/conf.py:139:logic:Missing settings file raises an unhandle: wrong_reason
+  thefuck/conf.py:139:logic:No handling for a missing shared setting: wrong_reason
+  thefuck/conf.py:139:logic:Shared settings load crashes when the sh: wrong_reason
+  thefuck/conf.py:139:quality:Errors loading the shared settings are n: wrong_reason
+  thefuck/conf.py:139:quality:protected-access: wrong_reason
+x-20-replay-name:
+  cookiecutter/replay.py:57:logic:Context accessed before the validation t: wrong_reason
+  cookiecutter/replay.py:57:logic:KeyError raised before dump's validation: wrong_reason
+  cookiecutter/replay.py:57:logic:KeyError when the context has no 'cookie: wrong_reason
+  cookiecutter/replay.py:57:logic:Missing 'cookiecutter' key raises KeyErr: wrong_reason
+  'cookiecutter/replay.py:57:logic:Replay name is not the template''s name, ': wrong_reason
+  cookiecutter/replay.py:57:logic:Silent fallback to 'default' name can ov: wrong_reason
+  'cookiecutter/replay.py:57:logic:`project_slug` set to null bypasses the ': wrong_reason
+  cookiecutter/replay.py:57:security:Path traversal via unsanitised project_s: correct
+  cookiecutter/replay.py:57:security:Replay file name taken from template-con: correct
+  'cookiecutter/replay.py:57:security:Template-controlled `project_slug` used ': correct
+  cookiecutter/replay.py:57:security:Template-controlled project_slug used as: correct
+  cookiecutter/replay.py:57:security:Template-declared project_slug is used u: correct
+  'cookiecutter/replay.py:57:security:Unsanitised project_slug used as replay ': correct
+  cookiecutter/replay.py:57:security:Unvalidated project_slug used to build t: correct
+  cookiecutter/replay.py:57:security:project_slug from template config is use: correct
+  cookiecutter/replay.py:57:security:project_slug from the template is used a: correct
+  cookiecutter/replay.py:57:security:project_slug from the template is used u: correct
+  cookiecutter/replay.py:58:security:Template-controlled project_slug is used: correct
+  cookiecutter/replay.py:58:security:project_slug from the template is used u: correct

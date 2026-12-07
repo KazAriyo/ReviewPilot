@@ -1,0 +1,183 @@
+bip-ansible-15-r:
+  lib/ansible/modules/network/eos/eos_eapi.py:267:logic:State change is skipped whenever vrf als: correct
+bip-ansible-7:
+  lib/ansible/module_utils/network/eos/config/vlans/vlans.py:215:logic:Module argument names and values emitted: wrong_reason
+bip-ansible-7-r:
+  lib/ansible/module_utils/network/eos/config/vlans/vlans.py:217:logic:Removal commands now override values tha: correct
+  lib/ansible/module_utils/network/eos/config/vlans/vlans.py:217:logic:Removal commands now run after set comma: correct
+bip-black-4-r:
+  black.py:1483:logic:Removed guard against empty lines at sta: correct
+bip-cookiecutter-1:
+  cookiecutter/generate.py:85:logic:Context file opened without explicit enc: correct
+  cookiecutter/generate.py:85:logic:JSON context file opened without explici: correct
+  cookiecutter/generate.py:85:quality:unspecified-encoding: correct
+bip-cookiecutter-1-r:
+  cookiecutter/generate.py:85:logic:Removed explicit UTF-8 encoding when rea: correct
+  cookiecutter/generate.py:85:quality:unspecified-encoding: correct
+bip-cookiecutter-3-r:
+  cookiecutter/prompt.py:90:logic:Removing show_choices=False duplicates t: correct
+  cookiecutter/prompt.py:91:logic:Removing show_choices=False duplicates t: correct
+bip-fastapi-10:
+  fastapi/routing.py:46:quality:Redundant error collection and initial a: wrong_reason
+bip-fastapi-10-r:
+  fastapi/routing.py:54:logic:Removing the skip_defaults handling brea: correct
+  fastapi/routing.py:54:logic:skip_defaults no longer honoured for Bas: correct
+bip-fastapi-11-r:
+  fastapi/dependencies/utils.py:134:logic:Sub-field check removed from is_scalar_f: correct
+bip-httpie-3:
+  httpie/sessions.py:104:logic:Unconditional decode of header value: wrong_reason
+  httpie/sessions.py:104:logic:Unconditional value.decode('utf8') can c: wrong_reason
+  httpie/sessions.py:105:logic:Case-sensitive User-Agent comparison: wrong_reason
+bip-httpie-3-r:
+  httpie/sessions.py:103:logic:Removed None check causes AttributeError: correct
+  httpie/sessions.py:104:logic:Removed None check causes crash on expli: correct
+bip-httpie-4:
+  'httpie/models.py:104:logic:Case-sensitive ''Host'' check can produce ': correct
+  httpie/models.py:104:logic:Case-sensitive Host header check can pro: correct
+bip-httpie-4-r:
+  httpie/models.py:106:logic:Case-sensitive Host check can add a dupl: correct
+  httpie/models.py:106:logic:Host header check is now case-sensitive: correct
+bip-keras-6:
+  keras/engine/training_utils.py:413:logic:Division by zero when the mask is all ze: correct
+bip-keras-6-r:
+  keras/engine/training_utils.py:413:logic:Removed epsilon guard causes division by: correct
+bip-luigi-1:
+  luigi/server.py:279:quality:attribute-defined-outside-init: wrong_reason
+  luigi/server.py:282:quality:protected-access: wrong_reason
+  luigi/server.py:284:logic:configure_http_handler called on the gen: correct
+  luigi/server.py:284:logic:configure_http_handler called on the met: correct
+bip-luigi-1-r:
+  luigi/server.py:279:quality:attribute-defined-outside-init: wrong_reason
+  luigi/server.py:282:quality:protected-access: wrong_reason
+  luigi/server.py:284:logic:configure_http_handler called on the met: correct
+  luigi/server.py:284:logic:configure_http_handler called on the wro: correct
+bip-luigi-3:
+  luigi/parameter.py:1116:quality:Comprehension variable shadows the param: wrong_reason
+  luigi/parameter.py:1116:quality:Generator variable shadows the parameter: wrong_reason
+  luigi/parameter.py:1118:logic:Fallback result is not converted to a tu: correct
+  luigi/parameter.py:1118:logic:Fallback result is not normalised to a t: correct
+bip-luigi-3-r:
+  'luigi/parameter.py:1117:logic:TypeError no longer caught when parsing ': correct
+  luigi/parameter.py:1117:logic:TypeError no longer caught, breaking the: correct
+  luigi/parameter.py:1118:logic:Fallback no longer converts result to tu: correct
+  'luigi/parameter.py:1118:logic:Fallback result is no longer coerced to ': correct
+bip-matplotlib-10:
+  lib/matplotlib/axis.py:810:logic:labelcolor not applied to offset text wh: wrong_reason
+  lib/matplotlib/axis.py:822:quality:protected-access: wrong_reason
+  lib/matplotlib/axis.py:826:quality:protected-access: wrong_reason
+  lib/matplotlib/axis.py:827:logic:labelcolor not applied to offset text wh: wrong_reason
+bip-matplotlib-10-r:
+  lib/matplotlib/axis.py:826:quality:protected-access: wrong_reason
+  lib/matplotlib/axis.py:827:logic:Offset text no longer hidden when tick l: correct
+bip-matplotlib-9:
+  lib/matplotlib/projections/polar.py:949:quality:protected-access: wrong_reason
+  lib/matplotlib/projections/polar.py:950:quality:protected-access: wrong_reason
+bip-matplotlib-9-r:
+  lib/matplotlib/projections/polar.py:949:quality:protected-access: wrong_reason
+  lib/matplotlib/projections/polar.py:950:quality:protected-access: wrong_reason
+  lib/matplotlib/projections/polar.py:952:logic:Removed _unstale_viewLim() before readin: correct
+  lib/matplotlib/projections/polar.py:952:logic:Removed _unstale_viewLim() call lets dra: correct
+bip-pandas-155-r:
+  pandas/core/window/rolling.py:1656:logic:axis=1 handling removed from _on: correct
+  'pandas/core/window/rolling.py:1656:logic:axis=1 handling removed: `_on` always re': correct
+bip-pandas-63-r:
+  pandas/core/indexing.py:2090:logic:Scalar indexer conversion replaced by ty: correct
+  pandas/core/indexing.py:2091:logic:Float keys on an integer index now raise: correct
+bip-pysnooper-3:
+  pysnooper/pysnooper.py:25:logic:`output_path` is never defined in the pa: correct
+  pysnooper/pysnooper.py:25:quality:File reopened on every write call: wrong_reason
+  pysnooper/pysnooper.py:26:logic:Undefined variable `output_path` in writ: correct
+  pysnooper/pysnooper.py:26:logic:undefined-variable: correct
+  pysnooper/pysnooper.py:26:quality:unspecified-encoding: wrong_reason
+bip-pysnooper-3-r:
+  pysnooper/pysnooper.py:26:logic:Undefined name `output_path` replaces `o: correct
+  pysnooper/pysnooper.py:26:logic:Undefined name `output_path` used in fil: correct
+  pysnooper/pysnooper.py:26:logic:undefined-variable: correct
+  pysnooper/pysnooper.py:26:quality:unspecified-encoding: wrong_reason
+bip-sanic-1:
+  sanic/app.py:645:logic:Invalid `attach_to` value is silently ig: wrong_reason
+  sanic/app.py:645:quality:Duplicated branches and unvalidated atta: correct
+  sanic/app.py:645:quality:Duplicated registration logic for reques: wrong_reason
+  sanic/app.py:656:logic:Named response middleware appended in wr: correct
+  'sanic/app.py:656:logic:Named response middleware registered in ': correct
+bip-sanic-1-r:
+  'sanic/app.py:656:logic:Named response middleware order changed ': correct
+  sanic/app.py:656:logic:Named response middleware ordering chang: correct
+bip-sanic-4:
+  'sanic/request.py:522:logic:Membership test on SERVER_NAME fails if ': correct
+  sanic/request.py:522:logic:Possible TypeError when SERVER_NAME is u: correct
+  sanic/request.py:525:security:Absolute URLs built from client-controll: wrong_reason
+bip-sanic-4-r:
+  sanic/request.py:522:logic:Removed AttributeError guard breaks url_: correct
+  sanic/request.py:522:logic:Removing the AttributeError guard breaks: correct
+bip-scrapy-21:
+  scrapy/downloadermiddlewares/robotstxt.py:103:quality:Download failure is silently swallowed: wrong_reason
+  'scrapy/downloadermiddlewares/robotstxt.py:103:quality:Robots.txt download failure is silently ': wrong_reason
+  scrapy/downloadermiddlewares/robotstxt.py:103:quality:unused-argument: wrong_reason
+  scrapy/downloadermiddlewares/robotstxt.py:104:logic:Failed fetch removes the cache entry, ca: correct
+  scrapy/downloadermiddlewares/robotstxt.py:104:logic:Failed robots.txt fetch is not cached; e: correct
+bip-scrapy-21-r:
+  scrapy/downloadermiddlewares/robotstxt.py:103:quality:unused-argument: wrong_reason
+  scrapy/downloadermiddlewares/robotstxt.py:104:logic:Failed robots.txt fetch is no longer cac: correct
+bip-scrapy-39:
+  scrapy/spiders/__init__.py:65:quality:attribute-defined-outside-init: wrong_reason
+  scrapy/spiders/__init__.py:69:logic:Override check is always true, so the de: correct
+bip-scrapy-39-r:
+  scrapy/spiders/__init__.py:69:logic:Identity check against bound method is a: correct
+  scrapy/spiders/__init__.py:69:logic:Override check is always true, so the de: correct
+  scrapy/spiders/__init__.py:71:quality:Deprecation warning no longer identifies: wrong_reason
+bip-spacy-1:
+  spacy/errors.py:9:logic:__getattribute__ also wraps Python syste: correct
+bip-spacy-1-r:
+  spacy/errors.py:10:logic:Removed dunder guard makes special attri: correct
+bip-spacy-4:
+  spacy/cli/converters/conllu2json.py:67:logic:Rigid 10-column unpacking outside the er: wrong_reason
+  'spacy/cli/converters/conllu2json.py:68:logic:Strict 10-column unpack outside the try ': wrong_reason
+  spacy/cli/converters/conllu2json.py:68:quality:unused-variable: wrong_reason
+bip-spacy-4-r:
+  spacy/cli/converters/conllu2json.py:73:logic:Removed handling of missing head value ": correct
+  spacy/cli/converters/conllu2json.py:73:logic:Unannotated head "_" now crashes convers: correct
+bip-thefuck-32:
+  thefuck/rules/ls_lah.py:1:quality:unused-argument: wrong_reason
+  thefuck/rules/ls_lah.py:2:logic:Substring check matches commands that ar: correct
+  thefuck/rules/ls_lah.py:5:quality:unused-argument: wrong_reason
+bip-thefuck-32-r:
+  thefuck/rules/ls_lah.py:1:quality:unused-argument: wrong_reason
+  thefuck/rules/ls_lah.py:2:logic:Substring check makes the rule match unr: correct
+  thefuck/rules/ls_lah.py:5:quality:unused-argument: wrong_reason
+bip-tornado-2-r:
+  'tornado/http1connection.py:393:logic:Explicit ''Transfer-Encoding: chunked'' no': correct
+  'tornado/http1connection.py:393:logic:Explicit ''Transfer-Encoding: chunked'' re': correct
+bip-tornado-3:
+  tornado/httpclient.py:234:quality:attribute-defined-outside-init: wrong_reason
+  tornado/httpclient.py:236:logic:close() raises when the cache entry is a: correct
+  tornado/httpclient.py:236:logic:close() raises when the cache entry is m: correct
+bip-tornado-3-r:
+  tornado/httpclient.py:234:quality:attribute-defined-outside-init: wrong_reason
+  'tornado/httpclient.py:236:logic:close() now raises when the cache entry ': correct
+  tornado/httpclient.py:236:logic:close() raises when the cache entry is m: correct
+bip-tqdm-1:
+  tqdm/contrib/__init__.py:39:logic:Wrong total for multi-dimensional arrays: wrong_reason
+  'tqdm/contrib/__init__.py:39:logic:Wrong total for multi-dimensional numpy ': wrong_reason
+  tqdm/contrib/__init__.py:41:logic:`start` is passed to tqdm as `desc`, and: correct
+  tqdm/contrib/__init__.py:41:logic:`start` is passed to tqdm as `total` and: correct
+bip-tqdm-1-r:
+  tqdm/contrib/__init__.py:41:logic:`start` passed to tqdm instead of `enume: correct
+  tqdm/contrib/__init__.py:41:logic:`start` passed to tqdm instead of enumer: correct
+bip-tqdm-6:
+  tqdm/_tqdm.py:852:logic:__len__ can return None or a non-integer: wrong_reason
+  'tqdm/_tqdm.py:852:logic:__len__ can return None, and it changes ': wrong_reason
+bip-tqdm-6-r:
+  'tqdm/_tqdm.py:856:logic:Removed safe attribute lookup can raise ': correct
+  'tqdm/_tqdm.py:856:logic:Removing the getattr fallback can raise ': correct
+bip-youtube-dl-11:
+  youtube_dl/utils.py:3524:logic:Decimal point is stripped, which silentl: wrong_reason
+  youtube_dl/utils.py:3524:logic:Raises on non-string or non-numeric inpu: correct
+bip-youtube-dl-11-r:
+  youtube_dl/utils.py:3522:logic:Non-string inputs now crash instead of b: correct
+  youtube_dl/utils.py:3522:logic:str_to_int now crashes on non-string inp: correct
+bip-youtube-dl-7:
+  youtube_dl/utils.py:1707:logic:Escaped double quote inside single-quote: wrong_reason
+bip-youtube-dl-7-r:
+  youtube_dl/utils.py:1703:logic:Double-quoted strings with \' escapes ar: correct
+  youtube_dl/utils.py:1704:logic:Double-quoted strings no longer have `\': correct
