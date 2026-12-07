@@ -14,8 +14,10 @@ from .eval.benchmark import load_benchmark, make_diff
 from .eval.judge import judge_agreement, run_judge
 from .eval.runner import run_baseline, run_llm_condition, summarise, summary_markdown, unmatched_template
 from .github_client import GitHubClient, GitHubError, already_posted, format_summary
+from .models import WitnessOutcome
 from .pipeline import Reviewer
 from .providers import KEY_ENV, ProviderError, make_provider
+from .witness import Sandbox, attach, gate
 
 
 def _log(msg: str) -> None:
@@ -48,6 +50,8 @@ def cmd_action(args: argparse.Namespace) -> int:
     secrets = tuple(v for k, v in os.environ.items() if k.endswith(("_API_KEY", "_TOKEN")) and v)
     reviewer = Reviewer(cfg, make_provider(cfg.model), repo_root=workspace, known_secrets=secrets)
     result = reviewer.review_diff(diff, pr.get("title", ""), pr.get("body") or "")
+    if cfg.features.witness:
+        result = _witness_live(result, cfg, workspace)
     _log(f"{len(result.findings)} findings, {result.usage.calls} model calls, {result.wall_time_s:.1f}s, "
          f"${result.usage.cost_usd:.4f}")
     posted = gh.posted_findings(repo, pr["number"])
@@ -57,6 +61,18 @@ def cmd_action(args: argparse.Namespace) -> int:
     if args.results:
         store.append(args.results, store.make_record(result, repo=repo, pr=pr["number"]))
     return 0
+
+
+def _witness_live(result, cfg, workspace: Path):
+    sandbox = Sandbox(python=cfg.witness_python or sys.executable, root=workspace, timeout=cfg.witness_timeout,
+                      run_as=cfg.witness_user)
+    findings, usage, witnesses = attach(result.findings, make_provider(cfg.model), sandbox)
+    result.usage.add(usage)
+    result.findings = gate(findings, "balanced")
+    verified = sum(w.outcome == WitnessOutcome.WITNESSED for w in witnesses)
+    _log(f"witnesses: {verified} of {len(witnesses)} findings verified by a failing test, "
+         f"{len(findings) - len(result.findings)} refuted and withheld")
+    return result
 
 
 def cmd_review(args: argparse.Namespace) -> int:

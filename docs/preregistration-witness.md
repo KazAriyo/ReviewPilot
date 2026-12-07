@@ -121,3 +121,9 @@ benchmark case:
 4. The analysis is implemented in `analysis/witness_analysis.py`, committed before any data exists. Precision and
    recall differences use a case-level paired bootstrap; the one-sided p-value for H7 is the share of resamples with
    no improvement, and the p-value for H8 is the share at or below the margin.
+5. Section 8 described a three-job split for live use. The live Action instead runs each witness in a child process
+   started through `sudo unshare -n` as a separate unprivileged user (`witness_user`, for example `nobody`) with an
+   empty environment. The separate user cannot read the reviewer's process environment or the runner's files, and
+   the network namespace has no interfaces. This keeps the repair loop, which a job split cannot support. It
+   concerns only live use; the evaluation runs witnesses with network isolation and no secrets in the environment,
+   as registered.

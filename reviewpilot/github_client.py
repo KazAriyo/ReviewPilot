@@ -5,7 +5,7 @@ import time
 
 import httpx
 
-from .models import Category, Finding, ReviewResult
+from .models import Category, Finding, ReviewResult, WitnessOutcome
 from .providers import PRICE_SNAPSHOT_DATE
 
 API_VERSION = "2022-11-28"
@@ -96,6 +96,12 @@ def format_comment(f: Finding) -> str:
     parts = [f"**{f.title}** · {' · '.join(tags)}", "", f.message]
     if f.suggestion:
         parts += ["", f"**Suggested fix:** {f.suggestion}"]
+    if f.witness == WitnessOutcome.WITNESSED and f.witness_test:
+        test = f.witness_test.replace("`" * 3, "`\u200b``")
+        parts += ["", "**Verified:** this test fails on the code in this pull request.", "",
+                  "<details><summary>Show the test</summary>", "", "```python", test, "```", "", "</details>"]
+    elif f.witness is not None:
+        parts += ["", "_Not verified by a test._"]
     parts += ["", f"<sub>ReviewPilot · {f.source.value} · confidence {f.confidence:.2f}</sub>"]
     return "\n".join(parts)
 

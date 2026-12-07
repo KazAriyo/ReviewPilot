@@ -61,8 +61,12 @@ class Sandbox:
     timeout: int = 60
     isolate_network: bool = True
     extra_paths: tuple[str, ...] = ()
+    run_as: str | None = None
 
-    def prefix(self) -> list[str]:
+    def prefix(self, env: dict[str, str]) -> list[str]:
+        if self.run_as:
+            pass_env = ["env", "-i", *(f"{k}={v}" for k, v in env.items())]
+            return ["sudo", "-n", "unshare", "-n", "--", "sudo", "-n", "-u", self.run_as, "--", *pass_env]
         if not self.isolate_network or shutil.which("unshare") is None:
             return []
         probe = subprocess.run(["unshare", "-rn", "true"], capture_output=True, check=False)
@@ -186,7 +190,11 @@ def execute(test: str, sandbox: Sandbox) -> tuple[WitnessOutcome, str, bool]:
             "PYTHONDONTWRITEBYTECODE": "1",
             "LANG": "C.UTF-8",
         }
-        prefix = sandbox.prefix()
+        prefix = sandbox.prefix(env)
+        if sandbox.run_as:
+            work.chmod(0o777)
+            test_file.chmod(0o644)
+            (work / "pytest.ini").chmod(0o644)
         cmd = prefix + [sandbox.python, "-m", "pytest", "-q", "-p", "no:cacheprovider", "--tb=native",
                         "-c", str(work / "pytest.ini"), "--rootdir", str(work), f"--junitxml={report}",
                         str(test_file)]

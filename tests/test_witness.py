@@ -5,10 +5,12 @@ from pathlib import Path
 import pytest
 
 from reviewpilot import results as store
+from reviewpilot.cli import _witness_live
 from reviewpilot.config import Config
 from reviewpilot.eval.benchmark import Case
 from reviewpilot.eval.runner import run_llm_condition
-from reviewpilot.models import Category, Finding, WitnessOutcome
+from reviewpilot.github_client import format_comment
+from reviewpilot.models import Category, Finding, ReviewResult, WitnessOutcome
 from reviewpilot.providers import MockProvider
 from reviewpilot.validate import parse_findings
 from reviewpilot.witness import (Sandbox, attach, build_witness_prompt, extract_test, gate, module_names,
@@ -224,3 +226,30 @@ def test_c6_run_records_witness_outcomes(tmp_path):
     assert rec["witness_seconds"] >= 0
     assert rec["oracle"] == [{"index": 0, "on_fixed": "refuted"}]
     assert next(store.read(tmp_path / "none.jsonl"))["error"] == "no execution environment"
+
+
+def test_live_sandbox_drops_privileges_network_and_environment(tmp_path):
+    box = Sandbox(python="/usr/bin/python3", root=tmp_path, run_as="nobody")
+    cmd = box.prefix({"PATH": "/usr/bin", "HOME": "/tmp/w"})
+    assert cmd[:6] == ["sudo", "-n", "unshare", "-n", "--", "sudo"]
+    assert cmd[cmd.index("-u") + 1] == "nobody"
+    assert cmd[-4:] == ["env", "-i", "PATH=/usr/bin", "HOME=/tmp/w"]
+
+
+def test_comment_shows_verified_test_or_unverified_note():
+    verified = format_comment(finding(witness=WitnessOutcome.WITNESSED, witness_test="def test_x():\n    assert 0"))
+    assert "**Verified:**" in verified and "def test_x" in verified and "<details>" in verified
+    plain = format_comment(finding(witness=WitnessOutcome.BROKEN))
+    assert "Not verified by a test" in plain and "<details>" not in plain
+    assert "Verified" not in format_comment(finding())
+    fenced = format_comment(finding(witness=WitnessOutcome.WITNESSED, witness_test="x = '```'\ndef test_y(): pass"))
+    assert fenced.count("```") == 2
+
+
+def test_live_witness_marks_untestable_findings_and_keeps_them(tmp_path):
+    root = repo(tmp_path, PAGES)
+    cfg = Config()
+    cfg.model.provider = "mock"
+    cfg.witness_python = sys.executable
+    result = _witness_live(ReviewResult(findings=[finding()]), cfg, root)
+    assert [f.witness for f in result.findings] == [WitnessOutcome.BROKEN]
