@@ -1,0 +1,53 @@
+diff --git a/src/black/linegen.py b/src/black/linegen.py
+--- a/src/black/linegen.py
++++ b/src/black/linegen.py
+@@ -363,6 +363,49 @@
+             yield from self.line()
+             yield from self.visit(child)
+ 
++    def visit_power(self, node: Node) -> Iterator[Line]:
++        for idx, leaf in enumerate(node.children[:-1]):
++            next_leaf = node.children[idx + 1]
++
++            if not isinstance(leaf, Leaf):
++                continue
++
++            value = leaf.value.lower()
++            if (
++                leaf.type == token.NUMBER
++                and next_leaf.type == syms.trailer
++                # Ensure that we are in an attribute trailer
++                and next_leaf.children[0].type == token.DOT
++                # It shouldn't wrap hexadecimal, binary and octal literals
++                and not value.startswith(("0x", "0b", "0o"))
++                # It shouldn't wrap complex literals
++                and "j" not in value
++            ):
++                wrap_in_parentheses(node, leaf)
++
++        if Preview.remove_redundant_generator_parentheses in self.mode:
++            for child in node.children:
++                if (
++                    child.type == syms.trailer
++                    and len(child.children) == 3
++                    and is_lpar_token(child.children[0])
++                    and (
++                        is_generator(child.children[1])
++                        or _has_redundant_generator_parentheses(child.children[1])
++                    )
++                    and is_rpar_token(child.children[2])
++                ):
++                    maybe_make_parens_invisible_in_atom(
++                        child.children[1],
++                        parent=child,
++                        mode=self.mode,
++                        features=self.features,
++                        remove_generator_parens=True,
++                    )
++
++        remove_await_parens(node, mode=self.mode, features=self.features)
++
++        yield from self.visit_default(node)
+ 
+     def visit_SEMI(self, leaf: Leaf) -> Iterator[Line]:
+         """Remove a semicolon and put the other statement on a separate line."""

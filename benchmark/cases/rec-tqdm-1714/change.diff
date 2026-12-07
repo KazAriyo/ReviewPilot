@@ -1,0 +1,22 @@
+diff --git a/tqdm/asyncio.py b/tqdm/asyncio.py
+--- a/tqdm/asyncio.py
++++ b/tqdm/asyncio.py
+@@ -20,6 +20,18 @@
+     """
+     Asynchronous-friendly version of tqdm.
+     """
++    def __init__(self, iterable=None, *args, **kwargs):
++        super().__init__(iterable, *args, **kwargs)
++        self.iterable_awaitable = False
++        if iterable is not None:
++            if hasattr(iterable, "__anext__"):
++                self.iterable_next = iterable.__anext__
++                self.iterable_awaitable = True
++            elif hasattr(iterable, "__next__"):
++                self.iterable_next = iterable.__next__
++            else:
++                self.iterable_iterator = iter(iterable)
++                self.iterable_next = self.iterable_iterator.__next__
+ 
+     def __aiter__(self):
+         return self

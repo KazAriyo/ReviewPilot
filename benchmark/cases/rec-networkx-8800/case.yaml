@@ -1,0 +1,15 @@
+id: rec-networkx-8800
+set: D5
+title: Add create_aligned_partitions
+body: ''
+source: networkx/networkx#8800, fix 139259c6c5 committed 2026-08-04, buggy parent
+  8751d1cfaa
+defects:
+- id: d1
+  file: networkx/algorithms/isomorphism/ismags.py
+  line_start: 653
+  line_end: 653
+  category: logic
+  any_category: true
+  confirm: true
+  description: Real bug fixed in networkx/networkx#8800 (2026-08-04)

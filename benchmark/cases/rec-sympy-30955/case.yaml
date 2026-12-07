@@ -1,0 +1,14 @@
+id: rec-sympy-30955
+set: D5
+title: Add to_FpGroup
+body: ''
+source: sympy/sympy#30955, fix 017b849f38 committed 2026-11-05, buggy parent 39200a78d3
+defects:
+- id: d1
+  file: sympy/combinatorics/fp_groups.py
+  line_start: 717
+  line_end: 717
+  category: logic
+  any_category: true
+  confirm: true
+  description: Real bug fixed in sympy/sympy#30955 (2026-11-05)

@@ -31,18 +31,23 @@ jobs:
           PLAN: ${{ inputs.plan }}
         run: |
           python3 -c "
-          import json, os
-          jobs = [{'model': 'semgrep+pylint', 'condition': 'C0', 'runs': 1}]
+          import json, os, re
+          jobs = [{'model': 'semgrep+pylint', 'condition': 'C0', 'runs': 1, 'shard': '', 'slug': 'C0-baseline'}]
           for part in filter(None, (p.strip() for p in os.environ['PLAN'].split(';'))):
-              model, conditions, runs = part.split(':')
-              jobs += [{'model': model.strip(), 'condition': c, 'runs': int(runs)} for c in conditions.split()]
+              model, conditions, runs = (x.strip() for x in part.rsplit(':', 2))
+              shards = 10 if model.startswith('ollama/') else 1
+              safe = re.sub(r'[^A-Za-z0-9.-]', '_', model)
+              for c in conditions.split():
+                  for k in range(1, shards + 1):
+                      jobs.append({'model': model, 'condition': c, 'runs': int(runs),
+                                   'shard': f'{k}/{shards}' if shards > 1 else '', 'slug': f'{c}-{safe}-{k}'})
           print('matrix=' + json.dumps({'include': jobs}))
           " >> "$GITHUB_OUTPUT"
 
   run:
     needs: plan
     runs-on: ubuntu-latest
-    timeout-minutes: 180
+    timeout-minutes: 240
     strategy:
       fail-fast: false
       matrix: ${{ fromJSON(needs.plan.outputs.matrix) }}
@@ -54,25 +59,45 @@ jobs:
         with:
           python-version: "3.12"
       - run: pip install --quiet ".[analysis]"
-      - name: Run ${{ matrix.condition }} on ${{ matrix.model }}
+      - name: Start Ollama
+        if: startsWith(matrix.model, 'ollama/')
+        env:
+          MODEL: ${{ matrix.model }}
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL
+          curl -fsSL https://ollama.com/install.sh | sh
+          sudo systemctl stop ollama || true
+          (OLLAMA_CONTEXT_LENGTH=16384 OLLAMA_KEEP_ALIVE=-1 nohup ollama serve > /tmp/ollama.log 2>&1 &)
+          for i in $(seq 1 60); do curl -sf http://localhost:11434/api/version && break; sleep 1; done
+          ollama pull "${MODEL#ollama/}"
+      - name: Run ${{ matrix.condition }} on ${{ matrix.model }} ${{ matrix.shard }}
         env:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
           SETS: ${{ inputs.sets }}
           MODEL: ${{ matrix.model }}
           CONDITION: ${{ matrix.condition }}
           RUNS: ${{ matrix.runs }}
+          SHARD: ${{ matrix.shard }}
+          SLUG: ${{ matrix.slug }}
         run: |
           mkdir -p results
-          out="results/${CONDITION}-${MODEL}.jsonl"
+          out="results/${SLUG}.jsonl"
           if [ "$CONDITION" = "C0" ]; then
             reviewpilot eval baseline --bench benchmark/cases --sets "$SETS" --out "$out"
+          elif [ "${MODEL#ollama/}" != "$MODEL" ]; then
+            reviewpilot eval run --bench benchmark/cases --sets "$SETS" --condition "$CONDITION" --runs "$RUNS" \
+              --config .reviewpilot.yml --provider ollama --model "${MODEL#ollama/}" --timeout 900 \
+              --reasoning-effort low --shard "$SHARD" --out "$out"
           else
             reviewpilot eval run --bench benchmark/cases --sets "$SETS" --condition "$CONDITION" --runs "$RUNS" \
               --config .reviewpilot.yml --model "$MODEL" --out "$out"
           fi
+      - name: Ollama log
+        if: always() && startsWith(matrix.model, 'ollama/')
+        run: tail -n 40 /tmp/ollama.log || true
       - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
         with:
-          name: part-${{ matrix.condition }}-${{ matrix.model }}
+          name: part-${{ matrix.slug }}
           path: results/
 
   score:

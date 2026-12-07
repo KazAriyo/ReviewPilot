@@ -1,0 +1,15 @@
+id: rec-sphinx-14416
+set: D5
+title: Add get_js_stemmer_code
+body: ''
+source: sphinx-doc/sphinx#14416, fix 9af5b469df committed 2026-07-22, buggy parent
+  c1b618c559
+defects:
+- id: d1
+  file: sphinx/search/__init__.py
+  line_start: 588
+  line_end: 588
+  category: logic
+  any_category: true
+  confirm: true
+  description: Real bug fixed in sphinx-doc/sphinx#14416 (2026-07-22)

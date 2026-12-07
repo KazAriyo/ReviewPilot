@@ -76,6 +76,17 @@ def cmd_review(args: argparse.Namespace) -> int:
     return 0
 
 
+def _run_condition(args: argparse.Namespace, cases: list, cfg) -> None:
+    for attr, field in (("provider", "provider"), ("model", "name"), ("timeout", "timeout_s"),
+                        ("reasoning_effort", "reasoning_effort")):
+        if getattr(args, attr):
+            setattr(cfg.model, field, getattr(args, attr))
+    if args.shard:
+        k, n = (int(x) for x in args.shard.split("/"))
+        cases = cases[k - 1::n]
+    run_llm_condition(cases, cfg, make_provider(cfg.model), args.condition, args.runs, args.out)
+
+
 def cmd_eval(args: argparse.Namespace) -> int:
     if args.eval_cmd == "make-diff":
         sys.stdout.write(make_diff(args.before, args.after))
@@ -89,11 +100,7 @@ def cmd_eval(args: argparse.Namespace) -> int:
     if args.eval_cmd == "baseline":
         run_baseline(cases, cfg, args.out)
     elif args.eval_cmd == "run":
-        if args.provider:
-            cfg.model.provider = args.provider
-        if args.model:
-            cfg.model.name = args.model
-        run_llm_condition(cases, cfg, make_provider(cfg.model), args.condition, args.runs, args.out)
+        _run_condition(args, cases, cfg)
     elif args.eval_cmd == "judge":
         cfg.model.name = args.model
         n = run_judge(args.out, cases, make_provider(cfg.model), args.adjudications)
@@ -111,6 +118,43 @@ def cmd_eval(args: argparse.Namespace) -> int:
             Path(args.dump_unmatched).write_text(dump, encoding="utf-8")
             print(f"wrote {sum(len(v) for v in tmpl.values())} unmatched finding(s) to {args.dump_unmatched}")
     return 0
+
+
+def _add_eval_parser(sub) -> None:
+    e = sub.add_parser("eval", help="evaluation harness")
+    esub = e.add_subparsers(dest="eval_cmd", required=True)
+    for name in ("baseline", "run", "judge", "score"):
+        x = esub.add_parser(name)
+        x.add_argument("--bench", required=True)
+        x.add_argument("--sets", help="comma-separated, e.g. D1-test,D1-clean,D2")
+        x.add_argument("--config")
+        x.add_argument("--out", required=True, help="results JSON-lines file")
+        if name == "run":
+            x.add_argument("--condition", required=True, choices=sorted(CONDITIONS))
+            x.add_argument("--runs", type=int, default=3)
+            x.add_argument("--provider")
+            x.add_argument("--model")
+            x.add_argument("--timeout", type=float, help="seconds per model call")
+            x.add_argument("--reasoning-effort", help="passed to OpenAI-compatible providers")
+            x.add_argument("--shard", help="k/n: run every n-th case starting at case k")
+        if name == "judge":
+            x.add_argument("--adjudications", required=True)
+            x.add_argument("--model", default="claude-sonnet-5-5")
+        if name == "score":
+            x.add_argument("--adjudications")
+            x.add_argument("--tolerance", type=int, default=5)
+            x.add_argument("--lenient-category", action="store_true")
+            x.add_argument("--json", help="write full summary JSON here")
+            x.add_argument("--dump-unmatched", help="write a YAML adjudication template of unmatched findings")
+        x.set_defaults(func=cmd_eval)
+    ag = esub.add_parser("agreement", help="Cohen's kappa between judge and human verdicts")
+    ag.add_argument("--adjudications", required=True)
+    ag.add_argument("--human", required=True)
+    ag.set_defaults(func=cmd_eval)
+    md = esub.add_parser("make-diff")
+    md.add_argument("before")
+    md.add_argument("after")
+    md.set_defaults(func=cmd_eval)
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -135,37 +179,7 @@ def build_parser() -> argparse.ArgumentParser:
     r.add_argument("--results")
     r.set_defaults(func=cmd_review)
 
-    e = sub.add_parser("eval", help="evaluation harness")
-    esub = e.add_subparsers(dest="eval_cmd", required=True)
-    for name in ("baseline", "run", "judge", "score"):
-        x = esub.add_parser(name)
-        x.add_argument("--bench", required=True)
-        x.add_argument("--sets", help="comma-separated, e.g. D1-test,D1-clean,D2")
-        x.add_argument("--config")
-        x.add_argument("--out", required=True, help="results JSON-lines file")
-        if name == "run":
-            x.add_argument("--condition", required=True, choices=sorted(CONDITIONS))
-            x.add_argument("--runs", type=int, default=3)
-            x.add_argument("--provider")
-            x.add_argument("--model")
-        if name == "judge":
-            x.add_argument("--adjudications", required=True)
-            x.add_argument("--model", default="claude-sonnet-5-5")
-        if name == "score":
-            x.add_argument("--adjudications")
-            x.add_argument("--tolerance", type=int, default=5)
-            x.add_argument("--lenient-category", action="store_true")
-            x.add_argument("--json", help="write full summary JSON here")
-            x.add_argument("--dump-unmatched", help="write a YAML adjudication template of unmatched findings")
-        x.set_defaults(func=cmd_eval)
-    ag = esub.add_parser("agreement", help="Cohen's kappa between judge and human verdicts")
-    ag.add_argument("--adjudications", required=True)
-    ag.add_argument("--human", required=True)
-    ag.set_defaults(func=cmd_eval)
-    md = esub.add_parser("make-diff")
-    md.add_argument("before")
-    md.add_argument("after")
-    md.set_defaults(func=cmd_eval)
+    _add_eval_parser(sub)
     return p
 
 

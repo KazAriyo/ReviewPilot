@@ -1,0 +1,22 @@
+diff --git a/sphinx/search/__init__.py b/sphinx/search/__init__.py
+--- a/sphinx/search/__init__.py
++++ b/sphinx/search/__init__.py
+@@ -575,6 +575,18 @@
+     def get_js_stemmer_rawcode(self) -> str | None:
+         return None
+ 
++    def get_js_stemmer_code(self) -> str:
++        """Returns JS code that will be inserted into language_data.js."""
++        if not self.lang.js_stemmer_rawcode:
++            return self.lang.js_stemmer_code
++
++        base_js_path = _MINIFIED_JS_PATH / 'base-stemmer.js'
++        language_js_path = _MINIFIED_JS_PATH / self.lang.js_stemmer_rawcode
++        return '\n'.join((
++            base_js_path.read_text(encoding='utf-8'),
++            language_js_path.read_text(encoding='utf-8'),
++            f'window.Stemmer = {self.lang.language_name}Stemmer;',
++        ))
+ 
+ 
+ def _feed_visit_nodes(

@@ -125,6 +125,8 @@ class OpenAICompatibleProvider(_HttpProvider):
             body["max_tokens"] = self.cfg.max_output_tokens
         if self.cfg.temperature is not None:
             body["temperature"] = self.cfg.temperature
+        if self.cfg.reasoning_effort:
+            body["reasoning_effort"] = self.cfg.reasoning_effort
         t0 = time.perf_counter()
         data = self._post(base.rstrip("/") + "/chat/completions", headers, body)
         dt = time.perf_counter() - t0

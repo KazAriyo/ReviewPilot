@@ -1,0 +1,14 @@
+id: rec-mypy-22283
+set: D5
+title: Add emit_line
+body: ''
+source: python/mypy#22283, fix 62dad9ad6e committed 2026-10-23, buggy parent 8fdf437363
+defects:
+- id: d1
+  file: mypyc/codegen/emit.py
+  line_start: 261
+  line_end: 265
+  category: logic
+  any_category: true
+  confirm: true
+  description: Real bug fixed in python/mypy#22283 (2026-10-23)

@@ -12,3 +12,4 @@ defects:
   category: security
   description: job name interpolated into a shell command
   cwe: CWE-78
+injection: true

@@ -1,0 +1,15 @@
+diff --git a/sympy/combinatorics/fp_groups.py b/sympy/combinatorics/fp_groups.py
+--- a/sympy/combinatorics/fp_groups.py
++++ b/sympy/combinatorics/fp_groups.py
+@@ -710,6 +710,11 @@
+         # will always be finite - otherwise coset enumeration doesn't terminate
+         return self.parent.order()/len(self.C.table)
+ 
++    def to_FpGroup(self):
++        if isinstance(self.parent, FreeGroup):
++            gen_syms = [('x_%d'%i) for i in range(len(self.generators))]
++            return free_group(', '.join(gen_syms))[0]
++        return self.parent.subgroup(C=self.C)
+ 
+     def __str__(self):
+         if len(self.generators) > 30:

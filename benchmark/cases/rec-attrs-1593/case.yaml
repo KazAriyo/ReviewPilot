@@ -1,0 +1,15 @@
+id: rec-attrs-1593
+set: D5
+title: Add _is_class_var
+body: ''
+source: python-attrs/attrs#1593, fix 97f8d17565 committed 2026-07-31, buggy parent
+  6851ab593c
+defects:
+- id: d1
+  file: src/attr/_make.py
+  line_start: 299
+  line_end: 300
+  category: logic
+  any_category: true
+  confirm: true
+  description: Real bug fixed in python-attrs/attrs#1593 (2026-07-31)

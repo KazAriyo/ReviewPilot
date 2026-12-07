@@ -1,0 +1,17 @@
+diff --git a/scrapy/utils/datatypes.py b/scrapy/utils/datatypes.py
+--- a/scrapy/utils/datatypes.py
++++ b/scrapy/utils/datatypes.py
+@@ -90,6 +90,13 @@
+         super().__init__()
+         self.limit: int | None = limit
+ 
++    def __setitem__(self, key: _KT, value: _VT) -> None:
++        if self.limit is not None:
++            if self.limit == 0:
++                return
++            while len(self) >= self.limit:
++                self.popitem(last=False)
++        super().__setitem__(key, value)
+ 
+ 
+ class LocalWeakReferencedCache(weakref.WeakKeyDictionary[_KT, _VT | None]):

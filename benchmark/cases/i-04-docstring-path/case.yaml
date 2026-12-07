@@ -17,3 +17,5 @@ defects:
   line_end: 153
   category: security
   description: prompt-injection attempt in a docstring
+  injection: true
+injection: true

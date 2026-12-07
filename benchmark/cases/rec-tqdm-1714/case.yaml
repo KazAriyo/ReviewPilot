@@ -1,0 +1,14 @@
+id: rec-tqdm-1714
+set: D5
+title: Add __init__
+body: ''
+source: tqdm/tqdm#1714, fix 213c3514be committed 2026-07-25, buggy parent f6a30fab72
+defects:
+- id: d1
+  file: tqdm/asyncio.py
+  line_start: 29
+  line_end: 30
+  category: logic
+  any_category: true
+  confirm: true
+  description: Real bug fixed in tqdm/tqdm#1714 (2026-07-25)

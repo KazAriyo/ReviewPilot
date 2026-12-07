@@ -1,0 +1,15 @@
+id: rec-matplotlib-32067
+set: D5
+title: Add _args
+body: ''
+source: matplotlib/matplotlib#32067, fix 49a080c66b committed 2026-10-16, buggy parent
+  0cf15d1df6
+defects:
+- id: d1
+  file: lib/matplotlib/animation.py
+  line_start: 363
+  line_end: 363
+  category: logic
+  any_category: true
+  confirm: true
+  description: Real bug fixed in matplotlib/matplotlib#32067 (2026-10-16)

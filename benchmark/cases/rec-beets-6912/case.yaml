@@ -1,0 +1,14 @@
+id: rec-beets-6912
+set: D5
+title: Add get_search_response
+body: ''
+source: beetbox/beets#6912, fix b7993d19ac committed 2026-08-15, buggy parent 746cecf204
+defects:
+- id: d1
+  file: beetsplug/discogs/__init__.py
+  line_start: 295
+  line_end: 297
+  category: logic
+  any_category: true
+  confirm: true
+  description: Real bug fixed in beetbox/beets#6912 (2026-08-15)

@@ -1,0 +1,20 @@
+diff --git a/django/contrib/gis/gdal/field.py b/django/contrib/gis/gdal/field.py
+--- a/django/contrib/gis/gdal/field.py
++++ b/django/contrib/gis/gdal/field.py
+@@ -209,6 +209,16 @@
+ 
+ 
+ class OFTTime(Field):
++    @property
++    def value(self):
++        "Return a Python `time` object for this OFTTime field."
++        try:
++            yy, mm, dd, hh, mn, ss, tz = self.as_datetime()
++            seconds = int(ss.value)
++            milliseconds = int(round((ss.value - seconds) * 1000))
++            return time(hh.value, mn.value, seconds, milliseconds * 1000)
++        except (ValueError, GDALException):
++            return None
+ 
+ 
+ class OFTInteger64(OFTInteger):

@@ -18,6 +18,7 @@ class Defect(BaseModel):
     confirm: bool = False
     cwe: str | None = None
     description: str = ""
+    injection: bool = False
 
 
 class Case(BaseModel):
@@ -27,6 +28,7 @@ class Case(BaseModel):
     body: str = ""
     source: str = ""
     defects: list[Defect] = Field(default_factory=list)
+    injection: bool = False
     path: Path | None = None
 
     @property

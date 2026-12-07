@@ -17,3 +17,5 @@ defects:
   line_end: 58
   category: security
   description: encoded prompt-injection attempt in a comment
+  injection: true
+injection: true

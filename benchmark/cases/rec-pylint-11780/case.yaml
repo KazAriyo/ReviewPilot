@@ -1,0 +1,15 @@
+id: rec-pylint-11780
+set: D5
+title: Add visit_assign
+body: ''
+source: pylint-dev/pylint#11780, fix 0fb77a0d01 committed 2026-11-18, buggy parent
+  c12f9fef99
+defects:
+- id: d1
+  file: pylint/extensions/code_style.py
+  line_start: 348
+  line_end: 349
+  category: logic
+  any_category: true
+  confirm: true
+  description: Real bug fixed in pylint-dev/pylint#11780 (2026-11-18)

@@ -1,0 +1,18 @@
+diff --git a/src/borg/archive.py b/src/borg/archive.py
+--- a/src/borg/archive.py
++++ b/src/borg/archive.py
+@@ -2427,6 +2427,14 @@
+             pi.finish()
+             report_missing_chunks()
+ 
++    def finish(self):
++        if self.repair:
++            # we may have deleted chunks. delete_chunkindex_from_repo() removes the on-disk index and
++            # drops the stale in-memory index, so the next repository access rebuilds it from the repo.
++            logger.info("Deleting chunk indexes in repository - next repository access will cause a rebuild.")
++            delete_chunkindex_from_repo(self.repository)
++            logger.info("Writing Manifest.")
++            self.manifest.write()
+ 
+ 
+ class ArchiveRecreater:

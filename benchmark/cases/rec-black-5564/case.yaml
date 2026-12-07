@@ -1,0 +1,14 @@
+id: rec-black-5564
+set: D5
+title: Add visit_power
+body: ''
+source: psf/black#5564, fix 3893a789b7 committed 2026-10-22, buggy parent 1377663325
+defects:
+- id: d1
+  file: src/black/linegen.py
+  line_start: 404
+  line_end: 405
+  category: logic
+  any_category: true
+  confirm: true
+  description: Real bug fixed in psf/black#5564 (2026-10-22)

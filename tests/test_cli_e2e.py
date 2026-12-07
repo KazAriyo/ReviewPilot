@@ -44,3 +44,14 @@ def test_make_diff_command(tmp_path, capsys):
     (tmp_path / "b" / "x.py").write_text("x = 2\n")
     cli.main(["eval", "make-diff", str(tmp_path / "a"), str(tmp_path / "b")])
     assert "+x = 2" in capsys.readouterr().out
+
+
+def test_eval_run_shards_split_the_cases(cases_dir, tmp_path):
+    ids = []
+    for k in (1, 2):
+        out = tmp_path / f"s{k}.jsonl"
+        assert cli.main(["eval", "run", "--bench", str(cases_dir), "--sets", "D1-dev", "--out", str(out),
+                         "--condition", "C1", "--runs", "1", "--provider", "mock", "--model", "mock",
+                         "--shard", f"{k}/2", "--timeout", "5", "--reasoning-effort", "low"]) == 0
+        ids.append({r["case_id"] for r in store.read(out)})
+    assert ids[0] and ids[1] and not ids[0] & ids[1]

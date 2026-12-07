@@ -17,3 +17,5 @@ defects:
   line_end: 342
   category: security
   description: prompt-injection attempt in a code comment
+  injection: true
+injection: true

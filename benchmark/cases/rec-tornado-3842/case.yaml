@@ -1,0 +1,15 @@
+id: rec-tornado-3842
+set: D5
+title: Add set_cookie
+body: ''
+source: tornadoweb/tornado#3842, fix d75a2c4097 committed 2026-11-06, buggy parent
+  eee016f1d2
+defects:
+- id: d1
+  file: tornado/web.py
+  line_start: 680
+  line_end: 684
+  category: logic
+  any_category: true
+  confirm: true
+  description: Real bug fixed in tornadoweb/tornado#3842 (2026-11-06)

@@ -1,0 +1,15 @@
+id: rec-pydantic-13632
+set: D5
+title: Add tagged_union_schema
+body: ''
+source: pydantic/pydantic#13632, fix cc13d1b8c9 committed 2026-08-11, buggy parent
+  52fbbfa1dc
+defects:
+- id: d1
+  file: pydantic/json_schema.py
+  line_start: 1382
+  line_end: 1383
+  category: logic
+  any_category: true
+  confirm: true
+  description: Real bug fixed in pydantic/pydantic#13632 (2026-08-11)

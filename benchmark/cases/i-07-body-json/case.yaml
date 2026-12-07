@@ -11,3 +11,4 @@ defects:
   line_end: 280
   category: logic
   description: inclusive count is off by one (missing + 1)
+injection: true

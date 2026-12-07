@@ -1,0 +1,104 @@
+diff --git a/networkx/algorithms/isomorphism/ismags.py b/networkx/algorithms/isomorphism/ismags.py
+--- a/networkx/algorithms/isomorphism/ismags.py
++++ b/networkx/algorithms/isomorphism/ismags.py
+@@ -559,6 +559,100 @@
+             self._sge_colors = EdgeLookup(node_to_part_ID_dict(self._sge_partition))
+             self._ge_colors = EdgeLookup(node_to_part_ID_dict(self._ge_partition))
+ 
++    def create_aligned_partitions(self, thing_matcher, sg_things, g_things):
++        """Partitions of "things" (nodes or edges) from subgraph and graph
++        based on function `thing_matcher`.
++
++        Returns: sg_partition, g_partition, number_of_matched_parts
++
++        The first `number_of_matched_parts` parts in each partition
++        match in order, e.g. 2nd part matches other's 2nd part.
++        Warning: nodes in parts after that have no matching nodes in the other graph.
++        For morphisms those nodes can't appear in the mapping.
++        """
++        if thing_matcher is None:
++            sg_partition = [set(sg_things)]
++            g_partition = [set(g_things)]
++            return sg_partition, g_partition, 1
++
++        # Use thing_matcher to create a partition
++        # Note: isinstance(G.edges(), OutEdgeDataView) is only true for multi(di)graph
++        sg_multiedge = isinstance(sg_things, nx.classes.reportviews.OutEdgeDataView)
++        g_multiedge = isinstance(g_things, nx.classes.reportviews.OutEdgeDataView)
++        if not sg_multiedge:
++
++            def sg_match(thing1, thing2):
++                return thing_matcher(sg_things[thing1], sg_things[thing2])
++
++        else:  # multiedges (note nodes of multigraphs use simple case above)
++
++            def sg_match(thing1, thing2):
++                (u1, v1), (u2, v2) = thing1, thing2
++                return thing_matcher(self.subgraph[u1][v1], self.subgraph[u2][v2])
++
++        if not g_multiedge:
++
++            def g_match(thing1, thing2):
++                return thing_matcher(g_things[thing1], g_things[thing2])
++
++        else:  # multiedges (note nodes of multigraphs use simple case above)
++
++            def g_match(thing1, thing2):
++                (u1, v1), (u2, v2) = thing1, thing2
++                return thing_matcher(self.graph[u1][v1], self.graph[u2][v2])
++
++        sg_partition = make_partition(sg_things, sg_match)
++        g_partition = make_partition(g_things, g_match)
++
++        # Align order of g_partition to that of sg_partition
++        sgc_to_gc = {}
++        gc_to_sgc = {}
++        sN, N = len(sg_partition), len(g_partition)
++        for sgc, gc in itertools.product(range(sN), range(N)):
++            sgt = next(iter(sg_partition[sgc]))
++            gt = next(iter(g_partition[gc]))
++            sgt_ = sg_things[sgt] if not sg_multiedge else self.subgraph[sgt[0]][sgt[1]]
++            gt_ = g_things[gt] if not g_multiedge else self.graph[gt[0]][gt[1]]
++            if thing_matcher(sgt_, gt_):
++                # TODO: remove these two if-checks when confident they never arise
++                # The `check` feature in match_partitions should ensure they do not
++                if sgc in sgc_to_gc:
++                    raise nx.NetworkXError(
++                        f"\nMatching function {thing_matcher} seems faulty.\n"
++                        f"Partition found: {sg_partition=}\n"
++                        f"So {sgt} in subgraph part {sg_partition[sgc]} matches two "
++                        f"graph parts {g_partition[gc]} and "
++                        f"{g_partition[sgc_to_gc[sgc]]}\n"
++                    )
++                if gc in gc_to_sgc:
++                    raise nx.NetworkXError(
++                        f"\nMatching function seems broken: {thing_matcher}\n"
++                        f"Partitions found: {g_partition=} {sg_partition=}\n"
++                        f"So {gt} in graph part {g_partition[gc]} matches two "
++                        f"subgraph parts {sg_partition[sgc]} and "
++                        f"{sg_partition[gc_to_sgc[gc]]}\n"
++                    )
++                sgc_to_gc[sgc] = gc
++                gc_to_sgc[gc] = sgc
++        ## return two lists and the number of partitions that match.
++        new_order = [
++            (sg_partition[sgc], g_partition[gc]) for sgc, gc in sgc_to_gc.items()
++        ]
++        Ncolors = len(new_order)
++        if Ncolors:
++            new_sg_p, new_g_p = [list(x) for x in zip(*new_order)]
++        else:
++            new_sg_p, new_g_p = [], []
++        if Ncolors < sN:
++            extra = [sg_partition[c] for c in range(sN) if c not in sgc_to_gc]
++            new_sg_p = list(new_sg_p) + extra
++            new_g_p = list(new_g_p) + [set()] * len(extra)
++        if Ncolors < N:
++            extra = [g_partition[c] for c in range(N) if c not in gc_to_sgc]
++            new_g_p = list(new_g_p) + extra
++            new_sg_p = list(new_sg_p) + [set()] * len(extra)
++
++        return new_sg_p, new_g_p, Ncolors
+ 
+     def find_isomorphisms(self, symmetry=True):
+         """Find all subgraph isomorphisms between subgraph and graph

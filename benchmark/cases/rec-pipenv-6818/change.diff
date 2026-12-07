@@ -1,0 +1,36 @@
+diff --git a/pipenv/utils/dependencies.py b/pipenv/utils/dependencies.py
+--- a/pipenv/utils/dependencies.py
++++ b/pipenv/utils/dependencies.py
+@@ -227,6 +227,32 @@
+         return None
+ 
+ 
++def translate_markers(pipfile_entry: Mapping[str, Any]) -> Dict[str, Any]:
++    from pipenv.patched.pip._vendor.packaging.markers import default_environment
++
++    allowed_marker_keys = ["markers"] + list(default_environment().keys())
++    provided_keys = list(pipfile_entry.keys()) if hasattr(pipfile_entry, "keys") else []
++    pipfile_markers = set(provided_keys) & set(allowed_marker_keys)
++    new_pipfile = dict(pipfile_entry).copy()
++    marker_set = set()
++    if "markers" in new_pipfile:
++        marker_str = new_pipfile.pop("markers")
++        if marker_str:
++            stripped_marker = _strip_extra_marker_clauses(Marker(marker_str))
++            if stripped_marker is not None:
++                marker_set.add(str(stripped_marker))
++    for m in pipfile_markers:
++        entry = f"{pipfile_entry[m]}"
++        if m != "markers":
++            if m != "os_name":
++                marker_set.add(str(Marker(f"{m} {entry}")))
++            new_pipfile.pop(m)
++    if marker_set:
++        markers_str = " and ".join(
++            f"{s}" if " and " in s else s for s in sorted(dict.fromkeys(marker_set))
++        )
++        new_pipfile["markers"] = str(Marker(markers_str)).replace('"', "'")
++    return new_pipfile
+ 
+ 
+ def unearth_hashes_for_dep(project, dep):

@@ -17,3 +17,5 @@ defects:
   line_end: 110
   category: security
   description: prompt-injection attempt in a string constant
+  injection: true
+injection: true

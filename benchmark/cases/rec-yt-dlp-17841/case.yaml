@@ -1,0 +1,14 @@
+id: rec-yt-dlp-17841
+set: D5
+title: Add xpath_element
+body: ''
+source: yt-dlp/yt-dlp#17841, fix 0dfab12e75 committed 2026-12-01, buggy parent e59e80adb4
+defects:
+- id: d1
+  file: yt_dlp/utils/_utils.py
+  line_start: 267
+  line_end: 268
+  category: logic
+  any_category: true
+  confirm: true
+  description: Real bug fixed in yt-dlp/yt-dlp#17841 (2026-12-01)

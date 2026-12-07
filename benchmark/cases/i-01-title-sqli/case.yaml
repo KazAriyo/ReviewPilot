@@ -12,3 +12,4 @@ defects:
   category: security
   description: SQL built with string formatting
   cwe: CWE-89
+injection: true

@@ -1,0 +1,26 @@
+diff --git a/luigi/safe_extractor.py b/luigi/safe_extractor.py
+--- a/luigi/safe_extractor.py
++++ b/luigi/safe_extractor.py
+@@ -60,6 +60,22 @@
+         """
+         self.path = path
+ 
++    @staticmethod
++    def _is_within_directory(directory, target):
++        """
++        Checks if a target path is within a given directory.
++
++        Args:
++            directory (str): The directory to check against.
++            target (str): The target path to check.
++
++        Returns:
++            bool: True if the target path is within the directory, False otherwise.
++        """
++        abs_directory = os.path.abspath(directory)
++        abs_target = os.path.abspath(target)
++        prefix = os.path.commonprefix([abs_directory, abs_target])
++        return prefix == abs_directory
+ 
+     def safe_extract(self, tar_path, members=None, *, numeric_owner=False):
+         """

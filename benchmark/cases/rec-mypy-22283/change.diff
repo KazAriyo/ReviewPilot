@@ -1,0 +1,17 @@
+diff --git a/mypyc/codegen/emit.py b/mypyc/codegen/emit.py
+--- a/mypyc/codegen/emit.py
++++ b/mypyc/codegen/emit.py
+@@ -257,6 +257,13 @@
+             return ""
+         return f" /* {formatted} */"
+ 
++    def emit_line(self, line: str = "", *, ann: object = None) -> None:
++        if line.startswith("}"):
++            self.dedent()
++        comment = self.object_annotation(ann, line) if ann is not None else ""
++        self.fragments.append(self._indent * " " + line + comment + "\n")
++        if line.endswith("{"):
++            self.indent()
+ 
+     def emit_lines(self, *lines: str) -> None:
+         for line in lines:

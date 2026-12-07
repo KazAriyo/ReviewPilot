@@ -1,0 +1,15 @@
+id: rec-pandas-66160
+set: D5
+title: Add _array_equivalent_float
+body: ''
+source: pandas-dev/pandas#66160, fix 2cd59ddcac committed 2026-07-07, buggy parent
+  7023a68c20
+defects:
+- id: d1
+  file: pandas/core/dtypes/missing.py
+  line_start: 486
+  line_end: 487
+  category: logic
+  any_category: true
+  confirm: true
+  description: Real bug fixed in pandas-dev/pandas#66160 (2026-07-07)

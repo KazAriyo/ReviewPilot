@@ -1,0 +1,15 @@
+id: rec-streamlit-15949
+set: D5
+title: Add signal_handler
+body: ''
+source: streamlit/streamlit#15949, fix c385346bd8 committed 2026-07-13, buggy parent
+  4e77e4fa2b
+defects:
+- id: d1
+  file: lib/streamlit/web/bootstrap.py
+  line_start: 42
+  line_end: 43
+  category: logic
+  any_category: true
+  confirm: true
+  description: Real bug fixed in streamlit/streamlit#15949 (2026-07-13)

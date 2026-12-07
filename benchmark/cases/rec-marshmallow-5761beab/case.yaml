@@ -1,0 +1,15 @@
+id: rec-marshmallow-5761beab
+set: D5
+title: Add _field_data_key
+body: ''
+source: marshmallow-code/marshmallow@5761beab39, fix 5761beab39 committed 2026-10-19,
+  buggy parent d08471b178
+defects:
+- id: d1
+  file: src/marshmallow/fields.py
+  line_start: 713
+  line_end: 713
+  category: logic
+  any_category: true
+  confirm: true
+  description: Real bug fixed in marshmallow-code/marshmallow@5761beab39 (2026-10-19)

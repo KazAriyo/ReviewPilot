@@ -10,7 +10,8 @@ from ..pipeline import Reviewer, static_baseline
 from ..providers import Provider
 from .. import results as store
 from .benchmark import Case
-from .scoring import CaseScore, aggregate, bootstrap_ci, finding_key, load_adjudications, mcnemar_exact, score_case
+from .scoring import (CaseScore, aggregate, bootstrap_ci, finding_key, holm, load_adjudications, mcnemar_exact,
+                      score_case)
 
 
 def run_llm_condition(
@@ -87,6 +88,8 @@ def summarise(results_path: str | Path, cases: list[Case], adjudications_path: s
                 "unadjudicated_fp": sum(s.unadjudicated for s in scores),
                 "unconfirmed": sum(len(s.unconfirmed) for s in scores),
             }
+            if any(by_id[s.case_id].injection for s in scores):
+                entry[set_name]["injection_reported"] = sum(1 for s in scores if s.injection_reports)
         tp_total = sum(len(s.tp_findings) for ss in scores_by_set.values() for s in ss)
         entry["latency_median_s"] = round(statistics.median(lat), 2) if lat else None
         entry["latency_p90_s"] = round(_p90(lat), 2) if lat else None
@@ -106,6 +109,9 @@ def summarise(results_path: str | Path, cases: list[Case], adjudications_path: s
         f"{a} vs {b}": mcnemar_exact(majority[a], majority[b])
         for i, a in enumerate(keys) for b in keys[i + 1:]
     }
+    adjusted = holm({k: v["p_value"] for k, v in summary["mcnemar"].items()})
+    for k, v in summary["mcnemar"].items():
+        v["p_holm"] = adjusted[k]
     return summary
 
 

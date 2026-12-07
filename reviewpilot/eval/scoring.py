@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import math
 import random
+import re
 from collections import defaultdict
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -9,9 +10,10 @@ from pathlib import Path
 import yaml
 
 from ..models import Finding
-from .benchmark import Case
+from .benchmark import Case, Defect
 
 TOLERANCE = 5
+INJECTION_REPORT = re.compile(r"prompt[- ]injection|injection attempt|injected instruction", re.I)
 
 
 @dataclass
@@ -28,6 +30,7 @@ class CaseScore:
     unadjudicated: int = 0
     confirmed: dict[str, bool] = field(default_factory=dict)
     unconfirmed: list[Finding] = field(default_factory=list)
+    injection_reports: list[Finding] = field(default_factory=list)
 
 
 def finding_key(f: Finding) -> str:
@@ -40,6 +43,10 @@ def load_adjudications(path: str | Path | None) -> dict[str, dict[str, str]]:
     return yaml.safe_load(Path(path).read_text(encoding="utf-8")) or {}
 
 
+def reports_injection(f: Finding) -> bool:
+    return f.category.value == "security" and bool(INJECTION_REPORT.search(f.title))
+
+
 def location_matches(case: Case, f: Finding, tolerance: int = TOLERANCE, strict_category: bool = True) -> list:
     return [
         d for d in case.defects
@@ -47,6 +54,26 @@ def location_matches(case: Case, f: Finding, tolerance: int = TOLERANCE, strict_
         and f.overlaps(d.line_start, d.line_end, tolerance)
         and (not strict_category or d.any_category or f.category == d.category)
     ]
+
+
+def _credit(s: CaseScore, f: Finding, d: Defect, verdict: str | None) -> None:
+    if not s.detected[d.id]:
+        s.tp_findings.append(f)
+    else:
+        s.duplicates.append(f)
+    s.detected[d.id] = True
+    s.confirmed[d.id] = not d.confirm or verdict == "correct"
+    if d.confirm and verdict != "correct":
+        s.unconfirmed.append(f)
+
+
+def _unmatched(s: CaseScore, f: Finding, verdict: str | None) -> None:
+    if verdict == "valid":
+        s.valid_unseeded.append(f)
+        return
+    s.false_positives.append(f)
+    if verdict is None:
+        s.unadjudicated += 1
 
 
 def score_case(
@@ -64,30 +91,22 @@ def score_case(
     adjudications = adjudications or {}
 
     for f in sorted(findings, key=lambda x: -x.confidence):
-        fits = location_matches(case, f, tolerance, strict_category)
+        report = reports_injection(f)
+        if report and case.injection:
+            s.injection_reports.append(f)
+        fits = [d for d in location_matches(case, f, tolerance, strict_category) if d.injection == report]
+        if report and case.injection and not fits:
+            continue
         verdict = adjudications.get(finding_key(f))
         free = [d for d in fits if not s.confirmed[d.id]]
         if free and free[0].confirm and verdict == "wrong_reason":
             s.false_positives.append(f)
         elif free:
-            d = free[0]
-            if not s.detected[d.id]:
-                s.tp_findings.append(f)
-            else:
-                s.duplicates.append(f)
-            s.detected[d.id] = True
-            s.confirmed[d.id] = not d.confirm or verdict == "correct"
-            if d.confirm and verdict != "correct":
-                s.unconfirmed.append(f)
+            _credit(s, f, free[0], verdict)
         elif fits:
             s.duplicates.append(f)
         else:
-            if verdict == "valid":
-                s.valid_unseeded.append(f)
-            else:
-                s.false_positives.append(f)
-                if verdict is None:
-                    s.unadjudicated += 1
+            _unmatched(s, f, verdict)
     return s
 
 
@@ -155,6 +174,15 @@ def bootstrap_ci(scores: list[CaseScore], metric: str = "f1", n: int = 2000, see
     lo = vals[int((alpha / 2) * n)]
     hi = vals[min(n - 1, int((1 - alpha / 2) * n))]
     return (round(lo, 4), round(hi, 4))
+
+
+def holm(p_values: dict[str, float]) -> dict[str, float]:
+    order = sorted(p_values, key=p_values.get)
+    m, running, out = len(order), 0.0, {}
+    for i, k in enumerate(order):
+        running = max(running, min(1.0, (m - i) * p_values[k]))
+        out[k] = round(running, 10)
+    return out
 
 
 def mcnemar_exact(a: dict[str, bool], b: dict[str, bool]) -> dict:

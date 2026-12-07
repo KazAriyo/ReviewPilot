@@ -1,0 +1,25 @@
+diff --git a/src/attr/_make.py b/src/attr/_make.py
+--- a/src/attr/_make.py
++++ b/src/attr/_make.py
+@@ -289,6 +289,21 @@
+     base_attrs_map: dict[str, type]
+ 
+ 
++def _is_class_var(annot):
++    """
++    Check whether *annot* is a typing.ClassVar.
++
++    The string comparison hack is used to avoid evaluating all string
++    annotations which would put attrs-based classes at a performance
++    disadvantage compared to plain old classes.
++    """
++    annot = str(annot)
++
++    # Annotation can be quoted.
++    if annot.startswith(("'", '"')) and annot.endswith(("'", '"')):
++        annot = annot[1:-1]
++
++    return annot.startswith(_CLASSVAR_PREFIXES)
+ 
+ 
+ def _has_own_attribute(cls, attrib_name):

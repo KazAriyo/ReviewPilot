@@ -1,0 +1,69 @@
+diff --git a/src/poetry/console/commands/source/add.py b/src/poetry/console/commands/source/add.py
+--- a/src/poetry/console/commands/source/add.py
++++ b/src/poetry/console/commands/source/add.py
+@@ -47,3 +47,65 @@
+         ),
+     ]
+ 
++    def handle(self) -> int:
++        from poetry.factory import Factory
++
++        name: str = self.argument("name")
++        lower_name = name.lower()
++        url: str = self.argument("url")
++        priority_str: str | None = self.option("priority", None)
++
++        if lower_name == "pypi":
++            name = "PyPI"
++            if url:
++                self.line_error(
++                    "<error>The URL of PyPI is fixed and cannot be set.</error>"
++                )
++                return 1
++        elif not url:
++            self.line_error(
++                "<error>A custom source cannot be added without a URL.</error>"
++            )
++            return 1
++
++        if priority_str is None:
++            self.io.write_error_line(
++                f"<warning>The default priority will change to <b>{Priority.SUPPLEMENTAL.name.lower()}</> "
++                f"in a future release.</>"
++            )
++            priority = Priority.PRIMARY
++        else:
++            priority = Priority[priority_str.upper()]
++
++        sources = AoT([])
++        new_source = Source(name=name, url=url, priority=priority)
++        is_new_source = True
++
++        for source in self.poetry.get_sources():
++            if source.name.lower() == lower_name:
++                source = new_source
++                is_new_source = False
++
++            sources.append(source.to_toml_table())
++
++        if is_new_source:
++            self.line(f"Adding source with name <c1>{name}</c1>.")
++            sources.append(new_source.to_toml_table())
++        else:
++            self.line(f"Source with name <c1>{name}</c1> already exists. Updating.")
++
++        # ensure new source is valid. eg: invalid name etc.
++        try:
++            pool = Factory.create_pool(self.poetry.config, sources, NullIO())
++            pool.repository(name)
++        except ValueError as e:
++            self.line_error(
++                f"<error>Failed to validate addition of <c1>{name}</c1>: {e}</error>"
++            )
++            return 1
++
++        content = self.poetry.pyproject.data
++        content.install(("tool", "poetry", "source"), sources)
++        self.poetry.pyproject.save()
++
++        return 0

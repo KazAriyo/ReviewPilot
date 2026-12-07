@@ -1,0 +1,10 @@
+--- a/yt_dlp/utils/_utils.py
++++ b/yt_dlp/utils/_utils.py
+@@ -265,6 +265,7 @@ def _find_xpath(xpath):
+     if isinstance(xpath, str):
+         n = _find_xpath(xpath)
+     else:
++        n = None
+         for xp in xpath:
+             n = _find_xpath(xp)
+             if n is not None:

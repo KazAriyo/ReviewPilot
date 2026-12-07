@@ -1,0 +1,16 @@
+diff --git a/src/pip/_internal/network/session.py b/src/pip/_internal/network/session.py
+--- a/src/pip/_internal/network/session.py
++++ b/src/pip/_internal/network/session.py
+@@ -288,6 +288,12 @@
+             **pool_kwargs,
+         )
+ 
++    def proxy_manager_for(self, proxy: str, **proxy_kwargs: Any) -> ProxyManager:
++        # Proxy manager replaces the pool manager, so inject our SSL
++        # context here too. https://github.com/pypa/pip/issues/13288
++        if self._ssl_context is not None:
++            proxy_kwargs.setdefault("ssl_context", self._ssl_context)
++        return super().proxy_manager_for(proxy, **proxy_kwargs)  # type: ignore[misc]
+ 
+ 
+ class HTTPAdapter(_SSLContextAdapterMixin, _BaseHTTPAdapter):

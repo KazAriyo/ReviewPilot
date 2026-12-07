@@ -1,0 +1,15 @@
+id: rec-mitmproxy-8537
+set: D5
+title: Add _make
+body: ''
+source: mitmproxy/mitmproxy#8537, fix df14a28624 committed 2026-10-27, buggy parent
+  8050b1b00e
+defects:
+- id: d1
+  file: mitmproxy/flowfilter.py
+  line_start: 742
+  line_end: 742
+  category: logic
+  any_category: true
+  confirm: true
+  description: Real bug fixed in mitmproxy/mitmproxy#8537 (2026-10-27)

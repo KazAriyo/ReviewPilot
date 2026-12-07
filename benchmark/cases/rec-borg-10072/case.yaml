@@ -1,0 +1,14 @@
+id: rec-borg-10072
+set: D5
+title: Add finish
+body: ''
+source: borgbackup/borg#10072, fix ec7eb5f60a committed 2026-08-11, buggy parent 31c7aa830f
+defects:
+- id: d1
+  file: src/borg/archive.py
+  line_start: 2431
+  line_end: 2432
+  category: logic
+  any_category: true
+  confirm: true
+  description: Real bug fixed in borgbackup/borg#10072 (2026-08-11)

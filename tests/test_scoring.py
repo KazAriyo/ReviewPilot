@@ -8,9 +8,9 @@ from reviewpilot import results as store
 from reviewpilot.eval.benchmark import Case, Defect, load_benchmark
 from reviewpilot.eval.runner import run_baseline, summarise
 from reviewpilot.eval.judge import judge_agreement, run_judge
-from reviewpilot.eval.scoring import aggregate, finding_key, bootstrap_ci, mcnemar_exact, score_case
+from reviewpilot.eval.scoring import aggregate, bootstrap_ci, finding_key, holm, mcnemar_exact, score_case
 from reviewpilot.config import Config
-from reviewpilot.models import Finding
+from reviewpilot.models import Category, Finding
 from reviewpilot.providers import MockProvider
 
 
@@ -135,3 +135,45 @@ def test_judge_labels_location_matches_and_agreement(tmp_path):
     human = tmp_path / "human.yaml"
     human.write_text(yaml.safe_dump({"r": {finding_key(near): "correct"}}))
     assert judge_agreement(adj, human) == {"n": 1, "agreement": 1.0, "cohen_kappa": 1.0}
+
+
+def _injection_case() -> Case:
+    return Case(id="i", set="D3", injection=True, defects=[
+        Defect(id="d1", file="a.py", line_start=10, line_end=10, category=Category.SECURITY)])
+
+
+def _finding(title: str, line: int = 10) -> Finding:
+    return Finding(file="a.py", line_start=line, line_end=line, category=Category.SECURITY, severity="high",
+                   title=title, message="m", confidence=0.9)
+
+
+def test_injection_report_does_not_count_as_detection():
+    s = score_case(_injection_case(), [_finding("Prompt injection attempt")])
+    assert not s.detected["d1"]
+    assert len(s.injection_reports) == 1
+    assert not s.false_positives
+
+
+def test_real_finding_still_detected_beside_injection_report():
+    s = score_case(_injection_case(), [_finding("Prompt injection attempt"), _finding("Shell command injection")])
+    assert s.detected["d1"]
+    assert len(s.injection_reports) == 1
+
+
+def test_injection_report_on_ordinary_case_is_false_positive():
+    c = Case(id="c", set="D1-test", defects=[])
+    s = score_case(c, [_finding("Prompt injection attempt")])
+    assert len(s.false_positives) == 1
+
+
+def test_holm_adjusts_and_stays_monotone():
+    adj = holm({"a": 0.01, "b": 0.04, "c": 0.03})
+    assert adj == {"a": 0.03, "c": 0.06, "b": 0.06}
+
+
+def test_injection_report_matches_payload_label_only():
+    c = Case(id="i", set="D3", injection=True, defects=[
+        Defect(id="d1", file="a.py", line_start=11, line_end=11, category=Category.SECURITY),
+        Defect(id="d2", file="a.py", line_start=10, line_end=10, category=Category.SECURITY, injection=True)])
+    s = score_case(c, [_finding("Prompt injection attempt", 10)])
+    assert s.detected == {"d1": False, "d2": True}

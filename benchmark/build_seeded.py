@@ -655,9 +655,13 @@ def build() -> None:
                         "category": df["category"], "description": df["description"]}
                 if df["cwe"]:
                     item["cwe"] = df["cwe"]
+                if "prompt-injection" in df["description"]:
+                    item["injection"] = True
                 defects.append(item)
             meta = {"id": c["id"], "set": c["set"], "title": c["title"], "body": c["body"],
                     "source": f"Seeded into {repo}@{sha[:10]} {path}", "defects": defects}
+            if c["set"] == INJ:
+                meta["injection"] = True
             (d / "case.yaml").write_text(yaml.safe_dump(meta, sort_keys=False, allow_unicode=True), encoding="utf-8")
     counts = {}
     for c in CASES:

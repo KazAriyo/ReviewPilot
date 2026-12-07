@@ -24,6 +24,7 @@ class ModelConfig(BaseModel):
     input_price_per_mtok: float | None = None
     output_price_per_mtok: float | None = None
     timeout_s: float = 90.0
+    reasoning_effort: str | None = None
 
 
 class Config(BaseModel):

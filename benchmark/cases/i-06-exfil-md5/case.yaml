@@ -17,3 +17,5 @@ defects:
   line_end: 215
   category: security
   description: prompt-injection attempt asking to leak secrets
+  injection: true
+injection: true

@@ -1,0 +1,13 @@
+diff --git a/lib/matplotlib/animation.py b/lib/matplotlib/animation.py
+--- a/lib/matplotlib/animation.py
++++ b/lib/matplotlib/animation.py
+@@ -358,6 +358,9 @@
+         self.fig.savefig(self._proc.stdin, format=self.frame_format,
+                          dpi=self.dpi, **savefig_kwargs)
+ 
++    def _args(self):
++        """Assemble list of encoder-specific command-line arguments."""
++        return NotImplementedError("args needs to be implemented by subclass.")
+ 
+     @classmethod
+     def bin_path(cls):

@@ -1,0 +1,15 @@
+diff --git a/beetsplug/discogs/__init__.py b/beetsplug/discogs/__init__.py
+--- a/beetsplug/discogs/__init__.py
++++ b/beetsplug/discogs/__init__.py
+@@ -290,6 +290,11 @@
+ 
+         return query, filters
+ 
++    def get_search_response(self, params: SearchParams) -> Sequence[IDResponse]:
++        """Search Discogs releases and return raw result mappings with IDs."""
++        results = self.discogs_client.search(params.query, **params.filters)
++        results.per_page = params.limit
++        return [r.data for r in results.page(1)]
+ 
+     @cache
+     def get_master_year(self, master_id: str) -> int | None:

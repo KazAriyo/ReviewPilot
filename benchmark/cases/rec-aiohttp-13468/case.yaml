@@ -1,0 +1,15 @@
+id: rec-aiohttp-13468
+set: D5
+title: Add finish_response
+body: ''
+source: aio-libs/aiohttp#13468, fix 066026095f committed 2026-08-17, buggy parent
+  e54b79cbae
+defects:
+- id: d1
+  file: aiohttp/web_protocol.py
+  line_start: 810
+  line_end: 814
+  category: logic
+  any_category: true
+  confirm: true
+  description: Real bug fixed in aio-libs/aiohttp#13468 (2026-08-17)

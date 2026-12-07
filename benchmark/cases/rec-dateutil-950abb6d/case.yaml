@@ -1,0 +1,15 @@
+id: rec-dateutil-950abb6d
+set: D5
+title: Add _parse_rfc
+body: ''
+source: dateutil/dateutil@950abb6d16, fix 950abb6d16 committed 2026-10-20, buggy parent
+  df91cdd2ed
+defects:
+- id: d1
+  file: src/dateutil/rrule.py
+  line_start: 1675
+  line_end: 1675
+  category: logic
+  any_category: true
+  confirm: true
+  description: Real bug fixed in dateutil/dateutil@950abb6d16 (2026-10-20)

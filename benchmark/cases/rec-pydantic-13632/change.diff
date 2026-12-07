@@ -1,0 +1,46 @@
+diff --git a/pydantic/json_schema.py b/pydantic/json_schema.py
+--- a/pydantic/json_schema.py
++++ b/pydantic/json_schema.py
+@@ -1365,6 +1365,42 @@
+ 
+         return self.get_flattened_anyof(schemas)
+ 
++    def tagged_union_schema(self, schema: core_schema.TaggedUnionSchema) -> JsonSchemaValue:
++        """Generates a JSON schema that matches a schema that allows values matching any of the given schemas, where
++        the schemas are tagged with a discriminator field that indicates which schema should be used to validate
++        the value.
++
++        Args:
++            schema: The core schema.
++
++        Returns:
++            The generated JSON schema.
++        """
++        generated: dict[str, JsonSchemaValue] = {}
++        for k, v in schema['choices'].items():
++            if isinstance(k, Enum):
++                k = k.value
++            try:
++                # Use str(k) since keys must be strings for json; while not technically correct,
++                # it's the closest that can be represented in valid JSON
++                generated[str(k)] = self.generate_inner(v).copy()
++            except PydanticOmit:
++                continue
++            except PydanticInvalidForJsonSchema as exc:
++                self.emit_warning('skipped-choice', exc.message)
++
++        one_of_choices = _deduplicate_schemas(generated.values())
++        json_schema: JsonSchemaValue = {'oneOf': one_of_choices}
++
++        # This reflects the v1 behavior; TODO: we should make it possible to exclude OpenAPI stuff from the JSON schema
++        openapi_discriminator = self._extract_discriminator(schema, one_of_choices)
++        if openapi_discriminator is not None:
++            json_schema['discriminator'] = {
++                'propertyName': openapi_discriminator,
++                'mapping': {k: v.get('$ref', v) for k, v in generated.items()},
++            }
++
++        return json_schema
+ 
+     def _extract_discriminator(
+         self, schema: core_schema.TaggedUnionSchema, one_of_choices: list[JsonDict]
