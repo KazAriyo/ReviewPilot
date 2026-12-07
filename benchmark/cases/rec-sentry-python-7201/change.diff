@@ -1,0 +1,63 @@
+diff --git a/sentry_sdk/integrations/starlette.py b/sentry_sdk/integrations/starlette.py
+--- a/sentry_sdk/integrations/starlette.py
++++ b/sentry_sdk/integrations/starlette.py
+@@ -579,6 +579,59 @@
+ 
+         else:
+ 
++            @functools.wraps(old_func)
++            def _sentry_sync_func(*args: "Any", **kwargs: "Any") -> "Any":
++                client = sentry_sdk.get_client()
++
++                integration = client.get_integration(StarletteIntegration)
++                if integration is None:
++                    return old_func(*args, **kwargs)
++
++                current_scope = sentry_sdk.get_current_scope()
++
++                span_streaming = has_span_streaming_enabled(client.options)
++                if span_streaming:
++                    current_span = current_scope.streamed_span
++
++                    if type(current_span) is StreamedSpan:
++                        current_span._segment._update_active_thread()
++                elif current_scope.transaction is not None:
++                    current_scope.transaction.update_active_thread()
++
++                sentry_scope = sentry_sdk.get_isolation_scope()
++
++                request = args[0]
++
++                _set_transaction_name_and_source(
++                    sentry_scope, integration.transaction_style, request
++                )
++
++                extractor = StarletteRequestExtractor(request)
++                cookies = extractor.extract_cookies_from_request()
++
++                def _make_request_event_processor(
++                    req: "Any", integration: "Any"
++                ) -> "Callable[[Event, dict[str, Any]], Event]":
++                    def event_processor(
++                        event: "Event", hint: "dict[str, Any]"
++                    ) -> "Event":
++                        # Extract information from request
++                        request_info = event.get("request", {})
++                        if cookies:
++                            request_info["cookies"] = cookies
++
++                        event["request"] = deepcopy(request_info)
++
++                        return event
++
++                    return event_processor
++
++                sentry_scope._name = StarletteIntegration.identifier
++                sentry_scope.add_event_processor(
++                    _make_request_event_processor(request, integration)
++                )
++
++                return old_func(*args, **kwargs)
+ 
+             func = _sentry_sync_func
+ 

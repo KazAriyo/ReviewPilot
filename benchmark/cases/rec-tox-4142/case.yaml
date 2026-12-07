@@ -1,0 +1,14 @@
+id: rec-tox-4142
+set: D5
+title: Add resolve
+body: ''
+source: tox-dev/tox#4142, fix ef19f77c98 committed 2026-10-10, buggy parent 655d77103f
+defects:
+- id: d1
+  file: src/tox/tox_env/python/dependency_groups.py
+  line_start: 24
+  line_end: 25
+  category: logic
+  any_category: true
+  confirm: true
+  description: Real bug fixed in tox-dev/tox#4142 (2026-10-10)

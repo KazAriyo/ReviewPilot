@@ -1,0 +1,15 @@
+diff --git a/fastapi/routing.py b/fastapi/routing.py
+--- a/fastapi/routing.py
++++ b/fastapi/routing.py
+@@ -1589,6 +1589,11 @@
+             return self._route_context.original_route
+         return self.route
+ 
++    @property
++    def _effective_route(self) -> BaseRoute | _EffectiveRouteContext:
++        if self._route_context is not None:
++            return self._route_context
++        return self.route
+ 
+     @property
+     def path(self) -> str | None:

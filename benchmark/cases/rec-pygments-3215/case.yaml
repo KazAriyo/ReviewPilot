@@ -1,0 +1,15 @@
+id: rec-pygments-3215
+set: D5
+title: Add format
+body: ''
+source: pygments/pygments#3215, fix 2f0d713b39 committed 2026-07-14, buggy parent
+  6a7aa837d5
+defects:
+- id: d1
+  file: pygments/formatters/other.py
+  line_start: 109
+  line_end: 109
+  category: logic
+  any_category: true
+  confirm: true
+  description: Real bug fixed in pygments/pygments#3215 (2026-07-14)

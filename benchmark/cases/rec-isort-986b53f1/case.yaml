@@ -1,0 +1,15 @@
+id: rec-isort-986b53f1
+set: D5
+title: Add _with_straight_imports
+body: ''
+source: PyCQA/isort@986b53f1d5, fix 986b53f1d5 committed 2026-10-15, buggy parent
+  1bde3c5b19
+defects:
+- id: d1
+  file: isort/output.py
+  line_start: 836
+  line_end: 836
+  category: logic
+  any_category: true
+  confirm: true
+  description: Real bug fixed in PyCQA/isort@986b53f1d5 (2026-10-15)

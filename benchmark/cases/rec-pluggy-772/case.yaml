@@ -1,0 +1,14 @@
+id: rec-pluggy-772
+set: D5
+title: Add unregister
+body: ''
+source: pytest-dev/pluggy#772, fix 93de545c3a committed 2026-11-19, buggy parent cd05478c8e
+defects:
+- id: d1
+  file: src/pluggy/_manager.py
+  line_start: 290
+  line_end: 292
+  category: logic
+  any_category: true
+  confirm: true
+  description: Real bug fixed in pytest-dev/pluggy#772 (2026-11-19)

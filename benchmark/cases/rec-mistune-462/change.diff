@@ -1,0 +1,14 @@
+diff --git a/src/mistune/renderers/markdown.py b/src/mistune/renderers/markdown.py
+--- a/src/mistune/renderers/markdown.py
++++ b/src/mistune/renderers/markdown.py
+@@ -39,6 +39,10 @@
+         children = token["children"]
+         return self.render_tokens(children, state)
+ 
++    def text(self, token: Dict[str, Any], state: BlockState) -> str:
++        # a backtick always opens a code span, so it must stay escaped to
++        # survive a re-parse as literal text.
++        return cast(str, token["raw"]).replace("`", "\\`")
+ 
+     def emphasis(self, token: Dict[str, Any], state: BlockState) -> str:
+         return "*" + self.render_children(token, state) + "*"

@@ -1,0 +1,14 @@
+id: rec-kivy-9493
+set: D5
+title: Add render
+body: ''
+source: kivy/kivy#9493, fix c6295f52fa committed 2026-11-13, buggy parent e261d8879f
+defects:
+- id: d1
+  file: kivy/core/text/__init__.py
+  line_start: 945
+  line_end: 945
+  category: logic
+  any_category: true
+  confirm: true
+  description: Real bug fixed in kivy/kivy#9493 (2026-11-13)

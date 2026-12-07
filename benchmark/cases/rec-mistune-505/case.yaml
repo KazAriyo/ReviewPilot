@@ -1,0 +1,14 @@
+id: rec-mistune-505
+set: D5
+title: Add render_list_item
+body: ''
+source: lepture/mistune#505, fix 397bade9aa committed 2026-10-19, buggy parent 61b905c36b
+defects:
+- id: d1
+  file: src/mistune/renderers/_list.py
+  line_start: 47
+  line_end: 47
+  category: logic
+  any_category: true
+  confirm: true
+  description: Real bug fixed in lepture/mistune#505 (2026-10-19)

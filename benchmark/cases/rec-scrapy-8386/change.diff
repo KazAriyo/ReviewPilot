@@ -1,0 +1,40 @@
+diff --git a/scrapy/downloadermiddlewares/robotstxt.py b/scrapy/downloadermiddlewares/robotstxt.py
+--- a/scrapy/downloadermiddlewares/robotstxt.py
++++ b/scrapy/downloadermiddlewares/robotstxt.py
+@@ -177,6 +177,36 @@
+                 self._start_request_denied = True
+             raise IgnoreRequest("Forbidden by robots.txt")
+ 
++    async def robot_parser(self, request: Request) -> RobotParser | None:
++        url = urlparse_cached(request)
++        netloc = url.netloc
++
++        if netloc not in self._parsers:
++            self._parsers[netloc] = Deferred()
++            robotsurl = f"{url.scheme}://{url.netloc}/robots.txt"
++            meta: dict[str, Any] = {
++                "dont_obey_robotstxt": True,
++                "is_robotstxt_request": True,
++            }
++            if "download_handler" in request.meta:
++                meta["download_handler"] = request.meta["download_handler"]
++            robotsreq = Request(
++                robotsurl,
++                priority=self.DOWNLOAD_PRIORITY,
++                meta=meta,
++                callback=NO_CALLBACK,
++            )
++            try:
++                resp = await self.crawler.engine.download_async(robotsreq)
++                await self._parse_robots(resp, netloc, request)
++            except Exception as e:
++                self._robots_error(e, netloc, request)
++            self._stats.inc_value("robotstxt/request_count")
++
++        parser = self._parsers[netloc]
++        if isinstance(parser, Deferred):
++            return await maybe_deferred_to_future(parser)
++        return parser
+ 
+     async def _parse_robots(
+         self, response: Response, netloc: str, request: Request

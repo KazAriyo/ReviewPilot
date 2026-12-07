@@ -1,0 +1,21 @@
+diff --git a/hypothesis/src/hypothesis/internal/scrutineer.py b/hypothesis/src/hypothesis/internal/scrutineer.py
+--- a/hypothesis/src/hypothesis/internal/scrutineer.py
++++ b/hypothesis/src/hypothesis/internal/scrutineer.py
+@@ -264,6 +264,17 @@
+     SITE_PACKAGES = 1
+     STDLIB = 2
+ 
++    @classmethod
++    @lru_cache(1024)
++    def from_path(cls, path: str) -> "ModuleLocation":
++        resolved = Path(path).resolve()
++        # site-packages may be a subdir of stdlib or platlib, so it's important to
++        # check is_relative_to for this before the stdlib.
++        if any(resolved.is_relative_to(p) for p in SITE_PACKAGES_DIRS):
++            return cls.SITE_PACKAGES
++        if any(resolved.is_relative_to(p) for p in STDLIB_DIRS):
++            return cls.STDLIB
++        return cls.LOCAL
+ 
+ 
+ # show local files first, then site-packages, then stdlib

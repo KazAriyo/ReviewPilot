@@ -1,0 +1,21 @@
+diff --git a/lib/sqlalchemy/engine/characteristics.py b/lib/sqlalchemy/engine/characteristics.py
+--- a/lib/sqlalchemy/engine/characteristics.py
++++ b/lib/sqlalchemy/engine/characteristics.py
+@@ -132,6 +132,17 @@
+     ) -> None:
+         raise NotImplementedError()
+ 
++    def set_connection_characteristic(
++        self,
++        dialect: Dialect,
++        conn: Connection,
++        dbapi_conn: DBAPIConnection,
++        value: Any,
++    ) -> None:
++        if value:
++            conn._message_formatter = lambda msg: "[%s] %s" % (value, msg)
++        else:
++            del conn._message_formatter
+ 
+     def get_characteristic(
+         self, dialect: Dialect, dbapi_conn: DBAPIConnection

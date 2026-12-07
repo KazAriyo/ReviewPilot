@@ -1,0 +1,33 @@
+diff --git a/pyupgrade/_plugins/type_checking_imports.py b/pyupgrade/_plugins/type_checking_imports.py
+--- a/pyupgrade/_plugins/type_checking_imports.py
++++ b/pyupgrade/_plugins/type_checking_imports.py
+@@ -39,3 +39,29 @@
+     del tokens[block.start:block.block]
+ 
+ 
++@register(ast.If)
++def visit_If(
++        state: State,
++        node: ast.If,
++        parent: ast.AST,
++) -> Iterable[tuple[Offset, TokenFunc]]:
++    if (
++            state.settings.min_version >= (3, 15) and (
++                (
++                    isinstance(node.test, ast.Constant) and
++                    not node.test.value
++                ) or
++                is_name_attr(
++                    node.test,
++                    state.from_imports,
++                    ('typing', 'typing_extensions'),
++                    {'TYPE_CHECKING'},
++                )
++            ) and
++            not node.orelse and
++            all(
++                isinstance(child, (ast.ImportFrom, ast.Import))
++                for child in node.body
++            )
++    ):
++        yield ast_to_offset(node), _to_lazy_imports

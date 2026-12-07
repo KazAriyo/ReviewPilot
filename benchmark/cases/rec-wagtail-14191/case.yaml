@@ -1,0 +1,14 @@
+id: rec-wagtail-14191
+set: D5
+title: Add update_aliases
+body: ''
+source: wagtail/wagtail#14191, fix 1a5e134dd5 committed 2026-08-13, buggy parent c5481231f2
+defects:
+- id: d1
+  file: wagtail/models/pages.py
+  line_start: 1243
+  line_end: 1244
+  category: logic
+  any_category: true
+  confirm: true
+  description: Real bug fixed in wagtail/wagtail#14191 (2026-08-13)

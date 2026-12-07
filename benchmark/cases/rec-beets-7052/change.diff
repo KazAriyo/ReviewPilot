@@ -1,0 +1,45 @@
+diff --git a/beetsplug/titlecase.py b/beetsplug/titlecase.py
+--- a/beetsplug/titlecase.py
++++ b/beetsplug/titlecase.py
+@@ -200,6 +200,41 @@
+             else:
+                 self._log.debug(f"{field}: does not exist on {type(item)}")
+ 
++    def titlecase(self, text: str, field: str = "") -> str:
++        """Titlecase the given text."""
++        # Check we should split this into two substrings.
++        if self.separators:
++            if len(splits := self.separators.findall(text)):
++                split_cased = "".join(
++                    [self.titlecase(s[0], field) + s[1] for s in splits]
++                )
++                # Add on the remaining portion
++                return split_cased + self.titlecase(
++                    text[len(split_cased) :], field
++                )
++        # Check if A-Z is all uppercase or all lowercase
++        if self.all_lowercase and text.islower():
++            return text
++        if self.all_caps and text.isupper():
++            return text
++        # Any necessary replacements go first, mainly punctuation.
++        titlecased = text.lower() if self.force_lowercase else text
++        for pair in self.replace:
++            target, replacement = pair
++            titlecased = titlecased.replace(target, replacement)
++        # General titlecase operation
++        titlecased = titlecase(
++            titlecased,
++            small_first_last=self.small_first_last,
++            callback=self.titlecase_callback,
++        )
++        # Apply "The Artist" feature
++        if self.the_artist and "artist" in field:
++            titlecased = self.the_artist_regexp.sub("The", titlecased)
++        # More complicated phrase replacements.
++        for phrase, regexp in self.preserve["phrases"].items():
++            titlecased = regexp.sub(phrase, titlecased)
++        return titlecased
+ 
+     def imported(self, session: ImportSession, task: ImportTask) -> None:
+         """Import hook for titlecasing on import."""

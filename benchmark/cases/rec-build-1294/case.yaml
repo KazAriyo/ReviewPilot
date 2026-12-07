@@ -1,0 +1,14 @@
+id: rec-build-1294
+set: D5
+title: Add _write_report
+body: ''
+source: pypa/build#1294, fix 3596ade60c committed 2026-11-19, buggy parent c27fe68f3b
+defects:
+- id: d1
+  file: src/build/__main__.py
+  line_start: 775
+  line_end: 783
+  category: logic
+  any_category: true
+  confirm: true
+  description: Real bug fixed in pypa/build#1294 (2026-11-19)

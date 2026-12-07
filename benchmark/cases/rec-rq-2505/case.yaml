@@ -1,0 +1,14 @@
+id: rec-rq-2505
+set: D5
+title: Add requeue
+body: ''
+source: rq/rq#2505, fix afaab8d69b committed 2026-10-01, buggy parent 8d94e36e08
+defects:
+- id: d1
+  file: rq/registry.py
+  line_start: 222
+  line_end: 226
+  category: logic
+  any_category: true
+  confirm: true
+  description: Real bug fixed in rq/rq#2505 (2026-10-01)

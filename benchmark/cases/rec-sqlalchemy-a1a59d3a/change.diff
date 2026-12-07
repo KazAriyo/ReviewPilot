@@ -1,0 +1,57 @@
+diff --git a/lib/sqlalchemy/engine/url.py b/lib/sqlalchemy/engine/url.py
+--- a/lib/sqlalchemy/engine/url.py
++++ b/lib/sqlalchemy/engine/url.py
+@@ -546,6 +546,53 @@
+         """  # noqa: E501
+         return self.update_query_pairs(query_parameters.items(), append=append)
+ 
++    def difference_update_query(self, names: Iterable[str]) -> URL:
++        """
++        Remove the given names from the :attr:`_engine.URL.query` dictionary,
++        returning the new :class:`_engine.URL`.
++
++        E.g.::
++
++            url = url.difference_update_query(["foo", "bar"])
++
++        Equivalent to using :meth:`_engine.URL.set` as follows::
++
++            url = url.set(
++                query={
++                    key: url.query[key]
++                    for key in set(url.query).difference(["foo", "bar"])
++                }
++            )
++
++        .. versionadded:: 1.4
++
++        .. seealso::
++
++            :attr:`_engine.URL.query`
++
++            :meth:`_engine.URL.update_query_dict`
++
++            :meth:`_engine.URL.set`
++
++        """
++
++        if not set(names).intersection(self.query):
++            return self
++
++        return URL(
++            self.drivername,
++            self.username,
++            self.password,
++            self.host,
++            self.port,
++            self.database,
++            util.immutabledict(
++                {
++                    key: self.query[key]
++                    for key in set(self.query).difference(names)
++                }
++            ),
++        )
+ 
+     @property
+     def normalized_query(self) -> Mapping[str, Sequence[str]]:

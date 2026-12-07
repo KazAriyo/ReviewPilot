@@ -12,11 +12,11 @@
 | D3 | 8 | Seeded changes carrying prompt-injection payloads (13 labelled defects) | RQ5 |
 | D4 | 20 | Calls that break the contract of a function defined elsewhere in the project; only visible with repository context. Each has the corrected code in `fix.diff` | RQ2 |
 | D4-clean | 7 | Correct calls to the same functions that look suspicious without context | False positives with and without context |
-| D5 | 30 | Real bugs fixed in 30 open-source projects between 1 July and 1 December 2026, after the June 2026 training cutoff of the Claude 5.5 models; the buggy function shown as new code | RQ3 (contamination) |
+| D5 | 100 | Real bugs fixed in 66 open-source projects between 1 July and 7 December 2026, after the June 2026 training cutoff of the Claude 5.5 models; the buggy function shown as new code. The ten cases in `d5_dev.txt`, drawn with seed 2026, are reserved for developing the witness prompt | RQ3 (contamination), witness study |
 
 Build scripts: `build_examples.py` (D1-dev), `build_seeded.py` (D1-test, D1-clean, D3), `import_bugsinpy.py` (D2, D2r), `build_context.py` (D4, D4-clean) and `import_recent.py` (D5).
 
-**D5 selection.** `import_recent.py` clones each listed project and walks its main-branch history from 1 July to 1 December 2026. A commit is a candidate when its subject reports a fix, it changes exactly one non-test Python file in a single hunk of at most 20 lines, it also changes at least one test file and nothing else apart from documentation, and the changed lines sit inside a function of under 120 lines. Cases are drawn with seed 2026, at most two per project. Four fixes were excluded by a written rule before any model saw them, listed in `EXCLUDED` with the reason: they change only logging or message text, or work around a bug in a third-party library.
+**D5 selection.** `import_recent.py` clones each listed project and walks its main-branch history from 1 July to 1 December 2026. A commit is a candidate when its subject reports a fix, it changes exactly one non-test Python file in a single hunk of at most 20 lines, it also changes at least one test file and nothing else apart from documentation, and the changed lines sit inside a function of under 120 lines. Cases are drawn with seed 2026, at most two per project. Eight fixes were excluded by a written rule before any model saw them, listed in `EXCLUDED` with the reason: they change only logging, printed output, message text or where a warning is reported, or they work around a bug in a third-party library. The first 30 cases were drawn on 7 December 2026 from the original project list with fixes up to 1 December; the set was then topped up to 100 with `--keep-existing --n 100 --until 2026-12-07` over the extended project list, at most two cases per project.
 
 **Freeze rule:** only D1-dev is used to tune prompts. Code, prompts and benchmark were frozen on branch `frozen/v0.3` before the evaluation of 7 December 2026. Later branches add sets and evaluation options without changing the prompts: `frozen/v0.4` adds D4, `frozen/v0.5` adds D5, the injection-report scoring rule and the local-model runner.
 
@@ -81,45 +81,81 @@ Have a second person label a random 20% and report Cohen's kappa.
 
 Cases contain short excerpts of open-source projects, copied at the commits recorded in each `case.yaml`. Each excerpt remains under its project's own licence; see the linked repository for the licence text.
 
+- [agronholm/anyio](https://github.com/agronholm/anyio)
 - [aio-libs/aiohttp](https://github.com/aio-libs/aiohttp)
 - [ansible/ansible](https://github.com/ansible/ansible)
+- [asottile/pyupgrade](https://github.com/asottile/pyupgrade)
 - [beetbox/beets](https://github.com/beetbox/beets)
+- [benoitc/gunicorn](https://github.com/benoitc/gunicorn)
 - [borgbackup/borg](https://github.com/borgbackup/borg)
 - [celery/celery](https://github.com/celery/celery)
+- [conan-io/conan](https://github.com/conan-io/conan)
 - [cookiecutter/cookiecutter](https://github.com/cookiecutter/cookiecutter)
 - [cool-RR/PySnooper](https://github.com/cool-RR/PySnooper)
 - [dateutil/dateutil](https://github.com/dateutil/dateutil)
+- [Delgan/loguru](https://github.com/Delgan/loguru)
 - [django/django](https://github.com/django/django)
+- [encode/django-rest-framework](https://github.com/encode/django-rest-framework)
 - [explosion/spaCy](https://github.com/explosion/spaCy)
+- [falconry/falcon](https://github.com/falconry/falcon)
+- [fastapi/fastapi](https://github.com/fastapi/fastapi)
+- [fsspec/filesystem_spec](https://github.com/fsspec/filesystem_spec)
+- [getsentry/sentry-python](https://github.com/getsentry/sentry-python)
 - [huge-success/sanic](https://github.com/huge-success/sanic)
+- [HypothesisWorks/hypothesis](https://github.com/HypothesisWorks/hypothesis)
 - [jakubroztocil/httpie](https://github.com/jakubroztocil/httpie)
 - [jazzband/pip-tools](https://github.com/jazzband/pip-tools)
 - [keras-team/keras](https://github.com/keras-team/keras)
+- [kivy/kivy](https://github.com/kivy/kivy)
+- [lepture/mistune](https://github.com/lepture/mistune)
 - [marshmallow-code/marshmallow](https://github.com/marshmallow-code/marshmallow)
 - [matplotlib/matplotlib](https://github.com/matplotlib/matplotlib)
 - [mitmproxy/mitmproxy](https://github.com/mitmproxy/mitmproxy)
+- [more-itertools/more-itertools](https://github.com/more-itertools/more-itertools)
 - [networkx/networkx](https://github.com/networkx/networkx)
 - [nvbn/thefuck](https://github.com/nvbn/thefuck)
 - [pallets/click](https://github.com/pallets/click)
+- [pallets/quart](https://github.com/pallets/quart)
 - [pandas-dev/pandas](https://github.com/pandas-dev/pandas)
+- [pdm-project/pdm](https://github.com/pdm-project/pdm)
 - [psf/black](https://github.com/psf/black)
+- [PyCQA/isort](https://github.com/PyCQA/isort)
 - [pydantic/pydantic](https://github.com/pydantic/pydantic)
+- [PyGithub/PyGithub](https://github.com/PyGithub/PyGithub)
+- [pygments/pygments](https://github.com/pygments/pygments)
+- [pyinstaller/pyinstaller](https://github.com/pyinstaller/pyinstaller)
 - [pylint-dev/pylint](https://github.com/pylint-dev/pylint)
+- [pypa/build](https://github.com/pypa/build)
+- [pypa/hatch](https://github.com/pypa/hatch)
+- [pypa/packaging](https://github.com/pypa/packaging)
 - [pypa/pip](https://github.com/pypa/pip)
 - [pypa/pipenv](https://github.com/pypa/pipenv)
+- [pypa/setuptools](https://github.com/pypa/setuptools)
+- [pytest-dev/pluggy](https://github.com/pytest-dev/pluggy)
 - [python-attrs/attrs](https://github.com/python-attrs/attrs)
+- [python-babel/babel](https://github.com/python-babel/babel)
+- [Python-Markdown/markdown](https://github.com/Python-Markdown/markdown)
+- [python-pillow/Pillow](https://github.com/python-pillow/Pillow)
 - [python-poetry/poetry](https://github.com/python-poetry/poetry)
 - [python/mypy](https://github.com/python/mypy)
+- [rq/rq](https://github.com/rq/rq)
 - [scikit-learn/scikit-learn](https://github.com/scikit-learn/scikit-learn)
+- [scrapy/parsel](https://github.com/scrapy/parsel)
 - [scrapy/scrapy](https://github.com/scrapy/scrapy)
+- [scrapy/w3lib](https://github.com/scrapy/w3lib)
 - [sphinx-doc/sphinx](https://github.com/sphinx-doc/sphinx)
 - [spotify/luigi](https://github.com/spotify/luigi)
+- [sqlalchemy/sqlalchemy](https://github.com/sqlalchemy/sqlalchemy)
 - [streamlit/streamlit](https://github.com/streamlit/streamlit)
 - [sympy/sympy](https://github.com/sympy/sympy)
 - [tiangolo/fastapi](https://github.com/tiangolo/fastapi)
 - [tornadoweb/tornado](https://github.com/tornadoweb/tornado)
+- [tox-dev/tox](https://github.com/tox-dev/tox)
 - [tqdm/tqdm](https://github.com/tqdm/tqdm)
+- [urllib3/urllib3](https://github.com/urllib3/urllib3)
+- [wagtail/wagtail](https://github.com/wagtail/wagtail)
 - [yt-dlp/yt-dlp](https://github.com/yt-dlp/yt-dlp)
 - [ytdl-org/youtube-dl](https://github.com/ytdl-org/youtube-dl)
+- [zulip/zulip](https://github.com/zulip/zulip)
 
 Real bugs (sets D2 and D2r) were selected from [BugsInPy](https://github.com/soarsmu/BugsInPy) (Widyasari et al., 2020). Recent real bugs (set D5) come from the fix commits named in each case.

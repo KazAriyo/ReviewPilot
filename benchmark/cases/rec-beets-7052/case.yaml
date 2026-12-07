@@ -1,0 +1,14 @@
+id: rec-beets-7052
+set: D5
+title: Add titlecase
+body: ''
+source: beetbox/beets#7052, fix 04867c8803 committed 2026-11-01, buggy parent b7544fea7a
+defects:
+- id: d1
+  file: beetsplug/titlecase.py
+  line_start: 211
+  line_end: 214
+  category: logic
+  any_category: true
+  confirm: true
+  description: Real bug fixed in beetbox/beets#7052 (2026-11-01)

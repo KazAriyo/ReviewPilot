@@ -1,0 +1,59 @@
+diff --git a/rq/scheduler.py b/rq/scheduler.py
+--- a/rq/scheduler.py
++++ b/rq/scheduler.py
+@@ -224,6 +224,55 @@
+         scheduler.restore(raw_data)
+         return scheduler
+ 
++    def enqueue_scheduled_jobs(self):
++        """Enqueue jobs whose timestamp is in the past"""
++        self._status = self.Status.WORKING
++
++        if not self._scheduled_job_registries and self._acquired_locks:
++            self.prepare_registries()
++
++        for registry in self._scheduled_job_registries:
++            timestamp = current_timestamp()
++
++            # TODO: try to use Lua script to make get_jobs_to_schedule()
++            # and remove_jobs() atomic
++            job_ids = registry.get_jobs_to_schedule(timestamp)
++
++            if not job_ids:
++                continue
++
++            queue = Queue(registry.name, connection=self.connection, serializer=self.serializer)
++
++            jobs = Job.fetch_many(job_ids, connection=self.connection, serializer=self.serializer)
++            normal_jobs = []
++            jobs_with_rate_limit = []
++            missing_job_ids = []
++
++            for job_id, job in zip(job_ids, jobs):
++                if job is None:
++                    missing_job_ids.append(job_id)
++                elif job.has_rate_limit:
++                    jobs_with_rate_limit.append(job)
++                else:
++                    normal_jobs.append(job)
++
++            if normal_jobs or missing_job_ids:
++                with self.connection.pipeline() as pipeline:
++                    for job in normal_jobs:
++                        queue._enqueue_job(job, pipeline=pipeline, at_front=job.should_enqueue_at_front())
++                        registry.remove(job.id, pipeline=pipeline)
++                    for job_id in missing_job_ids:
++                        registry.remove(job_id, pipeline=pipeline)
++                    pipeline.execute()
++
++            for job in jobs_with_rate_limit:
++                with self.connection.pipeline() as pipeline:
++                    registry.remove(job.id, pipeline=pipeline)
++                    queue._enqueue_rate_limited_job(job, pipeline=pipeline)
++                    pipeline.execute()
++                assert job.rate_limit_concurrency
++                job.rate_limit_registry.acquire_and_enqueue(job.rate_limit_concurrency)
++        self._status = self.Status.STARTED
+ 
+     def _install_signal_handlers(self):
+         """Installs signal handlers for handling SIGINT and SIGTERM

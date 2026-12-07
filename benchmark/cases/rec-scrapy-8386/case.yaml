@@ -1,0 +1,14 @@
+id: rec-scrapy-8386
+set: D5
+title: Add robot_parser
+body: ''
+source: scrapy/scrapy#8386, fix 4091b936b6 committed 2026-10-22, buggy parent 4001c07fea
+defects:
+- id: d1
+  file: scrapy/downloadermiddlewares/robotstxt.py
+  line_start: 208
+  line_end: 208
+  category: logic
+  any_category: true
+  confirm: true
+  description: Real bug fixed in scrapy/scrapy#8386 (2026-10-22)

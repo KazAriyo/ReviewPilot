@@ -1,0 +1,22 @@
+diff --git a/loguru/_datetime.py b/loguru/_datetime.py
+--- a/loguru/_datetime.py
++++ b/loguru/_datetime.py
+@@ -37,6 +37,18 @@
+     )
+ 
+ 
++def _format_timezone(dt, *, sep):
++    tzinfo = dt.tzinfo or timezone.utc
++    offset = tzinfo.utcoffset(dt).total_seconds()
++    sign = "+" if offset >= 0 else "-"
++    (h, m), s = divmod(abs(offset // 60), 60), abs(offset) % 60
++    z = "%s%02d%s%02d" % (sign, h, sep, m)
++    if s > 0:
++        if s.is_integer():
++            z += "%s%02d" % (sep, s)
++        else:
++            z += "%s%09.06f" % (sep, s)
++    return z
+ 
+ 
+ @lru_cache(maxsize=32)

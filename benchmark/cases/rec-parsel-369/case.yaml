@@ -1,0 +1,14 @@
+id: rec-parsel-369
+set: D5
+title: Add drop
+body: ''
+source: scrapy/parsel#369, fix ecaf596411 committed 2026-09-13, buggy parent e968f0de8a
+defects:
+- id: d1
+  file: parsel/selector.py
+  line_start: 829
+  line_end: 838
+  category: logic
+  any_category: true
+  confirm: true
+  description: Real bug fixed in scrapy/parsel#369 (2026-09-13)

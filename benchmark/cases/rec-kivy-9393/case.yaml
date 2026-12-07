@@ -1,0 +1,14 @@
+id: rec-kivy-9393
+set: D5
+title: Add get_names_from_expression
+body: ''
+source: kivy/kivy#9393, fix 951556e093 committed 2026-10-03, buggy parent 60a0b2a075
+defects:
+- id: d1
+  file: kivy/lang/parser.py
+  line_start: 229
+  line_end: 229
+  category: logic
+  any_category: true
+  confirm: true
+  description: Real bug fixed in kivy/kivy#9393 (2026-10-03)

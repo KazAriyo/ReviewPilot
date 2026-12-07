@@ -1,0 +1,14 @@
+id: rec-fastapi-16484
+set: D5
+title: Add _effective_route
+body: ''
+source: fastapi/fastapi#16484, fix 5e6a1eec1f committed 2026-10-14, buggy parent f5c6e9b4f9
+defects:
+- id: d1
+  file: fastapi/routing.py
+  line_start: 1594
+  line_end: 1595
+  category: logic
+  any_category: true
+  confirm: true
+  description: Real bug fixed in fastapi/fastapi#16484 (2026-10-14)

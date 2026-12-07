@@ -1,0 +1,14 @@
+id: rec-yt-dlp-17311
+set: D5
+title: Add subs_list_to_dict
+body: ''
+source: yt-dlp/yt-dlp#17311, fix fcdbefb85f committed 2026-08-29, buggy parent 8377aa9555
+defects:
+- id: d1
+  file: yt_dlp/utils/traversal.py
+  line_start: 363
+  line_end: 368
+  category: logic
+  any_category: true
+  confirm: true
+  description: Real bug fixed in yt-dlp/yt-dlp#17311 (2026-08-29)

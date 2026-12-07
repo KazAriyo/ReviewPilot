@@ -1,0 +1,15 @@
+id: rec-filesystem_spec-2380
+set: D5
+title: Add discard
+body: ''
+source: fsspec/filesystem_spec#2380, fix 06b2ec0b2a committed 2026-10-27, buggy parent
+  f82b5d7205
+defects:
+- id: d1
+  file: fsspec/implementations/local.py
+  line_start: 479
+  line_end: 480
+  category: logic
+  any_category: true
+  confirm: true
+  description: Real bug fixed in fsspec/filesystem_spec#2380 (2026-10-27)

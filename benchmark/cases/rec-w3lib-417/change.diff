@@ -1,0 +1,19 @@
+diff --git a/w3lib/html.py b/w3lib/html.py
+--- a/w3lib/html.py
++++ b/w3lib/html.py
+@@ -68,6 +68,15 @@
+ # same markup.
+ 
+ 
++def _ignored_tags_source(ignore_tags: tuple[str, ...]) -> str:
++    tags = "|".join(re.escape(tag) for tag in ignore_tags)
++    # Only HTML whitespace, "/" or ">" after the name can open or close the
++    # element; anything else continues the name, as in "<script-loader>".
++    return (
++        rf"<(?P<t>{tags})(?=[\t\n\f\r />]){_TAG_BODY}>[^<]*"
++        r"(?:<(?!/(?P=t)[\t\n\f\r />])[^<]*)*"
++        rf"(?:</(?P=t){_TAG_REST}|$)"
++    )
+ 
+ 
+ _tag_body_re = re.compile(_TAG_BODY, re.ASCII)

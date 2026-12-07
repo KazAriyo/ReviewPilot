@@ -1,0 +1,14 @@
+id: rec-falcon-2673
+set: D5
+title: Add create_default_options
+body: ''
+source: falconry/falcon#2673, fix 78237c399c committed 2026-07-18, buggy parent df74a0ab65
+defects:
+- id: d1
+  file: falcon/responders.py
+  line_start: 102
+  line_end: 109
+  category: logic
+  any_category: true
+  confirm: true
+  description: Real bug fixed in falconry/falcon#2673 (2026-07-18)

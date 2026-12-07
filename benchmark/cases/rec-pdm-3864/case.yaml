@@ -1,0 +1,14 @@
+id: rec-pdm-3864
+set: D5
+title: Add get_docstring_and_version_via_ast
+body: ''
+source: pdm-project/pdm#3864, fix 1a6def2bd4 committed 2026-08-28, buggy parent c8f975aaa2
+defects:
+- id: d1
+  file: src/pdm/formats/flit.py
+  line_start: 56
+  line_end: 56
+  category: logic
+  any_category: true
+  confirm: true
+  description: Real bug fixed in pdm-project/pdm#3864 (2026-08-28)

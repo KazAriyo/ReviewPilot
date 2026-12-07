@@ -1,0 +1,14 @@
+id: rec-w3lib-431
+set: D5
+title: Add _idna
+body: ''
+source: scrapy/w3lib#431, fix 8233d44de7 committed 2026-11-27, buggy parent c40e964f5d
+defects:
+- id: d1
+  file: w3lib/_url.py
+  line_start: 799
+  line_end: 799
+  category: logic
+  any_category: true
+  confirm: true
+  description: Real bug fixed in scrapy/w3lib#431 (2026-11-27)

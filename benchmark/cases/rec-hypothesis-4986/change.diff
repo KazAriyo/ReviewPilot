@@ -1,0 +1,42 @@
+diff --git a/hypothesis/src/hypothesis/internal/conjecture/shrinker.py b/hypothesis/src/hypothesis/internal/conjecture/shrinker.py
+--- a/hypothesis/src/hypothesis/internal/conjecture/shrinker.py
++++ b/hypothesis/src/hypothesis/internal/conjecture/shrinker.py
+@@ -1523,6 +1523,38 @@
+ 
+         find_integer(boost)
+ 
++    def lower_integers_together(self, chooser):
++        node1 = chooser.choose(
++            self.nodes, lambda n: n.type == "integer" and not n.trivial
++        )
++        # Search up to 3 nodes ahead, to avoid quadratic time.
++        node2 = self.nodes[
++            chooser.choose(
++                range(node1.index + 1, min(len(self.nodes), node1.index + 3 + 1)),
++                lambda i: (
++                    self.nodes[i].type == "integer" and not self.nodes[i].was_forced
++                ),
++            )
++        ]
++
++        # one might expect us to require node2 to be nontrivial, and to minimize
++        # the node which is closer to its shrink_towards, rather than node1
++        # unconditionally. In reality, it's acceptable for us to transition node2
++        # from trivial to nontrivial, because the shrink ordering is dominated by
++        # the complexity of the earlier node1. What matters is minimizing node1.
++        shrink_towards = node1.constraints["shrink_towards"]
++
++        def consider(n):
++            return self.consider_new_nodes(
++                self.nodes[: node1.index]
++                + (node1.copy(with_value=node1.value - n),)
++                + self.nodes[node1.index + 1 : node2.index]
++                + (node2.copy(with_value=node2.value - n),)
++                + self.nodes[node2.index + 1 :]
++            )
++
++        find_integer(lambda n: consider(shrink_towards - n))
++        find_integer(lambda n: consider(n - shrink_towards))
+ 
+     def lower_duplicated_characters(self, chooser):
+         """

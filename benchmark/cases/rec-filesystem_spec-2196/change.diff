@@ -1,0 +1,28 @@
+diff --git a/fsspec/implementations/ftp.py b/fsspec/implementations/ftp.py
+--- a/fsspec/implementations/ftp.py
++++ b/fsspec/implementations/ftp.py
+@@ -215,6 +215,24 @@
+         if not isfilelike(lpath):
+             outfile.close()
+ 
++    def cat_file(self, path, start=None, end=None, **kwargs):
++        if end is not None:
++            return super().cat_file(path, start, end, **kwargs)
++        out = []
++
++        def cb(x):
++            out.append(x)
++
++        try:
++            self.ftp.retrbinary(
++                f"RETR {path}",
++                blocksize=self.blocksize,
++                rest=start,
++                callback=cb,
++            )
++        except (Error, error_perm) as orig_exc:
++            raise FileNotFoundError(path) from orig_exc
++        return b"".join(out)
+ 
+     def _open(
+         self,

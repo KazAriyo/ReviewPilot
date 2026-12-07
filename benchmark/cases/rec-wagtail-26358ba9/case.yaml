@@ -1,0 +1,15 @@
+id: rec-wagtail-26358ba9
+set: D5
+title: Add get_form
+body: ''
+source: wagtail/wagtail@26358ba9ab, fix 26358ba9ab committed 2026-12-07, buggy parent
+  e9c790cce5
+defects:
+- id: d1
+  file: wagtail/contrib/simple_translation/views.py
+  line_start: 37
+  line_end: 41
+  category: logic
+  any_category: true
+  confirm: true
+  description: Real bug fixed in wagtail/wagtail@26358ba9ab (2026-12-07)

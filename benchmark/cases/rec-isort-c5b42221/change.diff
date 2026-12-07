@@ -1,0 +1,118 @@
+diff --git a/isort/output.py b/isort/output.py
+--- a/isort/output.py
++++ b/isort/output.py
+@@ -310,6 +310,114 @@
+     return group_output
+ 
+ 
++def _build_as_imports(
++    *,
++    from_import: str,  # Y in `from X import Y as Z`
++    as_imports: list[str],  # `Y as Z` in `from X import Y as Z`
++    import_start: str,  # `from X import ` in `from X import Y as Z`
++    line_separator: str,
++    config: Config,
++    straight_comments: list[str],
++    nested_comments: dict[str, str],
++    # Whether to include the straight import line (e.g. `from X import Y`) in the output. Can be
++    # determined by combining star imports.
++    include_straight_import: bool,
++) -> list[str]:
++    """
++    Build the import statements for a given list (`as_imports`) of aliased imports.
++    """
++    if not config.only_sections:
++        as_imports = sorting.sort(config, as_imports)
++
++    output: list[str] = []
++
++    if include_straight_import:
++        specific_comment = nested_comments.pop(from_import, None)
++        if specific_comment is not None:
++            straight_comments.append(specific_comment)
++        output.append(
++            wrap.line(
++                with_comments(
++                    straight_comments,
++                    import_start + from_import,
++                    removed=config.ignore_comments,
++                    comment_prefix=config.comment_prefix,
++                ),
++                line_separator,
++                config,
++            )
++        )
++        straight_comments = []
++
++    for as_import in as_imports:
++        # `We snapshot `straight_comments` here so that we can later distinguish
++        # the two types: opening-line comments must stay on the "import (" line
++        # when parentheses are used, while attribute-line comments stay on the
++        # import attribute line.
++        opening_line_comments = list(straight_comments)
++        specific_comment = nested_comments.pop(as_import, None)
++        # Collect the attribute-line comment (if any) separately so it can be
++        # embedded in the attribute line regardless of wrapping mode.
++        if specific_comment is not None:
++            straight_comments.append(specific_comment)
++
++        import_line = import_start + as_import
++        # ``WrapModes.NOQA`` never puts a statement in parentheses: it only appends
++        # a ``# NOQA`` marker to the lines that are too long. There is therefore no
++        # opening parenthesis that could hold the opening-line comments, and adding
++        # them after ``wrap.line()`` placed them behind that marker. The next run
++        # then read the whole tail as one comment and appended another marker
++        # (``# NOQA  # type: ignore`` -> ``# NOQA  # NOQA  # type: ignore`` -> ...),
++        # so such an import never reached a fixpoint. Merge the comments into the
++        # statement first and wrap once, exactly like ``use_parentheses=False``.
++        if (
++            opening_line_comments
++            and config.use_parentheses
++            and config.multi_line_output != wrap_modes.WrapModes.NOQA
++        ):
++            # When parentheses are used, opening-line comments (e.g. "# noqa") must
++            # remain on the "from X import (" line. If we naively embedded them in
++            # the attribute string and then called wrap.line(), the comment would
++            # end up inside the parentheses on the alias attribute line.
++            # Wrap the import with only the attribute-line comment. Afterwards, add
++            # the opening-line comment back to the first line of the wrapped import
++            # statement.
++            lines = wrap.line(
++                with_comments(
++                    [specific_comment] if specific_comment else [],
++                    import_line,
++                    removed=config.ignore_comments,
++                    comment_prefix=config.comment_prefix,
++                ),
++                line_separator,
++                config,
++            ).split(line_separator)
++
++            opening_comment = with_comments(
++                opening_line_comments,
++                "",
++                removed=config.ignore_comments,
++                comment_prefix=config.comment_prefix,
++            )
++            if opening_comment:
++                lines[0] += opening_comment
++            output.append(line_separator.join(lines))
++        else:
++            output.append(
++                wrap.line(
++                    with_comments(
++                        straight_comments,
++                        import_line,
++                        removed=config.ignore_comments,
++                        comment_prefix=config.comment_prefix,
++                    ),
++                    line_separator,
++                    config,
++                )
++            )
++
++        straight_comments = []
++    return output
+ 
+ 
+ def _build_grouped_from_imports(

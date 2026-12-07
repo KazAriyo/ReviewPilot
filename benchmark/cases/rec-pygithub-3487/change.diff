@@ -1,0 +1,76 @@
+diff --git a/github/GitRelease.py b/github/GitRelease.py
+--- a/github/GitRelease.py
++++ b/github/GitRelease.py
+@@ -393,3 +393,72 @@
+             None,
+         )
+ 
++    def _useAttributes(self, attributes: dict[str, Any]) -> None:
++        if "assets" in attributes:
++            self._assets = self._makeListOfClassesAttribute(
++                github.GitReleaseAsset.GitReleaseAsset, attributes["assets"]
++            )
++        if "assets_url" in attributes:  # pragma no branch
++            self._assets_url = self._makeStringAttribute(attributes["assets_url"])
++        if "author" in attributes:
++            self._author = self._makeClassAttribute(github.NamedUser.NamedUser, attributes["author"])
++        if "body" in attributes:
++            self._body = self._makeStringAttribute(attributes["body"])
++        if "body_html" in attributes:  # pragma no branch
++            self._body_html = self._makeStringAttribute(attributes["body_html"])
++        if "body_text" in attributes:  # pragma no branch
++            self._body_text = self._makeStringAttribute(attributes["body_text"])
++        if "created_at" in attributes:
++            self._created_at = self._makeDatetimeAttribute(attributes["created_at"])
++        if "discussion_url" in attributes:  # pragma no branch
++            self._discussion_url = self._makeStringAttribute(attributes["discussion_url"])
++        if "documentation_url" in attributes:  # pragma no branch
++            self._documentation_url = self._makeStringAttribute(attributes["documentation_url"])
++        if "draft" in attributes:
++            self._draft = self._makeBoolAttribute(attributes["draft"])
++        if "generate_release_notes" in attributes:
++            self._generate_release_notes = self._makeBoolAttribute(attributes["generate_release_notes"])
++        if "html_url" in attributes:
++            self._html_url = self._makeStringAttribute(attributes["html_url"])
++        if "id" in attributes:
++            self._id = self._makeIntAttribute(attributes["id"])
++        elif "url" in attributes and attributes["url"]:
++            id = attributes["url"].split("/")[-1]
++            if id.isnumeric():
++                self._id = self._makeIntAttribute(int(id))
++        if "immutable" in attributes:  # pragma no branch
++            self._immutable = self._makeBoolAttribute(attributes["immutable"])
++        if "mentions_count" in attributes:  # pragma no branch
++            self._mentions_count = self._makeIntAttribute(attributes["mentions_count"])
++        if "message" in attributes:  # pragma no branch
++            self._message = self._makeStringAttribute(attributes["message"])
++        if "name" in attributes:
++            self._name = self._makeStringAttribute(attributes["name"])
++        if "node_id" in attributes:  # pragma no branch
++            self._node_id = self._makeStringAttribute(attributes["node_id"])
++        if "prerelease" in attributes:
++            self._prerelease = self._makeBoolAttribute(attributes["prerelease"])
++        if "published_at" in attributes:
++            self._published_at = self._makeDatetimeAttribute(attributes["published_at"])
++        if "reactions" in attributes:  # pragma no branch
++            self._reactions = self._makeDictAttribute(attributes["reactions"])
++        if "status" in attributes:  # pragma no branch
++            self._status = self._makeStringAttribute(attributes["status"])
++        if "tag_name" in attributes:
++            self._tag_name = self._makeStringAttribute(attributes["tag_name"])
++        elif "url" in attributes and attributes["url"] and isinstance(attributes["url"], str):
++            quoted_tag_name = attributes["url"].split("/")[-1]
++            tag_name = urllib.parse.unquote(quoted_tag_name)
++            self._tag_name = self._makeStringAttribute(tag_name)
++        if "tarball_url" in attributes:
++            self._tarball_url = self._makeStringAttribute(attributes["tarball_url"])
++        if "target_commitish" in attributes:
++            self._target_commitish = self._makeStringAttribute(attributes["target_commitish"])
++        if "updated_at" in attributes:  # pragma no branch
++            self._updated_at = self._makeDatetimeAttribute(attributes["updated_at"])
++        if "upload_url" in attributes:
++            self._upload_url = self._makeStringAttribute(attributes["upload_url"])
++        if "url" in attributes:
++            self._url = self._makeStringAttribute(attributes["url"])
++        if "zipball_url" in attributes:
++            self._zipball_url = self._makeStringAttribute(attributes["zipball_url"])

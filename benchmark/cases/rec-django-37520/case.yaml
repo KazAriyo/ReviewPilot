@@ -1,0 +1,14 @@
+id: rec-django-37520
+set: D5
+title: Add as_sql
+body: ''
+source: django/django#37520, fix 84bc44fe17 committed 2026-12-02, buggy parent b1508b3434
+defects:
+- id: d1
+  file: django/db/models/expressions.py
+  line_start: 1606
+  line_end: 1606
+  category: logic
+  any_category: true
+  confirm: true
+  description: Real bug fixed in django/django#37520 (2026-12-02)

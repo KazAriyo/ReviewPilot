@@ -1,0 +1,14 @@
+id: rec-loguru-1507
+set: D5
+title: Add _format_timezone
+body: ''
+source: Delgan/loguru#1507, fix 8052eff4c1 committed 2026-08-29, buggy parent 54c89d609f
+defects:
+- id: d1
+  file: loguru/_datetime.py
+  line_start: 44
+  line_end: 44
+  category: logic
+  any_category: true
+  confirm: true
+  description: Real bug fixed in Delgan/loguru#1507 (2026-08-29)

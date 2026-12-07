@@ -1,0 +1,18 @@
+diff --git a/wagtail/contrib/simple_translation/views.py b/wagtail/contrib/simple_translation/views.py
+--- a/wagtail/contrib/simple_translation/views.py
++++ b/wagtail/contrib/simple_translation/views.py
+@@ -31,6 +31,14 @@
+     def get_subtitle(self):
+         return str(self.object)
+ 
++    def get_form(self):
++        if self.request.method == "POST":
++            return SubmitTranslationForm(
++                self.object, self.request.POST, user=getattr(self.request, "user", None)
++            )
++        return SubmitTranslationForm(
++            self.object, user=getattr(self.request, "user", None)
++        )
+ 
+     def get_success_url(self, translated_object=None):
+         raise NotImplementedError

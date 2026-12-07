@@ -1,0 +1,14 @@
+id: rec-celery-11109
+set: D5
+title: Add __init__
+body: ''
+source: celery/celery#11109, fix a239c16375 committed 2026-11-26, buggy parent 22be744ff2
+defects:
+- id: d1
+  file: celery/canvas.py
+  line_start: 494
+  line_end: 494
+  category: logic
+  any_category: true
+  confirm: true
+  description: Real bug fixed in celery/celery#11109 (2026-11-26)

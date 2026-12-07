@@ -1,0 +1,15 @@
+id: rec-tornado-3747
+set: D5
+title: Add __delitem__
+body: ''
+source: tornadoweb/tornado#3747, fix 2766940e3d committed 2026-10-06, buggy parent
+  cb9789a02c
+defects:
+- id: d1
+  file: tornado/httputil.py
+  line_start: 338
+  line_end: 338
+  category: logic
+  any_category: true
+  confirm: true
+  description: Real bug fixed in tornadoweb/tornado#3747 (2026-10-06)

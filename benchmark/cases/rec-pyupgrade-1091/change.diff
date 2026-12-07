@@ -1,0 +1,16 @@
+diff --git a/pyupgrade/_plugins/identity_equality.py b/pyupgrade/_plugins/identity_equality.py
+--- a/pyupgrade/_plugins/identity_equality.py
++++ b/pyupgrade/_plugins/identity_equality.py
+@@ -33,6 +33,12 @@
+         tokens[i] = Token('EMPTY', '')
+ 
+ 
++def _is_literal(n: ast.AST) -> bool:
++    return (
++        isinstance(n, ast.Constant) and
++        n.value not in {True, False} and
++        isinstance(n.value, (str, bytes, int, float))
++    )
+ 
+ 
+ @register(ast.Compare)

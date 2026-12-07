@@ -1,0 +1,14 @@
+id: rec-w3lib-417
+set: D5
+title: Add _ignored_tags_source
+body: ''
+source: scrapy/w3lib#417, fix f2656d314f committed 2026-11-09, buggy parent 65b7cdfa3b
+defects:
+- id: d1
+  file: w3lib/html.py
+  line_start: 74
+  line_end: 76
+  category: logic
+  any_category: true
+  confirm: true
+  description: Real bug fixed in scrapy/w3lib#417 (2026-11-09)

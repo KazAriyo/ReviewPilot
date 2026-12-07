@@ -1,0 +1,48 @@
+diff --git a/src/pdm/models/markers.py b/src/pdm/models/markers.py
+--- a/src/pdm/models/markers.py
++++ b/src/pdm/models/markers.py
+@@ -114,6 +114,44 @@
+         raise RequirementError(f"Invalid marker {marker}: {e}") from e
+ 
+ 
++def _build_pyspec_from_marker(marker: BaseMarker) -> PySpecSet:
++    def split_version(version: str) -> list[str]:
++        if "," in version:
++            return [v.strip() for v in version.split(",")]
++        return version.split()
++
++    if isinstance(marker, MarkerExpression):
++        name = marker.name
++        op = marker.op
++        version = marker.value
++        if name == "python_version":
++            match op:
++                case ">" | "<=":
++                    int_versions = [int(ver) for ver in version.split(".")]
++                    if len(int_versions) < 2:
++                        int_versions.append(0)
++                    int_versions[-1] += 1
++                    version = ".".join(str(v) for v in int_versions)
++                    op = ">=" if op == ">" else "<"
++                case "==" | "!=":
++                    if len(version.split(".")) < 3:
++                        version += ".*"
++                case "in" | "not in":
++                    version = " ".join(v + ".*" for v in split_version(version))
++        match op:
++            case "in":
++                pyspec = reduce(operator.or_, (PySpecSet(f"=={v}") for v in split_version(version)))
++            case "not in":
++                pyspec = reduce(operator.and_, (PySpecSet(f"!={v}") for v in split_version(version)))
++            case _:
++                pyspec = PySpecSet(f"{op}{version}")
++        return pyspec
++    elif isinstance(marker, MultiMarker):
++        return reduce(operator.and_, (_build_pyspec_from_marker(m) for m in marker.markers))
++    elif isinstance(marker, MarkerUnion):
++        return reduce(operator.or_, (_build_pyspec_from_marker(m) for m in marker.markers))
++    else:  # pragma: no cover
++        raise TypeError(f"Unsupported marker type: {type(marker)}")
+ 
+ 
+ class EnvSpec(_EnvSpec):

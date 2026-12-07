@@ -1,0 +1,66 @@
+diff --git a/src/urllib3/response.py b/src/urllib3/response.py
+--- a/src/urllib3/response.py
++++ b/src/urllib3/response.py
+@@ -156,6 +156,62 @@
+         self._state = GzipDecoderState.FIRST_MEMBER
+         self._unconsumed_tail = b""
+ 
++    def decompress(self, data: bytes, max_length: int = -1) -> bytes:
++        if self._state == GzipDecoderState.SWALLOW_DATA:
++            return b""
++
++        if max_length == 0:
++            # We should not pass 0 to the zlib decompressor because 0 is
++            # the default value that will make zlib decompress without a
++            # length limit.
++            # Data should be stored for subsequent calls.
++            self._unconsumed_tail += data
++            return b""
++
++        # zlib requires passing the unconsumed tail to the subsequent
++        # call if decompression is to continue.
++        data = self._unconsumed_tail + data
++        if not data and self._obj.eof:
++            return b""
++
++        ret: bytes | bytearray = b""
++        while True:
++            try:
++                chunk = self._obj.decompress(
++                    data, max_length=max(max_length - len(ret), 0)
++                )
++                if not ret:
++                    ret = chunk
++                elif chunk:
++                    if isinstance(ret, bytes):
++                        ret = bytearray(ret)
++                    ret += chunk
++                    del chunk
++            except zlib.error:
++                previous_state = self._state
++                # Ignore data after the first error
++                self._state = GzipDecoderState.SWALLOW_DATA
++                self._unconsumed_tail = b""
++                if previous_state == GzipDecoderState.OTHER_MEMBERS:
++                    # Allow trailing garbage acceptable in other gzip clients
++                    return ret if isinstance(ret, bytes) else bytes(ret)
++                raise
++
++            self._unconsumed_tail = data = (
++                self._obj.unconsumed_tail or self._obj.unused_data
++            )
++            if max_length > 0 and len(ret) >= max_length:
++                break
++
++            if not data:
++                return ret if isinstance(ret, bytes) else bytes(ret)
++            # When the end of a gzip member is reached, a new decompressor
++            # must be created for unused (possibly future) data.
++            if self._obj.eof:
++                self._state = GzipDecoderState.OTHER_MEMBERS
++                self._obj = zlib.decompressobj(16 + zlib.MAX_WBITS)
++
++        return ret if isinstance(ret, bytes) else bytes(ret)
+ 
+     @property
+     def has_unconsumed_tail(self) -> bool:

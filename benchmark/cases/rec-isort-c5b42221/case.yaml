@@ -1,0 +1,15 @@
+id: rec-isort-c5b42221
+set: D5
+title: Add _build_as_imports
+body: ''
+source: PyCQA/isort@c5b42221cb, fix c5b42221cb committed 2026-11-01, buggy parent
+  6d73404f9a
+defects:
+- id: d1
+  file: isort/output.py
+  line_start: 365
+  line_end: 376
+  category: logic
+  any_category: true
+  confirm: true
+  description: Real bug fixed in PyCQA/isort@c5b42221cb (2026-11-01)

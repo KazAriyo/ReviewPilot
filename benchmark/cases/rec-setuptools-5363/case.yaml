@@ -1,0 +1,14 @@
+id: rec-setuptools-5363
+set: D5
+title: Add get_abi3_suffix
+body: ''
+source: pypa/setuptools#5363, fix 873b29c064 committed 2026-10-20, buggy parent d8bc01b242
+defects:
+- id: d1
+  file: setuptools/command/build_ext.py
+  line_start: 89
+  line_end: 90
+  category: logic
+  any_category: true
+  confirm: true
+  description: Real bug fixed in pypa/setuptools#5363 (2026-10-20)

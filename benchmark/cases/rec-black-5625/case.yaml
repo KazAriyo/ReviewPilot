@@ -1,0 +1,14 @@
+id: rec-black-5625
+set: D5
+title: Add __str__
+body: ''
+source: psf/black#5625, fix f74dfd7f6d committed 2026-10-26, buggy parent 062d76a492
+defects:
+- id: d1
+  file: src/black/lines.py
+  line_start: 524
+  line_end: 526
+  category: logic
+  any_category: true
+  confirm: true
+  description: Real bug fixed in psf/black#5625 (2026-10-26)

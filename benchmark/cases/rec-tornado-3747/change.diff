@@ -1,0 +1,14 @@
+diff --git a/tornado/httputil.py b/tornado/httputil.py
+--- a/tornado/httputil.py
++++ b/tornado/httputil.py
+@@ -333,6 +333,10 @@
+             self._combined_cache[header] = ",".join(self._as_list[header])
+         return self._combined_cache[header]
+ 
++    def __delitem__(self, name: str) -> None:
++        norm_name = _normalize_header(name)
++        del self._combined_cache[norm_name]
++        del self._as_list[norm_name]
+ 
+     def __len__(self) -> int:
+         return len(self._as_list)

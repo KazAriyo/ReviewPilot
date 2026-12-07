@@ -1,0 +1,36 @@
+diff --git a/src/tox/tox_env/python/dependency_groups.py b/src/tox/tox_env/python/dependency_groups.py
+--- a/src/tox/tox_env/python/dependency_groups.py
++++ b/src/tox/tox_env/python/dependency_groups.py
+@@ -19,6 +19,32 @@
+ _IncludeGroup = TypedDict("_IncludeGroup", {"include-group": str})
+ 
+ 
++def resolve(root: Path, groups: set[str]) -> set[Requirement]:
++    pyproject_file = root / "pyproject.toml"
++    if not pyproject_file.exists():  # check if it's static PEP-621 metadata
++        return set()
++    with pyproject_file.open("rb") as file_handler:
++        pyproject = tomllib.load(file_handler)
++    if "dependency-groups" not in pyproject:
++        msg = f"no dependency groups defined in {pyproject_file}"
++        raise Fail(msg)
++    dependency_groups_raw = pyproject["dependency-groups"]
++    if not isinstance(dependency_groups_raw, dict):
++        msg = f"dependency-groups is {type(dependency_groups_raw).__name__} instead of table"
++        raise Fail(msg)
++    original_names_lookup, dependency_groups = _normalize_group_names(dependency_groups_raw)
++    result: set[Requirement] = set()
++    for group in groups:
++        result = result.union(_resolve_dependency_group(dependency_groups, group, original_names_lookup))
++
++    project: Final = pyproject.get("project", {})
++    if not (project_name := project.get("name")):
++        return result
++    optional_dependencies: Final[dict[str, list[str]]] = {
++        canonicalize_name(name): deps for name, deps in project.get("optional-dependencies", {}).items()
++    }
++
++    return _unwrap_nested_extras(optional_dependencies, canonicalize_name(project_name), result)
+ 
+ 
+ def _normalize_group_names(

@@ -1,0 +1,15 @@
+id: rec-aiohttp-13069
+set: D5
+title: Add parse_content_disposition
+body: ''
+source: aio-libs/aiohttp#13069, fix fd07a7a7d7 committed 2026-07-07, buggy parent
+  ce99eac8db
+defects:
+- id: d1
+  file: aiohttp/multipart.py
+  line_start: 159
+  line_end: 161
+  category: logic
+  any_category: true
+  confirm: true
+  description: Real bug fixed in aio-libs/aiohttp#13069 (2026-07-07)

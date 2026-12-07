@@ -1,0 +1,14 @@
+id: rec-packaging-1301
+set: D5
+title: Add _generic_abi
+body: ''
+source: pypa/packaging#1301, fix 391a25e6c3 committed 2026-07-07, buggy parent 0a85b41e24
+defects:
+- id: d1
+  file: src/packaging/tags.py
+  line_start: 487
+  line_end: 487
+  category: logic
+  any_category: true
+  confirm: true
+  description: Real bug fixed in pypa/packaging#1301 (2026-07-07)

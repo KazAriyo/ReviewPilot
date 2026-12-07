@@ -1,0 +1,12 @@
+diff --git a/src/hatch/env/utils.py b/src/hatch/env/utils.py
+--- a/src/hatch/env/utils.py
++++ b/src/hatch/env/utils.py
+@@ -5,6 +5,8 @@
+ from hatch.config.constants import AppEnvVars
+ 
+ 
++def get_env_var(*, plugin_name: str, option: str) -> str:
++    return f"{AppEnvVars.ENV_OPTION_PREFIX}{plugin_name}_{option.replace('-', '_')}".upper()
+ 
+ 
+ def get_env_var_option(*, plugin_name: str, option: str, default: str = "") -> str:

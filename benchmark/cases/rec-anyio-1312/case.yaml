@@ -1,0 +1,14 @@
+id: rec-anyio-1312
+set: D5
+title: Add get_current_task
+body: ''
+source: agronholm/anyio#1312, fix f69590012c committed 2026-09-15, buggy parent dff3a4ccce
+defects:
+- id: d1
+  file: src/anyio/_backends/_asyncio.py
+  line_start: 3182
+  line_end: 3182
+  category: logic
+  any_category: true
+  confirm: true
+  description: Real bug fixed in agronholm/anyio#1312 (2026-09-15)

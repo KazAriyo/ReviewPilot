@@ -1,0 +1,22 @@
+diff --git a/sentry_sdk/integrations/boto3/_context.py b/sentry_sdk/integrations/boto3/_context.py
+--- a/sentry_sdk/integrations/boto3/_context.py
++++ b/sentry_sdk/integrations/boto3/_context.py
+@@ -32,3 +32,18 @@
+         self.region_name: "Optional[str]" = None
+         self.endpoint_url: "Optional[str]" = None
+ 
++    def add_metadata(self, client: "BaseClient") -> None:
++        with capture_internal_exceptions():
++            service_model = client.meta.service_model
++            # botocore's internal identifier, e.g. `apigateway`.
++            self.service_name = service_model.service_name
++            service_id = service_model.service_id
++            # modeled AWS service identity used in span names, e.g. `API Gateway`.
++            self.service_id = str(service_id)
++            self.service_id_hyphenized = service_id.hyphenize()
++
++        with capture_internal_exceptions():
++            self.region_name = client.meta.region_name
++
++        with capture_internal_exceptions():
++            self.endpoint_url = client.meta.endpoint_url

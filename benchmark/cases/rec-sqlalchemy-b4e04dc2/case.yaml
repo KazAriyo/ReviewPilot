@@ -1,0 +1,15 @@
+id: rec-sqlalchemy-b4e04dc2
+set: D5
+title: Add set_connection_characteristic
+body: ''
+source: sqlalchemy/sqlalchemy@b4e04dc28f, fix b4e04dc28f committed 2026-10-05, buggy
+  parent 8b7ea70576
+defects:
+- id: d1
+  file: lib/sqlalchemy/engine/characteristics.py
+  line_start: 145
+  line_end: 145
+  category: logic
+  any_category: true
+  confirm: true
+  description: Real bug fixed in sqlalchemy/sqlalchemy@b4e04dc28f (2026-10-05)

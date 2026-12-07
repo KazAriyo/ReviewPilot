@@ -1,0 +1,101 @@
+diff --git a/pydantic/fields.py b/pydantic/fields.py
+--- a/pydantic/fields.py
++++ b/pydantic/fields.py
+@@ -477,6 +477,97 @@
+         field_info._final = True
+         return field_info
+ 
++    @classmethod
++    def _construct(cls, metadata: list[Any], **attr_overrides: Any) -> Self:
++        """Construct the final `FieldInfo` instance, by merging the possibly existing `FieldInfo` instances from the metadata.
++
++        With the following example:
++
++        ```python {test="skip" lint="skip"}
++        class Model(BaseModel):
++            f: Annotated[int, Gt(1), Field(description='desc', lt=2)]
++        ```
++
++        `metadata` refers to the metadata elements of the `Annotated` form. This metadata is iterated over from left to right:
++
++        - If the element is a `Field()` function (which is itself a `FieldInfo` instance), the field attributes (such as
++          `description`) are saved to be set on the final `FieldInfo` instance.
++          On the other hand, some kwargs (such as `lt`) are stored as `metadata` (see `FieldInfo.__init__()`, calling
++          `FieldInfo._collect_metadata()`). In this case, the final metadata list is extended with the one from this instance.
++        - Else, the element is considered as a single metadata object, and is appended to the final metadata list.
++
++        Args:
++            metadata: The list of metadata elements to merge together. If the `FieldInfo` instance to be constructed is for
++                a field with an assigned `Field()`, this `Field()` assignment should be added as the last element of the
++                provided metadata.
++            **attr_overrides: Extra attributes that should be set on the final merged `FieldInfo` instance.
++
++        Returns:
++            The final merged `FieldInfo` instance.
++        """
++        merged_metadata: list[Any] = []
++        merged_kwargs: dict[str, Any] = {}
++
++        for meta in metadata:
++            if isinstance(meta, FieldInfo):
++                merged_metadata.extend(meta.metadata)
++
++                new_js_extra: JsonDict | None = None
++                current_js_extra = meta.json_schema_extra
++                if current_js_extra is not None and 'json_schema_extra' in merged_kwargs:
++                    # We need to merge `json_schema_extra`'s:
++                    existing_js_extra = merged_kwargs['json_schema_extra']
++                    if isinstance(existing_js_extra, dict):
++                        if isinstance(current_js_extra, dict):
++                            new_js_extra = {
++                                **existing_js_extra,
++                                **current_js_extra,
++                            }
++                        elif callable(current_js_extra):
++                            warn(
++                                'Composing `dict` and `callable` type `json_schema_extra` is not supported. '
++                                'The `callable` type is being ignored. '
++                                "If you'd like support for this behavior, please open an issue on pydantic.",
++                                UserWarning,
++                            )
++                    elif callable(existing_js_extra) and isinstance(current_js_extra, dict):
++                        warn(
++                            'Composing `dict` and `callable` type `json_schema_extra` is not supported. '
++                            'The `callable` type is being ignored. '
++                            "If you'd like support for this behavior, please open an issue on pydantic.",
++                            UserWarning,
++                        )
++
++                # HACK: It is common for users to define "make model partial" (or similar) utilities, that
++                # convert all model fields to be optional (i.e. have a default value). To do so, they mutate
++                # each `FieldInfo` instance from `model_fields` to set a `default`, and use `create_model()`
++                # with `Annotated[<orig_type> | None, mutated_field_info]`` as an annotation. However, such
++                # mutations (by doing simple assignments) are only accidentally working, because we also
++                # need to track attributes explicitly set in `_attributes_set` (relying on default values for
++                # each attribute is *not* enough, for instance with `Annotated[int, Field(alias='a'), Field(alias=None)]`
++                # the resulting `FieldInfo` should have `alias=None`).
++                # To mitigate this, we add a special case when a "final" `FieldInfo` instance (that is an instance coming
++                # from `model_fields`) is used in annotated metadata (or assignment). In this case, we assume *all* attributes
++                # were explicitly set, and as such we use all of them (and this will correctly pick up the mutations).
++                # In theory, this shouldn't really be supported, you are only supposed to use the `Field()` function, not
++                # a `FieldInfo` instance directly (granted, `Field()` returns a `FieldInfo`, see
++                # https://github.com/pydantic/pydantic/issues/11122):
++                if meta._final:
++                    merged_kwargs.update({attr: getattr(meta, attr) for attr in _Attrs})
++                else:
++                    merged_kwargs.update(meta._attributes_set)
++
++                if new_js_extra is not None:
++                    merged_kwargs['json_schema_extra'] = new_js_extra
++            elif typing_objects.is_deprecated(meta):
++                merged_kwargs['deprecated'] = meta
++            else:
++                merged_metadata.append(meta)
++
++        merged_kwargs.update(attr_overrides)
++        merged_field_info = cls(**merged_kwargs)
++        merged_field_info.metadata = merged_metadata
++        return merged_field_info
+ 
+     @staticmethod
+     @typing_extensions.deprecated(

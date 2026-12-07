@@ -1,0 +1,15 @@
+id: rec-more-itertools-1269
+set: D5
+title: Add peek
+body: ''
+source: more-itertools/more-itertools#1269, fix b5e3886a37 committed 2026-09-21, buggy
+  parent 1da45ae4b6
+defects:
+- id: d1
+  file: more_itertools/more.py
+  line_start: 3133
+  line_end: 3134
+  category: logic
+  any_category: true
+  confirm: true
+  description: Real bug fixed in more-itertools/more-itertools#1269 (2026-09-21)

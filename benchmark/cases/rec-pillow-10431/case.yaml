@@ -1,0 +1,15 @@
+id: rec-pillow-10431
+set: D5
+title: Add _normalize_mode
+body: ''
+source: python-pillow/Pillow#10431, fix c21d7e63ac committed 2026-11-06, buggy parent
+  2a2062c375
+defects:
+- id: d1
+  file: src/PIL/GifImagePlugin.py
+  line_start: 529
+  line_end: 530
+  category: logic
+  any_category: true
+  confirm: true
+  description: Real bug fixed in python-pillow/Pillow#10431 (2026-11-06)

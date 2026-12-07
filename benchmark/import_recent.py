@@ -39,6 +39,10 @@ EXCLUDED = {
     "5e9c01adaa": "changes only the text of an error message",
     "f801a5e60f": "works around a bug in a third-party library",
     "c804c2026c": "works around a bug in a third-party library",
+    "1c5499f58a": "changes only what is printed",
+    "dea18eb6b0": "changes only the text of an error message",
+    "1374f7915d": "changes only the text of an error message",
+    "0744fd993b": "changes only where a warning is reported",
 }
 TEST = re.compile(r"(^|/)(tests?|testing)(/|_)|(^|/)test_[^/]*\.py$|_test\.py$|conftest\.py$")
 DOC = re.compile(r"\.(md|rst|txt)$|(^|/)(changes?|changelog|news|docs?)(/|\.|$)", re.I)
@@ -119,6 +123,8 @@ def main() -> None:
     ap.add_argument("--since", default="2026-07-01")
     ap.add_argument("--until", default="2026-12-01")
     add_selection_args(ap)
+    ap.add_argument("--keep-existing", action="store_true",
+                    help="keep the cases already in --out and add new ones until there are --n in total")
     args = ap.parse_args()
 
     args.work.mkdir(parents=True, exist_ok=True)
@@ -133,6 +139,15 @@ def main() -> None:
         pool[name] = candidates(repo, args.since, args.until, args.max_changed)
         print(f"{name}: {len(pool[name])} candidates", flush=True)
 
+    have: dict[str, int] = defaultdict(int)
+    present: set[str] = set()
+    if args.keep_existing:
+        for case in args.out.glob("rec-*/case.yaml"):
+            text = case.read_text(encoding="utf-8")
+            source = re.search(r"source: ([\w.-]+/[\w.-]+)[#@].*?fix ([0-9a-f]{10})", text)
+            if source:
+                have[source.group(1)] += 1
+                present.add(source.group(2))
     rng = random.Random(args.seed)
     names = sorted(n for n in pool if pool[n])
     rng.shuffle(names)
@@ -140,11 +155,16 @@ def main() -> None:
         pool[n].sort(key=lambda c: c["sha"])
         rng.shuffle(pool[n])
     built: list[str] = []
-    for _ in range(args.per_project):
+    total = len(present)
+    for round_ in range(args.per_project):
         for n in names:
-            while pool[n] and len(built) < args.n:
+            while pool[n] and total < args.n and have[n] <= round_:
                 c = pool[n].pop(0)
+                if c["sha"][:10] in present:
+                    continue
                 if build(repos[n], n, c, args.out):
+                    have[n] += 1
+                    total += 1
                     built.append(f"{n} {c['sha'][:10]} {c['subject'][:60]}")
                     break
     print(f"built {len(built)} cases")

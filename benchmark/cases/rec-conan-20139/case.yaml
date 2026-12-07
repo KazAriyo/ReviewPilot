@@ -1,0 +1,14 @@
+id: rec-conan-20139
+set: D5
+title: Add from_node
+body: ''
+source: conan-io/conan#20139, fix 59eaa2a4ee committed 2026-07-08, buggy parent 22a3761d9b
+defects:
+- id: d1
+  file: conan/internal/model/dependencies.py
+  line_start: 104
+  line_end: 105
+  category: logic
+  any_category: true
+  confirm: true
+  description: Real bug fixed in conan-io/conan#20139 (2026-07-08)

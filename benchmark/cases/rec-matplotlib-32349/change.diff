@@ -1,0 +1,22 @@
+diff --git a/lib/matplotlib/widgets.py b/lib/matplotlib/widgets.py
+--- a/lib/matplotlib/widgets.py
++++ b/lib/matplotlib/widgets.py
+@@ -2496,6 +2496,18 @@
+     def _press(self, event):
+         """Button press event handler."""
+ 
++    @_call_with_reparented_event
++    def release(self, event):
++        """Button release event handler and validator."""
++        if not self.ignore(event) and self._eventpress:
++            event = self._clean_event(event)
++            self._eventrelease = event
++            self._release(event)
++            self._eventpress = None
++            self._eventrelease = None
++            self._state.discard('move')
++            return True
++        return False
+ 
+     def _release(self, event):
+         """Button release event handler."""

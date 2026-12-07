@@ -1,0 +1,15 @@
+id: rec-pyupgrade-1091
+set: D5
+title: Add _is_literal
+body: ''
+source: asottile/pyupgrade#1091, fix fbad673bb8 committed 2026-09-04, buggy parent
+  8a5f77785f
+defects:
+- id: d1
+  file: pyupgrade/_plugins/identity_equality.py
+  line_start: 39
+  line_end: 39
+  category: logic
+  any_category: true
+  confirm: true
+  description: Real bug fixed in asottile/pyupgrade#1091 (2026-09-04)

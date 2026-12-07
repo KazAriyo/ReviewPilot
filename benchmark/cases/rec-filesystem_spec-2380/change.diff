@@ -1,0 +1,14 @@
+diff --git a/fsspec/implementations/local.py b/fsspec/implementations/local.py
+--- a/fsspec/implementations/local.py
++++ b/fsspec/implementations/local.py
+@@ -474,6 +474,10 @@
+             except RuntimeError:
+                 pass
+ 
++    def discard(self):
++        if self.autocommit:
++            raise RuntimeError("Cannot discard if set to autocommit")
++        os.remove(self.temp)
+ 
+     def readable(self) -> bool:
+         return True

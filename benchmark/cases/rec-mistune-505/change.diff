@@ -1,0 +1,41 @@
+diff --git a/src/mistune/renderers/_list.py b/src/mistune/renderers/_list.py
+--- a/src/mistune/renderers/_list.py
++++ b/src/mistune/renderers/_list.py
+@@ -22,6 +22,37 @@
+     return strip_end(text) + "\n"
+ 
+ 
++def render_list_item(
++    renderer: "BaseRenderer",
++    item: Dict[str, Any],
++    state: "BlockState",
++    marker: str = "",
++) -> str:
++    parent = item.get("parent")
++    if not parent:
++        parent = {"leading": "- ", "tight": False}
++
++    leading = cast(str, parent["leading"]) + marker
++    text = ""
++    prev = None
++    for tok in item["children"]:
++        if tok["type"] == "list":
++            tok["parent"] = parent
++        elif tok["type"] == "blank_line":
++            continue
++        tok["prev"] = prev
++        prev = tok
++        text += renderer.render_token(tok, state)
++
++    lines = text.splitlines()
++    text = (lines[0] if lines else "") + "\n"
++    prefix = " " * len(leading)
++    for line in lines[1:]:
++        if line:
++            text += prefix + line + "\n"
++        else:
++            text += "\n"
++    return leading + text
+ 
+ 
+ def _render_ordered_list(renderer: "BaseRenderer", token: Dict[str, Any], state: "BlockState") -> Iterable[str]:

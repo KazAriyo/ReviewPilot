@@ -1,0 +1,15 @@
+id: rec-pillow-10427
+set: D5
+title: Add _new_with_fill
+body: ''
+source: python-pillow/Pillow#10427, fix 6ea9b63575 committed 2026-11-05, buggy parent
+  753cee0163
+defects:
+- id: d1
+  file: src/PIL/ImageOps.py
+  line_start: 381
+  line_end: 381
+  category: logic
+  any_category: true
+  confirm: true
+  description: Real bug fixed in python-pillow/Pillow#10427 (2026-11-05)

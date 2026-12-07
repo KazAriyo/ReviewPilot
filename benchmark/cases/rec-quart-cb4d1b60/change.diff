@@ -1,0 +1,12 @@
+diff --git a/src/quart/asgi.py b/src/quart/asgi.py
+--- a/src/quart/asgi.py
++++ b/src/quart/asgi.py
+@@ -399,3 +399,8 @@
+     return list(map(int, raw.split(".")))
+ 
+ 
++async def _handle_exception(app: Quart, error: Exception) -> Response:
++    if not app.testing and app.config["PROPAGATE_EXCEPTIONS"]:
++        return await traceback_response(error)
++    else:
++        raise error

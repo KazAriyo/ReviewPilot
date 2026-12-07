@@ -1,0 +1,14 @@
+id: rec-pdm-3951
+set: D5
+title: Add _build_pyspec_from_marker
+body: ''
+source: pdm-project/pdm#3951, fix 301ca8c874 committed 2026-10-25, buggy parent f41b4e7c0d
+defects:
+- id: d1
+  file: src/pdm/models/markers.py
+  line_start: 137
+  line_end: 137
+  category: logic
+  any_category: true
+  confirm: true
+  description: Real bug fixed in pdm-project/pdm#3951 (2026-10-25)

@@ -1,0 +1,15 @@
+id: rec-babel-1198
+set: D5
+title: Add python_format
+body: ''
+source: python-babel/babel#1198, fix 6f1e45a3f7 committed 2026-11-04, buggy parent
+  4bda131287
+defects:
+- id: d1
+  file: babel/messages/checkers.py
+  line_start: 60
+  line_end: 61
+  category: logic
+  any_category: true
+  confirm: true
+  description: Real bug fixed in python-babel/babel#1198 (2026-11-04)

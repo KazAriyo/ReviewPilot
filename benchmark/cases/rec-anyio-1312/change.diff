@@ -1,0 +1,13 @@
+diff --git a/src/anyio/_backends/_asyncio.py b/src/anyio/_backends/_asyncio.py
+--- a/src/anyio/_backends/_asyncio.py
++++ b/src/anyio/_backends/_asyncio.py
+@@ -3177,6 +3177,9 @@
+     ) -> AbstractContextManager[AsyncIterator[Signals]]:
+         return _SignalReceiver(signals)
+ 
++    @classmethod
++    def get_current_task(cls) -> TaskInfo:
++        return AsyncIOTaskInfo(current_task())  # type: ignore[arg-type]
+ 
+     @classmethod
+     def get_running_tasks(cls) -> Sequence[TaskInfo]:

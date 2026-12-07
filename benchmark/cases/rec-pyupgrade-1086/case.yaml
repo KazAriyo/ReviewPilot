@@ -1,0 +1,15 @@
+id: rec-pyupgrade-1086
+set: D5
+title: Add visit_If
+body: ''
+source: asottile/pyupgrade#1086, fix b9df209584 committed 2026-08-20, buggy parent
+  594906d02c
+defects:
+- id: d1
+  file: pyupgrade/_plugins/type_checking_imports.py
+  line_start: 49
+  line_end: 49
+  category: logic
+  any_category: true
+  confirm: true
+  description: Real bug fixed in asottile/pyupgrade#1086 (2026-08-20)

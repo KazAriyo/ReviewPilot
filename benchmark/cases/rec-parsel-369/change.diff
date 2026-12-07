@@ -1,0 +1,38 @@
+diff --git a/parsel/selector.py b/parsel/selector.py
+--- a/parsel/selector.py
++++ b/parsel/selector.py
+@@ -808,6 +808,34 @@
+         # remove namespace declarations
+         etree.cleanup_namespaces(self.root)
+ 
++    def drop(self) -> None:
++        """
++        Drop matched nodes from the parent element.
++        """
++        try:
++            parent = self.root.getparent()
++        except AttributeError:
++            # 'str' object has no attribute 'getparent'
++            raise CannotRemoveElementWithoutRoot(
++                "The node you're trying to drop has no root, "
++                "are you trying to drop a pseudo-element? "
++                "Try to use 'li' as a selector instead of 'li::text' or "
++                "'//li' instead of '//li/text()', for example."
++            )
++
++        try:
++            if self.type == "xml":
++                if parent is None:
++                    raise ValueError("This node has no parent")
++                parent.remove(self.root)
++            else:
++                typing.cast("html.HtmlElement", self.root).drop_tree()
++        except (AttributeError, AssertionError):
++            # 'NoneType' object has no attribute 'drop_tree'
++            raise CannotDropElementWithoutParent(
++                "The node you're trying to remove has no parent, "
++                "are you trying to remove a root element?"
++            )
+ 
+     @property
+     def attrib(self) -> dict[str, str]:

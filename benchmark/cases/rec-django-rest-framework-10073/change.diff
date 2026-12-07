@@ -1,0 +1,35 @@
+diff --git a/rest_framework/filters.py b/rest_framework/filters.py
+--- a/rest_framework/filters.py
++++ b/rest_framework/filters.py
+@@ -283,6 +283,31 @@
+             )
+         ]
+ 
++    def get_valid_fields(self, queryset, view, context=None):
++        if context is None:
++            context = {}
++        valid_fields = getattr(view, 'ordering_fields', self.ordering_fields)
++
++        if valid_fields is None:
++            # Default to allowing filtering on serializer fields
++            return self.get_default_valid_fields(queryset, view, context)
++
++        elif valid_fields == '__all__':
++            # View explicitly allows filtering on any model field
++            valid_fields = [
++                (field.name, field.verbose_name) for field in queryset.model._meta.fields
++            ]
++            valid_fields += [
++                (key, key.title().split('__'))
++                for key in queryset.query.annotations
++            ]
++        else:
++            valid_fields = [
++                (item, item) if isinstance(item, str) else item
++                for item in valid_fields
++            ]
++
++        return valid_fields
+ 
+     def remove_invalid_fields(self, queryset, fields, view, request):
+         valid_fields = [item[0] for item in self.get_valid_fields(queryset, view, {'request': request})]

@@ -1,0 +1,28 @@
+diff --git a/pipenv/utils/markers.py b/pipenv/utils/markers.py
+--- a/pipenv/utils/markers.py
++++ b/pipenv/utils/markers.py
+@@ -44,6 +44,24 @@
+             )
+         return marker
+ 
++    @classmethod
++    def from_pipfile(cls, name, pipfile):
++        attr_fields = list(fields(cls))
++        found_keys = [k.name for k in attr_fields if k.name in pipfile]
++        marker_strings = [f"{k} {pipfile[k]}" for k in found_keys]
++        if pipfile.get("markers"):
++            marker_strings.append(pipfile.get("markers"))
++        markers = set()
++        for marker in marker_strings:
++            markers.add(marker)
++        combined_marker = None
++        try:
++            combined_marker = cls.make_marker(" and ".join(sorted(markers)))
++        except RequirementError:
++            pass  # Keep the original marker set when combination is invalid.
++        else:
++            return combined_marker
++        return None
+ 
+ 
+ def is_instance(item: Any, cls: Type) -> bool:

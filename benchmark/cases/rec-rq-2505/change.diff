@@ -1,0 +1,43 @@
+diff --git a/rq/registry.py b/rq/registry.py
+--- a/rq/registry.py
++++ b/rq/registry.py
+@@ -194,6 +194,39 @@
+         score = self.connection.zscore(self.key, job.id)
+         return datetime.fromtimestamp(score, timezone.utc)  # type: ignore[arg-type]
+ 
++    def requeue(self, job_or_id: Job | str, at_front: bool = False) -> Job:
++        """Requeues the job with the given job ID.
++
++        Args:
++            job_or_id (Union[&#39;Job&#39;, str]): The Job or the Job ID
++            at_front (bool, optional): If the Job should be put at the front of the queue. Defaults to False.
++
++        Raises:
++            InvalidJobOperation: If nothing is returned from the `ZREM` operation.
++
++        Returns:
++            Job: The Requeued Job.
++        """
++        if isinstance(job_or_id, self.job_class):
++            job = job_or_id
++            serializer = job.serializer
++        else:
++            serializer = self.serializer
++            job = self.job_class.fetch(job_or_id, connection=self.connection, serializer=serializer)
++
++        result = self.connection.zrem(self.key, job.id)
++        if not result:
++            raise InvalidJobOperation
++
++        with self.connection.pipeline() as pipeline:
++            queue = Queue(job.origin, connection=self.connection, job_class=self.job_class, serializer=serializer)
++            job.started_at = None
++            job.ended_at = None
++            job._exc_info = ''  # TODO: this should be removed
++            job.save()
++            job = queue._enqueue_job(job, pipeline=pipeline, at_front=at_front)
++            pipeline.execute()
++        return job
+ 
+     @staticmethod
+     def parse_job_id(entry: str) -> str:

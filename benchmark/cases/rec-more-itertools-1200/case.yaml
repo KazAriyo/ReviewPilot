@@ -1,0 +1,15 @@
+id: rec-more-itertools-1200
+set: D5
+title: Add sliced
+body: ''
+source: more-itertools/more-itertools#1200, fix c2859de7ae committed 2026-07-08, buggy
+  parent 8ff2d60e14
+defects:
+- id: d1
+  file: more_itertools/more.py
+  line_start: 1536
+  line_end: 1537
+  category: logic
+  any_category: true
+  confirm: true
+  description: Real bug fixed in more-itertools/more-itertools#1200 (2026-07-08)

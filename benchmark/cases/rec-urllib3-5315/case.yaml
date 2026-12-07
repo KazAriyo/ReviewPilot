@@ -1,0 +1,14 @@
+id: rec-urllib3-5315
+set: D5
+title: Add decompress
+body: ''
+source: urllib3/urllib3#5315, fix fdbc9b7007 committed 2026-11-11, buggy parent c5347bbd39
+defects:
+- id: d1
+  file: src/urllib3/response.py
+  line_start: 208
+  line_end: 212
+  category: logic
+  any_category: true
+  confirm: true
+  description: Real bug fixed in urllib3/urllib3#5315 (2026-11-11)

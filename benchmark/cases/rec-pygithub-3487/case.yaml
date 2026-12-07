@@ -1,0 +1,15 @@
+id: rec-pygithub-3487
+set: D5
+title: Add _useAttributes
+body: ''
+source: PyGithub/PyGithub#3487, fix 33071b35d0 committed 2026-08-20, buggy parent
+  4f8674b724
+defects:
+- id: d1
+  file: github/GitRelease.py
+  line_start: 452
+  line_end: 452
+  category: logic
+  any_category: true
+  confirm: true
+  description: Real bug fixed in PyGithub/PyGithub#3487 (2026-08-20)

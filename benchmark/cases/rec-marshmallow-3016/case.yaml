@@ -1,0 +1,15 @@
+id: rec-marshmallow-3016
+set: D5
+title: Add _regex_generator
+body: ''
+source: marshmallow-code/marshmallow#3016, fix 902f99c415 committed 2026-08-08, buggy
+  parent 3207be3147
+defects:
+- id: d1
+  file: src/marshmallow/validate.py
+  line_start: 160
+  line_end: 160
+  category: logic
+  any_category: true
+  confirm: true
+  description: Real bug fixed in marshmallow-code/marshmallow#3016 (2026-08-08)
