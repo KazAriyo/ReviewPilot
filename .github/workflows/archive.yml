@@ -43,7 +43,7 @@ jobs:
             git checkout -B results origin/results
           else
             git checkout --orphan results
-            git rm -rq .
+            git rm -rqf .
           fi
           for id in $RUN_IDS; do
             rm -rf "runs/$id"
