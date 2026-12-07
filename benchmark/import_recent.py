@@ -8,7 +8,7 @@ import tempfile
 from collections import defaultdict
 from pathlib import Path
 
-from import_bugsinpy import buggy_lines, candidate, enclosing_function, write_case
+from import_bugsinpy import add_selection_args, buggy_lines, candidate, enclosing_function, write_case
 
 PROJECTS = [
     "psf/requests", "psf/black", "pallets/flask", "pallets/click", "pallets/jinja", "pallets/werkzeug",
@@ -109,10 +109,7 @@ def main() -> None:
     ap.add_argument("--work", type=Path, default=Path(tempfile.gettempdir()) / "recent-repos")
     ap.add_argument("--since", default="2026-07-01")
     ap.add_argument("--until", default="2026-12-01")
-    ap.add_argument("--n", type=int, default=30)
-    ap.add_argument("--per-project", type=int, default=2)
-    ap.add_argument("--max-changed", type=int, default=20)
-    ap.add_argument("--seed", type=int, default=2026)
+    add_selection_args(ap)
     args = ap.parse_args()
 
     args.work.mkdir(parents=True, exist_ok=True)

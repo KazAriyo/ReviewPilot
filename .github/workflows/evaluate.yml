@@ -70,6 +70,8 @@ jobs:
           (OLLAMA_CONTEXT_LENGTH=16384 OLLAMA_KEEP_ALIVE=-1 nohup ollama serve > /tmp/ollama.log 2>&1 &)
           for i in $(seq 1 60); do curl -sf http://localhost:11434/api/version && break; sleep 1; done
           ollama pull "${MODEL#ollama/}"
+          ollama --version
+          ollama show "${MODEL#ollama/}" --modelfile | grep -m1 "^FROM"
       - name: Run ${{ matrix.condition }} on ${{ matrix.model }} ${{ matrix.shard }}
         env:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}

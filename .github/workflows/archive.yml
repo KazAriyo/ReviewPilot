@@ -1,0 +1,55 @@
+name: Archive results
+
+on:
+  workflow_dispatch:
+    inputs:
+      run_ids:
+        description: Evaluate run ids to archive, separated by spaces
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  archive:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: write
+      actions: read
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          fetch-depth: 0
+      - name: Download evaluation results
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_IDS: ${{ inputs.run_ids }}
+        run: |
+          mkdir -p /tmp/archive
+          for id in $RUN_IDS; do
+            gh run download "$id" --repo "$GITHUB_REPOSITORY" --name evaluation-results --dir "/tmp/archive/$id"
+            gh run view "$id" --repo "$GITHUB_REPOSITORY" --json databaseId,headBranch,headSha,createdAt,displayTitle \
+              > "/tmp/archive/$id/run.json"
+          done
+          ls -R /tmp/archive | head -50
+      - name: Commit to the results branch
+        env:
+          RUN_IDS: ${{ inputs.run_ids }}
+        run: |
+          git config user.name "Kazeem Ariyo"
+          git config user.email "179296876+KazAriyo@users.noreply.github.com"
+          if git ls-remote --exit-code --heads origin results > /dev/null; then
+            git checkout -B results origin/results
+          else
+            git checkout --orphan results
+            git rm -rq .
+          fi
+          for id in $RUN_IDS; do
+            rm -rf "runs/$id"
+            mkdir -p "runs/$id"
+            cp -r "/tmp/archive/$id/." "runs/$id/"
+          done
+          git add runs
+          git commit -q -m "Archive evaluation runs $RUN_IDS"
+          git push origin results

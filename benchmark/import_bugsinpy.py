@@ -134,14 +134,18 @@ def build_case(bug_dir: Path, project: str, out: Path, client: httpx.Client, max
     return new_code and regression
 
 
-def main() -> None:
-    ap = argparse.ArgumentParser()
-    ap.add_argument("bugsinpy", type=Path)
-    ap.add_argument("--out", type=Path, default=Path(__file__).parent / "cases")
+def add_selection_args(ap: argparse.ArgumentParser) -> None:
     ap.add_argument("--n", type=int, default=30)
     ap.add_argument("--per-project", type=int, default=2)
     ap.add_argument("--max-changed", type=int, default=20)
     ap.add_argument("--seed", type=int, default=2026)
+
+
+def main() -> None:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("bugsinpy", type=Path)
+    ap.add_argument("--out", type=Path, default=Path(__file__).parent / "cases")
+    add_selection_args(ap)
     args = ap.parse_args()
 
     by_project: dict[str, list[Path]] = defaultdict(list)

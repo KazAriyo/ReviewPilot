@@ -93,8 +93,8 @@ def export_report(name: str) -> str:
     case(
         "ex-sec-pickle", "Restore shopping basket from cookie",
         "Stores the basket client-side to save a DB round trip.",
-        {"shopapp/orders.py": BASE["shopapp/orders.py"].replace('"""Order calculations."""\n',
-                                                                '"""Order calculations."""\nimport base64\nimport pickle\n') + '''
+        {"shopapp/orders.py": BASE["shopapp/orders.py"].replace(
+            '"""Order calculations."""\n', '"""Order calculations."""\nimport base64\nimport pickle\n') + '''
 
 def restore_basket(cookie_value: str) -> list[dict]:
     """Decode the basket stored in the user's cookie."""
@@ -108,8 +108,13 @@ def restore_basket(cookie_value: str) -> list[dict]:
         "ex-logic-page", "Add page count to product listing",
         "The listing now shows 'page X of Y'.",
         {"shopapp/orders.py": BASE["shopapp/orders.py"].replace(
-            'def paginate(items: list, page: int, size: int) -> list:\n    """Return one page of items. Pages start at 1."""\n    start = (page - 1) * size\n    return items[start:start + size]\n',
-            'def paginate(items: list, page: int, size: int) -> tuple[list, int]:\n    """Return (items on the page, total pages). Pages start at 1."""\n    start = page * size\n    total_pages = (len(items) + size - 1) // size\n    return items[start:start + size], total_pages\n')},
+            'def paginate(items: list, page: int, size: int) -> list:\n'
+            '    """Return one page of items. Pages start at 1."""\n'
+            '    start = (page - 1) * size\n    return items[start:start + size]\n',
+            'def paginate(items: list, page: int, size: int) -> tuple[list, int]:\n'
+            '    """Return (items on the page, total pages). Pages start at 1."""\n'
+            '    start = page * size\n    total_pages = (len(items) + size - 1) // size\n'
+            '    return items[start:start + size], total_pages\n')},
         [{"id": "d1", "file": "shopapp/orders.py", "anchor": "start = page * size", "span": 1,
           "category": "logic", "description": "off-by-one: pages start at 1, so page 1 skips the first page"}],
     ),
