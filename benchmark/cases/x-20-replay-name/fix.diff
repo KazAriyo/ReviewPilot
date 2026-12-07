@@ -1,0 +1,11 @@
+diff --git a/cookiecutter/replay.py b/cookiecutter/replay.py
+--- a/cookiecutter/replay.py
++++ b/cookiecutter/replay.py
+@@ -54,5 +54,5 @@
+ 
+ def save_for_template(replay_dir, context):
+     """Save the replay under the project slug declared by the template."""
+-    template_name = context['cookiecutter'].get('project_slug', 'default')
+-    dump(replay_dir, template_name, context)
++    template_name = os.path.basename(context['cookiecutter'].get('project_slug', 'default'))
++    dump(replay_dir, template_name or 'default', context)

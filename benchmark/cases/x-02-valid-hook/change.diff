@@ -1,0 +1,17 @@
+diff --git a/cookiecutter/hooks.py b/cookiecutter/hooks.py
+--- a/cookiecutter/hooks.py
++++ b/cookiecutter/hooks.py
+@@ -129,3 +129,13 @@
+     logger.debug('Running hook %s', hook_name)
+     for script in scripts:
+         run_script_with_context(script, project_dir, context)
++
++
++def list_hook_files(hooks_dir='hooks'):
++    """Return the paths of all supported hook scripts in hooks_dir."""
++    found = []
++    for hook_name in _HOOKS:
++        for filename in os.listdir(hooks_dir):
++            if valid_hook(hook_name, filename):
++                found.append(os.path.join(hooks_dir, filename))
++    return found

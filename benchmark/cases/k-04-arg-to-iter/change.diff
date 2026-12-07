@@ -1,0 +1,13 @@
+diff --git a/scrapy/utils/misc.py b/scrapy/utils/misc.py
+--- a/scrapy/utils/misc.py
++++ b/scrapy/utils/misc.py
+@@ -207,3 +207,9 @@
+             'for details about the semantics of the "return" statement within generators'
+             .format(spider.__class__.__name__, callable.__name__), stacklevel=2,
+         )
++
++
++
++def allowed_domains(spider):
++    """Domains the spider may crawl, as a lower-case list."""
++    return [d.lower() for d in arg_to_iter(getattr(spider, 'allowed_domains', None))]

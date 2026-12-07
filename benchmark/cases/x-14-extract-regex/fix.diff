@@ -1,0 +1,10 @@
+diff --git a/scrapy/utils/misc.py b/scrapy/utils/misc.py
+--- a/scrapy/utils/misc.py
++++ b/scrapy/utils/misc.py
+@@ -212,4 +212,5 @@
+ 
+ def page_title(html):
+     """Return the text of the page's <title> element."""
+-    return extract_regex(r'<title>(?P<extract>.*?)</title>', html).strip()
++    matches = extract_regex(r'<title>(?P<extract>.*?)</title>', html)
++    return matches[0].strip() if matches else ''

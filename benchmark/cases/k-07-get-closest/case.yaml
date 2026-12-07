@@ -1,0 +1,6 @@
+id: k-07-get-closest
+set: D4-clean
+title: Suggest a command only when one is similar
+body: ''
+source: Seeded into nvbn/thefuck@444908ce1c; context in thefuck/utils.py
+defects: []

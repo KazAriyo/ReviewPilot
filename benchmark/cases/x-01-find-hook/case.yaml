@@ -1,0 +1,16 @@
+id: x-01-find-hook
+set: D4
+title: Run the pre-generation hook from a template directory
+body: ''
+source: Seeded into cookiecutter/cookiecutter@7f6804c495; context in cookiecutter/hooks.py,
+  cookiecutter/utils.py
+defects:
+- id: d1
+  file: cookiecutter/hooks.py
+  line_start: 138
+  line_end: 138
+  category: logic
+  any_category: true
+  confirm: true
+  description: find_hook returns a list of paths or None, but run_script expects a
+    single path

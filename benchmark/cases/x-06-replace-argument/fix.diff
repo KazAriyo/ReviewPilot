@@ -1,0 +1,9 @@
+diff --git a/thefuck/utils.py b/thefuck/utils.py
+--- a/thefuck/utils.py
++++ b/thefuck/utils.py
+@@ -340,4 +340,4 @@
+ 
+ def fix_flag(command, wrong_flag, right_flag):
+     """Rewrite the command with the wrong flag replaced by the right one."""
+-    return replace_argument(command.script, right_flag, wrong_flag)
++    return replace_argument(command.script, wrong_flag, right_flag)

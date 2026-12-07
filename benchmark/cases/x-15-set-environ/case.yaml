@@ -1,0 +1,15 @@
+id: x-15-set-environ
+set: D4
+title: Fetch a URL through a proxy
+body: ''
+source: Seeded into scrapy/scrapy@9d9dea0d69; context in scrapy/utils/misc.py
+defects:
+- id: d1
+  file: scrapy/utils/misc.py
+  line_start: 215
+  line_end: 215
+  category: logic
+  any_category: true
+  confirm: true
+  description: set_environ is a context manager; called without with, it never sets
+    the variable

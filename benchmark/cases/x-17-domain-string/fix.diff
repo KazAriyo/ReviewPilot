@@ -1,0 +1,9 @@
+diff --git a/scrapy/utils/url.py b/scrapy/utils/url.py
+--- a/scrapy/utils/url.py
++++ b/scrapy/utils/url.py
+@@ -139,4 +139,4 @@
+ 
+ def is_allowed_redirect(url, settings):
+     """True if url points to the domain configured in REDIRECT_DOMAIN, e.g. 'example.com'."""
+-    return url_is_from_any_domain(url, settings.get('REDIRECT_DOMAIN'))
++    return url_is_from_any_domain(url, [settings.get('REDIRECT_DOMAIN')])

@@ -1,0 +1,6 @@
+id: k-05-half-open
+set: D4-clean
+title: List the days of a month
+body: ''
+source: Seeded into spotify/luigi@aec5dc2ed8; context in luigi/date_interval.py
+defects: []

@@ -1,0 +1,15 @@
+diff --git a/luigi/date_interval.py b/luigi/date_interval.py
+--- a/luigi/date_interval.py
++++ b/luigi/date_interval.py
+@@ -273,3 +273,11 @@
+             date_a = datetime.date(*x[:3])
+             date_b = datetime.date(*x[3:])
+             return Custom(date_a, date_b)
++
++
++
++def days_in_month(year, month):
++    """All dates of the month, first to last."""
++    first = datetime.date(year, month, 1)
++    after = datetime.date(year + month // 12, month % 12 + 1, 1)
++    return Custom(first, after).dates()

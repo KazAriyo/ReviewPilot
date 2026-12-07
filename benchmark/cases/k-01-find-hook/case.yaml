@@ -1,0 +1,7 @@
+id: k-01-find-hook
+set: D4-clean
+title: Run all pre-generation hooks of a template
+body: ''
+source: Seeded into cookiecutter/cookiecutter@7f6804c495; context in cookiecutter/hooks.py,
+  cookiecutter/utils.py
+defects: []

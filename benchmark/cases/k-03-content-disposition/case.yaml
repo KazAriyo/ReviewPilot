@@ -1,0 +1,6 @@
+id: k-03-content-disposition
+set: D4-clean
+title: Use the server-suggested download name
+body: ''
+source: Seeded into jakubroztocil/httpie@5300b0b490; context in httpie/downloads.py
+defects: []

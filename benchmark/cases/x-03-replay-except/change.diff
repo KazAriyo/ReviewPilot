@@ -1,0 +1,15 @@
+diff --git a/cookiecutter/replay.py b/cookiecutter/replay.py
+--- a/cookiecutter/replay.py
++++ b/cookiecutter/replay.py
+@@ -49,3 +49,11 @@
+         raise ValueError('Context is required to contain a cookiecutter key')
+ 
+     return context
++
++
++def load_or_empty(replay_dir, template_name):
++    """Return the saved replay context, or an empty one if it is missing or incomplete."""
++    try:
++        return load(replay_dir, template_name)
++    except KeyError:
++        return {'cookiecutter': {}}

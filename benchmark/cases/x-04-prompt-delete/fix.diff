@@ -1,0 +1,10 @@
+diff --git a/cookiecutter/cache.py b/cookiecutter/cache.py
+--- a/cookiecutter/cache.py
++++ b/cookiecutter/cache.py
+@@ -12,5 +12,5 @@
+     if not os.path.exists(path):
+         return False
+     if no_input:
+-        return not prompt_and_delete(path, no_input=True)
++        return True
+     return not prompt_and_delete(path)

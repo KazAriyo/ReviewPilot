@@ -1,0 +1,10 @@
+diff --git a/scrapy/utils/misc.py b/scrapy/utils/misc.py
+--- a/scrapy/utils/misc.py
++++ b/scrapy/utils/misc.py
+@@ -212,4 +212,5 @@
+ 
+ def file_checksum(path):
+     """MD5 checksum of the file at path, used to detect changed downloads."""
+-    return md5sum(path)
++    with open(path, 'rb') as f:
++        return md5sum(f)

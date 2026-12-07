@@ -1,0 +1,15 @@
+id: x-08-close-matches
+set: D4
+title: Offer only very close command matches
+body: ''
+source: Seeded into nvbn/thefuck@444908ce1c; context in thefuck/utils.py
+defects:
+- id: d1
+  file: thefuck/utils.py
+  line_start: 343
+  line_end: 343
+  category: logic
+  any_category: true
+  confirm: true
+  description: the third positional parameter of get_close_matches is n, not cutoff,
+    so 0.8 is passed as the number of matches

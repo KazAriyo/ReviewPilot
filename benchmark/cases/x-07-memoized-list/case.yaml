@@ -1,0 +1,15 @@
+id: x-07-memoized-list
+set: D4
+title: Add extra command names to the executable list
+body: ''
+source: Seeded into nvbn/thefuck@444908ce1c; context in thefuck/utils.py
+defects:
+- id: d1
+  file: thefuck/utils.py
+  line_start: 344
+  line_end: 344
+  category: logic
+  any_category: true
+  confirm: true
+  description: get_all_executables is memoized, so extending its result changes the
+    cached list for every later call

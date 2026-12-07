@@ -1,0 +1,15 @@
+id: x-10-unique-filename
+set: D4
+title: Save downloads into a chosen directory without overwriting
+body: ''
+source: Seeded into jakubroztocil/httpie@5300b0b490; context in httpie/downloads.py
+defects:
+- id: d1
+  file: httpie/downloads.py
+  line_start: 473
+  line_end: 473
+  category: logic
+  any_category: true
+  confirm: true
+  description: get_unique_filename checks existence relative to the current directory,
+    so files in directory can be overwritten

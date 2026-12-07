@@ -1,0 +1,11 @@
+diff --git a/httpie/downloads.py b/httpie/downloads.py
+--- a/httpie/downloads.py
++++ b/httpie/downloads.py
+@@ -470,5 +470,6 @@
+ 
+ def download_path(directory, url, content_type):
+     """Choose a file name in directory that does not overwrite an existing file."""
+-    name = get_unique_filename(filename_from_url(url, content_type))
++    name = get_unique_filename(filename_from_url(url, content_type),
++                               exists=lambda n: os.path.exists(os.path.join(directory, n)))
+     return os.path.join(directory, name)

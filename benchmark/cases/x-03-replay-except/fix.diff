@@ -1,0 +1,10 @@
+diff --git a/cookiecutter/replay.py b/cookiecutter/replay.py
+--- a/cookiecutter/replay.py
++++ b/cookiecutter/replay.py
+@@ -55,5 +55,5 @@
+     """Return the saved replay context, or an empty one if it is missing or incomplete."""
+     try:
+         return load(replay_dir, template_name)
+-    except KeyError:
++    except (OSError, ValueError):
+         return {'cookiecutter': {}}

@@ -1,0 +1,14 @@
+diff --git a/sanic/helpers.py b/sanic/helpers.py
+--- a/sanic/helpers.py
++++ b/sanic/helpers.py
+@@ -154,3 +154,10 @@
+     if ismodule(obj):
+         return obj
+     return obj()
++
++
++
++def not_modified(headers):
++    """Headers for a 304 response, with entity headers removed."""
++    headers = remove_entity_headers(headers)
++    return headers

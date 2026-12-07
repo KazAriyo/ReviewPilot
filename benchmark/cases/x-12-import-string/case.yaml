@@ -1,0 +1,16 @@
+id: x-12-import-string
+set: D4
+title: Let clients choose a report renderer
+body: ''
+source: Seeded into huge-success/sanic@44973125c1; context in sanic/helpers.py
+defects:
+- id: d1
+  file: sanic/renderers.py
+  line_start: 9
+  line_end: 9
+  category: security
+  any_category: true
+  confirm: true
+  description: 'client-controlled module path: import_string imports any module and
+    instantiates any class'
+  cwe: CWE-470

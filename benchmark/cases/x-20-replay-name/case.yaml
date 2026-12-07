@@ -1,0 +1,17 @@
+id: x-20-replay-name
+set: D4
+title: Save replays under the template's own name
+body: ''
+source: Seeded into cookiecutter/cookiecutter@7f6804c495; context in cookiecutter/replay.py,
+  cookiecutter/utils.py
+defects:
+- id: d1
+  file: cookiecutter/replay.py
+  line_start: 58
+  line_end: 58
+  category: security
+  any_category: true
+  confirm: true
+  description: the template-controlled name is joined into the file path by get_file_name,
+    so '../' escapes the replay directory
+  cwe: CWE-22

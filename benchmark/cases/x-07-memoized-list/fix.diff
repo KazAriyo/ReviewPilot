@@ -1,0 +1,11 @@
+diff --git a/thefuck/utils.py b/thefuck/utils.py
+--- a/thefuck/utils.py
++++ b/thefuck/utils.py
+@@ -340,6 +340,4 @@
+ 
+ def executables_with(extra):
+     """All executables on PATH plus the extra names given."""
+-    names = get_all_executables()
+-    names.extend(extra)
+-    return names
++    return get_all_executables() + list(extra)

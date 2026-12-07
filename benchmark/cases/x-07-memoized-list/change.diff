@@ -1,0 +1,15 @@
+diff --git a/thefuck/utils.py b/thefuck/utils.py
+--- a/thefuck/utils.py
++++ b/thefuck/utils.py
+@@ -335,3 +335,11 @@
+         script = ' '.join(raw_script)
+ 
+     return script.strip()
++
++
++
++def executables_with(extra):
++    """All executables on PATH plus the extra names given."""
++    names = get_all_executables()
++    names.extend(extra)
++    return names

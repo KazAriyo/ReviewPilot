@@ -1,0 +1,10 @@
+diff --git a/sanic/helpers.py b/sanic/helpers.py
+--- a/sanic/helpers.py
++++ b/sanic/helpers.py
+@@ -159,5 +159,4 @@
+ 
+ def not_modified_headers(headers):
+     """Headers for a 304 response, with entity headers removed."""
+-    remove_entity_headers(headers)
+-    return headers
++    return remove_entity_headers(headers)

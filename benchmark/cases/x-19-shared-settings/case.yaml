@@ -1,0 +1,16 @@
+id: x-19-shared-settings
+set: D4
+title: Load settings shared by all users
+body: ''
+source: Seeded into nvbn/thefuck@444908ce1c; context in thefuck/conf.py
+defects:
+- id: d1
+  file: thefuck/conf.py
+  line_start: 139
+  line_end: 139
+  category: security
+  any_category: true
+  confirm: true
+  description: _settings_from_file executes settings.py with load_source, so any user
+    who can write to the shared temporary directory runs code as every user
+  cwe: CWE-94

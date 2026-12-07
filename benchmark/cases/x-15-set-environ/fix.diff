@@ -1,0 +1,11 @@
+diff --git a/scrapy/utils/misc.py b/scrapy/utils/misc.py
+--- a/scrapy/utils/misc.py
++++ b/scrapy/utils/misc.py
+@@ -212,5 +212,5 @@
+ 
+ def fetch_through_proxy(fetch, url, proxy):
+     """Fetch url with HTTPS_PROXY set to proxy for the duration of the call."""
+-    set_environ(HTTPS_PROXY=proxy)
+-    return fetch(url)
++    with set_environ(HTTPS_PROXY=proxy):
++        return fetch(url)

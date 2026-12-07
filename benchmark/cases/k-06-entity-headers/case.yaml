@@ -1,0 +1,6 @@
+id: k-06-entity-headers
+set: D4-clean
+title: Strip entity headers from 304 responses
+body: ''
+source: Seeded into huge-success/sanic@44973125c1; context in sanic/helpers.py
+defects: []

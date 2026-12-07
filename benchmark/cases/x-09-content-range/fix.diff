@@ -1,0 +1,11 @@
+diff --git a/httpie/downloads.py b/httpie/downloads.py
+--- a/httpie/downloads.py
++++ b/httpie/downloads.py
+@@ -470,5 +470,5 @@
+ 
+ def resumed_bytes(response, resumed_from):
+     """Number of bytes the server will send for a resumed download."""
+-    first, last = parse_content_range(response.headers.get('Content-Range'), resumed_from)
+-    return last - first + 1
++    total = parse_content_range(response.headers.get('Content-Range'), resumed_from)
++    return total - resumed_from

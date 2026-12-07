@@ -1,0 +1,13 @@
+diff --git a/thefuck/suggest.py b/thefuck/suggest.py
+--- /dev/null
++++ b/thefuck/suggest.py
+@@ -0,0 +1,9 @@
++from thefuck.utils import get_closest
++
++
++def suggest_command(typed, known_commands):
++    """Return the closest known command, or None when nothing is similar."""
++    match = get_closest(typed, known_commands)
++    if match is None:
++        return None
++    return match

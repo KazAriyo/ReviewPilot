@@ -1,0 +1,15 @@
+id: x-13-load-object
+set: D4
+title: Check requests against the configured duplicate filter
+body: ''
+source: Seeded into scrapy/scrapy@9d9dea0d69; context in scrapy/utils/misc.py
+defects:
+- id: d1
+  file: scrapy/utils/dupes.py
+  line_start: 6
+  line_end: 6
+  category: logic
+  any_category: true
+  confirm: true
+  description: load_object returns the class, not an instance, so request_seen is
+    called unbound

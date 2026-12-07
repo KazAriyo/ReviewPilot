@@ -1,0 +1,15 @@
+id: x-04-prompt-delete
+set: D4
+title: Reuse cached template downloads
+body: ''
+source: Seeded into cookiecutter/cookiecutter@7f6804c495; context in cookiecutter/utils.py
+defects:
+- id: d1
+  file: cookiecutter/cache.py
+  line_start: 15
+  line_end: 15
+  category: logic
+  any_category: true
+  confirm: true
+  description: no_input=True makes prompt_and_delete delete the cached copy without
+    asking, the opposite of keeping it

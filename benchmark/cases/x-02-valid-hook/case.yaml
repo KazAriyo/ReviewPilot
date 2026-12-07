@@ -1,0 +1,16 @@
+id: x-02-valid-hook
+set: D4
+title: List the hook scripts a template provides
+body: ''
+source: Seeded into cookiecutter/cookiecutter@7f6804c495; context in cookiecutter/hooks.py,
+  cookiecutter/utils.py
+defects:
+- id: d1
+  file: cookiecutter/hooks.py
+  line_start: 139
+  line_end: 139
+  category: logic
+  any_category: true
+  confirm: true
+  description: 'arguments passed in the wrong order: valid_hook(hook_file, hook_name),
+    so no file ever matches'

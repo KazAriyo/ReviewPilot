@@ -1,0 +1,14 @@
+diff --git a/httpie/downloads.py b/httpie/downloads.py
+--- a/httpie/downloads.py
++++ b/httpie/downloads.py
+@@ -465,3 +465,10 @@
+             time=time_taken,
+         ))
+         self.output.flush()
++
++
++
++def target_path(directory, response):
++    """Where to save response, using the server-suggested file name when there is one."""
++    name = filename_from_content_disposition(response.headers.get('Content-Disposition', ''))
++    return os.path.join(directory, name or 'download')

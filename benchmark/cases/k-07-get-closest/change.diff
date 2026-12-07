@@ -1,0 +1,13 @@
+diff --git a/thefuck/utils.py b/thefuck/utils.py
+--- a/thefuck/utils.py
++++ b/thefuck/utils.py
+@@ -335,3 +335,9 @@
+         script = ' '.join(raw_script)
+ 
+     return script.strip()
++
++
++
++def maybe_suggest(typed, known_commands):
++    """The closest known command, or None when nothing is similar."""
++    return get_closest(typed, known_commands, fallback_to_first=False)

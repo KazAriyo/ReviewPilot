@@ -1,0 +1,10 @@
+diff --git a/sanic/renderers.py b/sanic/renderers.py
+--- a/sanic/renderers.py
++++ b/sanic/renderers.py
+@@ -6,5 +6,5 @@
+ 
+ async def render_report(request):
+     """Render the report with the renderer named by the client."""
+-    renderer = import_string(request.args.get('renderer', 'sanic.renderers.Plain'))
++    renderer = import_string(RENDERERS.get(request.args.get('renderer'), RENDERERS['plain']))
+     return text(renderer.render(request.json))

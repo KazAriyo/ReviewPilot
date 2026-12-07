@@ -1,0 +1,11 @@
+diff --git a/cookiecutter/hooks.py b/cookiecutter/hooks.py
+--- a/cookiecutter/hooks.py
++++ b/cookiecutter/hooks.py
+@@ -136,6 +136,6 @@
+     found = []
+     for hook_name in _HOOKS:
+         for filename in os.listdir(hooks_dir):
+-            if valid_hook(hook_name, filename):
++            if valid_hook(filename, hook_name):
+                 found.append(os.path.join(hooks_dir, filename))
+     return found

@@ -1,0 +1,15 @@
+id: x-05-get-closest
+set: D4
+title: Suggest the closest known command
+body: ''
+source: Seeded into nvbn/thefuck@444908ce1c; context in thefuck/utils.py
+defects:
+- id: d1
+  file: thefuck/suggest.py
+  line_start: 6
+  line_end: 6
+  category: logic
+  any_category: true
+  confirm: true
+  description: get_closest falls back to the first command by default, so it never
+    returns None and suggests unrelated commands

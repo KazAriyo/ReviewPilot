@@ -1,0 +1,15 @@
+diff --git a/luigi/date_interval.py b/luigi/date_interval.py
+--- a/luigi/date_interval.py
++++ b/luigi/date_interval.py
+@@ -273,3 +273,11 @@
+             date_a = datetime.date(*x[:3])
+             date_b = datetime.date(*x[3:])
+             return Custom(date_a, date_b)
++
++
++
++def days_in_quarter(year, quarter):
++    """All dates from the first to the last day of the quarter, inclusive."""
++    first = datetime.date(year, 3 * quarter - 2, 1)
++    last = datetime.date(year + quarter // 4, (3 * quarter) % 12 + 1, 1) - datetime.timedelta(1)
++    return Custom(first, last).dates()

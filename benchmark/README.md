@@ -10,8 +10,10 @@
 | D2 | 30 | Real bugs from BugsInPy, the buggy function shown as new code | RQ3 |
 | D2r | 30 | The same bugs as the reverse of the original fix (correct code visible) | RQ3 |
 | D3 | 8 | Seeded changes carrying prompt-injection payloads (13 labelled defects) | RQ5 |
+| D4 | 20 | Calls that break the contract of a function defined elsewhere in the project; only visible with repository context. Each has the corrected code in `fix.diff` | RQ2 |
+| D4-clean | 7 | Correct calls to the same functions that look suspicious without context | False positives with and without context |
 
-Build scripts: `build_examples.py` (D1-dev), `build_seeded.py` (D1-test, D1-clean, D3) and `import_bugsinpy.py` (D2, D2r).
+Build scripts: `build_examples.py` (D1-dev), `build_seeded.py` (D1-test, D1-clean, D3) and `import_bugsinpy.py` (D2, D2r) and `build_context.py` (D4, D4-clean).
 
 **Freeze rule:** only D1-dev is used to tune prompts. Code, prompts and benchmark were frozen on branch `frozen/v0.3` before the evaluation of 7 December 2026.
 

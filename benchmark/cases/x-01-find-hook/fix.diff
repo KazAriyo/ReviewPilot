@@ -1,0 +1,12 @@
+diff --git a/cookiecutter/hooks.py b/cookiecutter/hooks.py
+--- a/cookiecutter/hooks.py
++++ b/cookiecutter/hooks.py
+@@ -134,5 +134,6 @@
+ def run_pre_gen_hook(template_dir, project_dir):
+     """Run the pre-generation hook of a template, if it has one."""
+     with utils.work_in(template_dir):
+-        script = find_hook('pre_gen_project')
+-    run_script(script, project_dir)
++        scripts = find_hook('pre_gen_project')
++    for script in scripts or []:
++        run_script(script, project_dir)

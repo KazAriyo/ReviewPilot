@@ -1,0 +1,17 @@
+diff --git a/thefuck/conf.py b/thefuck/conf.py
+--- a/thefuck/conf.py
++++ b/thefuck/conf.py
+@@ -128,3 +128,13 @@
+ 
+ 
+ settings = Settings(const.DEFAULT_SETTINGS)
++
++
++
++def load_shared_settings():
++    """Load settings shared by all users of this machine from the temporary directory."""
++    from tempfile import gettempdir
++    shared = Settings(const.DEFAULT_SETTINGS)
++    shared.user_dir = Path(gettempdir(), 'thefuck')
++    shared.update(shared._settings_from_file())
++    return shared

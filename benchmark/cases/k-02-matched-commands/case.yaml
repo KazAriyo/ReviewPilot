@@ -1,0 +1,6 @@
+id: k-02-matched-commands
+set: D4-clean
+title: Split suggested commands into best and alternatives
+body: ''
+source: Seeded into nvbn/thefuck@444908ce1c; context in thefuck/utils.py
+defects: []
