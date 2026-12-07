@@ -28,6 +28,8 @@ def make_record(result: ReviewResult | None, findings: list[Finding] | None = No
             "wall_time_s": round(result.wall_time_s, 3),
             "units_reviewed": result.units_reviewed,
         })
+        if result.errors:
+            rec["error"] = "; ".join(result.errors)[:300]
     else:
         rec["findings"] = [f.model_dump(mode="json") for f in (findings or [])]
     return rec

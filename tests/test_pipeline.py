@@ -1,13 +1,17 @@
 import json
 
+import pytest
+
 from reviewpilot.agent import ToolBox
 from reviewpilot.chunker import make_units
 from reviewpilot.config import CONDITIONS, Config
 from reviewpilot.context import RepoIndex, build_context, called_names
 from reviewpilot.diff import parse_unified_diff
 from reviewpilot.eval.benchmark import load_case
+from reviewpilot.github_client import format_summary
 from reviewpilot.pipeline import Reviewer
-from reviewpilot.providers import MockProvider
+from reviewpilot.providers import MockProvider, ProviderError
+from reviewpilot.results import make_record
 
 from .conftest import findings_json
 
@@ -144,3 +148,26 @@ def test_context_skips_names_defined_in_the_diff_and_ignored_paths(tmp_path):
     assert called_names(unit) == ["helper"]
     ctx = build_context(unit, RepoIndex(tmp_path, ["fixtures/**"]), 2000)
     assert "def helper" in ctx and "fixtures/copy.py" not in ctx
+
+
+def test_failed_unit_does_not_stop_the_review(simple_diff):
+    def responder(_system, user):
+        if "app/new.py" in user:
+            raise ProviderError("HTTP 529: overloaded")
+        return findings_json({"file": "app/calc.py", "line_start": 5, "category": "logic", "title": "x",
+                              "message": "m"})
+
+    res = Reviewer(_cfg(), MockProvider(responder)).review_diff(simple_diff)
+    assert [f.file for f in res.findings] == ["app/calc.py"]
+    assert len(res.errors) == 1 and "529" in res.errors[0]
+    assert "could not be reviewed" in format_summary(res)
+    assert "No issues found" not in format_summary(res)
+    assert "error" in make_record(res)
+
+
+def test_every_unit_failing_raises(simple_diff):
+    def responder(_system, _user):
+        raise ProviderError("HTTP 401: invalid key")
+
+    with pytest.raises(ProviderError):
+        Reviewer(_cfg(), MockProvider(responder)).review_diff(simple_diff)

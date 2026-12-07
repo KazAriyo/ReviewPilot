@@ -104,7 +104,10 @@ def format_summary(result: ReviewResult, repeated: int = 0) -> str:
     counts = {c: sum(f.category == c for f in result.findings) for c in Category}
     u = result.usage
     lines = ["### ReviewPilot review", ""]
-    if not result.findings:
+    if result.errors:
+        lines += [f"{len(result.errors)} part(s) of the change could not be reviewed because the model request "
+                  "failed. Push again to retry.", ""]
+    if not result.findings and not result.errors:
         lines += ["No issues found in the changed lines.", ""]
     if repeated:
         lines += [f"Already reported in an earlier review, not repeated: {repeated}.", ""]

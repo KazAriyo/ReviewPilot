@@ -74,3 +74,4 @@ class ReviewResult(BaseModel):
     condition: str = ""
     units_reviewed: int = 0
     tool_calls: int = 0
+    errors: list[str] = Field(default_factory=list)

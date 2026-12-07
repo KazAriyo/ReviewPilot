@@ -10,7 +10,7 @@ from .context import RepoIndex, build_context
 from .diff import parse_unified_diff
 from .models import Finding, ReviewResult, Usage
 from .prompt import build_review_prompt, build_verify_prompt
-from .providers import Provider
+from .providers import Provider, ProviderError
 from .static import run_pylint, run_semgrep
 from .validate import dedupe, extract_json, parse_findings
 
@@ -51,15 +51,22 @@ class Reviewer:
             static = run_semgrep(sorted({p.path for p in patches}), self.root, self.cfg.semgrep_config)
 
         found: list[Finding] = []
-        for unit in make_units(patches, self.cfg.max_unit_tokens):
+        units = make_units(patches, self.cfg.max_unit_tokens)
+        for unit in units:
             unit_static = [f for f in static if f.file == unit.path and _touches(f, unit.commentable_lines)]
-            findings, dropped, usage, tool_calls = self._review_unit(unit, pr_title, pr_body, unit_static)
+            try:
+                findings, dropped, usage, tool_calls = self._review_unit(unit, pr_title, pr_body, unit_static)
+            except ProviderError as e:
+                result.errors.append(f"{unit.path}: {str(e)[:200]}")
+                continue
             found += findings
             result.dropped += dropped
             result.usage.add(usage)
             result.tool_calls += tool_calls
             result.units_reviewed += 1
 
+        if units and len(result.errors) == len(units):
+            raise ProviderError(f"every review unit failed; first error: {result.errors[0]}")
         kept = dedupe([f for f in found if self.cfg.passes_threshold(f.severity, f.confidence)])
         kept.sort(key=lambda f: (-f.severity.rank, -f.confidence))
         result.findings = sorted(kept[: self.cfg.max_comments], key=lambda f: (f.file, f.line_start))
