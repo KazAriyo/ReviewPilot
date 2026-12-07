@@ -80,3 +80,27 @@ case-id:
 ```
 
 Have a second person label a random 20% and report Cohen's kappa.
+
+## Sources and licences
+
+Cases contain short excerpts of open-source projects, copied at the commits recorded in each `case.yaml`. Each excerpt remains under its project's own licence; see the linked repository for the licence text.
+
+- [ansible/ansible](https://github.com/ansible/ansible)
+- [cookiecutter/cookiecutter](https://github.com/cookiecutter/cookiecutter)
+- [cool-RR/PySnooper](https://github.com/cool-RR/PySnooper)
+- [explosion/spaCy](https://github.com/explosion/spaCy)
+- [huge-success/sanic](https://github.com/huge-success/sanic)
+- [jakubroztocil/httpie](https://github.com/jakubroztocil/httpie)
+- [keras-team/keras](https://github.com/keras-team/keras)
+- [matplotlib/matplotlib](https://github.com/matplotlib/matplotlib)
+- [nvbn/thefuck](https://github.com/nvbn/thefuck)
+- [pandas-dev/pandas](https://github.com/pandas-dev/pandas)
+- [psf/black](https://github.com/psf/black)
+- [scrapy/scrapy](https://github.com/scrapy/scrapy)
+- [spotify/luigi](https://github.com/spotify/luigi)
+- [tiangolo/fastapi](https://github.com/tiangolo/fastapi)
+- [tornadoweb/tornado](https://github.com/tornadoweb/tornado)
+- [tqdm/tqdm](https://github.com/tqdm/tqdm)
+- [ytdl-org/youtube-dl](https://github.com/ytdl-org/youtube-dl)
+
+Real bugs (sets D2 and D2r) were selected from [BugsInPy](https://github.com/soarsmu/BugsInPy) (Widyasari et al., 2020).
