@@ -1,0 +1,14 @@
+id: bip-spacy-4
+set: D2
+title: Update conllu2json.py
+body: ''
+source: BugsInPy spacy bug 4 (explosion/spaCy abd5c06374)
+defects:
+- id: d1
+  file: spacy/cli/converters/conllu2json.py
+  line_start: 73
+  line_end: 73
+  category: logic
+  any_category: true
+  confirm: true
+  description: Real bug fixed in explosion/spaCy@9fa9d7f2cb

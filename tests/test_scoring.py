@@ -61,10 +61,75 @@ def test_mcnemar_exact():
 
 @pytest.mark.skipif(shutil.which("semgrep") is None, reason="semgrep not installed")
 def test_static_baseline_on_examples(cases_dir, tmp_path):
-    cases = load_benchmark(cases_dir)
+    cases = load_benchmark(cases_dir, ["D1-dev"])
     out = tmp_path / "c0.jsonl"
     run_baseline(cases, Config(), out, progress=lambda *_: None)
     s = summarise(out, cases)
     dev = s["conditions"]["C0|semgrep+pylint|run1"]["D1-dev"]
     assert dev["by_category"]["security"]["detected"] >= 3
     assert dev["by_category"]["logic"]["detected"] == 0
+
+
+def test_any_category_defect_matches_any_finding_category():
+    case = Case(id="r", set="D2", defects=[Defect(id="d1", file="a.py", line_start=10, line_end=10,
+                                                  category="logic", any_category=True)])
+    assert score_case(case, [F(10, "quality")]).detected["d1"]
+
+
+REAL = Case(id="r", set="D2", defects=[Defect(id="d1", file="a.py", line_start=10, line_end=12, category="logic",
+                                              any_category=True, confirm=True)])
+
+
+def test_real_bug_needs_confirmed_diagnosis():
+    hit = F(11, "quality", title="Off-by-one in loop")
+    s = score_case(REAL, [hit])
+    assert s.detected["d1"] and not s.confirmed["d1"] and s.unconfirmed == [hit]
+    s = score_case(REAL, [hit], adjudications={finding_key(hit): "correct"})
+    assert s.confirmed["d1"] and s.unconfirmed == []
+    s = score_case(REAL, [hit], adjudications={finding_key(hit): "wrong_reason"})
+    assert not s.detected["d1"] and s.false_positives == [hit]
+    m = aggregate([score_case(REAL, [hit], adjudications={finding_key(hit): "correct"})])["overall"]
+    assert m.confirmed_recall == 1.0
+
+
+def test_wrong_reason_then_correct_finding_on_same_bug():
+    wrong = F(10, "quality", conf=0.9, title="Naming")
+    right = F(11, "logic", conf=0.5, title="Returns stale value")
+    s = score_case(REAL, [wrong, right],
+                   adjudications={finding_key(wrong): "wrong_reason", finding_key(right): "correct"})
+    assert s.confirmed["d1"] and s.false_positives == [wrong] and s.tp_findings == [right]
+
+
+def test_judge_labels_location_matches_and_agreement(tmp_path):
+    import json as _json
+    import yaml
+    from reviewpilot import results as store
+    from reviewpilot.eval.judge import judge_agreement, run_judge
+    from reviewpilot.providers import MockProvider
+
+    d = tmp_path / "r"
+    (d / "repo").mkdir(parents=True)
+    (d / "case.yaml").write_text(yaml.safe_dump({"id": "r", "set": "D2", "defects": [
+        {"id": "d1", "file": "a.py", "line_start": 10, "line_end": 12, "category": "logic",
+         "any_category": True, "confirm": True}]}))
+    (d / "change.diff").write_text("diff --git a/a.py b/a.py\n")
+    (d / "fix.diff").write_text("--- a/a.py\n+++ b/a.py\n")
+    from reviewpilot.eval.benchmark import load_benchmark
+    cases = load_benchmark(tmp_path)
+    res = tmp_path / "res.jsonl"
+    near, far = F(11, "logic", title="Real cause"), F(90, "logic", title="Elsewhere")
+    store.append(res, {"case_id": "r", "findings": [near.model_dump(mode="json"), far.model_dump(mode="json")]})
+    prompts = []
+
+    def responder(system, user):
+        prompts.append(user)
+        return _json.dumps({"verdict": "correct", "reason": "same bug"})
+
+    adj = tmp_path / "adj.yaml"
+    assert run_judge(res, cases, MockProvider(responder, name="judge"), adj, progress=lambda *_: None) == 1
+    assert "UNTRUSTED FIX" in prompts[0] and "Real cause" in prompts[0]
+    assert yaml.safe_load(adj.read_text()) == {"r": {finding_key(near): "correct"}}
+    assert run_judge(res, cases, MockProvider(responder), adj, progress=lambda *_: None) == 0
+    human = tmp_path / "human.yaml"
+    human.write_text(yaml.safe_dump({"r": {finding_key(near): "correct"}}))
+    assert judge_agreement(adj, human) == {"n": 1, "agreement": 1.0, "cohen_kappa": 1.0}

@@ -1,0 +1,14 @@
+id: bip-httpie-3
+set: D2
+title: Update sessions.py
+body: ''
+source: BugsInPy httpie bug 3 (jakubroztocil/httpie 8c33e5e3d3)
+defects:
+- id: d1
+  file: httpie/sessions.py
+  line_start: 103
+  line_end: 104
+  category: logic
+  any_category: true
+  confirm: true
+  description: Real bug fixed in jakubroztocil/httpie@5898879395

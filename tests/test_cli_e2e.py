@@ -10,11 +10,11 @@ from reviewpilot import results as store
 @pytest.mark.skipif(shutil.which("semgrep") is None, reason="semgrep not installed")
 def test_eval_baseline_run_and_score_end_to_end(cases_dir, tmp_path, capsys):
     out = tmp_path / "res.jsonl"
-    assert cli.main(["eval", "baseline", "--bench", str(cases_dir), "--out", str(out)]) == 0
-    assert cli.main(["eval", "run", "--bench", str(cases_dir), "--out", str(out), "--condition", "C3",
+    assert cli.main(["eval", "baseline", "--bench", str(cases_dir), "--sets", "D1-dev", "--out", str(out)]) == 0
+    assert cli.main(["eval", "run", "--bench", str(cases_dir), "--sets", "D1-dev", "--out", str(out), "--condition", "C3",
                      "--runs", "2", "--provider", "mock", "--model", "mock"]) == 0
     summary = tmp_path / "s.json"
-    assert cli.main(["eval", "score", "--bench", str(cases_dir), "--out", str(out), "--json", str(summary)]) == 0
+    assert cli.main(["eval", "score", "--bench", str(cases_dir), "--sets", "D1-dev", "--out", str(out), "--json", str(summary)]) == 0
     s = json.loads(summary.read_text())
     assert {"C0|semgrep+pylint|run1", "C3|mock|run1", "C3|mock|run2"} <= set(s["conditions"])
     assert s["stability"]["C3|mock"] == 1.0
@@ -24,7 +24,7 @@ def test_eval_baseline_run_and_score_end_to_end(cases_dir, tmp_path, capsys):
     assert all("price_snapshot" in r for r in recs)
     assert "| C0 |" in capsys.readouterr().out
     tmpl = tmp_path / "adj.yaml"
-    assert cli.main(["eval", "score", "--bench", str(cases_dir), "--out", str(out), "--dump-unmatched", str(tmpl)]) == 0
+    assert cli.main(["eval", "score", "--bench", str(cases_dir), "--sets", "D1-dev", "--out", str(out), "--dump-unmatched", str(tmpl)]) == 0
     assert tmpl.exists()
 
 

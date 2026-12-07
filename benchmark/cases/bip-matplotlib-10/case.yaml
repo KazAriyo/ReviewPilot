@@ -1,0 +1,14 @@
+id: bip-matplotlib-10
+set: D2
+title: Update axis.py
+body: ''
+source: BugsInPy matplotlib bug 10 (matplotlib/matplotlib b31d64ce39)
+defects:
+- id: d1
+  file: lib/matplotlib/axis.py
+  line_start: 827
+  line_end: 827
+  category: logic
+  any_category: true
+  confirm: true
+  description: Real bug fixed in matplotlib/matplotlib@1986da3968

@@ -1,0 +1,14 @@
+id: bip-httpie-4
+set: D2
+title: Update models.py
+body: ''
+source: BugsInPy httpie bug 4 (jakubroztocil/httpie 8c892edd4f)
+defects:
+- id: d1
+  file: httpie/models.py
+  line_start: 105
+  line_end: 106
+  category: logic
+  any_category: true
+  confirm: true
+  description: Real bug fixed in jakubroztocil/httpie@040d981f00

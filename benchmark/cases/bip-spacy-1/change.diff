@@ -1,0 +1,17 @@
+diff --git a/spacy/errors.py b/spacy/errors.py
+--- a/spacy/errors.py
++++ b/spacy/errors.py
+@@ -7,11 +7,8 @@
+ 
+     class ErrorsWithCodes(object):
+         def __getattribute__(self, code):
+-            if not code.startswith('__'):
+-                msg = getattr(err_cls, code)
+-                return "[{code}] {msg}".format(code=code, msg=msg)
+-            else:
+-                return super().__getattribute__(code)
++            msg = getattr(err_cls, code)
++            return "[{code}] {msg}".format(code=code, msg=msg)
+ 
+     return ErrorsWithCodes()
+ 

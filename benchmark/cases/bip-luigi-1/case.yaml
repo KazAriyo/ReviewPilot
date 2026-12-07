@@ -1,0 +1,14 @@
+id: bip-luigi-1
+set: D2
+title: Update server.py
+body: ''
+source: BugsInPy luigi bug 1 (spotify/luigi 1164eb6b85)
+defects:
+- id: d1
+  file: luigi/server.py
+  line_start: 282
+  line_end: 284
+  category: logic
+  any_category: true
+  confirm: true
+  description: Real bug fixed in spotify/luigi@aec5dc2ed8

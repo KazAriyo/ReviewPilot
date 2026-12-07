@@ -1,0 +1,14 @@
+id: bip-cookiecutter-3
+set: D2
+title: Update prompt.py
+body: ''
+source: BugsInPy cookiecutter bug 3 (cookiecutter/cookiecutter 5c282f020a)
+defects:
+- id: d1
+  file: cookiecutter/prompt.py
+  line_start: 91
+  line_end: 91
+  category: logic
+  any_category: true
+  confirm: true
+  description: Real bug fixed in cookiecutter/cookiecutter@7129d47420

@@ -1,0 +1,14 @@
+id: bip-ansible-7
+set: D2
+title: Update vlans.py
+body: ''
+source: BugsInPy ansible bug 7 (ansible/ansible cd146b836e)
+defects:
+- id: d1
+  file: lib/ansible/module_utils/network/eos/config/vlans/vlans.py
+  line_start: 217
+  line_end: 222
+  category: logic
+  any_category: true
+  confirm: true
+  description: Real bug fixed in ansible/ansible@4ec1437212

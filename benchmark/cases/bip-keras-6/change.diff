@@ -1,0 +1,12 @@
+diff --git a/keras/engine/training_utils.py b/keras/engine/training_utils.py
+--- a/keras/engine/training_utils.py
++++ b/keras/engine/training_utils.py
+@@ -410,7 +410,7 @@
+             score_array *= mask
+             #  the loss per batch should be proportional
+             #  to the number of unmasked samples.
+-            score_array /= K.mean(mask) + K.epsilon()
++            score_array /= K.mean(mask)
+ 
+         # apply sample weighting
+         if weights is not None:

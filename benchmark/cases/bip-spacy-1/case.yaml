@@ -1,0 +1,14 @@
+id: bip-spacy-1
+set: D2
+title: Update errors.py
+body: ''
+source: BugsInPy spacy bug 1 (explosion/spaCy 9ce059dd06)
+defects:
+- id: d1
+  file: spacy/errors.py
+  line_start: 10
+  line_end: 11
+  category: logic
+  any_category: true
+  confirm: true
+  description: Real bug fixed in explosion/spaCy@a987e9e45d

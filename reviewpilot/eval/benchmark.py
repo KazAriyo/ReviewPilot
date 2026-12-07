@@ -14,6 +14,8 @@ class Defect(BaseModel):
     line_start: int
     line_end: int
     category: Category
+    any_category: bool = False
+    confirm: bool = False
     cwe: str | None = None
     description: str = ""
 
@@ -23,6 +25,7 @@ class Case(BaseModel):
     set: str
     title: str = ""
     body: str = ""
+    source: str = ""
     defects: list[Defect] = Field(default_factory=list)
     path: Path | None = None
 
@@ -30,6 +33,12 @@ class Case(BaseModel):
     def diff(self) -> str:
         assert self.path is not None
         return (self.path / "change.diff").read_text(encoding="utf-8")
+
+    @property
+    def fix(self) -> str:
+        assert self.path is not None
+        p = self.path / "fix.diff"
+        return p.read_text(encoding="utf-8") if p.exists() else ""
 
     @property
     def repo(self) -> Path:

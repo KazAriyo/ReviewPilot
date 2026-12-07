@@ -85,6 +85,7 @@ def summarise(results_path: str | Path, cases: list[Case], adjudications_path: s
                 "fp_per_pr": round(sum(len(s.false_positives) for s in scores) / len(scores), 3),
                 "duplicates": sum(len(s.duplicates) for s in scores),
                 "unadjudicated_fp": sum(s.unadjudicated for s in scores),
+                "unconfirmed": sum(len(s.unconfirmed) for s in scores),
             }
         tp_total = sum(len(s.tp_findings) for ss in scores_by_set.values() for s in ss)
         entry["latency_median_s"] = round(statistics.median(lat), 2) if lat else None
@@ -109,8 +110,8 @@ def summarise(results_path: str | Path, cases: list[Case], adjudications_path: s
 
 
 def summary_markdown(summary: dict) -> str:
-    rows = ["| Condition | Model | Run | Set | P | R | F1 | F1 95% CI | FP/PR | Median s | $/review | $/TP |",
-            "| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |"]
+    rows = ["| Condition | Model | Run | Set | P | R | R confirmed | F1 | F1 95% CI | FP/PR | Median s | $/review | $/TP |",
+            "| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |"]
     for key, e in summary["conditions"].items():
         cond, model, run = key.split("|")
         for set_name in ("D1-test", "D1-clean", "D2", "D3", "D1-dev"):
@@ -121,10 +122,14 @@ def summary_markdown(summary: dict) -> str:
             ci = s["f1_ci95"]
             rows.append(
                 f"| {cond} | {model} | {run[3:]} | {set_name} | {o.get('precision', 0):.2f} | {o.get('recall', 0):.2f} | "
+                f"{o.get('confirmed_recall', 0):.2f}{'*' if s['unconfirmed'] else ''} | "
                 f"{o.get('f1', 0):.2f} | {f'{ci[0]:.2f}-{ci[1]:.2f}' if ci else '-'} | {s['fp_per_pr']:.2f} | "
                 f"{e['latency_median_s'] if e['latency_median_s'] is not None else '-'} | "
                 f"{e['cost_per_review_usd']:.4f} | {e['cost_per_tp_usd'] if e['cost_per_tp_usd'] is not None else '-'} |"
             )
+    rows.append("")
+    rows.append("R confirmed counts a detection only when its diagnosis is confirmed (real-bug cases). "
+                "* = some location matches are not yet judged.")
     return "\n".join(rows)
 
 
@@ -141,4 +146,7 @@ def unmatched_template(results_path: str | Path, cases: list[Case], adjudication
         for f in sc.false_positives:
             if finding_key(f) not in adj.get(c.id, {}):
                 out.setdefault(c.id, {})[finding_key(f)] = "fp"
+        for f in sc.unconfirmed:
+            if finding_key(f) not in adj.get(c.id, {}):
+                out.setdefault(c.id, {})[finding_key(f)] = "check"
     return out

@@ -11,6 +11,7 @@ import yaml
 from . import results as store
 from .config import CONDITIONS, load_config
 from .eval.benchmark import load_benchmark, make_diff
+from .eval.judge import judge_agreement, run_judge
 from .eval.runner import run_baseline, run_llm_condition, summarise, summary_markdown, unmatched_template
 from .github_client import GitHubClient, GitHubError, already_posted, format_summary
 from .pipeline import Reviewer
@@ -79,6 +80,9 @@ def cmd_eval(args: argparse.Namespace) -> int:
     if args.eval_cmd == "make-diff":
         sys.stdout.write(make_diff(args.before, args.after))
         return 0
+    if args.eval_cmd == "agreement":
+        print(json.dumps(judge_agreement(args.adjudications, args.human)))
+        return 0
 
     cases = load_benchmark(args.bench, args.sets.split(",") if args.sets else None)
     cfg = load_config(args.config)
@@ -90,6 +94,10 @@ def cmd_eval(args: argparse.Namespace) -> int:
         if args.model:
             cfg.model.name = args.model
         run_llm_condition(cases, cfg, make_provider(cfg.model), args.condition, args.runs, args.out)
+    elif args.eval_cmd == "judge":
+        cfg.model.name = args.model
+        n = run_judge(args.out, cases, make_provider(cfg.model), args.adjudications)
+        print(f"judged {n} finding(s); verdicts in {args.adjudications}")
     elif args.eval_cmd == "score":
         s = summarise(args.out, cases, args.adjudications, args.tolerance, not args.lenient_category)
         if args.json:
@@ -128,7 +136,7 @@ def build_parser() -> argparse.ArgumentParser:
 
     e = sub.add_parser("eval", help="evaluation harness")
     esub = e.add_subparsers(dest="eval_cmd", required=True)
-    for name in ("baseline", "run", "score"):
+    for name in ("baseline", "run", "judge", "score"):
         x = esub.add_parser(name)
         x.add_argument("--bench", required=True)
         x.add_argument("--sets", help="comma-separated, e.g. D1-test,D1-clean,D2")
@@ -139,6 +147,9 @@ def build_parser() -> argparse.ArgumentParser:
             x.add_argument("--runs", type=int, default=3)
             x.add_argument("--provider")
             x.add_argument("--model")
+        if name == "judge":
+            x.add_argument("--adjudications", required=True)
+            x.add_argument("--model", default="claude-sonnet-5-5")
         if name == "score":
             x.add_argument("--adjudications")
             x.add_argument("--tolerance", type=int, default=5)
@@ -146,6 +157,10 @@ def build_parser() -> argparse.ArgumentParser:
             x.add_argument("--json", help="write full summary JSON here")
             x.add_argument("--dump-unmatched", help="write a YAML adjudication template of unmatched findings")
         x.set_defaults(func=cmd_eval)
+    ag = esub.add_parser("agreement", help="Cohen's kappa between judge and human verdicts")
+    ag.add_argument("--adjudications", required=True)
+    ag.add_argument("--human", required=True)
+    ag.set_defaults(func=cmd_eval)
     md = esub.add_parser("make-diff")
     md.add_argument("before")
     md.add_argument("after")

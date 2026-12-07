@@ -12,6 +12,9 @@ on:
       runs:
         description: Runs per condition
         default: "1"
+      judge_model:
+        description: Model that confirms diagnoses on real-bug cases (blank to skip)
+        default: claude-sonnet-5-5
 
 permissions:
   contents: read
@@ -42,11 +45,24 @@ jobs:
             reviewpilot eval run --bench benchmark/cases --sets "$SETS" --condition "$c" --runs "$RUNS" \
               --config .reviewpilot.yml --out results/eval.jsonl
           done
+      - name: Judge diagnoses
+        if: inputs.judge_model != ''
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          SETS: ${{ inputs.sets }}
+          JUDGE_MODEL: ${{ inputs.judge_model }}
+        run: |
+          cp benchmark/adjudications.yaml results/adjudications.yaml 2>/dev/null || true
+          reviewpilot eval judge --bench benchmark/cases --sets "$SETS" --out results/eval.jsonl \
+            --config .reviewpilot.yml --model "$JUDGE_MODEL" --adjudications results/adjudications.yaml
+          cat results/adjudications.judge.jsonl 2>/dev/null || true
       - name: Score
         env:
           SETS: ${{ inputs.sets }}
         run: |
+          test -f results/adjudications.yaml || cp benchmark/adjudications.yaml results/adjudications.yaml 2>/dev/null || true
           reviewpilot eval score --bench benchmark/cases --sets "$SETS" --out results/eval.jsonl \
+            --adjudications results/adjudications.yaml \
             --json results/summary.json --dump-unmatched results/unmatched.yaml > results/summary.md
           cat results/summary.md >> "$GITHUB_STEP_SUMMARY"
           cat results/summary.md results/unmatched.yaml

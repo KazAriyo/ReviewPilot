@@ -26,6 +26,8 @@ class CaseScore:
     false_positives: list[Finding] = field(default_factory=list)
     valid_unseeded: list[Finding] = field(default_factory=list)
     unadjudicated: int = 0
+    confirmed: dict[str, bool] = field(default_factory=dict)
+    unconfirmed: list[Finding] = field(default_factory=list)
 
 
 def finding_key(f: Finding) -> str:
@@ -38,6 +40,15 @@ def load_adjudications(path: str | Path | None) -> dict[str, dict[str, str]]:
     return yaml.safe_load(Path(path).read_text(encoding="utf-8")) or {}
 
 
+def location_matches(case: Case, f: Finding, tolerance: int = TOLERANCE, strict_category: bool = True) -> list:
+    return [
+        d for d in case.defects
+        if d.file == f.file
+        and f.overlaps(d.line_start, d.line_end, tolerance)
+        and (not strict_category or d.any_category or f.category == d.category)
+    ]
+
+
 def score_case(
     case: Case,
     findings: list[Finding],
@@ -48,24 +59,29 @@ def score_case(
     s = CaseScore(case.id, case.set, len(case.defects))
     for d in case.defects:
         s.detected[d.id] = False
+        s.confirmed[d.id] = False
         s.defect_category[d.id] = d.category.value
     adjudications = adjudications or {}
 
     for f in sorted(findings, key=lambda x: -x.confidence):
-        fits = [
-            d for d in case.defects
-            if d.file == f.file
-            and f.overlaps(d.line_start, d.line_end, tolerance)
-            and (not strict_category or f.category == d.category)
-        ]
-        free = [d for d in fits if not s.detected[d.id]]
-        if free:
-            s.detected[free[0].id] = True
-            s.tp_findings.append(f)
+        fits = location_matches(case, f, tolerance, strict_category)
+        verdict = adjudications.get(finding_key(f))
+        free = [d for d in fits if not s.confirmed[d.id]]
+        if free and free[0].confirm and verdict == "wrong_reason":
+            s.false_positives.append(f)
+        elif free:
+            d = free[0]
+            if not s.detected[d.id]:
+                s.tp_findings.append(f)
+            else:
+                s.duplicates.append(f)
+            s.detected[d.id] = True
+            s.confirmed[d.id] = not d.confirm or verdict == "correct"
+            if d.confirm and verdict != "correct":
+                s.unconfirmed.append(f)
         elif fits:
             s.duplicates.append(f)
         else:
-            verdict = adjudications.get(finding_key(f))
             if verdict == "valid":
                 s.valid_unseeded.append(f)
             else:
@@ -80,6 +96,7 @@ class Metrics:
     tp: int = 0
     fp: int = 0
     detected: int = 0
+    confirmed: int = 0
     defects: int = 0
 
     @property
@@ -91,13 +108,18 @@ class Metrics:
         return self.detected / self.defects if self.defects else 0.0
 
     @property
+    def confirmed_recall(self) -> float:
+        return self.confirmed / self.defects if self.defects else 0.0
+
+    @property
     def f1(self) -> float:
         p, r = self.precision, self.recall
         return 2 * p * r / (p + r) if (p + r) else 0.0
 
     def as_dict(self) -> dict:
         return {"precision": round(self.precision, 4), "recall": round(self.recall, 4), "f1": round(self.f1, 4),
-                "tp": self.tp, "fp": self.fp, "detected": self.detected, "defects": self.defects}
+                "confirmed_recall": round(self.confirmed_recall, 4), "tp": self.tp, "fp": self.fp,
+                "detected": self.detected, "confirmed": self.confirmed, "defects": self.defects}
 
 
 def aggregate(scores: list[CaseScore]) -> dict[str, Metrics]:
@@ -106,6 +128,7 @@ def aggregate(scores: list[CaseScore]) -> dict[str, Metrics]:
         m["overall"].tp += len(s.tp_findings)
         m["overall"].fp += len(s.false_positives)
         m["overall"].detected += sum(s.detected.values())
+        m["overall"].confirmed += sum(s.confirmed.values())
         m["overall"].defects += s.n_defects
         for f in s.tp_findings:
             m[f.category.value].tp += 1
@@ -115,6 +138,7 @@ def aggregate(scores: list[CaseScore]) -> dict[str, Metrics]:
             cat = s.defect_category[did]
             m[cat].defects += 1
             m[cat].detected += int(hit)
+            m[cat].confirmed += int(s.confirmed[did])
     return dict(m)
 
 

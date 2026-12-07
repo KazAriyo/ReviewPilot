@@ -1,0 +1,16 @@
+diff --git a/luigi/server.py b/luigi/server.py
+--- a/luigi/server.py
++++ b/luigi/server.py
+@@ -279,10 +279,9 @@
+         self._scheduler = scheduler
+ 
+     def get(self):
+-        metrics_collector = self._scheduler._state._metrics_collector
+-        metrics = metrics_collector.generate_latest()
++        metrics = self._scheduler._state._metrics_collector.generate_latest()
+         if metrics:
+-            metrics_collector.configure_http_handler(self)
++            metrics.configure_http_handler(self)
+             self.write(metrics)
+ 
+ 
