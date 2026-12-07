@@ -1,0 +1,39 @@
+name: Export results
+
+on:
+  workflow_dispatch:
+    inputs:
+      run_id:
+        description: Evaluate run id whose results to print
+        required: true
+      sets:
+        description: Benchmark sets to print (comma-separated)
+        default: D2,D2r
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  export:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131
+        with:
+          pattern: part-*
+          path: parts
+          merge-multiple: true
+          run-id: ${{ inputs.run_id }}
+          github-token: ${{ github.token }}
+      - env:
+          SETS: ${{ inputs.sets }}
+        run: |
+          python3 -c "
+          import glob, json, os
+          sets = set(os.environ['SETS'].split(','))
+          for path in sorted(glob.glob('parts/*.jsonl')):
+              for line in open(path):
+                  r = json.loads(line)
+                  if r.get('set') in sets:
+                      print('JSON ' + json.dumps({k: r.get(k) for k in ('condition', 'model', 'run', 'case_id', 'set', 'findings')}))
+          "
