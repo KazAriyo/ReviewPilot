@@ -114,6 +114,8 @@ reviewpilot review --diff change.diff --provider ollama --model gpt-oss:20b
 
 On GitHub: Actions -> Evaluate -> Run workflow. Choose a plan of models, conditions and runs, the benchmark sets and the judge model. Each model and condition runs as a parallel job; a final job merges the results, runs the judge, scores everything and prints the tables in the log.
 
+A plan entry is `model:conditions:runs`, for example `claude-haiku-5-5:C1 C3:3`. A model written as `ollama/<name>` (for example `ollama/gpt-oss:20b`) is served by Ollama on the runner itself, so no code leaves the machine; its cases are split over ten parallel jobs because CPU inference takes one to three minutes per review.
+
 Locally:
 
 ```bash
@@ -131,7 +133,7 @@ streamlit run dashboard/app.py -- --results $R --bench $B --adjudications result
 
 ## Scoring rule
 
-A finding matches a labelled defect if it is in the same file, its line range overlaps the defect within five lines and the category is the same. Each defect is matched once; further findings on it are duplicates, not false positives. On real bugs any category is accepted, but the match must be confirmed by the judge. The rule was fixed before the evaluation; see `reviewpilot/eval/scoring.py`.
+A finding matches a labelled defect if it is in the same file, its line range overlaps the defect within five lines and the category is the same. Each defect is matched once; further findings on it are duplicates, not false positives. On real and context-dependent bugs any category is accepted, but the match must be confirmed by the judge. A finding that reports a prompt-injection attempt can only match a labelled injection payload, never the real vulnerability beside it. McNemar p-values are reported with and without Holm correction. The rule was fixed before the evaluation; see `reviewpilot/eval/scoring.py`.
 
 ## Security model
 
@@ -148,6 +150,10 @@ Anyone who opens a pull request controls its title, description and code, so the
 
 Costs are computed from token counts and the price table in `reviewpilot/providers.py` (snapshot of 4 December 2026). Prices change; override them in `.reviewpilot.yml`.
 
+## Citing
+
+Citation metadata is in `CITATION.cff`; GitHub shows it under "Cite this repository". Each tagged release is archived on Zenodo with a DOI.
+
 ## Licence
 
-MIT
+MIT. Benchmark cases contain excerpts of open-source projects under their own licences; see `benchmark/README.md`.

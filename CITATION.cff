@@ -1,0 +1,24 @@
+cff-version: 1.2.0
+message: "If you use ReviewPilot or its benchmark, please cite it as below."
+title: "ReviewPilot: an AI agent for automated code review of GitHub pull requests, with a benchmark of seeded, real, recent and context-dependent defects"
+type: software
+authors:
+  - family-names: Ariyo
+    given-names: Kazeem
+    affiliation: London Metropolitan University
+repository-code: "https://github.com/KazAriyo/ReviewPilot"
+license: MIT
+version: 0.5.0
+keywords:
+  - code review
+  - large language models
+  - pull requests
+  - static analysis
+  - benchmark
+  - prompt injection
+abstract: >-
+  ReviewPilot reviews Python pull requests with a language model and posts comment-only reviews through a GitHub
+  Action. Repository context, Semgrep and Pylint hints, a verification pass and read-only agent tools can each be
+  switched off, so their effect can be measured. The repository includes a benchmark of seeded defects, defect-free
+  changes, real bugs from BugsInPy, real bugs fixed after June 2026, context-dependent defects and prompt-injection
+  attacks, with the evaluation harness, an LLM judge and the frozen configurations used in the reported experiments.
