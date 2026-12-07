@@ -201,8 +201,8 @@ def _line_of(text: str, anchor: str) -> int:
 
 
 def build() -> None:
-    if OUT.exists():
-        shutil.rmtree(OUT)
+    for old in OUT.glob("ex-*"):
+        shutil.rmtree(old)
     tmp = HERE / ".tmp_before"
     for c in CASES:
         d = OUT / c["id"]
