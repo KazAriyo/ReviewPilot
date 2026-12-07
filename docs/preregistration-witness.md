@@ -1,0 +1,111 @@
+# Pre-registered analysis plan: executable witnesses as a gate on review comments
+
+Registered on 7 December 2026, before any witness has been generated or executed and before any result of the
+condition described here exists. The commit that adds this file is the registration record. Any later change to the
+plan is listed under "Deviations" with its date and reason; the original text stays unchanged above it.
+
+## 1. Question
+
+LLM reviewers post plausible comments that are often wrong, and on real bugs ReviewPilot's precision is 0.25-0.38.
+Can a reviewer that must back each behavioural comment with an executable test, a *witness*, before posting it
+raise precision without losing real defects?
+
+Related work generates tests from issue reports to reproduce bugs (SWT-bench, Otter, AssertFlip), converts human
+review comments into tests to grade review tools (c-CRAB), uses witnesses to track whether review concerns are later
+resolved (REVAL) and lets an agentic reviewer run reproducers when judging AI patches for issues that come with a bug
+report (SWE-Review). This study tests per-comment witnesses as a posting gate in ordinary pull-request review, where
+no bug report exists and the reviewer must hypothesise the defect itself, and measures how often witnesses fire on
+correct code.
+
+## 2. Method under test: condition C6
+
+C6 is the default configuration C3 (diff, repository context, Semgrep and Pylint hints) plus a witness stage.
+
+1. For each C3 finding in category `logic` or `security`, the model writes one pytest module of at most 60 lines that
+   imports the code under review and asserts the behaviour the finding says the code should have. `quality`
+   findings are not behavioural and pass through unchanged.
+2. The witness runs against the pull request's code in a sandbox: separate process, no network, no secrets, a copy
+   of the repository, 60-second limit.
+3. If the witness fails before reaching the code under review (syntax error, import error, name error or fixture
+   error inside the test file), the error text is returned to the model for at most two repair rounds.
+4. Each finding receives one outcome:
+   - **witnessed**: the test fails and the traceback passes through the file the finding names;
+   - **refuted**: the test passes;
+   - **broken**: errors remain confined to the test after repairs;
+   - **timeout**.
+5. Gating policies, fixed now:
+   - **balanced (primary)**: drop refuted findings; post witnessed findings marked as verified and broken or timed
+     out findings marked as unverified;
+   - **strict (secondary)**: post witnessed findings only.
+
+Witness prompts are developed only on D1-dev and on D5-dev (Section 3). They are frozen, with the rest of the code,
+on a branch named `frozen/v0.6` before the first run on any test set.
+
+## 3. Data
+
+- **Executable real bugs (primary):** the recent real-bug set D5, extended to about 100 bugs fixed between
+  1 July 2026 and the freeze date by the existing script `benchmark/import_recent.py` and its written exclusion rule.
+  A bug is executable only if its environment validates: the developer's own test from the fixing commit fails on the
+  buggy code and passes on the fixed code (`benchmark/validate_env.py`). Bugs that do not validate are excluded before
+  any review is run, with the reason recorded.
+- **D5-dev:** 10 executable bugs drawn with seed 2026 before any evaluation and used only for prompt development.
+  They are reported separately and never pooled with test results.
+- **Clean changes:** D1-clean and D4-clean, in environments built from the pinned host commits. They measure how
+  often a witness fires on correct code.
+- **Seeded and context-dependent defects:** D1-test and D4, as secondary sets.
+- **BugsInPy (D2):** included only if environments for its Python versions validate by the same rule; otherwise
+  reported as not executable.
+
+## 4. Runs
+
+Claude Haiku 5.5 runs C3 and C6 three times on every set (primary). Claude Sonnet 5.5 and gpt-oss-20b run C3 and C6
+once (secondary). The judge is Claude Sonnet 5.5 with the developer's fix, as in earlier runs.
+
+## 5. Outcomes
+
+- **O1, precision** of posted findings on executable real bugs: judge-confirmed true positives divided by posted
+  findings.
+- **O2, confirmed recall** on executable real bugs.
+- **O3, false positives per clean change** on D1-clean and D4-clean.
+- **O4, false-witness rate:** among findings that are false positives, the share that ends up witnessed. False
+  positives are every finding on a clean change, and every finding on a defect set that matches no defect or that the
+  judge labels `wrong_reason`. A witness on such a finding encodes a wrong expectation that the code happens to
+  violate.
+- **O4b, witness precision:** the share of witnessed findings that are judge-confirmed true positives.
+- **O5, witness validity:** on real bugs, the share of witnessed findings whose witness also passes once the
+  developer's fix is applied (fail-then-pass). This oracle uses no language model.
+- **O6, judge-execution agreement:** Cohen's kappa between the judge's verdict (`correct` or `wrong_reason`) and the
+  execution oracle (fail-then-pass or not) on findings whose witness ran.
+- **O7, cost and latency** per review, including witness generation and execution.
+
+## 6. Hypotheses and decision rules
+
+- **H7 (precision):** C6-balanced raises O1 over C3 for Haiku. Supported if the case-level paired bootstrap 95%
+  interval of the difference lies above zero.
+- **H8 (recall):** C6-balanced is non-inferior to C3 on O2 with a margin of 0.05. Supported if the lower bound of the
+  paired bootstrap 95% interval of the difference is above -0.05. Per-defect detection is also compared with the
+  exact McNemar test.
+- **H9 (false witnesses):** O4 is at most 0.10. Supported if the upper bound of its 95% Wilson interval is below 0.10.
+- **H10 (judge validity):** O6 is at least 0.6. Supported if the point estimate is at least 0.6; its 95% interval is
+  reported.
+
+Holm correction is applied across the p-values of H7, H8 and the McNemar test. Strict-policy results, secondary
+models and secondary sets are reported descriptively.
+
+## 7. Analysis rules fixed in advance
+
+- The matching rule (same file, within five lines, any category on real bugs, judge confirmation) is unchanged.
+- Bootstrap: 4,000 resamples of cases, seed 2026, runs of the same case kept together.
+- Every run that starts is reported; no run is discarded for its results. A run that fails for infrastructure
+  reasons (runner lost, provider outage) is repeated once and the failure is recorded.
+- A witness never sees the developer's fix or test. The fix is used only after the review, for O5 and O6.
+
+## 8. Security of execution
+
+Witnesses execute code from the pull request. They run in a job that holds no secrets, with the network disabled
+and the repository mounted read-only into a temporary copy. In the GitHub Action the stages are split: generation
+with the model key and no execution, execution with neither key nor network, posting with the key and no execution.
+
+## Deviations
+
+None yet.
