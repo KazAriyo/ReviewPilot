@@ -55,3 +55,15 @@ def test_eval_run_shards_split_the_cases(cases_dir, tmp_path):
                          "--shard", f"{k}/2", "--timeout", "5", "--reasoning-effort", "low"]) == 0
         ids.append({r["case_id"] for r in store.read(out)})
     assert ids[0] and ids[1] and not ids[0] & ids[1]
+
+
+def test_eval_run_only_and_skip_filter_cases(cases_dir, tmp_path):
+    keep = tmp_path / "keep.txt"
+    keep.write_text("ex-logic-page\nex-sec-sqli\n", encoding="utf-8")
+    drop = tmp_path / "drop.txt"
+    drop.write_text("ex-sec-sqli\n", encoding="utf-8")
+    out = tmp_path / "f.jsonl"
+    assert cli.main(["eval", "run", "--bench", str(cases_dir), "--sets", "D1-dev", "--out", str(out),
+                     "--condition", "C1", "--runs", "1", "--provider", "mock", "--model", "mock",
+                     "--only", str(keep), "--skip", str(drop)]) == 0
+    assert [r["case_id"] for r in store.read(out)] == ["ex-logic-page"]

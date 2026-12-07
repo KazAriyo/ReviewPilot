@@ -5,6 +5,7 @@ import json
 import re
 import shutil
 import subprocess
+import sys
 import tomllib
 import xml.etree.ElementTree as ET
 from pathlib import Path
@@ -225,7 +226,11 @@ def prepare_seeded(case_dir: Path, repos: Path, work: Path, recipes: dict) -> di
 
 
 def prepare(case_dir: Path, repos: Path, work: Path, recipes: dict) -> dict:
-    source = yaml.safe_load((case_dir / "case.yaml").read_text(encoding="utf-8"))["source"]
+    meta = yaml.safe_load((case_dir / "case.yaml").read_text(encoding="utf-8"))
+    source = meta.get("source") or ""
+    if not source:
+        entry = {"python": sys.executable, "root": str((case_dir / "repo").resolve())}
+        return {"case": meta["id"], "ok": True, "entry": entry, "log": ""}
     if SEEDED.match(source):
         return prepare_seeded(case_dir, repos, work, recipes)
     return prepare_real(case_dir, repos, work, recipes)

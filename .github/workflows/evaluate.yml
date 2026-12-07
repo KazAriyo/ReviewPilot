@@ -12,6 +12,12 @@ on:
       judge_model:
         description: Model that confirms diagnoses on real-bug cases (blank to skip)
         default: claude-sonnet-5-5
+      only:
+        description: File of case ids to keep (blank for all)
+        default: ""
+      skip:
+        description: File of case ids to leave out (blank for none)
+        default: ""
       reuse_run:
         description: Also score the results of this earlier Evaluate run id (blank for none)
         default: ""
@@ -79,13 +85,23 @@ jobs:
         env:
           SETS: ${{ inputs.sets }}
           SHARD: ${{ matrix.shard }}
+          ONLY: ${{ inputs.only }}
+          SKIP: ${{ inputs.skip }}
         run: |
+          pip install --quiet pytest
           sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0 || true
           if unshare -rn true; then echo "network isolation available"; else echo "network isolation unavailable"; fi
           python3 -c "
           import os, pathlib
           from reviewpilot.eval.benchmark import load_benchmark
           cases = load_benchmark(pathlib.Path('benchmark/cases'), os.environ['SETS'].split(','))
+          only, skip = os.environ.get('ONLY'), os.environ.get('SKIP')
+          if only:
+              keep = set(open(only).read().split())
+              cases = [c for c in cases if c.id in keep]
+          if skip:
+              drop = set(open(skip).read().split())
+              cases = [c for c in cases if c.id not in drop]
           k, n = (int(x) for x in os.environ['SHARD'].split('/'))
           print('\n'.join(str(c.path) for c in cases[k - 1::n]))
           " > /tmp/shard-cases.txt
@@ -101,6 +117,8 @@ jobs:
           RUNS: ${{ matrix.runs }}
           SHARD: ${{ matrix.shard }}
           SLUG: ${{ matrix.slug }}
+          ONLY: ${{ inputs.only }}
+          SKIP: ${{ inputs.skip }}
         run: |
           mkdir -p results
           out="results/${SLUG}.jsonl"
@@ -111,8 +129,12 @@ jobs:
               --config .reviewpilot.yml --provider ollama --model "${MODEL#ollama/}" --timeout 900 \
               --reasoning-effort low --shard "$SHARD" --out "$out"
           elif [ "$CONDITION" = "C6" ]; then
+            filters=()
+            if [ -n "$ONLY" ]; then filters+=(--only "$ONLY"); fi
+            if [ -n "$SKIP" ]; then filters+=(--skip "$SKIP"); fi
             reviewpilot eval run --bench benchmark/cases --sets "$SETS" --condition C6 --runs "$RUNS" \
-              --config .reviewpilot.yml --model "$MODEL" --shard "$SHARD" --exec-map /tmp/exec-map.json --out "$out"
+              --config .reviewpilot.yml --model "$MODEL" --shard "$SHARD" --exec-map /tmp/exec-map.json \
+              "${filters[@]}" --out "$out"
           else
             reviewpilot eval run --bench benchmark/cases --sets "$SETS" --condition "$CONDITION" --runs "$RUNS" \
               --config .reviewpilot.yml --model "$MODEL" --out "$out"

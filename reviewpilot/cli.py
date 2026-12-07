@@ -113,6 +113,12 @@ def cmd_eval(args: argparse.Namespace) -> int:
         return 0
 
     cases = load_benchmark(args.bench, args.sets.split(",") if args.sets else None)
+    if getattr(args, "only", None):
+        keep = set(Path(args.only).read_text(encoding="utf-8").split())
+        cases = [c for c in cases if c.id in keep]
+    if getattr(args, "skip", None):
+        drop = set(Path(args.skip).read_text(encoding="utf-8").split())
+        cases = [c for c in cases if c.id not in drop]
     cfg = load_config(args.config)
     if args.eval_cmd == "baseline":
         run_baseline(cases, cfg, args.out)
@@ -146,6 +152,8 @@ def _add_eval_parser(sub) -> None:
         x.add_argument("--sets", help="comma-separated, e.g. D1-test,D1-clean,D2")
         x.add_argument("--config")
         x.add_argument("--out", required=True, help="results JSON-lines file")
+        x.add_argument("--only", help="file of case ids to keep, one per line")
+        x.add_argument("--skip", help="file of case ids to leave out, one per line")
         if name == "run":
             x.add_argument("--condition", required=True, choices=sorted(CONDITIONS))
             x.add_argument("--runs", type=int, default=3)
