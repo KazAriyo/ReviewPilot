@@ -1,13 +1,35 @@
 diff --git a/httpie/models.py b/httpie/models.py
 --- a/httpie/models.py
 +++ b/httpie/models.py
-@@ -102,7 +102,8 @@
-         )
+@@ -91,6 +91,31 @@
+     def iter_lines(self, chunk_size):
+         yield self.body, b''
  
-         headers = dict(self._orig.headers)
--        if 'Host' not in self._orig.headers:
++    @property
++    def headers(self):
++        url = urlsplit(self._orig.url)
++
++        request_line = '{method} {path}{query} HTTP/1.1'.format(
++            method=self._orig.method,
++            path=url.path or '/',
++            query='?' + url.query if url.query else ''
++        )
++
++        headers = dict(self._orig.headers)
 +
 +        if 'Host' not in headers:
-             headers['Host'] = url.netloc.split('@')[-1]
++            headers['Host'] = url.netloc.split('@')[-1]
++
++        headers = ['%s: %s' % (name, value)
++                   for name, value in headers.items()]
++
++        headers.insert(0, request_line)
++        headers = '\r\n'.join(headers).strip()
++
++        if isinstance(headers, bytes):
++            # Python < 3
++            headers = headers.decode('utf8')
++        return headers
  
-         headers = ['%s: %s' % (name, value)
+     @property
+     def encoding(self):

@@ -1,15 +1,19 @@
 diff --git a/pandas/core/indexing.py b/pandas/core/indexing.py
 --- a/pandas/core/indexing.py
 +++ b/pandas/core/indexing.py
-@@ -2087,11 +2087,21 @@
-         if is_setter:
-             return list(key)
+@@ -2078,6 +2078,30 @@
+ class _AtIndexer(_ScalarAccessIndexer):
+     _takeable = False
  
--        lkey = list(key)
--        for n, (ax, i) in enumerate(zip(self.obj.axes, key)):
--            lkey[n] = ax._convert_scalar_indexer(i, kind="loc")
--
--        return tuple(lkey)
++    def _convert_key(self, key, is_setter: bool = False):
++        """
++        Require they keys to be the same type as the index. (so we don't
++        fallback)
++        """
++        # allow arbitrary setting
++        if is_setter:
++            return list(key)
++
 +        for ax, i in zip(self.obj.axes, key):
 +            if ax.is_integer():
 +                if not is_integer(i):

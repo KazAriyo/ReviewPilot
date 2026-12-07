@@ -1,12 +1,51 @@
 diff --git a/black.py b/black.py
 --- a/black.py
 +++ b/black.py
-@@ -394,7 +394,7 @@
- @click.option(
-     "--config",
-     type=click.Path(
--        exists=True, file_okay=True, dir_okay=False, readable=True, allow_dash=False
-+        exists=False, file_okay=True, dir_okay=False, readable=True, allow_dash=False
+@@ -374,6 +374,47 @@
      ),
-     is_eager=True,
-     callback=read_pyproject_toml,
+ )
+ @click.option(
++    "-v",
++    "--verbose",
++    is_flag=True,
++    help=(
++        "Also emit messages to stderr about files that were not changed or were "
++        "ignored due to --exclude=."
++    ),
++)
++@click.version_option(version=__version__)
++@click.argument(
++    "src",
++    nargs=-1,
++    type=click.Path(
++        exists=True, file_okay=True, dir_okay=True, readable=True, allow_dash=True
++    ),
++    is_eager=True,
++)
++@click.option(
++    "--config",
++    type=click.Path(
++        exists=False, file_okay=True, dir_okay=False, readable=True, allow_dash=False
++    ),
++    is_eager=True,
++    callback=read_pyproject_toml,
++    help="Read configuration from PATH.",
++)
++@click.pass_context
++def main(
++    ctx: click.Context,
++    code: Optional[str],
++    line_length: int,
++    target_version: List[TargetVersion],
++    check: bool,
++    diff: bool,
++    fast: bool,
++    pyi: bool,
++    py36: bool,
++    skip_string_normalization: bool,
++    quiet: bool,
++    verbose: bool,
++    include: str,
+     exclude: str,
+     src: Tuple[str, ...],
+     config: Optional[str],

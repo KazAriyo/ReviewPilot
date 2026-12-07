@@ -1,6 +1,6 @@
 id: bip-httpie-4
 set: D2
-title: Update models.py
+title: Add headers
 body: ''
 source: BugsInPy httpie bug 4 (jakubroztocil/httpie 8c892edd4f)
 defects:

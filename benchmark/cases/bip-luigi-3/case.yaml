@@ -1,6 +1,6 @@
 id: bip-luigi-3
 set: D2
-title: Update parameter.py
+title: Add parse
 body: ''
 source: BugsInPy luigi bug 3 (spotify/luigi a0f1db01dd)
 defects:

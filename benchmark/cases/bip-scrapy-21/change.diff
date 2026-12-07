@@ -1,11 +1,9 @@
 diff --git a/scrapy/downloadermiddlewares/robotstxt.py b/scrapy/downloadermiddlewares/robotstxt.py
 --- a/scrapy/downloadermiddlewares/robotstxt.py
 +++ b/scrapy/downloadermiddlewares/robotstxt.py
-@@ -101,6 +101,4 @@
+@@ -100,3 +100,5 @@
+         self._parsers[netloc] = rp
          rp_dfd.callback(rp)
  
-     def _robots_error(self, failure, netloc):
--        rp_dfd = self._parsers[netloc]
--        self._parsers[netloc] = None
--        rp_dfd.callback(None)
++    def _robots_error(self, failure, netloc):
 +        self._parsers.pop(netloc).callback(None)

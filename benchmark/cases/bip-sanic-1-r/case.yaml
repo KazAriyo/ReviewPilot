@@ -1,0 +1,14 @@
+id: bip-sanic-1-r
+set: D2r
+title: Update app.py
+body: ''
+source: BugsInPy sanic bug 1 (huge-success/sanic e7001b0074)
+defects:
+- id: d1
+  file: sanic/app.py
+  line_start: 656
+  line_end: 656
+  category: logic
+  any_category: true
+  confirm: true
+  description: Real bug fixed in huge-success/sanic@44973125c1

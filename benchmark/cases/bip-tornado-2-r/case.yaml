@@ -1,0 +1,14 @@
+id: bip-tornado-2-r
+set: D2r
+title: Update http1connection.py
+body: ''
+source: BugsInPy tornado bug 2 (tornadoweb/tornado 2ca8821d00)
+defects:
+- id: d1
+  file: tornado/http1connection.py
+  line_start: 393
+  line_end: 393
+  category: logic
+  any_category: true
+  confirm: true
+  description: Real bug fixed in tornadoweb/tornado@4f486a4aec

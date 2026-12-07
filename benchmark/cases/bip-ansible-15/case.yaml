@@ -1,6 +1,6 @@
 id: bip-ansible-15
 set: D2
-title: Update eos_eapi.py
+title: Add map_obj_to_commands
 body: ''
 source: BugsInPy ansible bug 15 (ansible/ansible b1e8a6c1cb)
 defects:

@@ -1,6 +1,6 @@
 id: bip-thefuck-32
 set: D2
-title: Update ls_lah.py
+title: Add match
 body: ''
 source: BugsInPy thefuck bug 32 (nvbn/thefuck cb33c912e5)
 defects:

@@ -1,0 +1,14 @@
+id: bip-luigi-3-r
+set: D2r
+title: Update parameter.py
+body: ''
+source: BugsInPy luigi bug 3 (spotify/luigi a0f1db01dd)
+defects:
+- id: d1
+  file: luigi/parameter.py
+  line_start: 1117
+  line_end: 1118
+  category: logic
+  any_category: true
+  confirm: true
+  description: Real bug fixed in spotify/luigi@3a0bfbff69

@@ -1,6 +1,6 @@
 id: bip-matplotlib-9
 set: D2
-title: Update polar.py
+title: Add draw
 body: ''
 source: BugsInPy matplotlib bug 9 (matplotlib/matplotlib 8673167d4c)
 defects:

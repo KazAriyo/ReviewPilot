@@ -1,6 +1,6 @@
 id: bip-spacy-1
 set: D2
-title: Update errors.py
+title: Add __getattribute__
 body: ''
 source: BugsInPy spacy bug 1 (explosion/spaCy 9ce059dd06)
 defects:

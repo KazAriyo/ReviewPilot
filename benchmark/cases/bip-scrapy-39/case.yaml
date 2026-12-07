@@ -1,6 +1,6 @@
 id: bip-scrapy-39
 set: D2
-title: Update __init__.py
+title: Add start_requests
 body: ''
 source: BugsInPy scrapy bug 39 (scrapy/scrapy 692975acb4)
 defects:

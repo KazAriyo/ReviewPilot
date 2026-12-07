@@ -1,0 +1,14 @@
+id: bip-fastapi-11-r
+set: D2r
+title: Update utils.py
+body: ''
+source: BugsInPy fastapi bug 11 (tiangolo/fastapi bf229ad5d8)
+defects:
+- id: d1
+  file: fastapi/dependencies/utils.py
+  line_start: 134
+  line_end: 139
+  category: logic
+  any_category: true
+  confirm: true
+  description: Real bug fixed in tiangolo/fastapi@06eb421934

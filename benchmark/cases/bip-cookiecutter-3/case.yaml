@@ -1,6 +1,6 @@
 id: bip-cookiecutter-3
 set: D2
-title: Update prompt.py
+title: Add read_user_choice
 body: ''
 source: BugsInPy cookiecutter bug 3 (cookiecutter/cookiecutter 5c282f020a)
 defects:

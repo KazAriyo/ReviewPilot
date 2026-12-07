@@ -1,6 +1,6 @@
 id: bip-scrapy-21
 set: D2
-title: Update robotstxt.py
+title: Add _robots_error
 body: ''
 source: BugsInPy scrapy bug 21 (scrapy/scrapy 43a53aca12)
 defects:

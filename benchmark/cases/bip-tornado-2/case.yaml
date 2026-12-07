@@ -1,6 +1,6 @@
 id: bip-tornado-2
 set: D2
-title: Update http1connection.py
+title: Add write_headers
 body: ''
 source: BugsInPy tornado bug 2 (tornadoweb/tornado 2ca8821d00)
 defects:

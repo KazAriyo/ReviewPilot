@@ -1,6 +1,6 @@
 id: bip-fastapi-11
 set: D2
-title: Update utils.py
+title: Add is_scalar_field
 body: ''
 source: BugsInPy fastapi bug 11 (tiangolo/fastapi bf229ad5d8)
 defects:

@@ -1,6 +1,6 @@
 id: bip-httpie-3
 set: D2
-title: Update sessions.py
+title: Add update_headers
 body: ''
 source: BugsInPy httpie bug 3 (jakubroztocil/httpie 8c33e5e3d3)
 defects:

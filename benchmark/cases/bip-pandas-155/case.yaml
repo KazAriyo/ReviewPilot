@@ -1,6 +1,6 @@
 id: bip-pandas-155
 set: D2
-title: Update rolling.py
+title: Add _on
 body: ''
 source: BugsInPy pandas bug 155 (pandas-dev/pandas 4252ab7)
 defects:

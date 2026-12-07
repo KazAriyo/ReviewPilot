@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import argparse
+import ast
 import random
 import re
 import shutil
@@ -59,6 +60,44 @@ def fetch(client: httpx.Client, url: str) -> str | None:
     return r.text if r.status_code == 200 else None
 
 
+def enclosing_block(source: str, start: int, end: int, max_lines: int = 120) -> tuple[int, int, str | None]:
+    try:
+        tree = ast.parse(source)
+    except SyntaxError:
+        tree = None
+    if tree is not None:
+        defs = [n for n in ast.walk(tree) if isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef))
+                and n.lineno <= start and end <= n.end_lineno]
+        if defs:
+            node = min(defs, key=lambda n: n.end_lineno - n.lineno)
+            first = min([d.lineno for d in node.decorator_list] + [node.lineno])
+            if node.end_lineno - first < max_lines:
+                return first, node.end_lineno, node.name
+    total = len(source.splitlines())
+    return max(1, start - 20), min(total, end + 20), None
+
+
+def write_case(out: Path, case_id: str, set_name: str, path: str, before: str, after: str, meta: dict,
+               patch: str) -> bool:
+    d = out / case_id
+    if d.exists():
+        shutil.rmtree(d)
+    with tempfile.TemporaryDirectory() as tmp:
+        (Path(tmp) / path).parent.mkdir(parents=True, exist_ok=True)
+        (Path(tmp) / path).write_text(before, encoding="utf-8")
+        (d / "repo" / path).parent.mkdir(parents=True, exist_ok=True)
+        (d / "repo" / path).write_text(after, encoding="utf-8")
+        diff = make_diff(tmp, d / "repo")
+    if not diff:
+        shutil.rmtree(d)
+        return False
+    (d / "change.diff").write_text(diff, encoding="utf-8")
+    (d / "fix.diff").write_text(patch, encoding="utf-8")
+    (d / "case.yaml").write_text(yaml.safe_dump({"id": case_id, "set": set_name, **meta}, sort_keys=False),
+                                 encoding="utf-8")
+    return True
+
+
 def build_case(bug_dir: Path, project: str, out: Path, client: httpx.Client, max_changed: int) -> bool:
     patch = (bug_dir / "bug_patch.txt").read_text(encoding="utf-8", errors="replace")
     path = candidate(patch, max_changed)
@@ -69,42 +108,30 @@ def build_case(bug_dir: Path, project: str, out: Path, client: httpx.Client, max
     buggy = fetch(client, RAW.format(owner=owner, repo=repo, sha=info["buggy_commit_id"], path=path))
     if buggy is None:
         return False
-
     with tempfile.TemporaryDirectory() as tmp:
-        fixed_root = Path(tmp) / "fixed"
-        (fixed_root / path).parent.mkdir(parents=True)
-        (fixed_root / path).write_text(buggy, encoding="utf-8")
-        applied = subprocess.run(["patch", "-p1", "--silent", "--no-backup-if-mismatch"], cwd=fixed_root,
+        (Path(tmp) / path).parent.mkdir(parents=True, exist_ok=True)
+        (Path(tmp) / path).write_text(buggy, encoding="utf-8")
+        applied = subprocess.run(["patch", "-p1", "--silent", "--no-backup-if-mismatch"], cwd=tmp,
                                  input=patch, text=True, capture_output=True, check=False)
         if applied.returncode != 0:
             return False
-        case_id = f"bip-{project.lower()}-{bug_dir.name}"
-        d = out / case_id
-        if d.exists():
-            shutil.rmtree(d)
-        (d / "repo" / path).parent.mkdir(parents=True)
-        (d / "repo" / path).write_text(buggy, encoding="utf-8")
-        diff = make_diff(fixed_root, d / "repo")
-        if not diff:
-            shutil.rmtree(d)
-            return False
-        (d / "change.diff").write_text(diff, encoding="utf-8")
-        (d / "fix.diff").write_text(patch, encoding="utf-8")
+        fixed = (Path(tmp) / path).read_text(encoding="utf-8")
 
     start, end = buggy_lines(patch)
-    meta = {
-        "id": case_id,
-        "set": "D2",
-        "title": f"Update {Path(path).name}",
-        "body": "",
-        "source": f"BugsInPy {project} bug {bug_dir.name} ({owner}/{repo} {info['buggy_commit_id'][:10]})",
-        "defects": [{
-            "id": "d1", "file": path, "line_start": start, "line_end": end, "category": "logic",
-            "any_category": True, "confirm": True, "description": f"Real bug fixed in {owner}/{repo}@{info['fixed_commit_id'][:10]}",
-        }],
-    }
-    (d / "case.yaml").write_text(yaml.safe_dump(meta, sort_keys=False), encoding="utf-8")
-    return True
+    lines = buggy.splitlines(keepends=True)
+    first, last, func = enclosing_block(buggy, start, end)
+    without_block = "".join(lines[: first - 1] + lines[last:])
+    base = f"bip-{project.lower()}-{bug_dir.name}"
+    defect = {"id": "d1", "file": path, "line_start": start, "line_end": end, "category": "logic",
+              "any_category": True, "confirm": True,
+              "description": f"Real bug fixed in {owner}/{repo}@{info['fixed_commit_id'][:10]}"}
+    source = f"BugsInPy {project} bug {bug_dir.name} ({owner}/{repo} {info['buggy_commit_id'][:10]})"
+    new_code = write_case(out, base, "D2", path, without_block, buggy, {
+        "title": f"Add {func}" if func else f"Update {Path(path).name}", "body": "", "source": source,
+        "defects": [defect]}, patch)
+    regression = write_case(out, f"{base}-r", "D2r", path, fixed, buggy, {
+        "title": f"Update {Path(path).name}", "body": "", "source": source, "defects": [defect]}, patch)
+    return new_code and regression
 
 
 def main() -> None:

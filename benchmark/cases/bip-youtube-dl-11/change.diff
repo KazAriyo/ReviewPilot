@@ -1,14 +1,16 @@
 diff --git a/youtube_dl/utils.py b/youtube_dl/utils.py
 --- a/youtube_dl/utils.py
 +++ b/youtube_dl/utils.py
-@@ -3519,8 +3519,8 @@
+@@ -3517,6 +3517,12 @@
+     return default if v is None else compat_str(v)
  
- def str_to_int(int_str):
-     """ A more relaxed version of int_or_none """
--    if not isinstance(int_str, compat_str):
--        return int_str
+ 
++def str_to_int(int_str):
++    """ A more relaxed version of int_or_none """
 +    if int_str is None:
 +        return None
-     int_str = re.sub(r'[,\.\+]', '', int_str)
-     return int(int_str)
++    int_str = re.sub(r'[,\.\+]', '', int_str)
++    return int(int_str)
  
+ 
+ def float_or_none(v, scale=1, invscale=1, default=None):

@@ -1,0 +1,14 @@
+id: bip-ansible-15-r
+set: D2r
+title: Update eos_eapi.py
+body: ''
+source: BugsInPy ansible bug 15 (ansible/ansible b1e8a6c1cb)
+defects:
+- id: d1
+  file: lib/ansible/modules/network/eos/eos_eapi.py
+  line_start: 267
+  line_end: 267
+  category: logic
+  any_category: true
+  confirm: true
+  description: Real bug fixed in ansible/ansible@68de182555

@@ -1,6 +1,6 @@
 id: bip-tornado-3
 set: D2
-title: Update httpclient.py
+title: Add close
 body: ''
 source: BugsInPy tornado bug 3 (tornadoweb/tornado 940fd87fe9)
 defects:

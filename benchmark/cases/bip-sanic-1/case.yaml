@@ -1,6 +1,6 @@
 id: bip-sanic-1
 set: D2
-title: Update app.py
+title: Add register_named_middleware
 body: ''
 source: BugsInPy sanic bug 1 (huge-success/sanic e7001b0074)
 defects:

@@ -1,0 +1,14 @@
+id: bip-thefuck-32-r
+set: D2r
+title: Update ls_lah.py
+body: ''
+source: BugsInPy thefuck bug 32 (nvbn/thefuck cb33c912e5)
+defects:
+- id: d1
+  file: thefuck/rules/ls_lah.py
+  line_start: 2
+  line_end: 2
+  category: logic
+  any_category: true
+  confirm: true
+  description: Real bug fixed in nvbn/thefuck@25cc98a21a

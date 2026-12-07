@@ -1,6 +1,6 @@
 id: bip-pandas-63
 set: D2
-title: Update indexing.py
+title: Add _convert_key
 body: ''
 source: BugsInPy pandas bug 63 (pandas-dev/pandas e5c65bf)
 defects:

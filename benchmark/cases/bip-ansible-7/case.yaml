@@ -1,6 +1,6 @@
 id: bip-ansible-7
 set: D2
-title: Update vlans.py
+title: Add generate_commands
 body: ''
 source: BugsInPy ansible bug 7 (ansible/ansible cd146b836e)
 defects:

@@ -1,6 +1,6 @@
 id: bip-spacy-4
 set: D2
-title: Update conllu2json.py
+title: Add read_conllx
 body: ''
 source: BugsInPy spacy bug 4 (explosion/spaCy abd5c06374)
 defects:

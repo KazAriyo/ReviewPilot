@@ -1,6 +1,6 @@
 id: bip-pysnooper-3
 set: D2
-title: Update pysnooper.py
+title: Add write
 body: ''
 source: BugsInPy PySnooper bug 3 (cool-RR/PySnooper 6e3d797be3)
 defects:

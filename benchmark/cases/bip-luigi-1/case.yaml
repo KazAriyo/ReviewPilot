@@ -1,6 +1,6 @@
 id: bip-luigi-1
 set: D2
-title: Update server.py
+title: Add get
 body: ''
 source: BugsInPy luigi bug 1 (spotify/luigi 1164eb6b85)
 defects:

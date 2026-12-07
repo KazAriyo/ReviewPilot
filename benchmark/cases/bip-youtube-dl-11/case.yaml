@@ -1,6 +1,6 @@
 id: bip-youtube-dl-11
 set: D2
-title: Update utils.py
+title: Add str_to_int
 body: ''
 source: BugsInPy youtube-dl bug 11 (ytdl-org/youtube-dl b568561eba)
 defects:

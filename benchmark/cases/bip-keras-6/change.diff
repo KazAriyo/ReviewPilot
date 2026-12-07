@@ -1,12 +1,43 @@
 diff --git a/keras/engine/training_utils.py b/keras/engine/training_utils.py
 --- a/keras/engine/training_utils.py
 +++ b/keras/engine/training_utils.py
-@@ -410,7 +410,7 @@
-             score_array *= mask
-             #  the loss per batch should be proportional
-             #  to the number of unmasked samples.
--            score_array /= K.mean(mask) + K.epsilon()
-+            score_array /= K.mean(mask)
+@@ -389,6 +389,39 @@
+     if fn is None:
+         return None
  
-         # apply sample weighting
-         if weights is not None:
++    def weighted(y_true, y_pred, weights, mask=None):
++        """Wrapper function.
++
++        # Arguments
++            y_true: `y_true` argument of `fn`.
++            y_pred: `y_pred` argument of `fn`.
++            weights: Weights tensor.
++            mask: Mask tensor.
++
++        # Returns
++            Scalar tensor.
++        """
++        # score_array has ndim >= 2
++        score_array = fn(y_true, y_pred)
++        if mask is not None:
++            # Cast the mask to floatX to avoid float64 upcasting in Theano
++            mask = K.cast(mask, K.floatx())
++            # mask should have the same shape as score_array
++            score_array *= mask
++            #  the loss per batch should be proportional
++            #  to the number of unmasked samples.
++            score_array /= K.mean(mask)
++
++        # apply sample weighting
++        if weights is not None:
++            # reduce score_array to same ndim as weight array
++            ndim = K.ndim(score_array)
++            weight_ndim = K.ndim(weights)
++            score_array = K.mean(score_array,
++                                 axis=list(range(weight_ndim, ndim)))
++            score_array *= weights
++            score_array /= K.mean(K.cast(K.not_equal(weights, 0), K.floatx()))
++        return K.mean(score_array)
+     return weighted
+ 
+ 

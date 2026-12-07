@@ -1,6 +1,6 @@
 id: bip-keras-6
 set: D2
-title: Update training_utils.py
+title: Add weighted
 body: ''
 source: BugsInPy keras bug 6 (keras-team/keras 88af7d0c97)
 defects:

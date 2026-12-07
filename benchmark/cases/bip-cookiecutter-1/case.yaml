@@ -1,6 +1,6 @@
 id: bip-cookiecutter-1
 set: D2
-title: Update generate.py
+title: Add generate_context
 body: ''
 source: BugsInPy cookiecutter bug 1 (cookiecutter/cookiecutter c15633745d)
 defects:

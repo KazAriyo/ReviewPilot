@@ -1,0 +1,14 @@
+id: bip-tornado-3-r
+set: D2r
+title: Update httpclient.py
+body: ''
+source: BugsInPy tornado bug 3 (tornadoweb/tornado 940fd87fe9)
+defects:
+- id: d1
+  file: tornado/httpclient.py
+  line_start: 236
+  line_end: 238
+  category: logic
+  any_category: true
+  confirm: true
+  description: Real bug fixed in tornadoweb/tornado@aa622e724f

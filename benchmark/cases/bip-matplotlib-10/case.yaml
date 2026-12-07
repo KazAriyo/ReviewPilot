@@ -1,6 +1,6 @@
 id: bip-matplotlib-10
 set: D2
-title: Update axis.py
+title: Add set_tick_params
 body: ''
 source: BugsInPy matplotlib bug 10 (matplotlib/matplotlib b31d64ce39)
 defects:

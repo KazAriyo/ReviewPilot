@@ -1,0 +1,14 @@
+diff --git a/youtube_dl/utils.py b/youtube_dl/utils.py
+--- a/youtube_dl/utils.py
++++ b/youtube_dl/utils.py
+@@ -3519,8 +3519,8 @@
+ 
+ def str_to_int(int_str):
+     """ A more relaxed version of int_or_none """
+-    if not isinstance(int_str, compat_str):
+-        return int_str
++    if int_str is None:
++        return None
+     int_str = re.sub(r'[,\.\+]', '', int_str)
+     return int(int_str)
+ 
