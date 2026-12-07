@@ -12,9 +12,13 @@ on:
       judge_model:
         description: Model that confirms diagnoses on real-bug cases (blank to skip)
         default: claude-sonnet-5-5
+      reuse_run:
+        description: Also score the results of this earlier Evaluate run id (blank for none)
+        default: ""
 
 permissions:
   contents: read
+  actions: read
 
 jobs:
   plan:
@@ -84,6 +88,14 @@ jobs:
         with:
           python-version: "3.12"
       - run: pip install --quiet .
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131
+        if: inputs.reuse_run != ''
+        with:
+          pattern: part-*
+          path: parts
+          merge-multiple: true
+          run-id: ${{ inputs.reuse_run }}
+          github-token: ${{ github.token }}
       - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131
         with:
           pattern: part-*
