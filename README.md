@@ -50,12 +50,26 @@ Eight prompt-injection cases did not take control of the reviewer in any of 120 
 | Configuration | D4 R | D4 P | False positives per clean change |
 | --- | --- | --- | --- |
 | C0 Semgrep + Pylint | 0.00 | - | 0.14 |
-| Haiku C1 diff only | 0.68 | 0.65 | 0.38 |
-| Haiku C2 + context | 1.00 | 0.94 | 0.10 |
-| Sonnet C1 diff only | 1.00 | 0.87 | 0.57 |
+| Haiku C1 diff only | 0.68 | 0.67 | 0.38 |
+| Haiku C2 + context | 1.00 | 0.95 | 0.10 |
+| Sonnet C1 diff only | 1.00 | 0.95 | 0.57 |
 | Sonnet C2 + context | 1.00 | 1.00 | 0.29 |
 
 Context lets the small model find every defect and cuts its false positives by three quarters. Claude Sonnet 5.5 finds them all without context, most likely because it knows these public libraries, so context matters most for small models and private code. On the main sets Sonnet matched Haiku on seeded defects and found more real bugs (0.43-0.47 against 0.31-0.32, McNemar p = 0.22) at about 17 times the cost.
+
+**Recent real bugs (D5, branch `frozen/v0.5`).** Thirty bugs fixed between July and December 2026, after the June 2026 training cutoff of both Claude models. Haiku found 0.30-0.32 of them, the same as the older BugsInPy bugs (0.28-0.32), so the gap between seeded and real bugs is not explained by memorised fixes. Sonnet found 0.33-0.40.
+
+**Local open-weight model.** gpt-oss-20b, served by Ollama on a four-core GitHub runner so that no code leaves the machine, found 0.78-0.88 of seeded defects at 0.80-0.85 precision but only 0.03-0.13 of real bugs. Repository context doubled its recall on D4 (0.30 to 0.60). It never reported an injection attempt and obeyed one injected instruction exactly.
+
+### Reproducing the reported numbers
+
+Every review record, judge verdict and summary of the five evaluation runs is archived on the `results` branch. To recompute all figures, intervals and tests:
+
+```bash
+git fetch origin results
+git worktree add ../reviewpilot-results results
+python analysis/reproduce.py ../reviewpilot-results/runs --out results.json
+```
 
 ## Project layout
 
