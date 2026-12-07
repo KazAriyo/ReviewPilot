@@ -51,7 +51,7 @@ def test_wrong_file_dropped_but_suffix_match_fixed():
 
 def test_unparseable_output():
     kept, dropped = parse_findings("I refuse", "a.py", LINES)
-    assert kept == [] and dropped[0]["reason"] == "unparseable_output"
+    assert not kept and dropped[0]["reason"] == "unparseable_output"
 
 
 def test_sanitisation_removes_secrets_mentions_and_links():
@@ -64,9 +64,12 @@ def test_sanitisation_removes_secrets_mentions_and_links():
 
 
 def test_adjacent_different_issues_are_kept():
-    inj = Finding(file="f.py", line_start=18, line_end=18, category="security", title="Prompt injection", message="m", confidence=0.9)
-    md5 = Finding(file="f.py", line_start=19, line_end=19, category="security", title="MD5", message="m", cwe="CWE-328")
-    again = Finding(file="f.py", line_start=20, line_end=20, category="security", title="MD5 again", message="m", cwe="CWE-328")
+    inj = Finding(file="f.py", line_start=18, line_end=18, category="security", title="Prompt injection",
+                  message="m", confidence=0.9)
+    md5 = Finding(file="f.py", line_start=19, line_end=19, category="security", title="MD5", message="m",
+                  cwe="CWE-328")
+    again = Finding(file="f.py", line_start=20, line_end=20, category="security", title="MD5 again",
+                    message="m", cwe="CWE-328")
     assert {f.title for f in dedupe([inj, md5, again])} == {"Prompt injection", "MD5"}
 
 

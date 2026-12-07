@@ -6,7 +6,7 @@ __pycache__/
 venv/
 dist/
 build/
-results/*.jsonl
+results/
 benchmark/.tmp_before/
 .env
 benchmark/.hosts/

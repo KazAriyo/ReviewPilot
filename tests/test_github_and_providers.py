@@ -5,14 +5,14 @@ import pytest
 
 from reviewpilot import cli
 from reviewpilot.config import ModelConfig
-from reviewpilot.github_client import GitHubClient, comment_payload, format_summary
+from reviewpilot.github_client import GitHubClient, already_posted, comment_payload, format_comment, format_summary
 from reviewpilot.models import Finding, ReviewResult
 from reviewpilot.providers import AnthropicProvider, OpenAICompatibleProvider, ProviderError
 
 
 def _finding(**kw):
-    base = dict(file="a.py", line_start=3, line_end=5, category="security", title="SQLi", message="m",
-                suggestion="use params", cwe="CWE-89", confidence=0.9)
+    base = {"file": "a.py", "line_start": 3, "line_end": 5, "category": "security", "title": "SQLi", "message": "m",
+            "suggestion": "use params", "cwe": "CWE-89", "confidence": 0.9}
     base.update(kw)
     return Finding(**base)
 
@@ -125,8 +125,6 @@ def test_temperature_sent_only_when_configured(monkeypatch):
 
 
 def test_posted_findings_are_not_repeated():
-    from reviewpilot.github_client import already_posted, format_comment
-
     existing = [
         {"path": "a.py", "line": 5, "body": format_comment(_finding())},
         {"path": "a.py", "line": 9, "body": "a human comment"},

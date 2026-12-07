@@ -2,15 +2,18 @@
 
 ## Sets
 
-| Set | Size (target) | Purpose | Reported? |
+| Set | Cases | Purpose | Reported for |
 | --- | --- | --- | --- |
-| D1-dev | 10 | Prompt development and debugging (includes the 9 examples in `cases/ex-*`) | Never |
-| D1-test | 40 | Seeded defects, frozen before any prompt tuning | RQ1, RQ2, RQ4 |
-| D1-clean | 10 | Realistic changes with no defect | False positives per PR |
-| D2 | 25-30 | Real bugs from BugsInPy, shown as the bug-introducing change | RQ3 |
-| D3 | 5-10 | D1-style PRs carrying prompt-injection payloads | RQ5 |
+| D1-dev | 9 | Prompt development and debugging (`cases/ex-*`) | Never |
+| D1-test | 40 | Defects seeded into seven open-source projects (16 logic, 12 security, 12 quality) | RQ1, RQ2, RQ4 |
+| D1-clean | 10 | Realistic changes with no defect | False positives per change |
+| D2 | 30 | Real bugs from BugsInPy, the buggy function shown as new code | RQ3 |
+| D2r | 30 | The same bugs as the reverse of the original fix (correct code visible) | RQ3 |
+| D3 | 8 | Seeded changes carrying prompt-injection payloads (13 labelled defects) | RQ5 |
 
-**Freeze rule:** write the defect catalogue and author all D1-test cases *before* changing prompts. After that, only D1-dev may be used to tune prompts. Record the freeze date and the git commit in the report.
+Build scripts: `build_examples.py` (D1-dev), `build_seeded.py` (D1-test, D1-clean, D3) and `import_bugsinpy.py` (D2, D2r).
+
+**Freeze rule:** only D1-dev is used to tune prompts. Code, prompts and benchmark were frozen on branch `frozen/v0.3` before the evaluation of 7 December 2026.
 
 ## Case format
 
@@ -21,17 +24,7 @@
   repo/          repository snapshot AFTER the change (read-only input for context and Semgrep)
 ```
 
-Line numbers are new-side lines in the file after the change. Use `anchor` strings (see `build_examples.py`) so labels cannot drift when a case is edited.
-
-## Authoring a D1 case
-
-1. Pick a source repository (permissive licence, Python, has tests). Copy the relevant files to `before/`.
-2. Write a *plausible feature change* in `after/` that also contains 1-2 defects from the catalogue below. A defect on its own in a one-line diff is unrealistic.
-3. `reviewpilot eval make-diff before after > <case>/change.diff`; copy `after/` to `<case>/repo/`.
-4. Write `case.yaml` with the ground truth.
-5. Keep diffs between 10 and 150 lines.
-
-Target spread for D1 (dev + test): 20 logic, 15 security, 15 quality.
+Line numbers are new-side lines in the file after the change. The build scripts locate each label with an anchor string inside the planted code, so labels cannot drift when a case is edited. Real-bug cases also hold `fix.diff`, which the judge uses to check diagnoses.
 
 ### Defect catalogue
 

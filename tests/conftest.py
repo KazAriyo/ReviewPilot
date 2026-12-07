@@ -1,4 +1,6 @@
 import json
+import subprocess
+import sys
 from pathlib import Path
 
 import pytest
@@ -34,7 +36,6 @@ def simple_diff():
 @pytest.fixture
 def cases_dir():
     if not CASES.exists():
-        import subprocess, sys
         subprocess.run([sys.executable, str(ROOT / "benchmark" / "build_examples.py")], check=True)
     return CASES
 

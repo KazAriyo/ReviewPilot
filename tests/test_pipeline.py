@@ -1,7 +1,10 @@
 import json
-import re
 
+from reviewpilot.agent import ToolBox
+from reviewpilot.chunker import make_units
 from reviewpilot.config import CONDITIONS, Config
+from reviewpilot.context import RepoIndex, build_context, called_names
+from reviewpilot.diff import parse_unified_diff
 from reviewpilot.eval.benchmark import load_case
 from reviewpilot.pipeline import Reviewer
 from reviewpilot.providers import MockProvider
@@ -16,7 +19,7 @@ def _cfg(cond="C1"):
 
 
 def test_reviewer_returns_validated_findings(simple_diff):
-    def responder(system, user):
+    def responder(_system, user):
         if "app/calc.py" in user:
             return findings_json({"file": "app/calc.py", "line_start": 5, "category": "logic", "severity": "medium",
                                   "title": "Possible ZeroDivisionError", "message": "b can be 0", "confidence": 0.8})
@@ -32,12 +35,14 @@ def test_reviewer_returns_validated_findings(simple_diff):
 
 def test_threshold_and_max_comments(simple_diff):
     resp = findings_json(*[
-        {"file": "app/calc.py", "line_start": l, "category": c, "title": f"t{l}{c}", "message": "m", "confidence": conf}
-        for l, c, conf in [(3, "logic", 0.1), (4, "quality", 0.9), (5, "security", 0.95)]
+        {"file": "app/calc.py", "line_start": n, "category": c, "title": f"t{n}{c}", "message": "m",
+         "confidence": conf}
+        for n, c, conf in [(3, "logic", 0.1), (4, "quality", 0.9), (5, "security", 0.95)]
     ])
     cfg = _cfg()
     cfg.max_comments = 1
-    res = Reviewer(cfg, MockProvider(lambda s, u: resp if "calc" in u else '{"findings": []}')).review_diff(simple_diff)
+    provider = MockProvider(lambda s, u: resp if "calc" in u else '{"findings": []}')
+    res = Reviewer(cfg, provider).review_diff(simple_diff)
     assert len(res.findings) == 1 and res.findings[0].category.value == "security"
 
 
@@ -46,7 +51,8 @@ def test_verification_pass_drops_rejected(simple_diff):
         if "strict second reviewer" in system:
             return json.dumps({"verdicts": [{"index": 0, "keep": False, "reason": "speculative"}]})
         if "app/calc.py" in user:
-            return findings_json({"file": "app/calc.py", "line_start": 5, "category": "logic", "title": "x", "message": "m"})
+            return findings_json({"file": "app/calc.py", "line_start": 5, "category": "logic", "title": "x",
+                                  "message": "m"})
         return '{"findings": []}'
 
     res = Reviewer(_cfg("C4"), MockProvider(responder)).review_diff(simple_diff)
@@ -58,7 +64,7 @@ def test_context_includes_callee_definition(cases_dir):
     case = load_case(cases_dir / "ex-sec-sqli")
     seen = {}
 
-    def responder(system, user):
+    def responder(_system, user):
         seen["user"] = user
         return '{"findings": []}'
 
@@ -84,7 +90,8 @@ def test_agent_loop_uses_tools_then_answers(cases_dir):
             raise AssertionError("agent addendum missing")
         if "TOOL_RESULT" not in user:
             steps.append("tool")
-            return json.dumps({"tool": "read_file", "args": {"path": "shopapp/orders.py", "start_line": 1, "end_line": 5}})
+            args = {"path": "shopapp/orders.py", "start_line": 1, "end_line": 5}
+            return json.dumps({"tool": "read_file", "args": args})
         steps.append("answer")
         assert "COUPONS" in user
         return findings_json({"file": "shopapp/orders.py", "line_start": 23, "category": "logic",
@@ -95,8 +102,7 @@ def test_agent_loop_uses_tools_then_answers(cases_dir):
     assert len(res.findings) == 1 and res.tool_calls == 1
 
 
-def test_agent_tools_cannot_escape_repo(cases_dir, tmp_path):
-    from reviewpilot.agent import ToolBox
+def test_agent_tools_cannot_escape_repo(cases_dir):
     case = load_case(cases_dir / "ex-logic-none")
     (case.repo / ".env").write_text("SECRET=1")
     try:
@@ -112,7 +118,7 @@ def test_agent_step_budget_is_enforced(cases_dir):
     case = load_case(cases_dir / "ex-logic-none")
     calls = []
 
-    def responder(system, user):
+    def responder(_system, user):
         calls.append(1)
         if "Tool budget exhausted" in user:
             return '{"findings": []}'
@@ -126,15 +132,12 @@ def test_agent_step_budget_is_enforced(cases_dir):
 
 
 def test_context_skips_names_defined_in_the_diff_and_ignored_paths(tmp_path):
-    from reviewpilot.chunker import make_units
-    from reviewpilot.context import RepoIndex, build_context, called_names
-    from reviewpilot.diff import parse_unified_diff
-
     (tmp_path / "app").mkdir()
     (tmp_path / "fixtures").mkdir()
     (tmp_path / "app" / "util.py").write_text("def helper(x):\n    return x * 2\n")
     (tmp_path / "fixtures" / "copy.py").write_text("def paginate(items):\n    return items\n")
-    (tmp_path / "app" / "main.py").write_text("from app.util import helper\n\n\ndef paginate(items):\n    return helper(items)\n")
+    main = "from app.util import helper\n\n\ndef paginate(items):\n    return helper(items)\n"
+    (tmp_path / "app" / "main.py").write_text(main)
     diff = ("diff --git a/app/main.py b/app/main.py\n--- /dev/null\n+++ b/app/main.py\n@@ -0,0 +1,5 @@\n"
             "+from app.util import helper\n+\n+\n+def paginate(items):\n+    return helper(items)\n")
     unit = make_units(parse_unified_diff(diff), 6000)[0]

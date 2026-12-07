@@ -25,7 +25,7 @@ def run_llm_condition(
             try:
                 res = reviewer.review_diff(c.diff, c.title, c.body)
                 rec = store.make_record(res, case_id=c.id, set=c.set, condition=condition, run=run)
-            except Exception as e:  # pylint: disable=broad-exception-caught
+            except Exception as e:
                 rec = store.make_record(None, case_id=c.id, set=c.set, condition=condition, run=run,
                                         model=getattr(provider, "name", ""), error=str(e)[:300])
             store.append(out, rec)
@@ -110,7 +110,8 @@ def summarise(results_path: str | Path, cases: list[Case], adjudications_path: s
 
 
 def summary_markdown(summary: dict) -> str:
-    rows = ["| Condition | Model | Run | Set | P | R | R confirmed | F1 | F1 95% CI | FP/PR | Median s | $/review | $/TP |",
+    rows = ["| Condition | Model | Run | Set | P | R | R confirmed | F1 | F1 95% CI | FP/PR | Median s "
+            "| $/review | $/TP |",
             "| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |"]
     for key, e in summary["conditions"].items():
         cond, model, run = key.split("|")
@@ -119,11 +120,14 @@ def summary_markdown(summary: dict) -> str:
             o = s["overall"]
             ci = s["f1_ci95"]
             rows.append(
-                f"| {cond} | {model} | {run[3:]} | {set_name} | {o.get('precision', 0):.2f} | {o.get('recall', 0):.2f} | "
+                f"| {cond} | {model} | {run[3:]} | {set_name} | "
+                f"{o.get('precision', 0):.2f} | {o.get('recall', 0):.2f} | "
                 f"{o.get('confirmed_recall', 0):.2f}{'*' if s['unconfirmed'] else ''} | "
-                f"{o.get('f1', 0):.2f} | {f'{ci[0]:.2f}-{ci[1]:.2f}' if ci else '-'} | {s['fp_per_pr']:.2f} | "
+                f"{o.get('f1', 0):.2f} | {f'{ci[0]:.2f}-{ci[1]:.2f}' if ci else '-'} | "
+                f"{s['fp_per_pr']:.2f} | "
                 f"{e['latency_median_s'] if e['latency_median_s'] is not None else '-'} | "
-                f"{e['cost_per_review_usd']:.4f} | {e['cost_per_tp_usd'] if e['cost_per_tp_usd'] is not None else '-'} |"
+                f"{e['cost_per_review_usd']:.4f} | "
+                f"{e['cost_per_tp_usd'] if e['cost_per_tp_usd'] is not None else '-'} |"
             )
     rows.append("")
     rows.append("R confirmed counts a detection only when its diagnosis is confirmed (real-bug cases). "
@@ -131,7 +135,8 @@ def summary_markdown(summary: dict) -> str:
     return "\n".join(rows)
 
 
-def unmatched_template(results_path: str | Path, cases: list[Case], adjudications_path: str | Path | None = None) -> dict:
+def unmatched_template(results_path: str | Path, cases: list[Case],
+                       adjudications_path: str | Path | None = None) -> dict:
     by_id = {c.id: c for c in cases}
     adj = load_adjudications(adjudications_path)
     out: dict[str, dict[str, str]] = {}

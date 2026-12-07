@@ -158,4 +158,3 @@ def dedupe(findings: list[Finding]) -> list[Finding]:
         if not clashes(f):
             out.append(f)
     return sorted(out, key=lambda x: (x.file, x.line_start))
-

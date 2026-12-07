@@ -81,7 +81,8 @@ class RepoIndex:
             for node in ast.walk(tree):
                 if isinstance(node, _DEF_NODES):
                     start = min([d.lineno for d in node.decorator_list] + [node.lineno])
-                    d = Definition(node.name, rel, start, node.end_lineno, "\n".join(lines[start - 1 : node.end_lineno]))
+                    body = "\n".join(lines[start - 1 : node.end_lineno])
+                    d = Definition(node.name, rel, start, node.end_lineno, body)
                     self.defs.setdefault(node.name, []).append(d)
 
     def source(self, rel: str) -> str | None:

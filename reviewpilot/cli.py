@@ -107,7 +107,8 @@ def cmd_eval(args: argparse.Namespace) -> int:
             print(f"McNemar {k}: {v}")
         if args.dump_unmatched:
             tmpl = unmatched_template(args.out, cases, args.adjudications)
-            Path(args.dump_unmatched).write_text(yaml.safe_dump(tmpl, sort_keys=True, allow_unicode=True), encoding="utf-8")
+            dump = yaml.safe_dump(tmpl, sort_keys=True, allow_unicode=True)
+            Path(args.dump_unmatched).write_text(dump, encoding="utf-8")
             print(f"wrote {sum(len(v) for v in tmpl.values())} unmatched finding(s) to {args.dump_unmatched}")
     return 0
 

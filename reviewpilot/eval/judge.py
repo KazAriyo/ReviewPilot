@@ -78,4 +78,3 @@ def judge_agreement(adjudications_path: str | Path, human_path: str | Path) -> d
     expected = pa * pb + (1 - pa) * (1 - pb)
     kappa = (observed - expected) / (1 - expected) if expected < 1 else 1.0
     return {"n": n, "agreement": round(observed, 3), "cohen_kappa": round(kappa, 3)}
-
