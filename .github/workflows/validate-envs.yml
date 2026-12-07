@@ -47,7 +47,14 @@ jobs:
         env:
           CASE: ${{ matrix.case }}
         run: |
-          python benchmark/validate_env.py "benchmark/cases/$CASE" --repos /tmp/repos --work /tmp/work \
-            --out /tmp/work/validation.jsonl || true
-          echo "=== RESULT"
-          cat /tmp/work/validation.jsonl
+          if grep -q "^source: Seeded" "benchmark/cases/$CASE/case.yaml"; then
+            python benchmark/validate_env.py "benchmark/cases/$CASE" --prepare --repos /tmp/repos --work /tmp/work \
+              --exec-map /tmp/work/exec-map.json || true
+            echo "=== RESULT"
+            cat /tmp/work/exec-map.json || true
+          else
+            python benchmark/validate_env.py "benchmark/cases/$CASE" --repos /tmp/repos --work /tmp/work \
+              --out /tmp/work/validation.jsonl || true
+            echo "=== RESULT"
+            cat /tmp/work/validation.jsonl
+          fi

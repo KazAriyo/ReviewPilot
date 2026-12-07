@@ -10,11 +10,15 @@ from pathlib import Path
 
 import yaml
 
+from reviewpilot.witness import module_names
+
 TEST = re.compile(r"(^|/)(tests?|testing)(/|_)|(^|/)test_[^/]*\.py$|_test\.py$|conftest\.py$")
 EXTRAS = ("test", "tests", "testing", "dev")
 REQUIREMENTS = ("requirements/tests.txt", "requirements/test.txt", "requirements-test.txt", "test-requirements.txt",
                 "requirements/testing.txt", "requirements-dev.txt", "requirements/dev.txt", "tests/requirements.txt")
 SOURCE = re.compile(r"^(?P<repo>[\w.-]+/[\w.-]+)[#@]\S+, fix (?P<fix>[0-9a-f]+)")
+SEEDED = re.compile(r"^Seeded into (?P<repo>[\w.-]+/[\w.-]+)@(?P<sha>[0-9a-f]+) (?P<path>\S+)")
+MOVED = {"jakubroztocil/httpie": "httpie/cli", "huge-success/sanic": "sanic-org/sanic"}
 
 
 def run(cmd: list[str], cwd: Path | None = None, timeout: int = 1800) -> subprocess.CompletedProcess:
@@ -28,12 +32,17 @@ def git(repo: Path, *args: str) -> str:
     return run(["git", "-C", str(repo), *args]).stdout.strip()
 
 
-def ensure_clone(name: str, root: Path) -> Path:
-    dest = root / name.replace("/", "__")
+def ensure_clone(name: str, root: Path, full: bool = False) -> Path:
+    name = MOVED.get(name, name)
+    dest = root / (name.replace("/", "__") + ("-full" if full else ""))
     if not dest.exists():
-        run(["git", "clone", "-q", "--filter=blob:none", "--shallow-since=2026-06-01",
-             f"https://github.com/{name}", str(dest)])
+        depth = [] if full else ["--shallow-since=2026-06-01"]
+        run(["git", "clone", "-q", "--filter=blob:none", *depth, f"https://github.com/{name}", str(dest)])
     return dest
+
+
+def commit_day(clone: Path, sha: str) -> str:
+    return git(clone, "show", "-s", "--format=%cs", sha)
 
 
 def changed(clone: Path, parent: str, fix: str) -> tuple[list[str], list[str]]:
@@ -41,11 +50,13 @@ def changed(clone: Path, parent: str, fix: str) -> tuple[list[str], list[str]]:
     return [f for f in files if TEST.search(f)], [f for f in files if f.endswith(".py") and not TEST.search(f)]
 
 
-def install(venv: Path, tree: Path, python: str, recipe: dict) -> tuple[bool, str]:
+def install(venv: Path, tree: Path, python: str, recipe: dict, cutoff: str = "") -> tuple[bool, str]:
     log = []
     r = run(["uv", "venv", "-q", "-p", python, str(venv)])
     log.append(r.stderr[-400:])
     pip = ["uv", "pip", "install", "-q", "-p", str(venv / "bin" / "python")]
+    if cutoff:
+        pip += ["--exclude-newer", f"{cutoff}T23:59:59Z"]
     if recipe.get("install"):
         for command in recipe["install"]:
             r = run(pip + command.split(), cwd=tree)
@@ -98,11 +109,8 @@ def validate(case_dir: Path, repos: Path, work: Path, recipes: dict) -> dict:
     result = {"case": meta["id"], "repo": name, "fix": fix, "parent": parent, "tests": tests, "sources": sources}
     tree = work / "trees" / meta["id"]
     venv = work / "venvs" / meta["id"]
-    if tree.exists():
-        run(["git", "-C", str(clone), "worktree", "remove", "--force", str(tree)])
-        shutil.rmtree(tree, ignore_errors=True)
-    run(["git", "-C", str(clone), "worktree", "add", "-q", "--detach", str(tree), parent])
-    ok, log = install(venv, tree, recipe.get("python", "3.12"), recipe)
+    worktree(clone, tree, parent)
+    ok, log = install(venv, tree, recipe.get("python", "3.12"), recipe, commit_day(clone, fix))
     if not ok:
         return {**result, "status": "install_failed", "log": log[-1500:]}
     run(["git", "-C", str(tree), "checkout", fix, "--", *tests])
@@ -118,6 +126,72 @@ def validate(case_dir: Path, repos: Path, work: Path, recipes: dict) -> dict:
             sum(o == "failed" for o in after.values()), "python": recipe.get("python", "3.12")}
 
 
+def worktree(clone: Path, tree: Path, sha: str) -> None:
+    if tree.exists():
+        run(["git", "-C", str(clone), "worktree", "remove", "--force", str(tree)])
+        shutil.rmtree(tree, ignore_errors=True)
+    run(["git", "-C", str(clone), "worktree", "add", "-q", "--detach", str(tree), sha])
+
+
+def importable(venv: Path, tree: Path, path: str) -> bool:
+    for module in module_names(path):
+        r = run([str(venv / "bin" / "python"), "-c", f"import {module}"], cwd=tree, timeout=300)
+        if r.returncode == 0:
+            return True
+    return False
+
+
+def prepare_real(case_dir: Path, repos: Path, work: Path, recipes: dict) -> dict:
+    meta = yaml.safe_load((case_dir / "case.yaml").read_text(encoding="utf-8"))
+    m = SOURCE.match(meta["source"])
+    clone = ensure_clone(m["repo"], repos)
+    fix = git(clone, "rev-parse", m["fix"])
+    parent = git(clone, "rev-parse", f"{fix}^")
+    _, sources = changed(clone, parent, fix)
+    recipe = recipes.get(m["repo"], {})
+    tree, fixed = work / "trees" / meta["id"], work / "fixed" / meta["id"]
+    worktree(clone, tree, parent)
+    worktree(clone, fixed, parent)
+    run(["git", "-C", str(fixed), "checkout", fix, "--", *sources])
+    venv = work / "venvs" / meta["id"]
+    ok, log = install(venv, tree, recipe.get("python", "3.12"), recipe, commit_day(clone, fix))
+    entry = {"python": str(venv / "bin" / "python"), "root": str(tree), "fixed_root": str(fixed)}
+    return {"case": meta["id"], "ok": ok and importable(venv, tree, sources[0]), "entry": entry, "log": log[-800:]}
+
+
+def prepare_seeded(case_dir: Path, repos: Path, work: Path, recipes: dict) -> dict:
+    meta = yaml.safe_load((case_dir / "case.yaml").read_text(encoding="utf-8"))
+    m = SEEDED.match(meta["source"])
+    clone = ensure_clone(m["repo"], repos, full=True)
+    sha = git(clone, "rev-parse", m["sha"])
+    recipe = recipes.get(MOVED.get(m["repo"], m["repo"]), {})
+    tree = work / "trees" / meta["id"]
+    worktree(clone, tree, sha)
+    shutil.copytree(case_dir / "repo", tree, dirs_exist_ok=True)
+    entry = {"python": "", "root": str(tree)}
+    fix = case_dir / "fix.diff"
+    if fix.exists():
+        fixed = work / "fixed" / meta["id"]
+        shutil.rmtree(fixed, ignore_errors=True)
+        shutil.copytree(tree, fixed, symlinks=True, ignore=shutil.ignore_patterns(".git"))
+        applied = run(["patch", "-p1", "--silent", "--no-backup-if-mismatch", "-i", str(fix.resolve())], cwd=fixed)
+        if applied.returncode == 0:
+            entry["fixed_root"] = str(fixed)
+    venv = work / "venvs" / f"host-{m['repo'].replace('/', '__')}-{sha[:10]}"
+    ok, log = True, ""
+    if not (venv / "bin" / "python").exists():
+        ok, log = install(venv, tree, recipe.get("python", "3.8"), recipe, commit_day(clone, sha))
+    entry["python"] = str(venv / "bin" / "python")
+    return {"case": meta["id"], "ok": ok and importable(venv, tree, m["path"]), "entry": entry, "log": log[-800:]}
+
+
+def prepare(case_dir: Path, repos: Path, work: Path, recipes: dict) -> dict:
+    source = yaml.safe_load((case_dir / "case.yaml").read_text(encoding="utf-8"))["source"]
+    if SEEDED.match(source):
+        return prepare_seeded(case_dir, repos, work, recipes)
+    return prepare_real(case_dir, repos, work, recipes)
+
+
 def main() -> None:
     ap = argparse.ArgumentParser(description="Check that each real-bug case has a fail-to-pass developer test")
     ap.add_argument("cases", nargs="+", type=Path)
@@ -125,9 +199,22 @@ def main() -> None:
     ap.add_argument("--work", type=Path, default=Path("/tmp/envwork"))
     ap.add_argument("--recipes", type=Path, default=Path(__file__).parent / "env_recipes.yaml")
     ap.add_argument("--out", type=Path, default=Path("/tmp/envwork/validation.jsonl"))
+    ap.add_argument("--prepare", action="store_true", help="build environments and write an execution map")
+    ap.add_argument("--exec-map", type=Path, default=Path("/tmp/envwork/exec-map.json"))
     args = ap.parse_args()
     recipes = yaml.safe_load(args.recipes.read_text(encoding="utf-8")) if args.recipes.exists() else {}
-    (args.work / "trees").mkdir(parents=True, exist_ok=True)
+    for sub in ("trees", "fixed", "venvs"):
+        (args.work / sub).mkdir(parents=True, exist_ok=True)
+    if args.prepare:
+        mapping = json.loads(args.exec_map.read_text(encoding="utf-8")) if args.exec_map.exists() else {}
+        for case in args.cases:
+            res = prepare(case, args.repos, args.work, recipes or {})
+            if res["ok"]:
+                mapping[res["case"]] = res["entry"]
+            print("PREPARED" if res["ok"] else "UNPREPARED", res["case"], res["log"][-300:] if not res["ok"] else "",
+                  flush=True)
+        args.exec_map.write_text(json.dumps(mapping, indent=1), encoding="utf-8")
+        return
     with args.out.open("a", encoding="utf-8") as out:
         for case in args.cases:
             res = validate(case, args.repos, args.work, recipes or {})

@@ -1,0 +1,14 @@
+nvbn/thefuck:
+  python: "3.8"
+cookiecutter/cookiecutter:
+  python: "3.8"
+scrapy/scrapy:
+  python: "3.8"
+httpie/cli:
+  python: "3.8"
+sanic-org/sanic:
+  python: "3.8"
+spotify/luigi:
+  python: "3.8"
+tqdm/tqdm:
+  python: "3.8"

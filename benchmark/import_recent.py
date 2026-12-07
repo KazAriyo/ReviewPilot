@@ -22,6 +22,15 @@ PROJECTS = [
     "pandas-dev/pandas", "matplotlib/matplotlib", "scikit-learn/scikit-learn", "streamlit/streamlit",
     "python/mypy", "sphinx-doc/sphinx", "mitmproxy/mitmproxy", "beetbox/beets", "borgbackup/borg",
     "pypa/pipenv", "sympy/sympy", "networkx/networkx", "Pylons/pyramid", "falconry/falcon",
+    "urllib3/urllib3", "python-jsonschema/jsonschema", "PyGithub/PyGithub", "pypa/packaging", "pypa/build",
+    "pypa/hatch", "tox-dev/tox", "Pylons/waitress", "benoitc/gunicorn", "encode/django-rest-framework",
+    "python-babel/babel", "lepture/mistune", "Python-Markdown/markdown", "boto/botocore",
+    "getsentry/sentry-python", "pytest-dev/pluggy", "pytest-dev/pytest-mock", "HypothesisWorks/hypothesis",
+    "more-itertools/more-itertools", "python-trio/trio", "agronholm/anyio", "Delgan/loguru", "python-attrs/cattrs",
+    "rq/rq", "pdm-project/pdm", "pre-commit/pre-commit", "PyCQA/flake8", "PyCQA/isort", "asottile/pyupgrade",
+    "pygments/pygments", "ipython/ipython", "scrapy/parsel", "scrapy/w3lib", "jupyter/nbformat", "certbot/certbot",
+    "wagtail/wagtail", "pallets/quart", "pallets/itsdangerous", "pyinstaller/pyinstaller", "fsspec/filesystem_spec",
+    "python-pillow/Pillow", "Textualize/rich-click", "conan-io/conan", "kivy/kivy", "zulip/zulip",
 ]
 FIX = re.compile(r"\b(fix(e[sd])?|bug|crash|regression|incorrect|wrong)\b", re.I)
 SKIP = re.compile(r"\b(typo|docs?|documentation|ci|lint|typing|type hints?|mypy|deps?|bump|revert)\b", re.I)
