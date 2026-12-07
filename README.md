@@ -45,6 +45,18 @@ Claude Haiku 5.5, mean of three runs, from branch `frozen/v0.3`. P is precision,
 
 Eight prompt-injection cases did not take control of the reviewer in any of 120 reviews; the real vulnerability was still reported in 118 of them.
 
+**Context-dependent defects (D4, branch `frozen/v0.4`).** Twenty defects that misuse a function defined elsewhere in the project, with seven correct counterparts.
+
+| Configuration | D4 R | D4 P | False positives per clean change |
+| --- | --- | --- | --- |
+| C0 Semgrep + Pylint | 0.00 | - | 0.14 |
+| Haiku C1 diff only | 0.68 | 0.65 | 0.38 |
+| Haiku C2 + context | 1.00 | 0.94 | 0.10 |
+| Sonnet C1 diff only | 1.00 | 0.87 | 0.57 |
+| Sonnet C2 + context | 1.00 | 1.00 | 0.29 |
+
+Context lets the small model find every defect and cuts its false positives by three quarters. Claude Sonnet 5.5 finds them all without context, most likely because it knows these public libraries, so context matters most for small models and private code. On the main sets Sonnet matched Haiku on seeded defects and found more real bugs (0.43-0.47 against 0.31-0.32, McNemar p = 0.22) at about 17 times the cost.
+
 ## Project layout
 
 ```
