@@ -114,9 +114,7 @@ def summary_markdown(summary: dict) -> str:
             "| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |"]
     for key, e in summary["conditions"].items():
         cond, model, run = key.split("|")
-        for set_name in ("D1-test", "D1-clean", "D2", "D3", "D1-dev"):
-            if set_name not in e:
-                continue
+        for set_name in sorted(k for k, v in e.items() if isinstance(v, dict) and "overall" in v):
             s = e[set_name]
             o = s["overall"]
             ci = s["f1_ci95"]

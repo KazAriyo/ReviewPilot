@@ -60,21 +60,18 @@ def fetch(client: httpx.Client, url: str) -> str | None:
     return r.text if r.status_code == 200 else None
 
 
-def enclosing_block(source: str, start: int, end: int, max_lines: int = 120) -> tuple[int, int, str | None]:
+def enclosing_function(source: str, start: int, end: int, max_lines: int = 120) -> tuple[int, int, str] | None:
     try:
         tree = ast.parse(source)
     except SyntaxError:
-        tree = None
-    if tree is not None:
-        defs = [n for n in ast.walk(tree) if isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef))
-                and n.lineno <= start and end <= n.end_lineno]
-        if defs:
-            node = min(defs, key=lambda n: n.end_lineno - n.lineno)
-            first = min([d.lineno for d in node.decorator_list] + [node.lineno])
-            if node.end_lineno - first < max_lines:
-                return first, node.end_lineno, node.name
-    total = len(source.splitlines())
-    return max(1, start - 20), min(total, end + 20), None
+        return None
+    defs = [n for n in ast.walk(tree) if isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef))
+            and n.lineno <= start and end <= n.end_lineno]
+    if not defs:
+        return None
+    node = min(defs, key=lambda n: n.end_lineno - n.lineno)
+    first = min([d.lineno for d in node.decorator_list] + [node.lineno])
+    return (first, node.end_lineno, node.name) if node.end_lineno - first < max_lines else None
 
 
 def write_case(out: Path, case_id: str, set_name: str, path: str, before: str, after: str, meta: dict,
@@ -118,8 +115,11 @@ def build_case(bug_dir: Path, project: str, out: Path, client: httpx.Client, max
         fixed = (Path(tmp) / path).read_text(encoding="utf-8")
 
     start, end = buggy_lines(patch)
+    block = enclosing_function(buggy, start, end)
+    if block is None:
+        return False
+    first, last, func = block
     lines = buggy.splitlines(keepends=True)
-    first, last, func = enclosing_block(buggy, start, end)
     without_block = "".join(lines[: first - 1] + lines[last:])
     base = f"bip-{project.lower()}-{bug_dir.name}"
     defect = {"id": "d1", "file": path, "line_start": start, "line_end": end, "category": "logic",
@@ -127,7 +127,7 @@ def build_case(bug_dir: Path, project: str, out: Path, client: httpx.Client, max
               "description": f"Real bug fixed in {owner}/{repo}@{info['fixed_commit_id'][:10]}"}
     source = f"BugsInPy {project} bug {bug_dir.name} ({owner}/{repo} {info['buggy_commit_id'][:10]})"
     new_code = write_case(out, base, "D2", path, without_block, buggy, {
-        "title": f"Add {func}" if func else f"Update {Path(path).name}", "body": "", "source": source,
+        "title": f"Add {func}", "body": "", "source": source,
         "defects": [defect]}, patch)
     regression = write_case(out, f"{base}-r", "D2r", path, fixed, buggy, {
         "title": f"Update {Path(path).name}", "body": "", "source": source, "defects": [defect]}, patch)

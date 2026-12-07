@@ -1,0 +1,24 @@
+diff --git a/youtube_dl/utils.py b/youtube_dl/utils.py
+--- a/youtube_dl/utils.py
++++ b/youtube_dl/utils.py
+@@ -1696,6 +1696,20 @@
+ 
+ 
+ def js_to_json(code):
++    def fix_kv(m):
++        v = m.group(0)
++        if v in ('true', 'false', 'null'):
++            return v
++        if v.startswith('"'):
++            return v
++        if v.startswith("'"):
++            v = v[1:-1]
++            v = re.sub(r"\\\\|\\'|\"", lambda m: {
++                '\\\\': '\\\\',
++                "\\'": "'",
++                '"': '\\"',
++            }[m.group(0)], v)
++        return '"%s"' % v
+ 
+     res = re.sub(r'''(?x)
+         "(?:[^"\\]*(?:\\\\|\\['"nu]))*[^"\\]*"|

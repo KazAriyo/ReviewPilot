@@ -1,0 +1,18 @@
+diff --git a/black.py b/black.py
+--- a/black.py
++++ b/black.py
+@@ -1480,13 +1480,7 @@
+         lines (two on module-level).
+         """
+         before, after = self._maybe_empty_lines(current_line)
+-        before = (
+-            # Black should not insert empty lines at the beginning
+-            # of the file
+-            0
+-            if self.previous_line is None
+-            else before - self.previous_after
+-        )
++        before -= self.previous_after
+         self.previous_after = after
+         self.previous_line = current_line
+         return before, after

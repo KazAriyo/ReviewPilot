@@ -1,0 +1,14 @@
+id: bip-sanic-4
+set: D2
+title: Add url_for
+body: ''
+source: BugsInPy sanic bug 4 (huge-success/sanic e506c89304)
+defects:
+- id: d1
+  file: sanic/request.py
+  line_start: 522
+  line_end: 523
+  category: logic
+  any_category: true
+  confirm: true
+  description: Real bug fixed in huge-success/sanic@e81a8ce073

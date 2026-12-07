@@ -1,0 +1,14 @@
+id: bip-black-4-r
+set: D2r
+title: Update black.py
+body: ''
+source: BugsInPy black bug 4 (psf/black 65ea568e33)
+defects:
+- id: d1
+  file: black.py
+  line_start: 1483
+  line_end: 1483
+  category: logic
+  any_category: true
+  confirm: true
+  description: Real bug fixed in psf/black@c7495b9aa0

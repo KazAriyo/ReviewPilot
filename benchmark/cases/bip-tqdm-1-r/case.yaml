@@ -1,0 +1,14 @@
+id: bip-tqdm-1-r
+set: D2r
+title: Update __init__.py
+body: ''
+source: BugsInPy tqdm bug 1 (tqdm/tqdm 8cc777fe84)
+defects:
+- id: d1
+  file: tqdm/contrib/__init__.py
+  line_start: 41
+  line_end: 41
+  category: logic
+  any_category: true
+  confirm: true
+  description: Real bug fixed in tqdm/tqdm@c0dcf39b04
