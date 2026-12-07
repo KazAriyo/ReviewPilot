@@ -5,6 +5,7 @@ import json
 import re
 import shutil
 import subprocess
+import tomllib
 import xml.etree.ElementTree as ET
 from pathlib import Path
 
@@ -17,7 +18,8 @@ EXTRAS = ("test", "tests", "testing", "dev")
 REQUIREMENTS = ("requirements/tests.txt", "requirements/test.txt", "requirements-test.txt", "test-requirements.txt",
                 "requirements/testing.txt", "requirements-dev.txt", "requirements/dev.txt", "tests/requirements.txt")
 SOURCE = re.compile(r"^(?P<repo>[\w.-]+/[\w.-]+)[#@]\S+, fix (?P<fix>[0-9a-f]+)")
-SEEDED = re.compile(r"^Seeded into (?P<repo>[\w.-]+/[\w.-]+)@(?P<sha>[0-9a-f]+) (?P<path>\S+)")
+SEEDED = re.compile(r"^Seeded into (?P<repo>[\w.-]+/[\w.-]+)@(?P<sha>[0-9a-f]+)")
+CHANGED = re.compile(r"^\+\+\+ b/(\S+\.py)$", re.M)
 MOVED = {"jakubroztocil/httpie": "httpie/cli", "huge-success/sanic": "sanic-org/sanic"}
 
 
@@ -50,51 +52,76 @@ def changed(clone: Path, parent: str, fix: str) -> tuple[list[str], list[str]]:
     return [f for f in files if TEST.search(f)], [f for f in files if f.endswith(".py") and not TEST.search(f)]
 
 
+TESTISH = ("test", "tests", "testing", "dev", "develop")
+TOOLS = ("setuptools", "wheel", "pip", "hatchling", "flit-core", "poetry-core", "pdm-backend", "setuptools-scm",
+         "hatch-vcs", "cython", "maturin", "scikit-build-core", "meson-python", "versioneer", "hatch-fancy-pypi-readme",
+         "pytest", "pytest-timeout")
+
+
+def project_meta(tree: Path) -> tuple[list[str], list[str]]:
+    path = tree / "pyproject.toml"
+    if not path.exists():
+        return [], []
+    try:
+        data = tomllib.loads(path.read_text(encoding="utf-8"))
+    except (tomllib.TOMLDecodeError, UnicodeDecodeError):
+        return [], []
+    extras = [e for e in data.get("project", {}).get("optional-dependencies", {}) if e in TESTISH]
+    groups = [g for g in data.get("dependency-groups", {}) if g in TESTISH]
+    return extras, groups
+
+
 def install(venv: Path, tree: Path, python: str, recipe: dict, cutoff: str = "") -> tuple[bool, str]:
     log = []
+    target = tree / recipe.get("subdir", "")
+    if recipe.get("apt") and shutil.which("sudo"):
+        run(["sudo", "apt-get", "install", "-y", "-qq", *recipe["apt"]])
+    if recipe.get("submodules"):
+        run(["git", "-C", str(tree), "submodule", "update", "--init", "--recursive", "--depth", "1"])
     r = run(["uv", "venv", "-q", "-p", python, str(venv)])
     log.append(r.stderr[-400:])
     pip = ["uv", "pip", "install", "-q", "-p", str(venv / "bin" / "python")]
-    if cutoff:
+    if cutoff and not recipe.get("no_cutoff"):
+        cutoff = max(cutoff, recipe.get("cutoff_floor", cutoff))
         pip += ["--exclude-newer", f"{cutoff}T23:59:59Z"]
+        pip += [arg for tool in TOOLS for arg in ("--exclude-newer-package", f"{tool}=2026-12-07T00:00:00Z")]
     if recipe.get("install"):
         for command in recipe["install"]:
-            r = run(pip + command.split(), cwd=tree)
+            r = run(pip + command.split(), cwd=target)
             log.append(r.stderr[-800:])
             if r.returncode:
                 return False, "\n".join(log)
     else:
-        target = f"{tree}"
-        for extra in EXTRAS:
-            r = run(pip + ["-e", f"{target}[{extra}]"], cwd=tree)
-            if r.returncode == 0:
-                break
-        else:
-            r = run(pip + ["-e", target], cwd=tree)
+        extras, groups = project_meta(target)
+        spec = f"{target}[{','.join(extras)}]" if extras else str(target)
+        r = run(pip + ["-e", spec] + [arg for g in groups for arg in ("--group", g)], cwd=target)
         log.append(r.stderr[-800:])
+        if r.returncode and (extras or groups):
+            r = run(pip + ["-e", str(target)], cwd=target)
+            log.append(r.stderr[-800:])
         if r.returncode:
             return False, "\n".join(log)
         for req in REQUIREMENTS:
-            if (tree / req).exists():
-                r = run(pip + ["-r", req], cwd=tree)
+            if (target / req).exists():
+                r = run(pip + ["-r", req], cwd=target)
                 log.append(r.stderr[-400:])
-    run(pip + ["pytest", "pytest-timeout"] + recipe.get("extra", []), cwd=tree)
+    run(pip + ["pytest", "pytest-timeout"] + recipe.get("extra", []), cwd=target)
     return True, "\n".join(log)
 
 
-def pytest(venv: Path, tree: Path, tests: list[str], report: Path, timeout: int) -> dict[str, str]:
+def pytest(venv: Path, cwd: Path, tests: list[str], report: Path, timeout: int,
+           args: list[str] | None = None) -> tuple[dict[str, str], str]:
     report.unlink(missing_ok=True)
-    run([str(venv / "bin" / "python"), "-m", "pytest", "-q", "-p", "no:cacheprovider", "--timeout=120",
-         f"--junitxml={report}", *tests], cwd=tree, timeout=timeout)
+    r = run([str(venv / "bin" / "python"), "-m", "pytest", "-q", "-p", "no:cacheprovider", "--timeout=120",
+             "-o", "addopts=", *(args or []), f"--junitxml={report}", *tests], cwd=cwd, timeout=timeout)
     outcomes: dict[str, str] = {}
-    if not report.exists():
-        return outcomes
-    for case in ET.parse(report).getroot().iter("testcase"):
-        name = f"{case.get('classname')}::{case.get('name')}"
-        kinds = {child.tag for child in case}
-        outcomes[name] = ("failed" if kinds & {"failure", "error"} else "skipped" if "skipped" in kinds
-                          else "passed")
-    return outcomes
+    if report.exists():
+        for case in ET.parse(report).getroot().iter("testcase"):
+            name = f"{case.get('classname')}::{case.get('name')}"
+            kinds = {child.tag for child in case}
+            outcomes[name] = ("failed" if kinds & {"failure", "error"} else "skipped" if "skipped" in kinds
+                              else "passed")
+    return outcomes, (r.stdout + r.stderr)[-2000:]
 
 
 def validate(case_dir: Path, repos: Path, work: Path, recipes: dict) -> dict:
@@ -114,16 +141,26 @@ def validate(case_dir: Path, repos: Path, work: Path, recipes: dict) -> dict:
     if not ok:
         return {**result, "status": "install_failed", "log": log[-1500:]}
     run(["git", "-C", str(tree), "checkout", fix, "--", *tests])
-    selected = recipe.get("tests") or [t for t in tests if t.endswith(".py") and "conftest" not in t]
-    before = pytest(venv, tree, selected, work / f"{meta['id']}-before.xml", recipe.get("timeout", 1200))
+    sub = recipe.get("subdir", "")
+    cwd = tree / sub
+    selected = recipe.get("tests") or [t[len(sub) + 1:] if sub and t.startswith(sub + "/") else t for t in tests
+                                       if t.endswith(".py") and "conftest" not in t
+                                       and (not sub or t.startswith(sub + "/"))]
+    args = recipe.get("pytest_args", [])
+    timeout = recipe.get("timeout", 1200)
+    before, before_tail = pytest(venv, cwd, selected, work / f"{meta['id']}-before.xml", timeout, args)
     run(["git", "-C", str(tree), "checkout", fix, "--", *sources])
-    after = pytest(venv, tree, selected, work / f"{meta['id']}-after.xml", recipe.get("timeout", 1200))
+    after, after_tail = pytest(venv, cwd, selected, work / f"{meta['id']}-after.xml", timeout, args)
     f2p = sorted(t for t, o in before.items() if o == "failed" and after.get(t) == "passed")
     p2p = sorted(t for t, o in before.items() if o == "passed" and after.get(t) == "passed")
     status = "valid" if f2p else ("no_tests_ran" if not before else "no_fail_to_pass")
-    return {**result, "status": status, "fail_to_pass": f2p, "pass_to_pass": len(p2p),
-            "before_failed": sum(o == "failed" for o in before.values()), "after_failed":
-            sum(o == "failed" for o in after.values()), "python": recipe.get("python", "3.12")}
+    out = {**result, "status": status, "fail_to_pass": f2p, "pass_to_pass": len(p2p),
+           "before_failed": sum(o == "failed" for o in before.values()),
+           "after_failed": sum(o == "failed" for o in after.values()), "python": recipe.get("python", "3.12")}
+    if status != "valid":
+        out["before_tail"] = before_tail[-1200:]
+        out["after_tail"] = after_tail[-600:]
+    return out
 
 
 def worktree(clone: Path, tree: Path, sha: str) -> None:
@@ -164,7 +201,7 @@ def prepare_seeded(case_dir: Path, repos: Path, work: Path, recipes: dict) -> di
     m = SEEDED.match(meta["source"])
     clone = ensure_clone(m["repo"], repos, full=True)
     sha = git(clone, "rev-parse", m["sha"])
-    recipe = recipes.get(MOVED.get(m["repo"], m["repo"]), {})
+    recipe = recipes.get("host:" + MOVED.get(m["repo"], m["repo"]), {})
     tree = work / "trees" / meta["id"]
     worktree(clone, tree, sha)
     shutil.copytree(case_dir / "repo", tree, dirs_exist_ok=True)
@@ -182,7 +219,9 @@ def prepare_seeded(case_dir: Path, repos: Path, work: Path, recipes: dict) -> di
     if not (venv / "bin" / "python").exists():
         ok, log = install(venv, tree, recipe.get("python", "3.8"), recipe, commit_day(clone, sha))
     entry["python"] = str(venv / "bin" / "python")
-    return {"case": meta["id"], "ok": ok and importable(venv, tree, m["path"]), "entry": entry, "log": log[-800:]}
+    paths = CHANGED.findall((case_dir / "change.diff").read_text(encoding="utf-8"))
+    ok = ok and all(importable(venv, tree, path) for path in paths)
+    return {"case": meta["id"], "ok": ok, "entry": entry, "log": log[-800:]}
 
 
 def prepare(case_dir: Path, repos: Path, work: Path, recipes: dict) -> dict:

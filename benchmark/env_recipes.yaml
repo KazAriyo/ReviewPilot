@@ -1,14 +1,12 @@
-nvbn/thefuck:
-  python: "3.8"
-cookiecutter/cookiecutter:
-  python: "3.8"
-scrapy/scrapy:
-  python: "3.8"
-httpie/cli:
-  python: "3.8"
-sanic-org/sanic:
-  python: "3.8"
-spotify/luigi:
-  python: "3.8"
-tqdm/tqdm:
-  python: "3.8"
+host:nvbn/thefuck: {python: "3.8", cutoff_floor: "2020-06-01"}
+host:cookiecutter/cookiecutter: {python: "3.8", cutoff_floor: "2020-06-01"}
+host:scrapy/scrapy: {python: "3.8", cutoff_floor: "2020-06-01"}
+host:httpie/cli: {python: "3.8", cutoff_floor: "2020-06-01"}
+host:sanic-org/sanic: {python: "3.8", cutoff_floor: "2020-06-01"}
+host:spotify/luigi: {python: "3.8", cutoff_floor: "2020-06-01"}
+host:tqdm/tqdm: {python: "3.8", cutoff_floor: "2020-06-01"}
+aio-libs/aiohttp: {submodules: true}
+HypothesisWorks/hypothesis: {subdir: hypothesis-python}
+python-pillow/Pillow: {apt: [libjpeg-dev, zlib1g-dev, libtiff-dev, libfreetype-dev, liblcms2-dev, libwebp-dev]}
+borgbackup/borg: {apt: [libacl1-dev, liblz4-dev, libzstd-dev, libxxhash-dev, libssl-dev, pkg-config]}
+kivy/kivy: {apt: [libsdl2-dev, libsdl2-image-dev, libsdl2-mixer-dev, libsdl2-ttf-dev, libgl1-mesa-dev, pkg-config]}
