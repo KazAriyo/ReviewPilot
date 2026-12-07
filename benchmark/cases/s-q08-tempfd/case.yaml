@@ -1,0 +1,12 @@
+id: s-q08-tempfd
+set: D1-test
+title: Write hook scripts to a temporary file
+body: ''
+source: Seeded into cookiecutter/cookiecutter@7f6804c495 cookiecutter/hooks.py
+defects:
+- id: d1
+  file: cookiecutter/hooks.py
+  line_start: 138
+  line_end: 138
+  category: quality
+  description: file descriptor from mkstemp is never closed

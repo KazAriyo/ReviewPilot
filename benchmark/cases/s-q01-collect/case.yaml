@@ -1,0 +1,12 @@
+id: s-q01-collect
+set: D1-test
+title: Collect files to render
+body: ''
+source: Seeded into cookiecutter/cookiecutter@7f6804c495 cookiecutter/utils.py
+defects:
+- id: d1
+  file: cookiecutter/utils.py
+  line_start: 111
+  line_end: 111
+  category: quality
+  description: mutable default list is shared between calls

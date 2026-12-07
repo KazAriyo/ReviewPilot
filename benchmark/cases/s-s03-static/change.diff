@@ -1,0 +1,14 @@
+diff --git a/sanic/static.py b/sanic/static.py
+--- a/sanic/static.py
++++ b/sanic/static.py
+@@ -143,3 +143,10 @@
+         host=host,
+         strict_slashes=strict_slashes,
+     )(_handler)
++
++
++
++def read_static_file(root, name):
++    """Return the bytes of a file under root; name comes from the request path."""
++    with open(path.join(root, unquote(name)), 'rb') as fh:
++        return fh.read()

@@ -1,0 +1,17 @@
+diff --git a/luigi/date_interval.py b/luigi/date_interval.py
+--- a/luigi/date_interval.py
++++ b/luigi/date_interval.py
+@@ -273,3 +273,13 @@
+             date_a = datetime.date(*x[:3])
+             date_b = datetime.date(*x[3:])
+             return Custom(date_a, date_b)
++
++
++def week_start(date):
++    """Monday of the week containing date."""
++    return date - datetime.timedelta(days=date.weekday())
++
++
++def week_begin(date):
++    """Monday of the week containing date."""
++    return date - datetime.timedelta(days=date.weekday())

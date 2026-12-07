@@ -1,0 +1,16 @@
+diff --git a/scrapy/utils/misc.py b/scrapy/utils/misc.py
+--- a/scrapy/utils/misc.py
++++ b/scrapy/utils/misc.py
+@@ -207,3 +207,12 @@
+             'for details about the semantics of the "return" statement within generators'
+             .format(spider.__class__.__name__, callable.__name__), stacklevel=2,
+         )
++
++
++
++def merge_dicts(*dicts):
++    """Merge dictionaries left to right; later values win."""
++    result = {}
++    for d in dicts:
++        result.update(d)
++    return dicts[0]

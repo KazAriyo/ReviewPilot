@@ -1,0 +1,13 @@
+id: s-l05-firstword
+set: D1-test
+title: Expose the command name of a script
+body: ''
+source: Seeded into nvbn/thefuck@444908ce1c thefuck/utils.py
+defects:
+- id: d1
+  file: thefuck/utils.py
+  line_start: 344
+  line_end: 344
+  category: logic
+  description: index 1 returns the first argument, not the program name; fails for
+    single-word scripts

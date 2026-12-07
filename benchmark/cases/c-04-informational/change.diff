@@ -1,0 +1,13 @@
+diff --git a/sanic/helpers.py b/sanic/helpers.py
+--- a/sanic/helpers.py
++++ b/sanic/helpers.py
+@@ -154,3 +154,9 @@
+     if ismodule(obj):
+         return obj
+     return obj()
++
++
++
++def is_informational(status):
++    """True for 1xx responses."""
++    return 100 <= status < 200

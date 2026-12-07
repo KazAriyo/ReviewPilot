@@ -1,0 +1,13 @@
+id: s-s10-sql
+set: D1-test
+title: Look up API users by name
+body: ''
+source: Seeded into huge-success/sanic@44973125c1 sanic/helpers.py
+defects:
+- id: d1
+  file: sanic/helpers.py
+  line_start: 162
+  line_end: 162
+  category: security
+  description: SQL built with string formatting
+  cwe: CWE-89

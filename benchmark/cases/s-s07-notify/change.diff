@@ -1,0 +1,13 @@
+diff --git a/tqdm/utils.py b/tqdm/utils.py
+--- a/tqdm/utils.py
++++ b/tqdm/utils.py
+@@ -367,3 +367,9 @@
+         # assume ANSI reset is required
+         return data if data.endswith("\033[0m") else data + "\033[0m"
+     return data
++
++
++
++def notify_webhook(url, message):
++    """POST a completion message to a webhook URL."""
++    return subprocess.call('curl -s -d "%s" %s' % (message, url), shell=True)

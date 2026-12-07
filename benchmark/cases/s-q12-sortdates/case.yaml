@@ -1,0 +1,12 @@
+id: s-q12-sortdates
+set: D1-test
+title: Sort date lists
+body: ''
+source: Seeded into spotify/luigi@aec5dc2ed8 luigi/date_interval.py
+defects:
+- id: d1
+  file: luigi/date_interval.py
+  line_start: 280
+  line_end: 280
+  category: quality
+  description: mutates the caller's list despite returning a value

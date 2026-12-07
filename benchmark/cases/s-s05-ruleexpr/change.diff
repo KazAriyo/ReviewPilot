@@ -1,0 +1,15 @@
+diff --git a/thefuck/utils.py b/thefuck/utils.py
+--- a/thefuck/utils.py
++++ b/thefuck/utils.py
+@@ -335,3 +335,11 @@
+         script = ' '.join(raw_script)
+ 
+     return script.strip()
++
++
++
++def rule_priority(expression, default=1000):
++    """Evaluate a priority expression from THEFUCK_PRIORITY, e.g. '900 + 50'."""
++    if not expression:
++        return default
++    return eval(expression)

@@ -1,0 +1,16 @@
+diff --git a/httpie/downloads.py b/httpie/downloads.py
+--- a/httpie/downloads.py
++++ b/httpie/downloads.py
+@@ -465,3 +465,12 @@
+             time=time_taken,
+         ))
+         self.output.flush()
++
++
++
++def save_download(directory, suggested_name, data):
++    """Write data to directory using the name from Content-Disposition."""
++    target = os.path.join(directory, suggested_name)
++    with open(target, 'wb') as fh:
++        fh.write(data)
++    return target

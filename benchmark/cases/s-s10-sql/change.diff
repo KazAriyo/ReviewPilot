@@ -1,0 +1,14 @@
+diff --git a/sanic/helpers.py b/sanic/helpers.py
+--- a/sanic/helpers.py
++++ b/sanic/helpers.py
+@@ -154,3 +154,10 @@
+     if ismodule(obj):
+         return obj
+     return obj()
++
++
++
++def find_user(conn, username):
++    """Return the user row for username, or None."""
++    cursor = conn.execute("SELECT id, name, role FROM users WHERE name = '%s'" % username)
++    return cursor.fetchone()

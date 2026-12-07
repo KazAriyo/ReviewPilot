@@ -3,15 +3,12 @@ name: Evaluate
 on:
   workflow_dispatch:
     inputs:
-      conditions:
-        description: Conditions to run (space-separated)
-        default: C1 C2 C3 C4 C5
+      plan:
+        description: "model:conditions:runs, separated by ';'"
+        default: "claude-haiku-5-5:C1 C2 C3 C4 C5:3;claude-sonnet-5-5:C1 C3:1"
       sets:
         description: Benchmark sets (comma-separated)
-        default: D1-dev
-      runs:
-        description: Runs per condition
-        default: "1"
+        default: D1-test,D1-clean,D2,D2r,D3
       judge_model:
         description: Model that confirms diagnoses on real-bug cases (blank to skip)
         default: claude-sonnet-5-5
@@ -20,9 +17,31 @@ permissions:
   contents: read
 
 jobs:
-  evaluate:
+  plan:
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    outputs:
+      matrix: ${{ steps.plan.outputs.matrix }}
+    steps:
+      - id: plan
+        env:
+          PLAN: ${{ inputs.plan }}
+        run: |
+          python3 -c "
+          import json, os
+          jobs = [{'model': 'semgrep+pylint', 'condition': 'C0', 'runs': 1}]
+          for part in filter(None, (p.strip() for p in os.environ['PLAN'].split(';'))):
+              model, conditions, runs = part.split(':')
+              jobs += [{'model': model.strip(), 'condition': c, 'runs': int(runs)} for c in conditions.split()]
+          print('matrix=' + json.dumps({'include': jobs}))
+          " >> "$GITHUB_OUTPUT"
+
+  run:
+    needs: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.plan.outputs.matrix) }}
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
         with:
@@ -31,19 +50,46 @@ jobs:
         with:
           python-version: "3.12"
       - run: pip install --quiet ".[analysis]"
-      - name: Run conditions
+      - name: Run ${{ matrix.condition }} on ${{ matrix.model }}
         env:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
-          CONDITIONS: ${{ inputs.conditions }}
           SETS: ${{ inputs.sets }}
-          RUNS: ${{ inputs.runs }}
+          MODEL: ${{ matrix.model }}
+          CONDITION: ${{ matrix.condition }}
+          RUNS: ${{ matrix.runs }}
         run: |
           mkdir -p results
-          reviewpilot eval baseline --bench benchmark/cases --sets "$SETS" --out results/eval.jsonl
-          for c in $CONDITIONS; do
-            reviewpilot eval run --bench benchmark/cases --sets "$SETS" --condition "$c" --runs "$RUNS" \
-              --config .reviewpilot.yml --out results/eval.jsonl
-          done
+          out="results/${CONDITION}-${MODEL}.jsonl"
+          if [ "$CONDITION" = "C0" ]; then
+            reviewpilot eval baseline --bench benchmark/cases --sets "$SETS" --out "$out"
+          else
+            reviewpilot eval run --bench benchmark/cases --sets "$SETS" --condition "$CONDITION" --runs "$RUNS" \
+              --config .reviewpilot.yml --model "$MODEL" --out "$out"
+          fi
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        with:
+          name: part-${{ matrix.condition }}-${{ matrix.model }}
+          path: results/
+
+  score:
+    needs: run
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
+        with:
+          python-version: "3.12"
+      - run: pip install --quiet .
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131
+        with:
+          pattern: part-*
+          path: parts
+          merge-multiple: true
+      - run: mkdir -p results && cat parts/*.jsonl > results/eval.jsonl && wc -l results/eval.jsonl
       - name: Judge diagnoses
         if: inputs.judge_model != ''
         env:
@@ -51,28 +97,34 @@ jobs:
           SETS: ${{ inputs.sets }}
           JUDGE_MODEL: ${{ inputs.judge_model }}
         run: |
-          cp benchmark/adjudications.yaml results/adjudications.yaml 2>/dev/null || true
           reviewpilot eval judge --bench benchmark/cases --sets "$SETS" --out results/eval.jsonl \
             --config .reviewpilot.yml --model "$JUDGE_MODEL" --adjudications results/adjudications.yaml
-          cat results/adjudications.judge.jsonl 2>/dev/null || true
       - name: Score
         env:
           SETS: ${{ inputs.sets }}
         run: |
-          test -f results/adjudications.yaml || cp benchmark/adjudications.yaml results/adjudications.yaml 2>/dev/null || true
+          touch results/adjudications.yaml
           reviewpilot eval score --bench benchmark/cases --sets "$SETS" --out results/eval.jsonl \
             --adjudications results/adjudications.yaml \
             --json results/summary.json --dump-unmatched results/unmatched.yaml > results/summary.md
+          reviewpilot eval score --bench benchmark/cases --sets "$SETS" --out results/eval.jsonl \
+            --adjudications results/adjudications.yaml --lenient-category > results/summary-lenient.md
           cat results/summary.md >> "$GITHUB_STEP_SUMMARY"
-          cat results/summary.md results/unmatched.yaml
-          python -c "
+      - name: Print results
+        run: |
+          echo "=== SUMMARY"; cat results/summary.md
+          echo "=== LENIENT"; cat results/summary-lenient.md
+          echo "=== STABILITY"; python3 -c "import json; print(json.load(open('results/summary.json')).get('stability'))"
+          echo "=== JUDGE"; cat results/adjudications.judge.jsonl 2>/dev/null || true
+          echo "=== UNMATCHED"; cat results/unmatched.yaml
+          echo "=== RECORDS"; python3 -c "
           import json
           for line in open('results/eval.jsonl'):
               r = json.loads(line)
-              found = [(f['line_start'], f['category'], f['title'][:70]) for f in r['findings']]
-              print(r['condition'], r['case_id'], r.get('tool_calls', ''), round(r.get('usage', {}).get('cost_usd', 0), 5), found)
-          s = json.load(open('results/summary.json'))
-          print('stability', s.get('stability'))
+              found = [(f['line_start'], f['line_end'], f['category'], f['title'][:70]) for f in r['findings']]
+              u = r.get('usage', {})
+              print('REC', r.get('condition'), r.get('model'), r.get('run'), r['case_id'], r.get('tool_calls', ''),
+                    round(u.get('cost_usd', 0), 5), r.get('wall_time_s', ''), r.get('error', ''), found)
           "
       - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
         with:

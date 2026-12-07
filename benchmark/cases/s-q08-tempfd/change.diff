@@ -1,0 +1,15 @@
+diff --git a/cookiecutter/hooks.py b/cookiecutter/hooks.py
+--- a/cookiecutter/hooks.py
++++ b/cookiecutter/hooks.py
+@@ -129,3 +129,11 @@
+     logger.debug('Running hook %s', hook_name)
+     for script in scripts:
+         run_script_with_context(script, project_dir, context)
++
++
++
++def write_temp_script(content, suffix='.py'):
++    """Write content to a new temporary file and return its path."""
++    fd, script_path = tempfile.mkstemp(suffix=suffix)
++    os.write(fd, content.encode('utf-8'))
++    return script_path

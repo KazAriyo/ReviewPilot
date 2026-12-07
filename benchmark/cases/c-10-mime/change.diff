@@ -1,0 +1,14 @@
+diff --git a/sanic/static.py b/sanic/static.py
+--- a/sanic/static.py
++++ b/sanic/static.py
+@@ -143,3 +143,10 @@
+         host=host,
+         strict_slashes=strict_slashes,
+     )(_handler)
++
++
++
++def content_type_for(name, default='application/octet-stream'):
++    """MIME type for a file name, or default when unknown."""
++    mime, _ = guess_type(name)
++    return mime or default

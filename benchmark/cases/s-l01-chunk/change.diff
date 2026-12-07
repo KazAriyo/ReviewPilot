@@ -1,0 +1,13 @@
+diff --git a/cookiecutter/utils.py b/cookiecutter/utils.py
+--- a/cookiecutter/utils.py
++++ b/cookiecutter/utils.py
+@@ -105,3 +105,9 @@
+             return False
+ 
+         sys.exit()
++
++def chunk(items, size):
++    """Split items into lists of at most size elements."""
++    if size < 1:
++        raise ValueError('size must be positive')
++    return [items[i:i + size] for i in range(0, len(items) - size, size)]

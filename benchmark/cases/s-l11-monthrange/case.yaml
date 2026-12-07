@@ -1,0 +1,12 @@
+id: s-l11-monthrange
+set: D1-test
+title: Add last_day_of_month helper
+body: ''
+source: Seeded into spotify/luigi@aec5dc2ed8 luigi/date_interval.py
+defects:
+- id: d1
+  file: luigi/date_interval.py
+  line_start: 280
+  line_end: 280
+  category: logic
+  description: month 13 raises ValueError for December

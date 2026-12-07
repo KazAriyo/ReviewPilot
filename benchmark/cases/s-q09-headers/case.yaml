@@ -1,0 +1,12 @@
+id: s-q09-headers
+set: D1-test
+title: Build resume headers
+body: ''
+source: Seeded into jakubroztocil/httpie@5300b0b490 httpie/downloads.py
+defects:
+- id: d1
+  file: httpie/downloads.py
+  line_start: 471
+  line_end: 471
+  category: quality
+  description: mutable default dict is modified and shared between calls

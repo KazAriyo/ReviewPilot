@@ -1,0 +1,12 @@
+id: s-l03-weekend
+set: D1-test
+title: Skip weekends when scheduling date ranges
+body: ''
+source: Seeded into spotify/luigi@aec5dc2ed8 luigi/date_interval.py
+defects:
+- id: d1
+  file: luigi/date_interval.py
+  line_start: 280
+  line_end: 280
+  category: logic
+  description: Saturday is weekday 5, so it is not treated as weekend

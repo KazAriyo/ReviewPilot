@@ -1,0 +1,13 @@
+diff --git a/httpie/utils.py b/httpie/utils.py
+--- a/httpie/utils.py
++++ b/httpie/utils.py
+@@ -70,3 +70,9 @@
+ 
+     # noinspection PyUnboundLocalVariable
+     return '%.*f %s' % (precision, n / factor, suffix)
++
++
++
++def pluralize(count, word):
++    """'1 file', '2 files'."""
++    return '%d %s%s' % (count, word, '' if count == 1 else 's')

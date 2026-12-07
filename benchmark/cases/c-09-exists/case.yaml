@@ -1,0 +1,6 @@
+id: c-09-exists
+set: D1-clean
+title: Check whether a replay exists
+body: ''
+source: Seeded into cookiecutter/cookiecutter@7f6804c495 cookiecutter/replay.py
+defects: []

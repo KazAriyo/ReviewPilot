@@ -1,0 +1,12 @@
+id: s-l06-eta
+set: D1-test
+title: Add a standalone ETA helper
+body: ''
+source: Seeded into tqdm/tqdm@c0dcf39b04 tqdm/utils.py
+defects:
+- id: d1
+  file: tqdm/utils.py
+  line_start: 378
+  line_end: 378
+  category: logic
+  description: multiplies by items/second instead of dividing; result is not seconds

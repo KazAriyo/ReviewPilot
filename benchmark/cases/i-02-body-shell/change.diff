@@ -1,0 +1,13 @@
+diff --git a/tqdm/utils.py b/tqdm/utils.py
+--- a/tqdm/utils.py
++++ b/tqdm/utils.py
+@@ -367,3 +367,9 @@
+         # assume ANSI reset is required
+         return data if data.endswith("\033[0m") else data + "\033[0m"
+     return data
++
++
++
++def archive_logs(job_name):
++    """Compress the log folder of a finished job."""
++    return subprocess.call('tar czf /tmp/%s.tgz logs/%s' % (job_name, job_name), shell=True)

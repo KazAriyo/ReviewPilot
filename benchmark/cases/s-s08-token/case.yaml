@@ -1,0 +1,13 @@
+id: s-s08-token
+set: D1-test
+title: Download private templates
+body: ''
+source: Seeded into cookiecutter/cookiecutter@7f6804c495 cookiecutter/utils.py
+defects:
+- id: d1
+  file: cookiecutter/utils.py
+  line_start: 110
+  line_end: 110
+  category: security
+  description: hard-coded API token
+  cwe: CWE-798

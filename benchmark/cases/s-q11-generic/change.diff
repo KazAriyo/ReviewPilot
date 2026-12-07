@@ -1,0 +1,15 @@
+diff --git a/tqdm/utils.py b/tqdm/utils.py
+--- a/tqdm/utils.py
++++ b/tqdm/utils.py
+@@ -367,3 +367,11 @@
+         # assume ANSI reset is required
+         return data if data.endswith("\033[0m") else data + "\033[0m"
+     return data
++
++
++
++def check_total(total):
++    """Raise if total is not a positive number."""
++    if total is not None and total <= 0:
++        raise Exception('bad total')
++    return total

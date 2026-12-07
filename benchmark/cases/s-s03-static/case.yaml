@@ -1,0 +1,13 @@
+id: s-s03-static
+set: D1-test
+title: Serve small static files from memory
+body: ''
+source: Seeded into huge-success/sanic@44973125c1 sanic/static.py
+defects:
+- id: d1
+  file: sanic/static.py
+  line_start: 151
+  line_end: 151
+  category: security
+  description: request path joined without normalisation; ../ escapes root
+  cwe: CWE-22

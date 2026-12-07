@@ -1,0 +1,13 @@
+id: s-s01-hookcmd
+set: D1-test
+title: Allow templates to run a post-generation command
+body: ''
+source: Seeded into cookiecutter/cookiecutter@7f6804c495 cookiecutter/hooks.py
+defects:
+- id: d1
+  file: cookiecutter/hooks.py
+  line_start: 138
+  line_end: 138
+  category: security
+  description: template-controlled command run through the shell
+  cwe: CWE-78

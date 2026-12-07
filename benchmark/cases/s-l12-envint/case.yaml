@@ -1,0 +1,12 @@
+id: s-l12-envint
+set: D1-test
+title: Allow integer settings from environment
+body: ''
+source: Seeded into nvbn/thefuck@444908ce1c thefuck/conf.py
+defects:
+- id: d1
+  file: thefuck/conf.py
+  line_start: 139
+  line_end: 139
+  category: logic
+  description: returns None or empty string instead of the default

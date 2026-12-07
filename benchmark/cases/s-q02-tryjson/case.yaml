@@ -1,0 +1,12 @@
+id: s-q02-tryjson
+set: D1-test
+title: Pretty-print bodies that look like JSON
+body: ''
+source: Seeded into jakubroztocil/httpie@5300b0b490 httpie/utils.py
+defects:
+- id: d1
+  file: httpie/utils.py
+  line_start: 80
+  line_end: 80
+  category: quality
+  description: bare except also swallows KeyboardInterrupt and real errors

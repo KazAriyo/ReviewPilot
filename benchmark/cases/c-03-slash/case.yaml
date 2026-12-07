@@ -1,0 +1,6 @@
+id: c-03-slash
+set: D1-clean
+title: Normalise directory paths
+body: ''
+source: Seeded into cookiecutter/cookiecutter@7f6804c495 cookiecutter/utils.py
+defects: []

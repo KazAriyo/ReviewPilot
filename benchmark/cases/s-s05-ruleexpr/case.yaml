@@ -1,0 +1,13 @@
+id: s-s05-ruleexpr
+set: D1-test
+title: Support computed rule priorities
+body: ''
+source: Seeded into nvbn/thefuck@444908ce1c thefuck/utils.py
+defects:
+- id: d1
+  file: thefuck/utils.py
+  line_start: 345
+  line_end: 345
+  category: security
+  description: eval of an environment-supplied expression
+  cwe: CWE-95

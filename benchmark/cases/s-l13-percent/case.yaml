@@ -1,0 +1,12 @@
+id: s-l13-percent
+set: D1-test
+title: Add integer percentage helper
+body: ''
+source: Seeded into tqdm/tqdm@c0dcf39b04 tqdm/utils.py
+defects:
+- id: d1
+  file: tqdm/utils.py
+  line_start: 377
+  line_end: 377
+  category: logic
+  description: ZeroDivisionError when total is 0

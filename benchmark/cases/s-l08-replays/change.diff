@@ -1,0 +1,15 @@
+diff --git a/cookiecutter/replay.py b/cookiecutter/replay.py
+--- a/cookiecutter/replay.py
++++ b/cookiecutter/replay.py
+@@ -49,3 +49,11 @@
+         raise ValueError('Context is required to contain a cookiecutter key')
+ 
+     return context
++
++
++
++def list_replays(replay_dir):
++    """Return the template names that have a saved replay."""
++    if not os.path.isdir(replay_dir):
++        return []
++    return sorted(f[:-4] for f in os.listdir(replay_dir) if f.endswith('.json'))

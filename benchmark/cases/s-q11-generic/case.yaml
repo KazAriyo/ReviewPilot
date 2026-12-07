@@ -1,0 +1,12 @@
+id: s-q11-generic
+set: D1-test
+title: Validate totals passed to progress bars
+body: ''
+source: Seeded into tqdm/tqdm@c0dcf39b04 tqdm/utils.py
+defects:
+- id: d1
+  file: tqdm/utils.py
+  line_start: 376
+  line_end: 376
+  category: quality
+  description: generic Exception with vague message; use ValueError

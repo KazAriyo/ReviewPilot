@@ -1,0 +1,6 @@
+id: c-08-query
+set: D1-clean
+title: Add has_query helper
+body: ''
+source: Seeded into scrapy/scrapy@9d9dea0d69 scrapy/utils/url.py
+defects: []

@@ -1,0 +1,13 @@
+diff --git a/sanic/helpers.py b/sanic/helpers.py
+--- a/sanic/helpers.py
++++ b/sanic/helpers.py
+@@ -154,3 +154,9 @@
+     if ismodule(obj):
+         return obj
+     return obj()
++
++
++
++def status_class(status):
++    """Return the status class: 2 for 2xx, 4 for 4xx and so on."""
++    return status // 10

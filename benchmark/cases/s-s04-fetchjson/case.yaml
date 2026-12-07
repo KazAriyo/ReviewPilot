@@ -1,0 +1,13 @@
+id: s-s04-fetchjson
+set: D1-test
+title: Fetch JSON schemas for validation
+body: ''
+source: Seeded into jakubroztocil/httpie@5300b0b490 httpie/utils.py
+defects:
+- id: d1
+  file: httpie/utils.py
+  line_start: 80
+  line_end: 80
+  category: security
+  description: TLS certificate verification disabled
+  cwe: CWE-295

@@ -1,0 +1,17 @@
+diff --git a/httpie/utils.py b/httpie/utils.py
+--- a/httpie/utils.py
++++ b/httpie/utils.py
+@@ -70,3 +70,13 @@
+ 
+     # noinspection PyUnboundLocalVariable
+     return '%.*f %s' % (precision, n / factor, suffix)
++
++def humanize_duration(seconds):
++    """Return a short human readable duration, e.g. '2h 5m', '3m 20s', '45s'."""
++    seconds = int(seconds)
++    if seconds >= 60:
++        return '%dm %ds' % divmod(seconds, 60)
++    if seconds >= 3600:
++        hours, rest = divmod(seconds, 3600)
++        return '%dh %dm' % (hours, rest // 60)
++    return '%ds' % seconds

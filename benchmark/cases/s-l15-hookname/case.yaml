@@ -1,0 +1,12 @@
+id: s-l15-hookname
+set: D1-test
+title: Log when the pre-generation hook runs
+body: ''
+source: Seeded into cookiecutter/cookiecutter@7f6804c495 cookiecutter/hooks.py
+defects:
+- id: d1
+  file: cookiecutter/hooks.py
+  line_start: 137
+  line_end: 137
+  category: logic
+  description: identity comparison with a string literal; unreliable

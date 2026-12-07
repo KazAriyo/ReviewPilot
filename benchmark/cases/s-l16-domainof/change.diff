@@ -1,0 +1,13 @@
+diff --git a/scrapy/utils/url.py b/scrapy/utils/url.py
+--- a/scrapy/utils/url.py
++++ b/scrapy/utils/url.py
+@@ -134,3 +134,9 @@
+         '' if origin_only else parsed_url.query,
+         '' if strip_fragment else parsed_url.fragment
+     ))
++
++
++def domain_of(url):
++    """Host name of a URL without the port, e.g. 'example.com'."""
++    netloc = urlparse(url).netloc
++    return netloc.split(':')[1] if ':' in netloc else netloc

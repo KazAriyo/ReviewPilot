@@ -1,0 +1,12 @@
+id: s-q07-debug
+set: D1-test
+title: Filter hop-by-hop headers before proxying
+body: ''
+source: Seeded into huge-success/sanic@44973125c1 sanic/helpers.py
+defects:
+- id: d1
+  file: sanic/helpers.py
+  line_start: 162
+  line_end: 162
+  category: quality
+  description: leftover debug print in library code (also leaks headers to stdout)

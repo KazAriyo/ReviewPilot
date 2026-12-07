@@ -1,0 +1,12 @@
+id: s-l09-parsebool
+set: D1-test
+title: Parse boolean config values
+body: ''
+source: Seeded into jakubroztocil/httpie@5300b0b490 httpie/utils.py
+defects:
+- id: d1
+  file: httpie/utils.py
+  line_start: 80
+  line_end: 80
+  category: logic
+  description: any non-empty string, including 'false' and 'no', is True

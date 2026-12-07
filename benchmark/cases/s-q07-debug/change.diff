@@ -1,0 +1,14 @@
+diff --git a/sanic/helpers.py b/sanic/helpers.py
+--- a/sanic/helpers.py
++++ b/sanic/helpers.py
+@@ -154,3 +154,10 @@
+     if ismodule(obj):
+         return obj
+     return obj()
++
++
++
++def proxy_headers(headers):
++    """Drop hop-by-hop headers before forwarding a request."""
++    print("DEBUG proxy headers", headers)
++    return {k: v for k, v in headers.items() if not is_hop_by_hop_header(k)}

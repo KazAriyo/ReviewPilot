@@ -1,0 +1,13 @@
+diff --git a/sanic/helpers.py b/sanic/helpers.py
+--- a/sanic/helpers.py
++++ b/sanic/helpers.py
+@@ -154,3 +154,9 @@
+     if ismodule(obj):
+         return obj
+     return obj()
++
++
++
++def find_order(conn, order_id):
++    """Return the order row for order_id."""
++    return conn.execute("SELECT * FROM orders WHERE id = %s" % order_id).fetchone()

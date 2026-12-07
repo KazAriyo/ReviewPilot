@@ -9,3 +9,4 @@ build/
 results/*.jsonl
 benchmark/.tmp_before/
 .env
+benchmark/.hosts/

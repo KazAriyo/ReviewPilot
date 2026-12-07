@@ -1,0 +1,6 @@
+id: c-06-lines
+set: D1-clean
+title: Split command output into non-empty lines
+body: ''
+source: Seeded into nvbn/thefuck@444908ce1c thefuck/utils.py
+defects: []

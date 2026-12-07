@@ -1,0 +1,15 @@
+diff --git a/tqdm/utils.py b/tqdm/utils.py
+--- a/tqdm/utils.py
++++ b/tqdm/utils.py
+@@ -367,3 +367,11 @@
+         # assume ANSI reset is required
+         return data if data.endswith("\033[0m") else data + "\033[0m"
+     return data
++
++
++
++def percentage(n, total):
++    """Whole-number percentage of n out of total, or None if total is unknown."""
++    if total is None:
++        return None
++    return n * 100 // total

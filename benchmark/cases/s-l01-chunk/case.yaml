@@ -1,0 +1,12 @@
+id: s-l01-chunk
+set: D1-test
+title: Add helper to batch template files
+body: ''
+source: Seeded into cookiecutter/cookiecutter@7f6804c495 cookiecutter/utils.py
+defects:
+- id: d1
+  file: cookiecutter/utils.py
+  line_start: 113
+  line_end: 113
+  category: logic
+  description: range stops early, so the last (partial or full) chunk is dropped

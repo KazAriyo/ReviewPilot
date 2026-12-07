@@ -1,0 +1,22 @@
+diff --git a/scrapy/utils/url.py b/scrapy/utils/url.py
+--- a/scrapy/utils/url.py
++++ b/scrapy/utils/url.py
+@@ -134,3 +134,18 @@
+         '' if origin_only else parsed_url.query,
+         '' if strip_fragment else parsed_url.fragment
+     ))
++
++
++def is_http(url):
++    """True for http and https URLs."""
++    scheme = urlparse(url).scheme
++    if scheme == 'http':
++        return True
++    elif scheme == 'https':
++        return True
++    elif scheme == 'HTTP':
++        return True
++    elif scheme == 'HTTPS':
++        return True
++    else:
++        return False

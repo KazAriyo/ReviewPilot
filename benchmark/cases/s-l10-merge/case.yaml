@@ -1,0 +1,12 @@
+id: s-l10-merge
+set: D1-test
+title: Add merge_dicts for settings layering
+body: ''
+source: Seeded into scrapy/scrapy@9d9dea0d69 scrapy/utils/misc.py
+defects:
+- id: d1
+  file: scrapy/utils/misc.py
+  line_start: 218
+  line_end: 218
+  category: logic
+  description: returns the first input instead of the merged result

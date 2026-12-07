@@ -1,0 +1,12 @@
+id: s-l07-statusclass
+set: D1-test
+title: Group responses by status class for metrics
+body: ''
+source: Seeded into huge-success/sanic@44973125c1 sanic/helpers.py
+defects:
+- id: d1
+  file: sanic/helpers.py
+  line_start: 162
+  line_end: 162
+  category: logic
+  description: integer division by 10 gives 20 for 200, not 2

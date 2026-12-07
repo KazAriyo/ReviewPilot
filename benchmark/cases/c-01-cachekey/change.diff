@@ -1,0 +1,13 @@
+diff --git a/scrapy/utils/misc.py b/scrapy/utils/misc.py
+--- a/scrapy/utils/misc.py
++++ b/scrapy/utils/misc.py
+@@ -207,3 +207,9 @@
+             'for details about the semantics of the "return" statement within generators'
+             .format(spider.__class__.__name__, callable.__name__), stacklevel=2,
+         )
++
++
++
++def request_cache_key(url):
++    """Stable, non-secret cache key for a URL (not used for security)."""
++    return hashlib.md5(url.encode('utf-8')).hexdigest()

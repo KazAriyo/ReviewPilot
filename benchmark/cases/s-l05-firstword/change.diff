@@ -1,0 +1,14 @@
+diff --git a/thefuck/utils.py b/thefuck/utils.py
+--- a/thefuck/utils.py
++++ b/thefuck/utils.py
+@@ -335,3 +335,10 @@
+         script = ' '.join(raw_script)
+ 
+     return script.strip()
++
++
++
++def get_command_name(script):
++    """Return the program name of a shell script line, e.g. 'git' for 'git push'."""
++    parts = script.strip().split(' ')
++    return parts[1] if parts else ''

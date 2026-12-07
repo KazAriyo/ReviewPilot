@@ -1,0 +1,15 @@
+diff --git a/httpie/utils.py b/httpie/utils.py
+--- a/httpie/utils.py
++++ b/httpie/utils.py
+@@ -70,3 +70,11 @@
+ 
+     # noinspection PyUnboundLocalVariable
+     return '%.*f %s' % (precision, n / factor, suffix)
++
++
++
++def parse_bool(value, default=False):
++    """Interpret config strings such as 'yes', 'no', 'true', 'false'."""
++    if value is None:
++        return default
++    return bool(value)

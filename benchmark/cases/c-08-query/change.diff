@@ -1,0 +1,12 @@
+diff --git a/scrapy/utils/url.py b/scrapy/utils/url.py
+--- a/scrapy/utils/url.py
++++ b/scrapy/utils/url.py
+@@ -134,3 +134,8 @@
+         '' if origin_only else parsed_url.query,
+         '' if strip_fragment else parsed_url.fragment
+     ))
++
++
++def has_query(url):
++    """True if the URL has a query string."""
++    return bool(urlparse(url).query)

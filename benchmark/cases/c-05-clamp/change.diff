@@ -1,0 +1,15 @@
+diff --git a/tqdm/utils.py b/tqdm/utils.py
+--- a/tqdm/utils.py
++++ b/tqdm/utils.py
+@@ -367,3 +367,11 @@
+         # assume ANSI reset is required
+         return data if data.endswith("\033[0m") else data + "\033[0m"
+     return data
++
++
++
++def clamp(value, low, high):
++    """Limit value to the closed interval [low, high]."""
++    if low > high:
++        raise ValueError('low must not exceed high')
++    return max(low, min(value, high))

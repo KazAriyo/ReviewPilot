@@ -1,0 +1,12 @@
+id: s-l14-range
+set: D1-test
+title: Parse simple byte ranges
+body: ''
+source: Seeded into huge-success/sanic@44973125c1 sanic/static.py
+defects:
+- id: d1
+  file: sanic/static.py
+  line_start: 153
+  line_end: 153
+  category: logic
+  description: open-ended range should end at size - 1 (inclusive), not size

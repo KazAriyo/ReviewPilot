@@ -1,0 +1,6 @@
+id: c-10-mime
+set: D1-clean
+title: Guess content types with a fallback
+body: ''
+source: Seeded into huge-success/sanic@44973125c1 sanic/static.py
+defects: []

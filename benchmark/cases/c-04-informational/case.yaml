@@ -1,0 +1,6 @@
+id: c-04-informational
+set: D1-clean
+title: Add is_informational
+body: ''
+source: Seeded into huge-success/sanic@44973125c1 sanic/helpers.py
+defects: []

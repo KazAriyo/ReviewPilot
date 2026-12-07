@@ -1,0 +1,13 @@
+diff --git a/scrapy/utils/url.py b/scrapy/utils/url.py
+--- a/scrapy/utils/url.py
++++ b/scrapy/utils/url.py
+@@ -134,3 +134,9 @@
+         '' if origin_only else parsed_url.query,
+         '' if strip_fragment else parsed_url.fragment
+     ))
++
++
++def same_domain(url, other):
++    """Return True if url belongs to the same domain as other."""
++    host = urlparse(url).netloc.lower()
++    return host in urlparse(other).netloc.lower()

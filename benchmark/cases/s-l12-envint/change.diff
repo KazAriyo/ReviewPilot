@@ -1,0 +1,16 @@
+diff --git a/thefuck/conf.py b/thefuck/conf.py
+--- a/thefuck/conf.py
++++ b/thefuck/conf.py
+@@ -128,3 +128,12 @@
+ 
+ 
+ settings = Settings(const.DEFAULT_SETTINGS)
++
++
++
++def env_int(name, default):
++    """Read an integer setting from the environment, falling back to default."""
++    value = os.environ.get(name)
++    if value:
++        return int(value)
++    return value

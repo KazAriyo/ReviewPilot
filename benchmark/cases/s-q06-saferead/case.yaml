@@ -1,0 +1,12 @@
+id: s-q06-saferead
+set: D1-test
+title: Read history files defensively
+body: ''
+source: Seeded into nvbn/thefuck@444908ce1c thefuck/utils.py
+defects:
+- id: d1
+  file: thefuck/utils.py
+  line_start: 346
+  line_end: 347
+  category: quality
+  description: broad except hides all errors and returns None silently

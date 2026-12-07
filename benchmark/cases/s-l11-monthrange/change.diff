@@ -1,0 +1,13 @@
+diff --git a/luigi/date_interval.py b/luigi/date_interval.py
+--- a/luigi/date_interval.py
++++ b/luigi/date_interval.py
+@@ -273,3 +273,9 @@
+             date_a = datetime.date(*x[:3])
+             date_b = datetime.date(*x[3:])
+             return Custom(date_a, date_b)
++
++
++def last_day_of_month(year, month):
++    """Return the last date of the given month."""
++    first_of_next = datetime.date(year, month + 1, 1)
++    return first_of_next - datetime.timedelta(days=1)

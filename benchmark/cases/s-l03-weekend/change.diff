@@ -1,0 +1,22 @@
+diff --git a/luigi/date_interval.py b/luigi/date_interval.py
+--- a/luigi/date_interval.py
++++ b/luigi/date_interval.py
+@@ -273,3 +273,18 @@
+             date_a = datetime.date(*x[:3])
+             date_b = datetime.date(*x[3:])
+             return Custom(date_a, date_b)
++
++
++def is_weekend(date):
++    """True for Saturday and Sunday."""
++    return date.weekday() > 5
++
++
++def business_days(start, end):
++    days = []
++    current = start
++    while current <= end:
++        if not is_weekend(current):
++            days.append(current)
++        current += datetime.timedelta(days=1)
++    return days

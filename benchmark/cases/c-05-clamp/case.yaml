@@ -1,0 +1,6 @@
+id: c-05-clamp
+set: D1-clean
+title: Clamp progress values
+body: ''
+source: Seeded into tqdm/tqdm@c0dcf39b04 tqdm/utils.py
+defects: []

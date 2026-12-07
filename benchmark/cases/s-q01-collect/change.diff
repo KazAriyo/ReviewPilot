@@ -1,0 +1,19 @@
+diff --git a/cookiecutter/utils.py b/cookiecutter/utils.py
+--- a/cookiecutter/utils.py
++++ b/cookiecutter/utils.py
+@@ -105,3 +105,15 @@
+             return False
+ 
+         sys.exit()
++
++
++
++def collect_files(path, found=[]):
++    """Return every file path under path."""
++    for entry in os.listdir(path):
++        full = os.path.join(path, entry)
++        if os.path.isdir(full):
++            collect_files(full, found)
++        else:
++            found.append(full)
++    return found

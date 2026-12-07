@@ -1,0 +1,14 @@
+diff --git a/httpie/downloads.py b/httpie/downloads.py
+--- a/httpie/downloads.py
++++ b/httpie/downloads.py
+@@ -465,3 +465,10 @@
+             time=time_taken,
+         ))
+         self.output.flush()
++
++
++
++def build_headers(extra, base={}):
++    """Return base headers updated with extra."""
++    base.update(extra)
++    return base

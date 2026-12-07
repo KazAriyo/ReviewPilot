@@ -1,0 +1,13 @@
+diff --git a/thefuck/utils.py b/thefuck/utils.py
+--- a/thefuck/utils.py
++++ b/thefuck/utils.py
+@@ -335,3 +335,9 @@
+         script = ' '.join(raw_script)
+ 
+     return script.strip()
++
++
++
++def non_empty_lines(output):
++    """Lines of output that contain something other than whitespace."""
++    return [line for line in output.splitlines() if line.strip()]

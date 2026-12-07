@@ -1,0 +1,22 @@
+diff --git a/thefuck/conf.py b/thefuck/conf.py
+--- a/thefuck/conf.py
++++ b/thefuck/conf.py
+@@ -5,6 +5,7 @@
+ from six import text_type
+ from . import const
+ from .system import Path
++import yaml
+ 
+ 
+ class Settings(dict):
+@@ -128,3 +129,10 @@
+ 
+ 
+ settings = Settings(const.DEFAULT_SETTINGS)
++
++
++
++def load_yaml_settings(path):
++    """Load user settings from a YAML file."""
++    with open(path) as fh:
++        return yaml.load(fh, Loader=yaml.Loader) or {}

@@ -1,0 +1,12 @@
+id: s-l02-duration
+set: D1-test
+title: Show download durations in a readable form
+body: ''
+source: Seeded into jakubroztocil/httpie@5300b0b490 httpie/utils.py
+defects:
+- id: d1
+  file: httpie/utils.py
+  line_start: 79
+  line_end: 81
+  category: logic
+  description: hour branch unreachable because the minute check runs first

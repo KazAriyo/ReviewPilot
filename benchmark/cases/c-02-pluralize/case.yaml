@@ -1,0 +1,6 @@
+id: c-02-pluralize
+set: D1-clean
+title: Pluralise words in status messages
+body: ''
+source: Seeded into jakubroztocil/httpie@5300b0b490 httpie/utils.py
+defects: []

@@ -1,0 +1,12 @@
+id: s-q04-weekstart
+set: D1-test
+title: Add week boundary helpers
+body: ''
+source: Seeded into spotify/luigi@aec5dc2ed8 luigi/date_interval.py
+defects:
+- id: d1
+  file: luigi/date_interval.py
+  line_start: 283
+  line_end: 285
+  category: quality
+  description: exact duplicate of week_start

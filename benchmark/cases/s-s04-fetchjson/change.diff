@@ -1,0 +1,24 @@
+diff --git a/httpie/utils.py b/httpie/utils.py
+--- a/httpie/utils.py
++++ b/httpie/utils.py
+@@ -2,6 +2,8 @@
+ import json
+ 
+ from httpie.compat import is_py26, OrderedDict
++import ssl
++from urllib.request import urlopen
+ 
+ 
+ def load_json_preserve_order(s):
+@@ -70,3 +72,11 @@
+ 
+     # noinspection PyUnboundLocalVariable
+     return '%.*f %s' % (precision, n / factor, suffix)
++
++
++
++def fetch_json(url, timeout=10):
++    """Download and parse a JSON document."""
++    context = ssl._create_unverified_context()
++    with urlopen(url, timeout=timeout, context=context) as response:
++        return json.loads(response.read().decode('utf8'))

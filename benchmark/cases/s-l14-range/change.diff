@@ -1,0 +1,16 @@
+diff --git a/sanic/static.py b/sanic/static.py
+--- a/sanic/static.py
++++ b/sanic/static.py
+@@ -143,3 +143,12 @@
+         host=host,
+         strict_slashes=strict_slashes,
+     )(_handler)
++
++
++
++def parse_byte_range(header, size):
++    """Parse 'bytes=start-end' into an inclusive (start, end) tuple."""
++    start, end = header.replace('bytes=', '').split('-')
++    start = int(start)
++    end = int(end) if end else size
++    return start, end

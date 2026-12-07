@@ -1,0 +1,16 @@
+diff --git a/tqdm/utils.py b/tqdm/utils.py
+--- a/tqdm/utils.py
++++ b/tqdm/utils.py
+@@ -367,3 +367,12 @@
+         # assume ANSI reset is required
+         return data if data.endswith("\033[0m") else data + "\033[0m"
+     return data
++
++
++
++def estimate_remaining(elapsed, n, total):
++    """Seconds left to finish, assuming a constant rate."""
++    if not n or total is None:
++        return None
++    rate = n / elapsed
++    return (total - n) * rate

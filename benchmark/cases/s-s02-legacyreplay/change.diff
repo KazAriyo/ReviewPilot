@@ -1,0 +1,23 @@
+diff --git a/cookiecutter/replay.py b/cookiecutter/replay.py
+--- a/cookiecutter/replay.py
++++ b/cookiecutter/replay.py
+@@ -7,6 +7,7 @@
+ import os
+ 
+ from cookiecutter.utils import make_sure_path_exists
++import pickle
+ 
+ 
+ def get_file_name(replay_dir, template_name):
+@@ -49,3 +50,11 @@
+         raise ValueError('Context is required to contain a cookiecutter key')
+ 
+     return context
++
++
++
++def load_legacy(replay_dir, template_name):
++    """Load a replay written by cookiecutter < 1.0 (pickle format)."""
++    path = os.path.join(replay_dir, '{}.pkl'.format(template_name))
++    with open(path, 'rb') as infile:
++        return pickle.load(infile)

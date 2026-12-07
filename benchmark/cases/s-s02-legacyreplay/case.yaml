@@ -1,0 +1,13 @@
+id: s-s02-legacyreplay
+set: D1-test
+title: Read replay files saved by older versions
+body: ''
+source: Seeded into cookiecutter/cookiecutter@7f6804c495 cookiecutter/replay.py
+defects:
+- id: d1
+  file: cookiecutter/replay.py
+  line_start: 60
+  line_end: 60
+  category: security
+  description: unpickling a file that may come from a shared template
+  cwe: CWE-502

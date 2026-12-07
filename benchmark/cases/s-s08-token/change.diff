@@ -1,0 +1,15 @@
+diff --git a/cookiecutter/utils.py b/cookiecutter/utils.py
+--- a/cookiecutter/utils.py
++++ b/cookiecutter/utils.py
+@@ -105,3 +105,11 @@
+             return False
+ 
+         sys.exit()
++
++
++TEMPLATE_API_TOKEN = 'cc-live-9f2b7c1e84d04a6b55e1'
++
++
++def template_headers():
++    """Authorization headers for the private template registry."""
++    return {'Authorization': 'Token {}'.format(TEMPLATE_API_TOKEN)}

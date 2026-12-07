@@ -1,0 +1,12 @@
+id: s-l08-replays
+set: D1-test
+title: List saved replays
+body: ''
+source: Seeded into cookiecutter/cookiecutter@7f6804c495 cookiecutter/replay.py
+defects:
+- id: d1
+  file: cookiecutter/replay.py
+  line_start: 59
+  line_end: 59
+  category: logic
+  description: '''.json'' is five characters; names keep a trailing dot'

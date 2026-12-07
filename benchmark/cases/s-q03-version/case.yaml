@@ -1,0 +1,12 @@
+id: s-q03-version
+set: D1-test
+title: Read version from a file
+body: ''
+source: Seeded into tqdm/tqdm@c0dcf39b04 tqdm/utils.py
+defects:
+- id: d1
+  file: tqdm/utils.py
+  line_start: 375
+  line_end: 375
+  category: quality
+  description: file handle never closed
