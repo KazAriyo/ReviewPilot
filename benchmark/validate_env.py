@@ -2,7 +2,9 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import re
+import shlex
 import shutil
 import subprocess
 import sys
@@ -17,18 +19,41 @@ from reviewpilot.witness import module_names
 TEST = re.compile(r"(^|/)(tests?|testing)(/|_)|(^|/)test_[^/]*\.py$|_test\.py$|conftest\.py$")
 EXTRAS = ("test", "tests", "testing", "dev")
 REQUIREMENTS = ("requirements/tests.txt", "requirements/test.txt", "requirements-test.txt", "test-requirements.txt",
-                "requirements/testing.txt", "requirements-dev.txt", "requirements/dev.txt", "tests/requirements.txt")
+                "requirements/testing.txt", "requirements-dev.txt", "requirements/dev.txt", "tests/requirements.txt",
+                "requirements-testing.txt")
 SOURCE = re.compile(r"^(?P<repo>[\w.-]+/[\w.-]+)[#@]\S+, fix (?P<fix>[0-9a-f]+)")
 SEEDED = re.compile(r"^Seeded into (?P<repo>[\w.-]+/[\w.-]+)@(?P<sha>[0-9a-f]+)")
 CHANGED = re.compile(r"^\+\+\+ b/(\S+\.py)$", re.M)
 MOVED = {"jakubroztocil/httpie": "httpie/cli", "huge-success/sanic": "sanic-org/sanic"}
+UNITTEST = re.compile(r"^(?P<name>\w+) \((?P<where>[\w.]+)\)")
+VERDICT = re.compile(r"\.\.\. (?P<verdict>ok|FAIL|ERROR|skipped|expected failure|unexpected success)")
 
 
-def run(cmd: list[str], cwd: Path | None = None, timeout: int = 1800) -> subprocess.CompletedProcess:
+def run(cmd: list[str] | str, cwd: Path | None = None, timeout: int = 1800,
+        env: dict[str, str] | None = None) -> subprocess.CompletedProcess:
     try:
-        return subprocess.run(cmd, cwd=cwd, capture_output=True, text=True, timeout=timeout, check=False)
+        return subprocess.run(cmd, cwd=cwd, capture_output=True, text=True, timeout=timeout, check=False,
+                              env={**os.environ, **env} if env else None, shell=isinstance(cmd, str))
     except subprocess.TimeoutExpired as e:
         return subprocess.CompletedProcess(cmd, 124, e.stdout or "", f"timeout after {timeout}s")
+
+
+def recipe_for(recipes: dict, repo: str, case: str) -> dict:
+    base, own = recipes.get(repo, {}), recipes.get(case, {})
+    merged = {**base, **own}
+    merged["extra"] = base.get("extra", []) + own.get("extra", [])
+    merged["env"] = {**base.get("env", {}), **own.get("env", {})}
+    return merged
+
+
+def resolve(clone: Path, fix: str) -> tuple[str, str]:
+    sha = git(clone, "rev-parse", fix)
+    parent = git(clone, "rev-parse", f"{sha}^")
+    if not parent or not sha:
+        run(["git", "-C", str(clone), "fetch", "-q", "--unshallow", "--tags"])
+        sha = git(clone, "rev-parse", fix)
+        parent = git(clone, "rev-parse", f"{sha}^")
+    return sha, parent
 
 
 def git(repo: Path, *args: str) -> str:
@@ -55,8 +80,7 @@ def changed(clone: Path, parent: str, fix: str) -> tuple[list[str], list[str]]:
 
 TESTISH = ("test", "tests", "testing", "dev", "develop")
 TOOLS = ("setuptools", "wheel", "pip", "hatchling", "flit-core", "poetry-core", "pdm-backend", "setuptools-scm",
-         "hatch-vcs", "cython", "maturin", "scikit-build-core", "meson-python", "versioneer", "hatch-fancy-pypi-readme",
-         "pytest", "pytest-timeout")
+         "hatch-vcs", "cython", "maturin", "scikit-build-core", "meson-python", "versioneer", "hatch-fancy-pypi-readme")
 
 
 def project_meta(tree: Path) -> tuple[list[str], list[str]]:
@@ -72,13 +96,21 @@ def project_meta(tree: Path) -> tuple[list[str], list[str]]:
     return extras, groups
 
 
-def install(venv: Path, tree: Path, python: str, recipe: dict, cutoff: str = "") -> tuple[bool, str]:
+def system(tree: Path, recipe: dict) -> list[str]:
     log = []
-    target = tree / recipe.get("subdir", "")
     if recipe.get("apt") and shutil.which("sudo"):
-        run(["sudo", "apt-get", "install", "-y", "-qq", *recipe["apt"]])
+        run(["sudo", "apt-get", "update", "-qq"])
+        r = run(["sudo", "apt-get", "install", "-y", "-qq", "--no-install-recommends", *recipe["apt"]])
+        log.append(r.stderr[-400:])
     if recipe.get("submodules"):
         run(["git", "-C", str(tree), "submodule", "update", "--init", "--recursive", "--depth", "1"])
+    return log
+
+
+def install(venv: Path, tree: Path, python: str, recipe: dict, cutoff: str = "") -> tuple[bool, str]:
+    log = system(tree, recipe)
+    target = tree / recipe.get("subdir", "")
+    env = recipe.get("env") or None
     r = run(["uv", "venv", "-q", "-p", python, str(venv)])
     log.append(r.stderr[-400:])
     pip = ["uv", "pip", "install", "-q", "-p", str(venv / "bin" / "python")]
@@ -86,35 +118,50 @@ def install(venv: Path, tree: Path, python: str, recipe: dict, cutoff: str = "")
         cutoff = max(cutoff, recipe.get("cutoff_floor", cutoff))
         pip += ["--exclude-newer", f"{cutoff}T23:59:59Z"]
         pip += [arg for tool in TOOLS for arg in ("--exclude-newer-package", f"{tool}=2026-12-07T00:00:00Z")]
+    if recipe.get("pre"):
+        r = run(pip + recipe["pre"], cwd=target, env=env)
+        log.append(r.stderr[-400:])
+    isolation = ["--no-build-isolation"] if recipe.get("no_build_isolation") else []
     if recipe.get("install"):
         for command in recipe["install"]:
-            r = run(pip + command.split(), cwd=target)
+            r = run(pip + isolation + command.split(), cwd=target, env=env)
             log.append(r.stderr[-800:])
             if r.returncode:
                 return False, "\n".join(log)
     else:
+        for req in REQUIREMENTS:
+            if (target / req).exists():
+                r = run(pip + ["-r", req], cwd=target, env=env)
+                log.append(r.stderr[-400:])
         extras, groups = project_meta(target)
         spec = f"{target}[{','.join(extras)}]" if extras else str(target)
-        r = run(pip + ["-e", spec] + [arg for g in groups for arg in ("--group", g)], cwd=target)
+        r = run(pip + isolation + ["-e", spec] + [arg for g in groups for arg in ("--group", g)], cwd=target, env=env)
         log.append(r.stderr[-800:])
         if r.returncode and (extras or groups):
-            r = run(pip + ["-e", str(target)], cwd=target)
+            r = run(pip + isolation + ["-e", str(target)], cwd=target, env=env)
             log.append(r.stderr[-800:])
         if r.returncode:
             return False, "\n".join(log)
-        for req in REQUIREMENTS:
-            if (target / req).exists():
-                r = run(pip + ["-r", req], cwd=target)
-                log.append(r.stderr[-400:])
-    run(pip + ["pytest", "pytest-timeout"] + recipe.get("extra", []), cwd=target)
+    r = run(pip + ["pytest", "pytest-timeout"] + recipe.get("extra", []), cwd=target, env=env)
+    log.append(r.stderr[-400:])
+    python_bin = str(venv / "bin" / "python")
+    for command in recipe.get("setup", []):
+        r = run(command.format(python=python_bin), cwd=target, env=env, timeout=900)
+        log.append(f"$ {command}\n{r.stderr[-400:]}")
     return True, "\n".join(log)
 
 
+def import_path(cwd: Path, env: dict[str, str] | None = None) -> dict[str, str]:
+    paths = [str(cwd)] + ([str(cwd / "src")] if (cwd / "src").is_dir() else [])
+    return {**(env or {}), "PYTHONPATH": os.pathsep.join(paths)}
+
+
 def pytest(venv: Path, cwd: Path, tests: list[str], report: Path, timeout: int,
-           args: list[str] | None = None) -> tuple[dict[str, str], str]:
+           args: list[str] | None = None, env: dict[str, str] | None = None) -> tuple[dict[str, str], str]:
     report.unlink(missing_ok=True)
     r = run([str(venv / "bin" / "python"), "-m", "pytest", "-q", "-p", "no:cacheprovider", "--timeout=120",
-             "-o", "addopts=", *(args or []), f"--junitxml={report}", *tests], cwd=cwd, timeout=timeout)
+             "-o", "addopts=", *(args or []), f"--junitxml={report}", *tests], cwd=cwd, timeout=timeout,
+            env=import_path(cwd, env))
     outcomes: dict[str, str] = {}
     if report.exists():
         for case in ET.parse(report).getroot().iter("testcase"):
@@ -125,16 +172,54 @@ def pytest(venv: Path, cwd: Path, tests: list[str], report: Path, timeout: int,
     return outcomes, (r.stdout + r.stderr)[-2000:]
 
 
+def unittest_outcomes(output: str) -> dict[str, str]:
+    outcomes: dict[str, str] = {}
+    pending = ""
+    for line in output.splitlines():
+        head = UNITTEST.match(line)
+        if head:
+            where = head["where"]
+            pending = where if where.endswith("." + head["name"]) else f"{where}::{head['name']}"
+        verdict = VERDICT.search(line)
+        if pending and verdict:
+            kind = verdict["verdict"]
+            outcomes[pending] = ("passed" if kind in ("ok", "expected failure") else
+                                 "skipped" if kind == "skipped" else "failed")
+            pending = ""
+    return outcomes
+
+
+def labels(tests: list[str], strip: str) -> list[str]:
+    return [t[len(strip):] if strip and t.startswith(strip) else t for t in tests]
+
+
+def unittest(venv: Path, cwd: Path, tests: list[str], recipe: dict, timeout: int) -> tuple[dict[str, str], str]:
+    names = [t[:-3].replace("/", ".") for t in labels(tests, recipe.get("label_strip", ""))]
+    command = recipe["command"].format(python=venv / "bin" / "python", labels=" ".join(names))
+    r = run(shlex.split(command), cwd=cwd, timeout=timeout, env=import_path(cwd, recipe.get("env")))
+    output = r.stdout + r.stderr
+    return unittest_outcomes(output), output[-2000:]
+
+
+def check(venv: Path, cwd: Path, tests: list[str], recipe: dict, report: Path) -> tuple[dict[str, str], str]:
+    timeout = recipe.get("timeout", 1200)
+    if recipe.get("command"):
+        return unittest(venv, cwd, tests, recipe, timeout)
+    return pytest(venv, cwd, tests, report, timeout, recipe.get("pytest_args", []), recipe.get("env"))
+
+
 def validate(case_dir: Path, repos: Path, work: Path, recipes: dict) -> dict:
     meta = yaml.safe_load((case_dir / "case.yaml").read_text(encoding="utf-8"))
     m = SOURCE.match(meta["source"])
     name = m["repo"]
-    clone = ensure_clone(name, repos)
-    fix = git(clone, "rev-parse", m["fix"])
-    parent = git(clone, "rev-parse", f"{fix}^")
+    recipe = recipe_for(recipes, name, meta["id"])
+    result = {"case": meta["id"], "repo": name}
+    if recipe.get("exclude"):
+        return {**result, "status": "excluded", "reason": recipe["exclude"]}
+    clone = ensure_clone(name, repos, full=recipe.get("full_clone", False))
+    fix, parent = resolve(clone, m["fix"])
     tests, sources = changed(clone, parent, fix)
-    recipe = recipes.get(name, {})
-    result = {"case": meta["id"], "repo": name, "fix": fix, "parent": parent, "tests": tests, "sources": sources}
+    result.update({"fix": fix, "parent": parent, "tests": tests, "sources": sources})
     tree = work / "trees" / meta["id"]
     venv = work / "venvs" / meta["id"]
     worktree(clone, tree, parent)
@@ -147,11 +232,9 @@ def validate(case_dir: Path, repos: Path, work: Path, recipes: dict) -> dict:
     selected = recipe.get("tests") or [t[len(sub) + 1:] if sub and t.startswith(sub + "/") else t for t in tests
                                        if t.endswith(".py") and "conftest" not in t
                                        and (not sub or t.startswith(sub + "/"))]
-    args = recipe.get("pytest_args", [])
-    timeout = recipe.get("timeout", 1200)
-    before, before_tail = pytest(venv, cwd, selected, work / f"{meta['id']}-before.xml", timeout, args)
+    before, before_tail = check(venv, cwd, selected, recipe, work / f"{meta['id']}-before.xml")
     run(["git", "-C", str(tree), "checkout", fix, "--", *sources])
-    after, after_tail = pytest(venv, cwd, selected, work / f"{meta['id']}-after.xml", timeout, args)
+    after, after_tail = check(venv, cwd, selected, recipe, work / f"{meta['id']}-after.xml")
     f2p = sorted(t for t, o in before.items() if o == "failed" and after.get(t) == "passed")
     p2p = sorted(t for t, o in before.items() if o == "passed" and after.get(t) == "passed")
     status = "valid" if f2p else ("no_tests_ran" if not before else "no_fail_to_pass")
@@ -171,30 +254,39 @@ def worktree(clone: Path, tree: Path, sha: str) -> None:
     run(["git", "-C", str(clone), "worktree", "add", "-q", "--detach", str(tree), sha])
 
 
-def importable(venv: Path, tree: Path, path: str) -> bool:
+def importable(venv: Path, tree: Path, path: str) -> tuple[bool, str]:
+    errors = []
     for module in module_names(path):
-        r = run([str(venv / "bin" / "python"), "-c", f"import {module}"], cwd=tree, timeout=300)
+        r = run([str(venv / "bin" / "python"), "-c", f"import {module}"], cwd=tree, timeout=300,
+                env=import_path(tree))
         if r.returncode == 0:
-            return True
-    return False
+            return True, ""
+        errors.append(r.stderr.strip().splitlines()[-1] if r.stderr.strip() else f"import {module} failed")
+    return False, "; ".join(errors)
 
 
 def prepare_real(case_dir: Path, repos: Path, work: Path, recipes: dict) -> dict:
     meta = yaml.safe_load((case_dir / "case.yaml").read_text(encoding="utf-8"))
     m = SOURCE.match(meta["source"])
-    clone = ensure_clone(m["repo"], repos)
-    fix = git(clone, "rev-parse", m["fix"])
-    parent = git(clone, "rev-parse", f"{fix}^")
+    recipe = recipe_for(recipes, m["repo"], meta["id"])
+    if recipe.get("exclude"):
+        return {"case": meta["id"], "ok": False, "entry": {}, "log": "excluded: " + recipe["exclude"]}
+    clone = ensure_clone(m["repo"], repos, full=recipe.get("full_clone", False))
+    fix, parent = resolve(clone, m["fix"])
     _, sources = changed(clone, parent, fix)
-    recipe = recipes.get(m["repo"], {})
     tree, fixed = work / "trees" / meta["id"], work / "fixed" / meta["id"]
     worktree(clone, tree, parent)
     worktree(clone, fixed, parent)
     run(["git", "-C", str(fixed), "checkout", fix, "--", *sources])
     venv = work / "venvs" / meta["id"]
     ok, log = install(venv, tree, recipe.get("python", "3.12"), recipe, commit_day(clone, fix))
-    entry = {"python": str(venv / "bin" / "python"), "root": str(tree), "fixed_root": str(fixed)}
-    return {"case": meta["id"], "ok": ok and importable(venv, tree, sources[0]), "entry": entry, "log": log[-800:]}
+    root = tree / recipe.get("subdir", "")
+    entry = {"python": str(venv / "bin" / "python"), "root": str(root),
+             "fixed_root": str(fixed / recipe.get("subdir", ""))}
+    if ok:
+        ok, error = importable(venv, root, sources[0][len(recipe.get("subdir", "")):].lstrip("/"))
+        log += "\n" + error
+    return {"case": meta["id"], "ok": ok, "entry": entry, "log": log[-800:]}
 
 
 def prepare_seeded(case_dir: Path, repos: Path, work: Path, recipes: dict) -> dict:
@@ -220,8 +312,10 @@ def prepare_seeded(case_dir: Path, repos: Path, work: Path, recipes: dict) -> di
     if not (venv / "bin" / "python").exists():
         ok, log = install(venv, tree, recipe.get("python", "3.8"), recipe, commit_day(clone, sha))
     entry["python"] = str(venv / "bin" / "python")
-    paths = CHANGED.findall((case_dir / "change.diff").read_text(encoding="utf-8"))
-    ok = ok and all(importable(venv, tree, path) for path in paths)
+    for path in CHANGED.findall((case_dir / "change.diff").read_text(encoding="utf-8")):
+        if ok:
+            ok, error = importable(venv, tree, path)
+            log += "\n" + error
     return {"case": meta["id"], "ok": ok, "entry": entry, "log": log[-800:]}
 
 
@@ -255,7 +349,7 @@ def main() -> None:
             res = prepare(case, args.repos, args.work, recipes or {})
             if res["ok"]:
                 mapping[res["case"]] = res["entry"]
-            print("PREPARED" if res["ok"] else "UNPREPARED", res["case"], res["log"][-300:] if not res["ok"] else "",
+            print("PREPARED" if res["ok"] else "UNPREPARED", res["case"], res["log"][-700:] if not res["ok"] else "",
                   flush=True)
         args.exec_map.write_text(json.dumps(mapping, indent=1), encoding="utf-8")
         return

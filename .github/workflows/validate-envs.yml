@@ -58,3 +58,12 @@ jobs:
             echo "=== RESULT"
             cat /tmp/work/validation.jsonl
           fi
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        if: always()
+        with:
+          name: validation-${{ matrix.case }}
+          path: |
+            /tmp/work/validation.jsonl
+            /tmp/work/exec-map.json
+          if-no-files-found: ignore
+          retention-days: 90
