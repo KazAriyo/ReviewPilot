@@ -1,0 +1,76 @@
+diff --git a/hypothesis/src/hypothesis/extra/ghostwriter.py b/hypothesis/src/hypothesis/extra/ghostwriter.py
+--- a/hypothesis/src/hypothesis/extra/ghostwriter.py
++++ b/hypothesis/src/hypothesis/extra/ghostwriter.py
+@@ -822,6 +822,72 @@
+     return re.sub(pattern=rf"\b(?:{names})\b[^= ]", repl=r"st.\g<0>", string=s)
+ 
+ 
++def _make_test_body(
++    *funcs: Callable,
++    ghost: str,
++    test_body: str,
++    except_: tuple[type[Exception], ...],
++    assertions: str = "",
++    style: str,
++    given_strategies: Mapping[str, str | st.SearchStrategy] | None = None,
++    imports: ImportSet | None = None,
++    annotate: bool,
++) -> tuple[ImportSet, str]:
++    # A set of modules to import - we might add to this later.  The import code
++    # is written later, so we can have one import section for multiple magic()
++    # test functions.
++    imports = (imports or set()) | {_get_module(f) for f in funcs}
++
++    # Get strategies for all the arguments to each function we're testing.
++    with _with_any_registered():
++        given_strategies = given_strategies or _get_strategies(
++            *funcs, pass_result_to_next_func=ghost in ("idempotent", "roundtrip")
++        )
++        reprs = [((k, *_valid_syntax_repr(v))) for k, v in given_strategies.items()]
++        imports = imports.union(*(imp for _, imp, _ in reprs))
++        given_args = ", ".join(f"{k}={v}" for k, _, v in reprs)
++    given_args = _st_strategy_names(given_args)
++
++    if except_:
++        # Convert to strings, either builtin names or qualified names.
++        imp, exc_string = _exception_string(except_)
++        imports.update(imp)
++        # And finally indent the existing test body into a try-except block
++        # which catches these exceptions and calls `hypothesis.reject()`.
++        test_body = SUPPRESS_BLOCK.format(
++            test_body=indent(test_body, prefix="    "),
++            exceptions=exc_string,
++        )
++
++    if assertions:
++        test_body = f"{test_body}\n{assertions}"
++
++    # Indent our test code to form the body of a function or method.
++    argnames = ["self"] if style == "unittest" else []
++    if annotate:
++        argnames.extend(_annotate_args(given_strategies, funcs, imports))
++    else:
++        argnames.extend(given_strategies)
++
++    body = TEMPLATE.format(
++        given_args=given_args,
++        test_kind=ghost,
++        func_name="_".join(_get_qualname(f).replace(".", "_") for f in funcs),
++        arg_names=", ".join(argnames),
++        return_annotation=" -> None" if annotate else "",
++        test_body=indent(test_body, prefix="    "),
++    )
++
++    # For unittest-style, indent method further into a class body
++    if style == "unittest":
++        imports.add("unittest")
++        body = "class Test{}{}(unittest.TestCase):\n{}".format(
++            ghost.title(),
++            "".join(_get_qualname(f).replace(".", "").title() for f in funcs),
++            indent(body, "    "),
++        )
++
++    return imports, body
+ 
+ 
+ def _annotate_args(

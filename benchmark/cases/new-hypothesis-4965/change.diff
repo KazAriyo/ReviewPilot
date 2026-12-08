@@ -1,0 +1,24 @@
+diff --git a/hypothesis/src/hypothesis/internal/scrutineer.py b/hypothesis/src/hypothesis/internal/scrutineer.py
+--- a/hypothesis/src/hypothesis/internal/scrutineer.py
++++ b/hypothesis/src/hypothesis/internal/scrutineer.py
+@@ -129,6 +129,20 @@
+ 
+         return self
+ 
++    def __exit__(self, *args, **kwargs):
++        if not self._should_trace:
++            return
++
++        if not hasattr(sys, "monitoring"):  # pragma: no cover  # only on Python < 3.12
++            sys.settrace(None)
++            return
++
++        if self._tried_and_failed_to_trace:
++            return  # pragma: no cover  # only true after the race in __enter__ above
++
++        sys.monitoring.free_tool_id(MONITORING_TOOL_ID)
++        for event in MONITORING_EVENTS:
++            sys.monitoring.register_callback(MONITORING_TOOL_ID, event, None)
+ 
+ 
+ UNHELPFUL_LOCATIONS = (

@@ -1,0 +1,14 @@
+id: new-kivy-9395
+set: D6
+title: Add __getattr__
+body: ''
+source: kivy/kivy#9395, fix c8e1f5f258 committed 2026-10-03, buggy parent 951556e093
+defects:
+- id: d1
+  file: kivy/utils.py
+  line_start: 500
+  line_end: 500
+  category: logic
+  any_category: true
+  confirm: true
+  description: Real bug fixed in kivy/kivy#9395 (2026-10-03)

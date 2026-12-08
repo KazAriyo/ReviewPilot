@@ -1,0 +1,14 @@
+id: new-scrapy-8266
+set: D6
+title: Add request_httprepr
+body: ''
+source: scrapy/scrapy#8266, fix b05336f199 committed 2026-10-03, buggy parent e49bc32d0e
+defects:
+- id: d1
+  file: scrapy/utils/request.py
+  line_start: 148
+  line_end: 149
+  category: logic
+  any_category: true
+  confirm: true
+  description: Real bug fixed in scrapy/scrapy#8266 (2026-10-03)

@@ -1,0 +1,14 @@
+id: new-isort-2267
+set: D6
+title: Add line
+body: ''
+source: PyCQA/isort#2267, fix 65bfa8017e committed 2026-08-18, buggy parent d5f40fa055
+defects:
+- id: d1
+  file: isort/wrap.py
+  line_start: 72
+  line_end: 73
+  category: logic
+  any_category: true
+  confirm: true
+  description: Real bug fixed in PyCQA/isort#2267 (2026-08-18)

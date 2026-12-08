@@ -1,0 +1,15 @@
+id: new-aiohttp-12983
+set: D6
+title: Add _authenticate
+body: ''
+source: aio-libs/aiohttp#12983, fix 20cde095cf committed 2026-07-07, buggy parent
+  4002772f6d
+defects:
+- id: d1
+  file: aiohttp/client_middleware_digest_auth.py
+  line_start: 440
+  line_end: 451
+  category: logic
+  any_category: true
+  confirm: true
+  description: Real bug fixed in aio-libs/aiohttp#12983 (2026-07-07)

@@ -1,0 +1,14 @@
+id: new-loguru-1560
+set: D6
+title: Add _parse_with_formatting
+body: ''
+source: Delgan/loguru#1560, fix b5efa30e7e committed 2026-11-29, buggy parent 62f26a3c3e
+defects:
+- id: d1
+  file: loguru/_colorizer.py
+  line_start: 432
+  line_end: 446
+  category: logic
+  any_category: true
+  confirm: true
+  description: Real bug fixed in Delgan/loguru#1560 (2026-11-29)

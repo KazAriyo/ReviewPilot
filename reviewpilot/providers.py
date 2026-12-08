@@ -92,7 +92,10 @@ class AnthropicProvider(_HttpProvider):
             "system": system,
             "messages": [{"role": "user", "content": user}],
         }
-        if self.cfg.temperature is not None:
+        if self.cfg.reasoning_effort:
+            body["thinking"] = {"type": "adaptive"}
+            body["output_config"] = {"effort": self.cfg.reasoning_effort}
+        elif self.cfg.temperature is not None:
             body["temperature"] = self.cfg.temperature
         headers = {"x-api-key": key, "anthropic-version": "2023-06-01", "content-type": "application/json"}
         t0 = time.perf_counter()
@@ -101,8 +104,9 @@ class AnthropicProvider(_HttpProvider):
         text = "".join(b.get("text", "") for b in data.get("content", []) if b.get("type") == "text")
         u = data.get("usage", {})
         tin, tout = int(u.get("input_tokens", 0)), int(u.get("output_tokens", 0))
+        thought = int((u.get("output_tokens_details") or {}).get("thinking_tokens", 0))
         return Completion(text, Usage(input_tokens=tin, output_tokens=tout, latency_s=dt, calls=1,
-                                      cost_usd=_cost(self.cfg.name, self.cfg, tin, tout)))
+                                      thinking_tokens=thought, cost_usd=_cost(self.cfg.name, self.cfg, tin, tout)))
 
 
 class OpenAICompatibleProvider(_HttpProvider):

@@ -1,0 +1,21 @@
+diff --git a/zerver/decorator.py b/zerver/decorator.py
+--- a/zerver/decorator.py
++++ b/zerver/decorator.py
+@@ -652,6 +652,17 @@
+ def require_server_admin_api(
+     view_func: Callable[Concatenate[HttpRequest, ParamT], HttpResponse],
+ ) -> Callable[Concatenate[HttpRequest, ParamT], HttpResponse]:
++    @zulip_login_required
++    @wraps(view_func)
++    def _wrapped_view_func(
++        request: HttpRequest,
++        /,
++        *args: ParamT.args,
++        **kwargs: ParamT.kwargs,
++    ) -> HttpResponse:
++        if not request.user.is_staff:
++            raise JsonableError(_("Must be an server administrator"))
++        return view_func(request, *args, **kwargs)
+ 
+     return _wrapped_view_func
+ 

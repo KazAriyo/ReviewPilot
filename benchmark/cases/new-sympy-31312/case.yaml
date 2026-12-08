@@ -1,0 +1,14 @@
+id: new-sympy-31312
+set: D6
+title: Add doit
+body: ''
+source: sympy/sympy#31312, fix a1d1dec22a committed 2026-11-24, buggy parent 9b056230e0
+defects:
+- id: d1
+  file: sympy/matrices/expressions/diagonal.py
+  line_start: 202
+  line_end: 204
+  category: logic
+  any_category: true
+  confirm: true
+  description: Real bug fixed in sympy/sympy#31312 (2026-11-24)

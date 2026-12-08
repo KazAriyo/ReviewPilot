@@ -1,0 +1,68 @@
+diff --git a/aiohttp/client_middleware_digest_auth.py b/aiohttp/client_middleware_digest_auth.py
+--- a/aiohttp/client_middleware_digest_auth.py
++++ b/aiohttp/client_middleware_digest_auth.py
+@@ -395,6 +395,64 @@
+                 return True
+         return False
+ 
++    def _authenticate(self, response: ClientResponse) -> bool:
++        """
++        Takes the given response and tries digest-auth, if needed.
++
++        Returns true if the original request must be resent.
++        """
++        if response.status != 401:
++            return False
++
++        auth_header = response.headers.get("www-authenticate", "")
++        if not auth_header:
++            return False  # No authentication header present
++
++        method, sep, headers = auth_header.partition(" ")
++        if not sep:
++            # No space found in www-authenticate header
++            return False  # Malformed auth header, missing scheme separator
++
++        if method.lower() != "digest":
++            # Not a digest auth challenge (could be Basic, Bearer, etc.)
++            return False
++
++        if not headers:
++            # We have a digest scheme but no parameters
++            return False  # Malformed digest header, missing parameters
++
++        # We have a digest auth header with content
++        if not (header_pairs := parse_header_pairs(headers)):
++            # Failed to parse any key-value pairs
++            return False  # Malformed digest header, no valid parameters
++
++        # Extract challenge parameters
++        self._challenge = {}
++        for field in CHALLENGE_FIELDS:
++            if (value := header_pairs.get(field)) is not None:
++                self._challenge[field] = value
++
++        # Update protection space based on domain parameter or default to origin
++        origin = response.url.origin()
++
++        if domain := self._challenge.get("domain"):
++            # Parse space-separated list of URIs
++            self._protection_space = []
++            for uri in domain.split():
++                # Remove quotes if present
++                uri = uri.strip('"')
++                if uri.startswith("/"):
++                    # Path-absolute, relative to origin
++                    self._protection_space.append(str(origin.join(URL(uri))))
++                else:
++                    # Absolute URI
++                    self._protection_space.append(str(URL(uri)))
++        else:
++            # No domain specified, protection space is entire origin
++            self._protection_space = [str(origin)]
++
++        # Return True only if we found at least one challenge parameter
++        return bool(self._challenge)
+ 
+     async def __call__(
+         self, request: ClientRequest, handler: ClientHandlerType

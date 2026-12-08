@@ -1,0 +1,14 @@
+id: new-black-5710
+set: D6
+title: Add visit_dictsetmaker
+body: ''
+source: psf/black#5710, fix 516c66ba10 committed 2026-11-19, buggy parent 95986c55b7
+defects:
+- id: d1
+  file: src/black/linegen.py
+  line_start: 302
+  line_end: 303
+  category: logic
+  any_category: true
+  confirm: true
+  description: Real bug fixed in psf/black#5710 (2026-11-19)

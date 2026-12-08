@@ -65,10 +65,12 @@ class Usage(BaseModel):
     cost_usd: float = 0.0
     latency_s: float = 0.0
     calls: int = 0
+    thinking_tokens: int = 0
 
     def add(self, other: "Usage") -> None:
         self.input_tokens += other.input_tokens
         self.output_tokens += other.output_tokens
+        self.thinking_tokens += other.thinking_tokens
         self.cost_usd += other.cost_usd
         self.latency_s += other.latency_s
         self.calls += other.calls

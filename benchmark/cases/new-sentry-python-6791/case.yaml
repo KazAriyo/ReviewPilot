@@ -1,0 +1,15 @@
+id: new-sentry-python-6791
+set: D6
+title: Add _set_segment_attributes
+body: ''
+source: getsentry/sentry-python#6791, fix f945982ef5 committed 2026-07-24, buggy parent
+  3e163b1a5a
+defects:
+- id: d1
+  file: sentry_sdk/traces.py
+  line_start: 583
+  line_end: 584
+  category: logic
+  any_category: true
+  confirm: true
+  description: Real bug fixed in getsentry/sentry-python#6791 (2026-07-24)

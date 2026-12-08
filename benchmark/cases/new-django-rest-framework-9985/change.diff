@@ -1,0 +1,23 @@
+diff --git a/rest_framework/relations.py b/rest_framework/relations.py
+--- a/rest_framework/relations.py
++++ b/rest_framework/relations.py
+@@ -188,6 +188,19 @@
+         # Standard case, return the object instance.
+         return super().get_attribute(instance)
+ 
++    def get_choices(self, cutoff=None):
++        queryset = self.get_queryset()
++        if queryset is None:
++            # Ensure that field.choices returns something sensible
++            # even when accessed with a read-only field.
++            return {}
++
++        if cutoff is not None:
++            queryset = queryset[:cutoff]
++
++        return {
++            self.to_representation(item): self.display_value(item) for item in queryset
++        }
+ 
+     @property
+     def choices(self):

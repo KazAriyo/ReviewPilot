@@ -1,0 +1,14 @@
+id: new-urllib3-5255
+set: D6
+title: Add load_cert_chain
+body: ''
+source: urllib3/urllib3#5255, fix 0716e31534 committed 2026-09-15, buggy parent 43c68c8b43
+defects:
+- id: d1
+  file: src/urllib3/contrib/pyopenssl.py
+  line_start: 515
+  line_end: 515
+  category: logic
+  any_category: true
+  confirm: true
+  description: Real bug fixed in urllib3/urllib3#5255 (2026-09-15)

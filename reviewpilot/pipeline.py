@@ -82,7 +82,9 @@ class Reviewer:
         if self.cfg.features.context and self.index is not None:
             context = build_context(unit, self.index, self.cfg.context_tokens)
 
-        prompt = build_review_prompt(unit, title, body, context, static, self.cfg.custom_rules)
+        prompt = build_review_prompt(unit, title, body, context, static, self.cfg.custom_rules,
+                                     deliberate=self.cfg.features.deliberate,
+                                     written=self.cfg.features.deliberate and not self.cfg.model.reasoning_effort)
         if self.cfg.features.agent and self.root is not None:
             toolbox = ToolBox(self.root, self.index, self.cfg.semgrep_config)
             text, u, tool_calls = run_agent(self.provider, prompt.system, prompt.user, toolbox,

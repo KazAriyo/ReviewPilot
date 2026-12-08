@@ -1,0 +1,14 @@
+id: new-pluggy-743
+set: D6
+title: Add _verify_hook
+body: ''
+source: pytest-dev/pluggy#743, fix 6abdcf6ca1 committed 2026-09-27, buggy parent 54fb4ddda7
+defects:
+- id: d1
+  file: src/pluggy/_manager.py
+  line_start: 443
+  line_end: 443
+  category: logic
+  any_category: true
+  confirm: true
+  description: Real bug fixed in pytest-dev/pluggy#743 (2026-09-27)

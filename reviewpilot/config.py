@@ -14,6 +14,8 @@ class Features(BaseModel):
     verify: bool = False
     agent: bool = False
     witness: bool = False
+    deliberate: bool = False
+    think: str | None = None
 
 
 class ModelConfig(BaseModel):
@@ -61,7 +63,22 @@ CONDITIONS: dict[str, Features] = {
     "C4": Features(context=True, semgrep=True, verify=True, agent=False),
     "C5": Features(context=True, semgrep=True, verify=False, agent=True),
     "C6": Features(context=True, semgrep=True, verify=False, agent=False, witness=True),
+    "C7a": Features(context=True, semgrep=True, verify=False, agent=False, think="medium"),
+    "C7b": Features(context=True, semgrep=True, verify=False, agent=False, deliberate=True),
+    "C7": Features(context=True, semgrep=True, verify=False, agent=False, deliberate=True, think="medium"),
 }
+
+
+def tune_model(model: ModelConfig, features: Features) -> ModelConfig:
+    model = model.model_copy()
+    if features.think and not model.reasoning_effort:
+        model.reasoning_effort = features.think
+    if model.reasoning_effort and model.provider == "anthropic":
+        model.max_output_tokens = max(model.max_output_tokens, 16000)
+        model.timeout_s = max(model.timeout_s, 240.0)
+    elif features.deliberate:
+        model.max_output_tokens = max(model.max_output_tokens, 6000)
+    return model
 
 
 def load_config(path: str | Path | None) -> Config:

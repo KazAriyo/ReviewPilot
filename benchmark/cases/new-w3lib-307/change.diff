@@ -1,0 +1,28 @@
+diff --git a/w3lib/encoding.py b/w3lib/encoding.py
+--- a/w3lib/encoding.py
++++ b/w3lib/encoding.py
+@@ -173,6 +173,24 @@
+     return encodings.aliases.aliases.get(normed, normed)
+ 
+ 
++def resolve_encoding(encoding_alias: str) -> str | None:
++    """Return the encoding that `encoding_alias` maps to, or ``None``
++    if the encoding cannot be interpreted
++
++    >>> import w3lib.encoding
++    >>> w3lib.encoding.resolve_encoding('latin1')
++    'cp1252'
++    >>> w3lib.encoding.resolve_encoding('gb_2312-80')
++    'gb18030'
++    >>>
++
++    """
++    c18n_encoding = _c18n_encoding(encoding_alias)
++    translated = DEFAULT_ENCODING_TRANSLATION.get(c18n_encoding, c18n_encoding)
++    try:
++        return codecs.lookup(translated).name
++    except LookupError:
++        return None
+ 
+ 
+ _BOM_TABLE = [

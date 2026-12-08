@@ -1,0 +1,50 @@
+diff --git a/src/pdm/formats/flit.py b/src/pdm/formats/flit.py
+--- a/src/pdm/formats/flit.py
++++ b/src/pdm/formats/flit.py
+@@ -98,6 +98,46 @@
+         )
+         self._ui.warn(message)
+ 
++    @convert_from("metadata")
++    def name(self, metadata: dict[str, Any]) -> str:
++        # name
++        module = metadata.pop("module")
++        self._data["name"] = metadata.pop("dist-name", module)
++        # version and description
++        if (Path(module) / "__init__.py").exists():
++            source = Path(module) / "__init__.py"
++        else:
++            source = Path(f"{module}.py")
++
++        version = self._data.get("version")
++        description = self._data.get("description")
++        description_in_ast, version_in_ast = get_docstring_and_version_via_ast(source)
++        self._data["version"] = version or version_in_ast or ""
++        self._data["description"] = description or description_in_ast or ""
++        self.warn_against_dynamic_version_or_docstring(source, self._data["version"], self._data["description"])
++        # author and maintainer
++        if "author" in metadata:
++            self._data["authors"] = _get_author(metadata)
++        if "maintainer" in metadata:
++            self._data["maintainers"] = _get_author(metadata, "maintainer")
++        if "license" in metadata:
++            self._data["license"] = make_inline_table({"text": metadata.pop("license")})
++            self._data["dynamic"] = ["classifiers"]
++        if "urls" in metadata:
++            self._data["urls"] = metadata.pop("urls")
++        if "home-page" in metadata:
++            self._data.setdefault("urls", {})["homepage"] = metadata.pop("home-page")
++        if "description-file" in metadata:
++            self._data["readme"] = metadata.pop("description-file")
++        if "requires-python" in metadata:
++            self._data["requires-python"] = metadata.pop("requires-python")
++            self._data["dynamic"] = ["classifiers"]
++        # requirements
++        self._data["dependencies"] = make_array(metadata.pop("requires", []), True)
++        self._data["optional-dependencies"] = metadata.pop("requires-extra", {})
++        # Add remaining metadata as the same key
++        self._data.update(metadata)
++        return self._data["name"]
+ 
+     @convert_from("entrypoints", name="entry-points")
+     def entry_points(self, value: dict[str, dict[str, str]]) -> dict[str, dict[str, str]]:

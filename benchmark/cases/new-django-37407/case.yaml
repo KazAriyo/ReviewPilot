@@ -1,0 +1,14 @@
+id: new-django-37407
+set: D6
+title: Add process_rhs
+body: ''
+source: django/django#37407, fix 6de4b35a79 committed 2026-10-21, buggy parent 2fff3e9f49
+defects:
+- id: d1
+  file: django/db/models/lookups.py
+  line_start: 787
+  line_end: 797
+  category: logic
+  any_category: true
+  confirm: true
+  description: Real bug fixed in django/django#37407 (2026-10-21)

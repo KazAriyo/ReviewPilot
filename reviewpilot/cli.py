@@ -9,7 +9,7 @@ from pathlib import Path
 import yaml
 
 from . import results as store
-from .config import CONDITIONS, load_config
+from .config import CONDITIONS, load_config, tune_model
 from .eval.benchmark import load_benchmark, make_diff
 from .eval.judge import judge_agreement, run_judge
 from .eval.runner import run_baseline, run_llm_condition, summarise, summary_markdown, unmatched_template
@@ -48,6 +48,7 @@ def cmd_action(args: argparse.Namespace) -> int:
     gh = GitHubClient(os.environ.get("GITHUB_TOKEN", ""), os.environ.get("GITHUB_API_URL", "https://api.github.com"))
     diff = gh.get_diff(repo, pr["number"])
     secrets = tuple(v for k, v in os.environ.items() if k.endswith(("_API_KEY", "_TOKEN")) and v)
+    cfg.model = tune_model(cfg.model, cfg.features)
     reviewer = Reviewer(cfg, make_provider(cfg.model), repo_root=workspace, known_secrets=secrets)
     result = reviewer.review_diff(diff, pr.get("title", ""), pr.get("body") or "")
     if cfg.features.witness:
@@ -84,6 +85,7 @@ def cmd_review(args: argparse.Namespace) -> int:
     if args.model:
         cfg.model.name = args.model
     diff = Path(args.diff).read_text(encoding="utf-8")
+    cfg.model = tune_model(cfg.model, cfg.features)
     reviewer = Reviewer(cfg, make_provider(cfg.model), repo_root=args.repo, condition=args.condition or "")
     result = reviewer.review_diff(diff, args.title or "", args.body or "")
     print(json.dumps(result.model_dump(mode="json"), indent=2))
@@ -101,6 +103,7 @@ def _run_condition(args: argparse.Namespace, cases: list, cfg) -> None:
         k, n = (int(x) for x in args.shard.split("/"))
         cases = cases[k - 1::n]
     exec_map = json.loads(Path(args.exec_map).read_text(encoding="utf-8")) if args.exec_map else None
+    cfg.model = tune_model(cfg.model, CONDITIONS[args.condition])
     run_llm_condition(cases, cfg, make_provider(cfg.model), args.condition, args.runs, args.out, exec_map=exec_map)
 
 

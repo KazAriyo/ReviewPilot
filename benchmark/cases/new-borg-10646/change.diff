@@ -1,0 +1,23 @@
+diff --git a/src/borg/helpers/fs.py b/src/borg/helpers/fs.py
+--- a/src/borg/helpers/fs.py
++++ b/src/borg/helpers/fs.py
+@@ -106,6 +106,19 @@
+     return data_dir
+ 
+ 
++def get_runtime_dir(*subdirs, create=True):
++    """Determine where to store runtime files, like sockets, PID files, ...
++
++    Any additional path components are appended to the runtime directory.
++    """
++    runtime_dir = os.environ.get(
++        "BORG_RUNTIME_DIR", join_base_dir(".cache", "borg") or platformdirs.user_runtime_dir("borg", appauthor=False)
++    )
++    if subdirs:
++        runtime_dir = str(Path(runtime_dir).joinpath(*subdirs))
++    if create:
++        ensure_dir(runtime_dir)
++    return runtime_dir
+ 
+ 
+ def get_cache_dir(*subdirs, create=True):

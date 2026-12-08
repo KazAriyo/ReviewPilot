@@ -1,0 +1,49 @@
+diff --git a/zerver/lib/users.py b/zerver/lib/users.py
+--- a/zerver/lib/users.py
++++ b/zerver/lib/users.py
+@@ -51,6 +51,45 @@
+ )
+ 
+ 
++def check_full_name(
++    full_name_raw: str, *, user_profile: UserProfile | None, realm: Realm | None
++) -> str:
++    full_name = full_name_raw.strip()
++    if len(full_name) > UserProfile.MAX_NAME_LENGTH:
++        raise JsonableError(_("Name too long!"))
++    if len(full_name) == 0:
++        raise JsonableError(_("Name must not be empty!"))
++    if check_string_is_printable(full_name) is not None or any(
++        character in full_name for character in UserProfile.NAME_INVALID_CHARS
++    ):
++        raise JsonableError(_("Invalid characters in name!"))
++    # Names ending with e.g. `|15` could be ambiguous for
++    # sloppily-written parsers of our Markdown syntax for mentioning
++    # users with ambiguous names, and likely have no real use, so we
++    # ban them.
++    if re.search(r"\|\d+$", full_name_raw):
++        raise JsonableError(_("Invalid format!"))
++
++    if require_unique_names(realm):
++        normalized_user_full_name = unicodedata.normalize("NFKC", full_name).casefold()
++        users_query = UserProfile.objects.filter(realm=realm)
++        # We want to exclude the user's full name while checking for
++        # uniqueness.
++        if user_profile is not None:
++            existing_names = users_query.exclude(id=user_profile.id).values_list(
++                "full_name", flat=True
++            )
++        else:
++            existing_names = users_query.values_list("full_name", flat=True)
++
++        normalized_existing_names = [
++            unicodedata.normalize("NFKC", full_name).casefold() for full_name in existing_names
++        ]
++
++        if normalized_user_full_name in normalized_existing_names:
++            raise JsonableError(_("Unique names required in this organization."))
++
++    return full_name
+ 
+ 
+ # NOTE: We don't try to absolutely prevent 2 bots from having the same

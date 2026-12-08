@@ -1,0 +1,15 @@
+id: new-scikit-learn-35093
+set: D6
+title: Add estimator_html_repr
+body: ''
+source: scikit-learn/scikit-learn#35093, fix 700e8a88ec committed 2026-10-13, buggy
+  parent f9b84ece17
+defects:
+- id: d1
+  file: sklearn/utils/_repr_html/estimator.py
+  line_start: 565
+  line_end: 566
+  category: logic
+  any_category: true
+  confirm: true
+  description: Real bug fixed in scikit-learn/scikit-learn#35093 (2026-10-13)

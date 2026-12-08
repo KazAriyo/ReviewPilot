@@ -1,0 +1,15 @@
+id: new-sqlalchemy-07e2c9f4
+set: D6
+title: Add parse_uqs
+body: ''
+source: sqlalchemy/sqlalchemy@07e2c9f4e9, fix 07e2c9f4e9 committed 2026-07-11, buggy
+  parent 2b1e6502af
+defects:
+- id: d1
+  file: lib/sqlalchemy/dialects/sqlite/base.py
+  line_start: 2790
+  line_end: 2790
+  category: logic
+  any_category: true
+  confirm: true
+  description: Real bug fixed in sqlalchemy/sqlalchemy@07e2c9f4e9 (2026-07-11)

@@ -1,0 +1,14 @@
+id: new-borg-10646
+set: D6
+title: Add get_runtime_dir
+body: ''
+source: borgbackup/borg#10646, fix 7711fdb0ae committed 2026-11-24, buggy parent d3e9fac8b2
+defects:
+- id: d1
+  file: src/borg/helpers/fs.py
+  line_start: 114
+  line_end: 116
+  category: logic
+  any_category: true
+  confirm: true
+  description: Real bug fixed in borgbackup/borg#10646 (2026-11-24)

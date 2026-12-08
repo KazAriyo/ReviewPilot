@@ -1,0 +1,15 @@
+id: new-tornado-3763
+set: D6
+title: Add set_cookie
+body: ''
+source: tornadoweb/tornado#3763, fix 166db513d0 committed 2026-10-06, buggy parent
+  2766940e3d
+defects:
+- id: d1
+  file: tornado/web.py
+  line_start: 729
+  line_end: 729
+  category: logic
+  any_category: true
+  confirm: true
+  description: Real bug fixed in tornadoweb/tornado#3763 (2026-10-06)

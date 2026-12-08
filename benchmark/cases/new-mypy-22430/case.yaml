@@ -1,0 +1,14 @@
+id: new-mypy-22430
+set: D6
+title: Add format_messages_default
+body: ''
+source: python/mypy#22430, fix 22b03fed04 committed 2026-11-17, buggy parent 7ba681974e
+defects:
+- id: d1
+  file: mypy/errors.py
+  line_start: 1058
+  line_end: 1058
+  category: logic
+  any_category: true
+  confirm: true
+  description: Real bug fixed in python/mypy#22430 (2026-11-17)

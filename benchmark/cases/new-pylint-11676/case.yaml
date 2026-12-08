@@ -1,0 +1,15 @@
+id: new-pylint-11676
+set: D6
+title: Add _check_use_maxsplit_arg
+body: ''
+source: pylint-dev/pylint#11676, fix 4bcc991378 committed 2026-10-22, buggy parent
+  35a9de59e9
+defects:
+- id: d1
+  file: pylint/checkers/refactoring/recommendation_checker.py
+  line_start: 156
+  line_end: 164
+  category: logic
+  any_category: true
+  confirm: true
+  description: Real bug fixed in pylint-dev/pylint#11676 (2026-10-22)

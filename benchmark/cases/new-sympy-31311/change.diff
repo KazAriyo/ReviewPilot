@@ -1,0 +1,12 @@
+diff --git a/sympy/matrices/expressions/permutation.py b/sympy/matrices/expressions/permutation.py
+--- a/sympy/matrices/expressions/permutation.py
++++ b/sympy/matrices/expressions/permutation.py
+@@ -85,6 +85,8 @@
+         perm = self.args[0]
+         return KroneckerDelta(perm.apply(i), j)
+ 
++    def _eval_power(self, exp):
++        return PermutationMatrix(self.args[0] ** exp).doit()
+ 
+     def _eval_inverse(self):
+         return PermutationMatrix(self.args[0] ** -1)

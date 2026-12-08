@@ -1,0 +1,38 @@
+diff --git a/w3lib/html.py b/w3lib/html.py
+--- a/w3lib/html.py
++++ b/w3lib/html.py
+@@ -124,6 +124,34 @@
+ 
+     """
+ 
++    def convert_entity(m: re.Match[str]) -> str:
++        groups = m.groupdict()
++        number = None
++        if groups.get("dec"):
++            number = int(groups["dec"], 10)
++        elif groups.get("hex"):
++            number = int(groups["hex"], 16)
++        else:
++            # guaranteed to be named
++            entity_name = groups["named"]
++            if entity_name.lower() in keep:
++                return m.group(0)
++            number = name2codepoint.get(entity_name) or name2codepoint.get(
++                entity_name.lower()
++            )
++        if number is not None:
++            # Numeric character references in the 80-9F range are typically
++            # interpreted by browsers as representing the characters mapped
++            # to bytes 80-9F in the Windows-1252 encoding. For more info
++            # see: http://en.wikipedia.org/wiki/Character_encodings_in_HTML
++            try:
++                if 0x80 <= number <= 0x9F:
++                    return bytes((number,)).decode("cp1252")
++                return chr(number)
++            except (ValueError, OverflowError):
++                pass
++
++        return "" if remove_illegal and groups.get("semicolon") else m.group(0)
+ 
+     return _ent_re.sub(convert_entity, to_unicode(text, encoding))
+ 

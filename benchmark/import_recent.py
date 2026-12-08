@@ -84,7 +84,7 @@ def candidates(repo: Path, since: str, until: str, max_changed: int) -> list[dic
     return out
 
 
-def build(repo: Path, name: str, c: dict, out: Path) -> bool:
+def build(repo: Path, name: str, c: dict, out: Path, set_name: str = "D5", prefix: str = "rec") -> bool:
     buggy = subprocess.run(["git", "-C", str(repo), "show", f"{c['parent']}:{c['path']}"], capture_output=True,
                            text=True, check=False)
     if buggy.returncode != 0:
@@ -107,13 +107,13 @@ def build(repo: Path, name: str, c: dict, out: Path) -> bool:
     without = "".join(lines[: first - 1] + lines[last:])
     pr = re.search(r"#(\d+)", c["subject"])
     ref = f"{name}#{pr.group(1)}" if pr else f"{name}@{c['sha'][:10]}"
-    case_id = f"rec-{name.split('/')[1].lower()}-{pr.group(1) if pr else c['sha'][:8]}"
+    case_id = f"{prefix}-{name.split('/')[1].lower()}-{pr.group(1) if pr else c['sha'][:8]}"
     defect = {"id": "d1", "file": c["path"], "line_start": start, "line_end": end, "category": "logic",
               "any_category": True, "confirm": True, "description": f"Real bug fixed in {ref} ({c['date']})"}
     meta = {"title": f"Add {func}", "body": "",
             "source": f"{ref}, fix {c['sha'][:10]} committed {c['date']}, buggy parent {c['parent'][:10]}",
             "defects": [defect]}
-    return write_case(out, case_id, "D5", c["path"], without, source, meta, c["patch"])
+    return write_case(out, case_id, set_name, c["path"], without, source, meta, c["patch"])
 
 
 def main() -> None:
@@ -125,6 +125,9 @@ def main() -> None:
     add_selection_args(ap)
     ap.add_argument("--keep-existing", action="store_true",
                     help="keep the cases already in --out and add new ones until there are --n in total")
+    ap.add_argument("--set", dest="set_name", default="D5")
+    ap.add_argument("--prefix", default="rec")
+    ap.add_argument("--used", type=Path, help="skip every fix already used by a case under this directory")
     args = ap.parse_args()
 
     args.work.mkdir(parents=True, exist_ok=True)
@@ -141,8 +144,10 @@ def main() -> None:
 
     have: dict[str, int] = defaultdict(int)
     present: set[str] = set()
+    used = {m.group(1) for case in (args.used.glob("*/case.yaml") if args.used else [])
+            for m in [re.search(r"fix ([0-9a-f]{10})", case.read_text(encoding="utf-8"))] if m}
     if args.keep_existing:
-        for case in args.out.glob("rec-*/case.yaml"):
+        for case in args.out.glob(f"{args.prefix}-*/case.yaml"):
             text = case.read_text(encoding="utf-8")
             source = re.search(r"source: ([\w.-]+/[\w.-]+)[#@].*?fix ([0-9a-f]{10})", text)
             if source:
@@ -160,9 +165,9 @@ def main() -> None:
         for n in names:
             while pool[n] and total < args.n and have[n] <= round_:
                 c = pool[n].pop(0)
-                if c["sha"][:10] in present:
+                if c["sha"][:10] in present or c["sha"][:10] in used:
                     continue
-                if build(repos[n], n, c, args.out):
+                if build(repos[n], n, c, args.out, args.set_name, args.prefix):
                     have[n] += 1
                     total += 1
                     built.append(f"{n} {c['sha'][:10]} {c['subject'][:60]}")

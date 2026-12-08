@@ -1,0 +1,15 @@
+id: new-poetry-11037
+set: D6
+title: Add _get_filtered_attrs
+body: ''
+source: python-poetry/poetry#11037, fix 98df56f83d committed 2026-09-05, buggy parent
+  2fbd57688e
+defects:
+- id: d1
+  file: src/poetry/utils/helpers.py
+  line_start: 353
+  line_end: 360
+  category: logic
+  any_category: true
+  confirm: true
+  description: Real bug fixed in python-poetry/poetry#11037 (2026-09-05)

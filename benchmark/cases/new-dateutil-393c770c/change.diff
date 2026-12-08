@@ -1,0 +1,69 @@
+diff --git a/src/dateutil/tz/_tzfile.py b/src/dateutil/tz/_tzfile.py
+--- a/src/dateutil/tz/_tzfile.py
++++ b/src/dateutil/tz/_tzfile.py
+@@ -258,6 +258,65 @@
+     def tzname(self, dt):
+         return self._find_trans(dt).tzname
+ 
++    def fromutc(self, dt):
++        """
++        The ``tzfile`` implementation of :py:func:`datetime.tzinfo.fromutc`.
++
++        :param dt:
++            A :py:class:`datetime.datetime` object.
++
++        :raises TypeError:
++            Raised if ``dt`` is not a :py:class:`datetime.datetime` object.
++
++        :raises ValueError:
++            Raised if this is called with a ``dt`` which does not have this
++            ``tzinfo`` attached.
++
++        :return:
++            Returns a :py:class:`datetime.datetime` object representing the
++            wall time in ``self``'s time zone.
++        """
++
++        if not isinstance(dt, datetime):
++            raise TypeError("fromutc() requires a datetime argument")
++        if dt.tzinfo is not self:
++            raise ValueError("dt.tzinfo is not self")
++
++        timestamp = self._get_local_timestamp(dt)
++        num_trans = len(self._trans_utc)
++
++        if num_trans >= 1 and timestamp < self._trans_utc[0]:
++            tti = self._tti_before
++            fold = 0
++        elif (
++            num_trans == 0 or timestamp > self._trans_utc[-1]
++        ) and not isinstance(self._tz_after, _ttinfo):
++            tti, fold = self._tz_after.get_trans_info_fromutc(
++                timestamp, dt.year
++            )
++        elif num_trans == 0:
++            tti = self._tz_after
++            fold = 0
++        else:
++            idx = bisect.bisect_right(self._trans_utc, timestamp)
++
++            if num_trans > 1 and timestamp >= self._trans_utc[1]:
++                tti_prev, tti = self._ttinfos[idx - 2 : idx]
++            elif timestamp > self._trans_utc[-1]:
++                tti_prev = self._ttinfos[-1]
++                tti = self._tz_after
++            else:
++                tti_prev = self._tti_before
++                tti = self._ttinfos[0]
++
++            # Detect fold
++            shift = tti_prev.utcoff - tti.utcoff
++            fold = shift.total_seconds() > timestamp - self._trans_utc[idx - 1]
++        dt += tti.utcoff
++        if fold:
++            return enfold(dt, fold=1)
++        else:
++            return dt
+ 
+     def _find_trans(self, dt, fold=None, timestamp=None):
+         if dt is None:

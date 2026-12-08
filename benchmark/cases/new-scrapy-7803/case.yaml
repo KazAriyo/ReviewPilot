@@ -1,0 +1,14 @@
+id: new-scrapy-7803
+set: D6
+title: Add callback
+body: ''
+source: scrapy/scrapy#7803, fix 01447f9965 committed 2026-07-29, buggy parent 0cbb20e8e8
+defects:
+- id: d1
+  file: scrapy/commands/parse.py
+  line_start: 348
+  line_end: 349
+  category: logic
+  any_category: true
+  confirm: true
+  description: Real bug fixed in scrapy/scrapy#7803 (2026-07-29)

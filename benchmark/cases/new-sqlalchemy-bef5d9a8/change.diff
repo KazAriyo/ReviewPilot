@@ -1,0 +1,18 @@
+diff --git a/lib/sqlalchemy/dialects/postgresql/base.py b/lib/sqlalchemy/dialects/postgresql/base.py
+--- a/lib/sqlalchemy/dialects/postgresql/base.py
++++ b/lib/sqlalchemy/dialects/postgresql/base.py
+@@ -4062,6 +4062,14 @@
+             )
+         return table_oid
+ 
++    @reflection.cache
++    def get_schema_names(self, connection, **kw):
++        query = (
++            select(pg_catalog.pg_namespace.c.nspname)
++            .where(pg_catalog.pg_namespace.c.nspname.not_like("pg_%"))
++            .order_by(pg_catalog.pg_namespace.c.nspname)
++        )
++        return connection.scalars(query).all()
+ 
+     def _get_relnames_for_relkinds(self, connection, schema, relkinds, scope):
+         query = select(pg_catalog.pg_class.c.relname).where(

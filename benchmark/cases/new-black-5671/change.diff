@@ -1,0 +1,31 @@
+diff --git a/src/black/nodes.py b/src/black/nodes.py
+--- a/src/black/nodes.py
++++ b/src/black/nodes.py
+@@ -887,6 +887,27 @@
+     return node.parent.type in {syms.funcdef, syms.classdef}
+ 
+ 
++def is_stub_suite(node: Node) -> bool:
++    """Return True if `node` is a suite with a stub body."""
++    if node.parent is not None and not is_parent_function_or_class(node):
++        return False
++
++    # If there is a comment, we want to keep it.
++    if node.prefix.strip():
++        return False
++
++    if (
++        len(node.children) != 4
++        or node.children[0].type != token.NEWLINE
++        or node.children[1].type != token.INDENT
++        or node.children[3].type != token.DEDENT
++    ):
++        return False
++
++    if node.children[3].prefix.strip():
++        return False
++
++    return is_stub_body(node.children[2])
+ 
+ 
+ def is_stub_body(node: LN) -> bool:

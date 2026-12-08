@@ -1,0 +1,14 @@
+id: new-django-36998
+set: D6
+title: Add firstof
+body: ''
+source: django/django#36998, fix 3f079b9d84 committed 2026-11-10, buggy parent 2d50268e63
+defects:
+- id: d1
+  file: django/template/defaulttags.py
+  line_start: 805
+  line_end: 806
+  category: logic
+  any_category: true
+  confirm: true
+  description: Real bug fixed in django/django#36998 (2026-11-10)

@@ -1,0 +1,12 @@
+diff --git a/loguru/_logger.py b/loguru/_logger.py
+--- a/loguru/_logger.py
++++ b/loguru/_logger.py
+@@ -1357,6 +1357,8 @@
+                                     pass
+                             raise StopAsyncIteration
+ 
++                        async def athrow(self, *args, **kwargs):
++                            return await self._gen.athrow(*args, **kwargs)
+ 
+                     def catch_wrapper(*args, **kwargs):
+                         gen = function(*args, **kwargs)

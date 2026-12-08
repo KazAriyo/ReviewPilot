@@ -1,0 +1,15 @@
+id: new-babel-1293
+set: D6
+title: Add _set_mime_headers
+body: ''
+source: python-babel/babel#1293, fix 63c168eee4 committed 2026-11-04, buggy parent
+  344a3b47a7
+defects:
+- id: d1
+  file: babel/messages/catalog.py
+  line_start: 595
+  line_end: 598
+  category: logic
+  any_category: true
+  confirm: true
+  description: Real bug fixed in python-babel/babel#1293 (2026-11-04)

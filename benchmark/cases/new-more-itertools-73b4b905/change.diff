@@ -1,0 +1,28 @@
+diff --git a/more_itertools/recipes.py b/more_itertools/recipes.py
+--- a/more_itertools/recipes.py
++++ b/more_itertools/recipes.py
+@@ -585,6 +585,24 @@
+     return next(filter(pred, iterable), default)
+ 
+ 
++def random_product(*iterables, repeat=1):
++    """Draw an item at random from each of the input iterables.
++
++        >>> random_product('abc', range(4), 'XYZ')  # doctest:+SKIP
++        ('c', 3, 'Z')
++
++    If *repeat* is provided as a keyword argument, that many items will be
++    drawn from each iterable.
++
++        >>> random_product('abcd', range(4), repeat=2)  # doctest:+SKIP
++        ('a', 2, 'd', 3)
++
++    This is equivalent to taking a random selection from
++    ``itertools.product(*args, repeat=repeat)``.
++
++    """
++    pools = tuple(map(tuple, iterables)) * repeat
++    return tuple(map(choice, pools))
+ 
+ 
+ def random_permutation(iterable, r=None):

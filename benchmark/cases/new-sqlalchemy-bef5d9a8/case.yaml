@@ -1,0 +1,15 @@
+id: new-sqlalchemy-bef5d9a8
+set: D6
+title: Add get_schema_names
+body: ''
+source: sqlalchemy/sqlalchemy@bef5d9a8c2, fix bef5d9a8c2 committed 2026-08-28, buggy
+  parent 5462cec4c5
+defects:
+- id: d1
+  file: lib/sqlalchemy/dialects/postgresql/base.py
+  line_start: 4069
+  line_end: 4069
+  category: logic
+  any_category: true
+  confirm: true
+  description: Real bug fixed in sqlalchemy/sqlalchemy@bef5d9a8c2 (2026-08-28)

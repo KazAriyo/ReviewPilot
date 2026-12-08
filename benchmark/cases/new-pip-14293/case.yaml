@@ -1,0 +1,14 @@
+id: new-pip-14293
+set: D6
+title: Add __init__
+body: ''
+source: pypa/pip#14293, fix 4e9af9e485 committed 2026-11-02, buggy parent dbd347b451
+defects:
+- id: d1
+  file: src/pip/_internal/resolution/resolvelib/reporter.py
+  line_start: 21
+  line_end: 21
+  category: logic
+  any_category: true
+  confirm: true
+  description: Real bug fixed in pypa/pip#14293 (2026-11-02)

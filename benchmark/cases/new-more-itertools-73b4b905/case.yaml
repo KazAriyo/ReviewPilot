@@ -1,0 +1,15 @@
+id: new-more-itertools-73b4b905
+set: D6
+title: Add random_product
+body: ''
+source: more-itertools/more-itertools@73b4b905e7, fix 73b4b905e7 committed 2026-12-01,
+  buggy parent b5cbdc3cf0
+defects:
+- id: d1
+  file: more_itertools/recipes.py
+  line_start: 603
+  line_end: 604
+  category: logic
+  any_category: true
+  confirm: true
+  description: Real bug fixed in more-itertools/more-itertools@73b4b905e7 (2026-12-01)

@@ -1,0 +1,14 @@
+id: new-celery-10643
+set: D6
+title: Add parse
+body: ''
+source: celery/celery#10643, fix 5353088940 committed 2026-09-16, buggy parent c1fd34ebc7
+defects:
+- id: d1
+  file: celery/apps/multi.py
+  line_start: 316
+  line_end: 316
+  category: logic
+  any_category: true
+  confirm: true
+  description: Real bug fixed in celery/celery#10643 (2026-09-16)

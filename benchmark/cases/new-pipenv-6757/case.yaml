@@ -1,0 +1,14 @@
+id: new-pipenv-6757
+set: D6
+title: Add atomic_open_for_write
+body: ''
+source: pypa/pipenv#6757, fix e945ca66e5 committed 2026-10-26, buggy parent e9bba810ab
+defects:
+- id: d1
+  file: pipenv/utils/locking.py
+  line_start: 214
+  line_end: 222
+  category: logic
+  any_category: true
+  confirm: true
+  description: Real bug fixed in pypa/pipenv#6757 (2026-10-26)

@@ -1,0 +1,15 @@
+id: new-pandas-69450
+set: D6
+title: Add _ensure_key_mapped_multiindex
+body: ''
+source: pandas-dev/pandas#69450, fix 0ec394e34c committed 2026-09-27, buggy parent
+  ab25d5aea5
+defects:
+- id: d1
+  file: pandas/core/sorting.py
+  line_start: 590
+  line_end: 590
+  category: logic
+  any_category: true
+  confirm: true
+  description: Real bug fixed in pandas-dev/pandas#69450 (2026-09-27)

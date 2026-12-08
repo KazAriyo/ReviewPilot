@@ -1,0 +1,15 @@
+id: new-zulip-fd035467
+set: D6
+title: Add _wrapped_view_func
+body: ''
+source: zulip/zulip@fd03546730, fix fd03546730 committed 2026-08-21, buggy parent
+  86f824581d
+defects:
+- id: d1
+  file: zerver/decorator.py
+  line_start: 664
+  line_end: 664
+  category: logic
+  any_category: true
+  confirm: true
+  description: Real bug fixed in zulip/zulip@fd03546730 (2026-08-21)

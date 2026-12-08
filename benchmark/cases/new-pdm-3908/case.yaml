@@ -1,0 +1,14 @@
+id: new-pdm-3908
+set: D6
+title: Add name
+body: ''
+source: pdm-project/pdm#3908, fix d698095d2c committed 2026-10-07, buggy parent 2e46485cc9
+defects:
+- id: d1
+  file: src/pdm/formats/flit.py
+  line_start: 134
+  line_end: 135
+  category: logic
+  any_category: true
+  confirm: true
+  description: Real bug fixed in pdm-project/pdm#3908 (2026-10-07)

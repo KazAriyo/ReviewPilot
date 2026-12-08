@@ -1,0 +1,103 @@
+diff --git a/sklearn/utils/_repr_html/estimator.py b/sklearn/utils/_repr_html/estimator.py
+--- a/sklearn/utils/_repr_html/estimator.py
++++ b/sklearn/utils/_repr_html/estimator.py
+@@ -478,3 +478,99 @@
+         )
+ 
+ 
++def estimator_html_repr(estimator):
++    """Build an HTML representation of an estimator.
++
++    Read more in the :ref:`User Guide <visualizing_composite_estimators>`.
++
++    Parameters
++    ----------
++    estimator : estimator object
++        The estimator to visualize.
++
++    Returns
++    -------
++    html: str
++        HTML representation of estimator.
++
++    Examples
++    --------
++    >>> from sklearn.utils._repr_html.estimator import estimator_html_repr
++    >>> from sklearn.linear_model import LogisticRegression
++    >>> estimator_html_repr(LogisticRegression())
++    '<style>.sk-global...'
++    """
++    from sklearn.exceptions import NotFittedError
++    from sklearn.utils.validation import check_is_fitted
++
++    if not hasattr(estimator, "fit"):
++        status_label = "<span>Not fitted</span>"
++        is_fitted_css_class = ""
++    else:
++        try:
++            check_is_fitted(estimator)
++            status_label = "<span>Fitted</span>"
++            is_fitted_css_class = "fitted"
++        except NotFittedError:
++            status_label = "<span>Not fitted</span>"
++            is_fitted_css_class = ""
++
++    is_fitted_icon = (
++        f'<span class="sk-estimator-doc-link {is_fitted_css_class}">'
++        f"i{status_label}</span>"
++    )
++    with closing(StringIO()) as out:
++        container_id = _CONTAINER_ID_COUNTER.get_id()
++        estimator_str = str(estimator)
++
++        # The fallback message is shown by default and loading the CSS sets
++        # div.sk-text-repr-fallback to display: none to hide the fallback message.
++        #
++        # If the notebook is trusted, the CSS is loaded which hides the fallback
++        # message. If the notebook is not trusted, then the CSS is not loaded and the
++        # fallback message is shown by default.
++        #
++        # The reverse logic applies to HTML repr div.sk-container.
++        # div.sk-container is hidden by default and the loading the CSS displays it.
++        fallback_msg = (
++            "In a Jupyter environment, please rerun this cell to show the HTML"
++            " representation or trust the notebook. <br />On GitHub, the"
++            " HTML representation is unable to render, please try loading this page"
++            " with nbviewer.org."
++        )
++        html_template = (
++            f"<style>{_CSS_STYLE}</style>"
++            f"<body>"
++            # we need tabindex="0" to make it 'focusable'
++            f'<div id="{container_id}" tabindex="0" role="region" '
++            f'aria-label="'
++            f'{html.escape(estimator.__class__.__name__)} estimator diagram" '
++            f'class="sk-top-container sk-global">'
++            f'<div class="sk-text-repr-fallback">'
++            f"<pre>{html.escape(estimator_str)}</pre><b>{fallback_msg}</b>"
++            "</div>"
++            '<div class="sk-container" hidden>'
++        )
++
++        out.write(html_template)
++        _write_estimator_html(
++            out,
++            estimator,
++            estimator.__class__.__name__,
++            estimator_str,
++            first_call=True,
++            is_fitted_css_class=is_fitted_css_class,
++            is_fitted_icon=is_fitted_icon,
++        )
++        with open(str(Path(__file__).parent / "estimator.js"), "r") as f:
++            script = f.read()
++
++        html_end = (
++            f"</div></div><script>{script}"
++            f"\nforceTheme('{container_id}');</script></body>"
++        )
++
++        out.write(html_end)
++
++        html_output = out.getvalue()
++        return html_output

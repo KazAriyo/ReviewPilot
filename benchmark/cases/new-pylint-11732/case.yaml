@@ -1,0 +1,15 @@
+id: new-pylint-11732
+set: D6
+title: Add visit_functiondef
+body: ''
+source: pylint-dev/pylint#11732, fix 3724e405af committed 2026-11-14, buggy parent
+  b0d7014486
+defects:
+- id: d1
+  file: pylint/checkers/classes/class_checker.py
+  line_start: 1541
+  line_end: 1542
+  category: logic
+  any_category: true
+  confirm: true
+  description: Real bug fixed in pylint-dev/pylint#11732 (2026-11-14)

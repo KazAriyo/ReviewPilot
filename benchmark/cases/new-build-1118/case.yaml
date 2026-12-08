@@ -1,0 +1,14 @@
+id: new-build-1118
+set: D6
+title: Add _fs_supports_symlink
+body: ''
+source: pypa/build#1118, fix 854074059b committed 2026-07-02, buggy parent 501d36e68e
+defects:
+- id: d1
+  file: src/build/env.py
+  line_start: 504
+  line_end: 504
+  category: logic
+  any_category: true
+  confirm: true
+  description: Real bug fixed in pypa/build#1118 (2026-07-02)

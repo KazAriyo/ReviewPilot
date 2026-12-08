@@ -1,0 +1,43 @@
+diff --git a/sentry_sdk/integrations/mcp.py b/sentry_sdk/integrations/mcp.py
+--- a/sentry_sdk/integrations/mcp.py
++++ b/sentry_sdk/integrations/mcp.py
+@@ -136,6 +136,39 @@
+         yield
+ 
+ 
++def _get_request_context_data(
++    ctx: "Any",
++) -> "tuple[Optional[str], Optional[str], str]":
++    """
++    Extract request ID, session ID, and MCP transport type from the request context.
++
++    Returns:
++        Tuple of (request_id, session_id, mcp_transport).
++        - request_id: May be None if not available
++        - session_id: May be None if not available
++        - mcp_transport: "http", "sse", "stdio"
++    """
++    request_id: "Optional[str]" = None
++    session_id: "Optional[str]" = None
++    mcp_transport: str = "stdio"
++
++    if ctx is not None:
++        request_id = ctx.request_id
++        if hasattr(ctx, "request") and ctx.request is not None:
++            request = ctx.request
++            # Detect transport type by checking request characteristics
++            if hasattr(request, "query_params") and request.query_params.get(
++                "session_id"
++            ):
++                # SSE transport uses query parameter
++                mcp_transport = "sse"
++                session_id = request.query_params.get("session_id")
++            elif hasattr(request, "headers") and request.headers.get("mcp-session-id"):
++                # StreamableHTTP transport uses header
++                mcp_transport = "http"
++                session_id = request.headers.get("mcp-session-id")
++
++    return request_id, session_id, mcp_transport
+ 
+ 
+ def _set_span_input_data(

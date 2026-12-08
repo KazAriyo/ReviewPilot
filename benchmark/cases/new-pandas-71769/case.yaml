@@ -1,0 +1,15 @@
+id: new-pandas-71769
+set: D6
+title: Add stringify_path
+body: ''
+source: pandas-dev/pandas#71769, fix cfe89bd425 committed 2026-11-04, buggy parent
+  e832c367f1
+defects:
+- id: d1
+  file: pandas/io/common.py
+  line_start: 271
+  line_end: 271
+  category: logic
+  any_category: true
+  confirm: true
+  description: Real bug fixed in pandas-dev/pandas#71769 (2026-11-04)

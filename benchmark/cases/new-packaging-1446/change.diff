@@ -1,0 +1,13 @@
+diff --git a/src/packaging/pylock.py b/src/packaging/pylock.py
+--- a/src/packaging/pylock.py
++++ b/src/packaging/pylock.py
+@@ -82,6 +82,9 @@
+ _PYLOCK_FILE_NAME_RE = re.compile(r"^pylock\.([^.]+)\.toml$")
+ 
+ 
++def is_valid_pylock_path(path: Path) -> bool:
++    """Check if the given path is a valid pylock file path."""
++    return path.name == "pylock.toml" or bool(_PYLOCK_FILE_NAME_RE.match(path.name))
+ 
+ 
+ def _toml_key(key: str) -> str:

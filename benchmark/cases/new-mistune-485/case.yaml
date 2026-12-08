@@ -1,0 +1,14 @@
+id: new-mistune-485
+set: D6
+title: Add link
+body: ''
+source: lepture/mistune#485, fix e9975d4693 committed 2026-10-19, buggy parent e9e7b4e961
+defects:
+- id: d1
+  file: src/mistune/renderers/markdown.py
+  line_start: 87
+  line_end: 89
+  category: logic
+  any_category: true
+  confirm: true
+  description: Real bug fixed in lepture/mistune#485 (2026-10-19)

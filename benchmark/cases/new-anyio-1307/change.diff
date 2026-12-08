@@ -1,0 +1,18 @@
+diff --git a/src/anyio/_core/_eventloop.py b/src/anyio/_core/_eventloop.py
+--- a/src/anyio/_core/_eventloop.py
++++ b/src/anyio/_core/_eventloop.py
+@@ -85,6 +85,14 @@
+         reset_current_async_library(token)
+ 
+ 
++async def sleep(delay: float) -> None:
++    """
++    Pause the current task for the specified duration.
++
++    :param delay: the duration, in seconds
++
++    """
++    return await get_async_backend().sleep(delay)
+ 
+ 
+ async def sleep_forever() -> None:

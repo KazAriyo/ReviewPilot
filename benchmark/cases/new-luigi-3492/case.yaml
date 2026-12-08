@@ -1,0 +1,14 @@
+id: new-luigi-3492
+set: D6
+title: Add create_packages_archive
+body: ''
+source: spotify/luigi#3492, fix 3e75c0c4ba committed 2026-11-26, buggy parent 146900d336
+defects:
+- id: d1
+  file: luigi/contrib/hadoop.py
+  line_start: 148
+  line_end: 148
+  category: logic
+  any_category: true
+  confirm: true
+  description: Real bug fixed in spotify/luigi#3492 (2026-11-26)

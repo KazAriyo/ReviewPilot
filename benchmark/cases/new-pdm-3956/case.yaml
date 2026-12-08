@@ -1,0 +1,14 @@
+id: new-pdm-3956
+set: D6
+title: Add _read_pylock
+body: ''
+source: pdm-project/pdm#3956, fix adfdb5dcca committed 2026-10-27, buggy parent 3b82f52919
+defects:
+- id: d1
+  file: src/pdm/models/repositories/lock.py
+  line_start: 149
+  line_end: 150
+  category: logic
+  any_category: true
+  confirm: true
+  description: Real bug fixed in pdm-project/pdm#3956 (2026-10-27)

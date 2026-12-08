@@ -1,0 +1,47 @@
+diff --git a/src/hatch/cli/application.py b/src/hatch/cli/application.py
+--- a/src/hatch/cli/application.py
++++ b/src/hatch/cli/application.py
+@@ -159,6 +159,43 @@
+             self.project.config.env_requires_complex, wait_message="Syncing environment plugin requirements"
+         )
+ 
++    def ensure_plugin_dependencies(self, dependencies: list[Dependency], *, wait_message: str) -> None:
++        if not dependencies:
++            return
++
++        from uv import find_uv_bin
++
++        from hatch.dep.sync import InstalledDistributions
++        from hatch.env.utils import add_verbosity_flag
++
++        if app_path := os.environ.get("PYAPP"):
++            from hatch.utils.env import PythonInfo
++
++            management_command = os.environ["PYAPP_COMMAND_NAME"]
++            executable = self.platform.check_command_output([app_path, management_command, "python-path"]).strip()
++            python_info = PythonInfo(self.platform, executable=executable)
++            distributions = InstalledDistributions(sys_path=python_info.sys_path)
++            if distributions.dependencies_in_sync(dependencies):
++                return
++
++            pip_command = [app_path, management_command, "pip"]
++        else:
++            distributions = InstalledDistributions()
++            if distributions.dependencies_in_sync(dependencies):
++                return
++
++            uv_bin = find_uv_bin()
++            pip_command = [uv_bin, "pip"]
++
++        pip_command.extend(["install", "--disable-pip-version-check", "--python", sys.executable])
++
++        # Default to -1 verbosity
++        add_verbosity_flag(pip_command, self.verbosity, adjustment=-1)
++
++        pip_command.extend(str(dependency) for dependency in dependencies)
++
++        with self.status(wait_message):
++            self.platform.check_command(pip_command)
+ 
+     def get_env_directory(self, environment_type):
+         directories = self.config.dirs.env

@@ -1,0 +1,14 @@
+id: new-rq-2527
+set: D6
+title: Add fork_work_horse
+body: ''
+source: rq/rq#2527, fix 563eec851a committed 2026-10-16, buggy parent 73add0bd34
+defects:
+- id: d1
+  file: rq/worker/worker_classes.py
+  line_start: 223
+  line_end: 224
+  category: logic
+  any_category: true
+  confirm: true
+  description: Real bug fixed in rq/rq#2527 (2026-10-16)

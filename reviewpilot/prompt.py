@@ -27,6 +27,22 @@ Rules:
 If there are no defects, answer {"findings": []}."""
 
 
+DELIBERATE = """Before you answer, review the change in this order.
+1. Purpose. For each changed function, work out what it must do: its inputs, results, side effects and errors, \
+from its name, docstring, type hints and comments, and from how the related code calls it.
+2. Paths. Walk through every branch and loop of the changed code with concrete inputs: a typical value, empty and \
+None values, boundaries (zero, one, the last element) and the error path. At each step compare what the code does \
+with what it must do.
+3. Interactions. Check every call into other code against how that code behaves: argument order and types, return \
+values, exceptions, and changes to shared state.
+4. Verdict. Report each place where the code does something other than what it must do. Leave out problems you \
+can only imagine in some other program. Set "severity" by the harm to users of the code and "confidence" by how \
+certain your walk-through is, so that a reader can trust a high value."""
+
+WRITTEN_ANALYSIS = """Write this walk-through first, as a string in an "analysis" field placed before "findings": \
+{"analysis": "<your walk-through>", "findings": [...]}. Keep it under 400 words."""
+
+
 VERIFY_SYSTEM_PROMPT = """You are a strict second reviewer. \
 You receive a diff and a list of candidate findings produced by another reviewer. \
 For each candidate decide whether it is a real defect in the shown code. \
@@ -63,6 +79,8 @@ def build_review_prompt(
     static_findings: list[Finding] | None = None,
     custom_rules: list[str] | None = None,
     nonce: str | None = None,
+    deliberate: bool = False,
+    written: bool = False,
 ) -> PromptParts:
     nonce = nonce or secrets.token_hex(8)
     sections: list[str] = []
@@ -96,7 +114,10 @@ def build_review_prompt(
         + fence("DIFF", unit.render(), nonce)
     )
     sections.append('Return the JSON object now. Use "file": "' + unit.path + '" for every finding.')
-    return PromptParts(system=SYSTEM_PROMPT, user="\n\n".join(sections), nonce=nonce)
+    system = SYSTEM_PROMPT
+    if deliberate:
+        system = "\n\n".join([system, DELIBERATE] + ([WRITTEN_ANALYSIS] if written else []))
+    return PromptParts(system=system, user="\n\n".join(sections), nonce=nonce)
 
 
 def build_verify_prompt(unit: ReviewUnit, candidates: list[Finding], nonce: str | None = None) -> PromptParts:

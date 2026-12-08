@@ -1,0 +1,50 @@
+diff --git a/src/build/env.py b/src/build/env.py
+--- a/src/build/env.py
++++ b/src/build/env.py
+@@ -124,6 +124,46 @@
+         self.installer: Installer = installer
+         self._requested_path = path
+ 
++    def __enter__(self) -> Self:
++        if self._requested_path is None:
++            path = tempfile.mkdtemp(prefix='build-env-')
++        else:
++            path = self._requested_path
++            if os.path.exists(path) and not os.path.isdir(path):
++                msg = f'Build environment location is not a directory: {path}'
++                raise BuildException(msg)
++            if os.path.isdir(path):
++                with os.scandir(path) as entries:
++                    if next(entries, None) is not None:
++                        msg = f'Build environment location is not empty: {path}'
++                        raise BuildException(msg)
++            os.makedirs(path, exist_ok=True)
++
++        # Set early so ``__exit__`` can clean up even if the calls below fail.
++        self._path = path
++        try:
++            # Call ``realpath`` to prevent spurious warning from being emitted
++            # that the venv location has changed on Windows for the venv impl.
++            # The username is DOS-encoded in the output of tempfile - the location is the same
++            # but the representation of it is different, which confuses venv.
++            # Ref: https://bugs.python.org/issue46171
++            path = os.path.realpath(path)
++            self._path = path
++
++            # uv is opt-in only.
++            if self.installer == 'uv':
++                self._env_backend = _UvBackend()
++            else:
++                self._env_backend = _PipBackend()
++
++            _ctx.log(f'Creating isolated environment: {self._env_backend.display_name}...', kind=('step',))
++            self._env_backend.create(self._path)
++
++        except Exception:  # cleanup folder if creation fails
++            self.__exit__(*sys.exc_info())
++            raise
++
++        return self
+ 
+     def __exit__(self, *args: object) -> None:
+         # A temporary location is always cleaned up. A caller-specified location is kept when the build fails so

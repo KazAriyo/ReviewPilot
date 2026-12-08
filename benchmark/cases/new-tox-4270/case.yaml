@@ -1,0 +1,14 @@
+id: new-tox-4270
+set: D6
+title: Add _setup_and_execute
+body: ''
+source: tox-dev/tox#4270, fix 63701712f2 committed 2026-10-29, buggy parent 817fad3fec
+defects:
+- id: d1
+  file: src/tox/provision.py
+  line_start: 170
+  line_end: 170
+  category: logic
+  any_category: true
+  confirm: true
+  description: Real bug fixed in tox-dev/tox#4270 (2026-10-29)

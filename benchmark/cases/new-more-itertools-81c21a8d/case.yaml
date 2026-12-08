@@ -1,0 +1,15 @@
+id: new-more-itertools-81c21a8d
+set: D6
+title: Add __init__
+body: ''
+source: more-itertools/more-itertools@81c21a8db1, fix 81c21a8db1 committed 2026-10-07,
+  buggy parent 1ea82a711c
+defects:
+- id: d1
+  file: more_itertools/more.py
+  line_start: 1185
+  line_end: 1185
+  category: logic
+  any_category: true
+  confirm: true
+  description: Real bug fixed in more-itertools/more-itertools@81c21a8db1 (2026-10-07)

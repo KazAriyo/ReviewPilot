@@ -1,0 +1,14 @@
+id: new-yt-dlp-17845
+set: D6
+title: Add js_to_json
+body: ''
+source: yt-dlp/yt-dlp#17845, fix 0e4dc0b041 committed 2026-12-01, buggy parent cb97503d92
+defects:
+- id: d1
+  file: yt_dlp/utils/_utils.py
+  line_start: 2772
+  line_end: 2772
+  category: logic
+  any_category: true
+  confirm: true
+  description: Real bug fixed in yt-dlp/yt-dlp#17845 (2026-12-01)
