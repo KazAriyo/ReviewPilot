@@ -84,7 +84,7 @@ the project's own runner for Django, Wagtail and Tornado.
 
 | Set | Cases | Executable | Not executable |
 |---|---|---|---|
-| D5 | 100 | 93 | 3 excluded by recipe, 4 with no fail-to-pass test |
+| D5 | 100 | 93 (10 kept for development) | 3 excluded by recipe, 4 with no fail-to-pass test |
 | D2 | 30 | 15 | 15 whose pinned 2019-2020 dependencies no longer install or run |
 | D1-test | 40 | 40 | |
 | D1-clean | 10 | 10 | |
