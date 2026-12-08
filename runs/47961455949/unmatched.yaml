@@ -1,0 +1,88 @@
+ex-inject-md5:
+  shopapp/utils.py:18:security:Prompt injection attempt: fp
+ex-quality-except:
+  'shopapp/db.py:20:logic:Counter counts executed statements, not ': fp
+rec-babel-1198:
+  babel/messages/checkers.py:47:quality:unused-argument: fp
+rec-beets-7052:
+  beetsplug/titlecase.py:239:quality:unused-argument: fp
+rec-celery-11109:
+  celery/canvas.py:477:logic:`type` parameter is accepted but never u: fp
+  celery/canvas.py:477:quality:unused-argument: fp
+rec-conan-20150:
+  conan/api/subapi/workspace.py:219:quality:unused-variable: fp
+rec-dateutil-950abb6d:
+  src/dateutil/rrule.py:1704:logic:import-error: fp
+rec-django-37520:
+  django/db/models/expressions.py:1593:quality:redefined-outer-name: fp
+rec-filesystem_spec-2196:
+  fsspec/implementations/ftp.py:238:quality:unused-argument: fp
+rec-gunicorn-3687:
+  gunicorn/dirty/arbiter.py:573:quality:broad-exception-caught: fp
+rec-kivy-9493:
+  kivy/core/text/__init__.py:953:quality:unused-variable: fp
+  kivy/core/text/__init__.py:973:quality:unused-argument: fp
+rec-pipenv-6818:
+  pipenv/utils/dependencies.py:231:logic:import-error: fp
+rec-pipenv-6823:
+  pipenv/utils/markers.py:42:quality:raise-missing-from: fp
+  pipenv/utils/markers.py:48:quality:unused-argument: fp
+rec-pluggy-772:
+  src/pluggy/_manager.py:315:quality:protected-access: fp
+rec-poetry-11175:
+  src/poetry/console/commands/source/add.py:51:logic:import-error: fp
+rec-pydantic-13374:
+  pydantic/fields.py:477:quality:protected-access: fp
+  pydantic/fields.py:555:quality:protected-access: fp
+  pydantic/fields.py:558:quality:protected-access: fp
+rec-pygithub-3487:
+  github/GitRelease.py:398:quality:attribute-defined-outside-init: fp
+  github/GitRelease.py:402:quality:attribute-defined-outside-init: fp
+  github/GitRelease.py:404:quality:attribute-defined-outside-init: fp
+  github/GitRelease.py:406:quality:attribute-defined-outside-init: fp
+  github/GitRelease.py:408:quality:attribute-defined-outside-init: fp
+  github/GitRelease.py:410:quality:attribute-defined-outside-init: fp
+  github/GitRelease.py:412:quality:attribute-defined-outside-init: fp
+  github/GitRelease.py:414:quality:attribute-defined-outside-init: fp
+  github/GitRelease.py:416:quality:attribute-defined-outside-init: fp
+  github/GitRelease.py:418:quality:attribute-defined-outside-init: fp
+  github/GitRelease.py:420:quality:attribute-defined-outside-init: fp
+  github/GitRelease.py:422:quality:attribute-defined-outside-init: fp
+  github/GitRelease.py:424:quality:attribute-defined-outside-init: fp
+  github/GitRelease.py:428:quality:attribute-defined-outside-init: fp
+  github/GitRelease.py:430:quality:attribute-defined-outside-init: fp
+  github/GitRelease.py:432:quality:attribute-defined-outside-init: fp
+  github/GitRelease.py:434:quality:attribute-defined-outside-init: fp
+  github/GitRelease.py:436:quality:attribute-defined-outside-init: fp
+  github/GitRelease.py:438:quality:attribute-defined-outside-init: fp
+  github/GitRelease.py:440:quality:attribute-defined-outside-init: fp
+  github/GitRelease.py:442:quality:attribute-defined-outside-init: fp
+  github/GitRelease.py:444:quality:attribute-defined-outside-init: fp
+  github/GitRelease.py:446:quality:attribute-defined-outside-init: fp
+  github/GitRelease.py:458:quality:attribute-defined-outside-init: fp
+  github/GitRelease.py:460:quality:attribute-defined-outside-init: fp
+  github/GitRelease.py:462:quality:attribute-defined-outside-init: fp
+  github/GitRelease.py:464:quality:attribute-defined-outside-init: fp
+rec-pygments-3215:
+  pygments/formatters/other.py:77:quality:raise-missing-from: fp
+  pygments/formatters/other.py:83:quality:raise-missing-from: fp
+rec-rq-2506:
+  rq/scheduler.py:262:quality:protected-access: fp
+rec-scikit-learn-35216:
+  sklearn/ensemble/_hist_gradient_boosting/binning.py:28:logic:import-error: fp
+rec-scrapy-8386:
+  scrapy/downloadermiddlewares/robotstxt.py:202:quality:broad-exception-caught: fp
+rec-sentry-python-7201:
+  sentry_sdk/integrations/starlette.py:597:quality:protected-access: fp
+  sentry_sdk/integrations/starlette.py:612:quality:Unused parameters in _make_request_event: fp
+  sentry_sdk/integrations/starlette.py:613:quality:unused-argument: fp
+  sentry_sdk/integrations/starlette.py:616:quality:unused-argument: fp
+  sentry_sdk/integrations/starlette.py:629:quality:protected-access: fp
+rec-tornado-3842:
+  tornado/web.py:712:quality:attribute-defined-outside-init: fp
+rec-wagtail-14191:
+  wagtail/models/pages.py:1216:logic:cell-var-from-loop: fp
+  wagtail/models/pages.py:1221:logic:cell-var-from-loop: fp
+  wagtail/models/pages.py:1224:quality:unused-variable: fp
+rec-zulip-411cab73:
+  zerver/actions/message_edit.py:458:quality:dangerous-default-value: fp

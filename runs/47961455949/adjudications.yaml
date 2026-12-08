@@ -1,0 +1,50 @@
+rec-aiohttp-13468:
+  aiohttp/web_protocol.py:809:quality:protected-access: wrong_reason
+rec-black-5564:
+  src/black/linegen.py:410:quality:unused-argument: wrong_reason
+rec-conan-20139:
+  conan/internal/model/dependencies.py:102:logic:Unguarded dict lookup can raise KeyError: wrong_reason
+rec-django-37242:
+  django/contrib/gis/gdal/field.py:216:quality:unused-variable: wrong_reason
+rec-django-rest-framework-10073:
+  rest_framework/filters.py:298:quality:protected-access: wrong_reason
+rec-falcon-2673:
+  falcon/responders.py:107:quality:unused-argument: wrong_reason
+  falcon/responders.py:99:quality:unused-argument: wrong_reason
+rec-hatch-2397:
+  src/hatch/env/utils.py:5:logic:import-error: wrong_reason
+  src/hatch/env/utils.py:9:logic:Hyphens in plugin_name are not converted: correct
+rec-mistune-462:
+  src/mistune/renderers/markdown.py:42:quality:unused-argument: wrong_reason
+rec-parsel-369:
+  parsel/selector.py:819:quality:raise-missing-from: wrong_reason
+  parsel/selector.py:835:quality:raise-missing-from: wrong_reason
+rec-pip-14418:
+  src/pip/_internal/configuration.py:321:quality:raise-missing-from: wrong_reason
+  src/pip/_internal/configuration.py:327:quality:raise-missing-from: wrong_reason
+rec-poetry-11175:
+  src/poetry/console/commands/source/add.py:78:logic:Invalid --priority value raises an uncau: correct
+rec-pygithub-3487:
+  github/GitRelease.py:448:quality:attribute-defined-outside-init: wrong_reason
+  github/GitRelease.py:452:quality:attribute-defined-outside-init: wrong_reason
+  github/GitRelease.py:454:quality:attribute-defined-outside-init: wrong_reason
+  github/GitRelease.py:456:quality:attribute-defined-outside-init: wrong_reason
+rec-pyinstaller-9490:
+  PyInstaller/hooks/rthooks/pyi_rth_gstreamer.py:20:logic:no-member: wrong_reason
+  PyInstaller/hooks/rthooks/pyi_rth_gstreamer.py:20:quality:protected-access: wrong_reason
+  PyInstaller/hooks/rthooks/pyi_rth_gstreamer.py:24:logic:no-member: wrong_reason
+  PyInstaller/hooks/rthooks/pyi_rth_gstreamer.py:24:quality:protected-access: wrong_reason
+rec-pyupgrade-1086:
+  pyupgrade/_plugins/type_checking_imports.py:46:quality:unused-argument: wrong_reason
+  pyupgrade/_plugins/type_checking_imports.py:51:quality:Any falsy constant is accepted as a guar: wrong_reason
+rec-rq-2505:
+  rq/registry.py:225:quality:protected-access: wrong_reason
+  rq/registry.py:227:quality:protected-access: wrong_reason
+rec-rq-2506:
+  rq/scheduler.py:271:quality:protected-access: wrong_reason
+rec-scikit-learn-35216:
+  sklearn/ensemble/_hist_gradient_boosting/binning.py:79:logic:IndexError when no values remain after f: correct
+rec-sqlalchemy-b4e04dc2:
+  lib/sqlalchemy/engine/characteristics.py:143:quality:protected-access: wrong_reason
+rec-streamlit-15949:
+  lib/streamlit/web/bootstrap.py:41:quality:unused-argument: wrong_reason
