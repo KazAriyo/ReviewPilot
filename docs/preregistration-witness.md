@@ -156,3 +156,15 @@ any benchmark case:
     passes without running the named file cannot refute the finding and is recorded as broken. This was changed on
     8 December 2026 during prompt development, after the second round on the development cases (see
     `docs/witness-prompt-development.md`). No test-set witness existed then.
+
+Deviation recorded on 8 December 2026, after the test-set runs on `frozen/v0.6` (Evaluate runs 47967308133 and
+47967331555):
+
+11. Four executable cases (django-rest-framework-10073, pyinstaller-9490, wagtail-14191 and BugsInPy sanic-1) got
+    no environment during those runs. All four had passed validation, where the developer's own tests ran in the
+    environment. The extra import check in the evaluation's preparation step failed: Django modules need settings,
+    the PyInstaller file is a runtime hook that imports only inside a frozen application, and the Sanic check picked
+    an example script. A plain repeat would fail the same way. Branch `frozen/v0.6.1` differs from `frozen/v0.6` only
+    in that, for real bugs, this check is logged and no longer blocks the case. The four cases
+    (`benchmark/rerun_v0.6.1.txt`) were run once more on that branch for every model, and those records replace the
+    failed ones. Reviewer, witness and scoring code are unchanged.

@@ -303,8 +303,8 @@ def prepare_real(case_dir: Path, repos: Path, work: Path, recipes: dict) -> dict
     entry = {"python": str(venv / "bin" / "python"), "root": str(tree), "fixed_root": str(fixed),
              "fixed_files": sources, "paths": paths}
     if ok:
-        ok, error = importable(venv, tree, sources[0][len(sub):].lstrip("/") if sub else sources[0],
-                               [tree / p for p in paths])
+        _, error = importable(venv, tree, sources[0][len(sub):].lstrip("/") if sub else sources[0],
+                              [tree / p for p in paths])
         log += "\n" + error
     return {"case": meta["id"], "ok": ok, "entry": entry, "log": log[-800:]}
 
@@ -479,7 +479,7 @@ def prepare_bugsinpy(case_dir: Path, repos: Path, work: Path) -> dict:
     entry = {"python": str(venv / "bin" / "python"), "root": str(tree), "fixed_root": str(fixed),
              "fixed_files": sources}
     if ok:
-        ok, error = importable(venv, tree, sources[0])
+        _, error = importable(venv, tree, sources[0])
         log += "\n" + error
     return {"case": case["id"], "ok": ok, "entry": entry, "log": log[-800:]}
 
