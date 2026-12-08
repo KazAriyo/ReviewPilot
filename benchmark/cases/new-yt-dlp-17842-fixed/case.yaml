@@ -1,0 +1,11 @@
+id: new-yt-dlp-17842-fixed
+set: D6-fixed
+title: Add fix_xml_ampersands
+body: ''
+source: yt-dlp/yt-dlp#17842, fix 38a11b23d7 committed 2026-12-01, buggy parent 0e4dc0b041;
+  the developer's fix applied
+defects: []
+fix_region:
+  file: yt_dlp/utils/_utils.py
+  line_start: 1942
+  line_end: 1942

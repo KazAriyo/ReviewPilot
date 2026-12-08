@@ -1,0 +1,11 @@
+id: new-scrapy-7803-fixed
+set: D6-fixed
+title: Add callback
+body: ''
+source: scrapy/scrapy#7803, fix 01447f9965 committed 2026-07-29, buggy parent 0cbb20e8e8;
+  the developer's fix applied
+defects: []
+fix_region:
+  file: scrapy/commands/parse.py
+  line_start: 349
+  line_end: 350

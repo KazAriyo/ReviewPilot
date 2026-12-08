@@ -1,0 +1,36 @@
+diff --git a/tornado/http1connection.py b/tornado/http1connection.py
+--- a/tornado/http1connection.py
++++ b/tornado/http1connection.py
+@@ -943,6 +943,32 @@
+         # Register the future on the IOLoop so its errors get logged.
+         self.stream.io_loop.add_future(fut, lambda f: f.result())
+ 
++    async def _server_request_loop(
++        self, delegate: httputil.HTTPServerConnectionDelegate
++    ) -> None:
++        try:
++            while True:
++                conn = HTTP1Connection(self.stream, False, self.params, self.context)
++                request_delegate = delegate.start_request(self, conn)
++                try:
++                    ret = await conn.read_response(request_delegate)
++                except (
++                    iostream.StreamClosedError,
++                    iostream.UnsatisfiableReadError,
++                ):
++                    return
++                except asyncio.CancelledError:
++                    conn.close()
++                    return
++                except Exception:
++                    gen_log.error("Uncaught exception", exc_info=True)
++                    conn.close()
++                    return
++                if not ret:
++                    return
++                await asyncio.sleep(0)
++        finally:
++            delegate.on_close(self)
+ 
+ 
+ DIGITS = re.compile(r"[0-9]+")

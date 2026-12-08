@@ -1,0 +1,24 @@
+diff --git a/src/anyio/_core/_typedattr.py b/src/anyio/_core/_typedattr.py
+--- a/src/anyio/_core/_typedattr.py
++++ b/src/anyio/_core/_typedattr.py
+@@ -26,6 +26,20 @@
+     Checks that every public attribute of every subclass has a type annotation.
+     """
+ 
++    def __init_subclass__(cls) -> None:
++        # Collect the annotations from the whole MRO, as __annotations__ only ever
++        # contains the ones declared in the class itself
++        annotations: set[str] = set()
++        for class_ in cls.__mro__:
++            annotations.update(getattr(class_, "__annotations__", {}))
++
++        for attrname in dir(cls):
++            if not attrname.startswith("_") and attrname not in annotations:
++                raise TypeError(
++                    f"Attribute {attrname!r} is missing its type annotation"
++                )
++
++        super().__init_subclass__()
+ 
+ 
+ class TypedAttributeProvider:

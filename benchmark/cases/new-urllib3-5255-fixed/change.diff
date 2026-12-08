@@ -1,0 +1,45 @@
+diff --git a/src/urllib3/contrib/pyopenssl.py b/src/urllib3/contrib/pyopenssl.py
+--- a/src/urllib3/contrib/pyopenssl.py
++++ b/src/urllib3/contrib/pyopenssl.py
+@@ -496,6 +496,41 @@
+         except OpenSSL.SSL.Error as e:
+             raise ssl.SSLError(f"unable to load trusted certificates: {e!r}") from e
+ 
++    def load_cert_chain(
++        self,
++        certfile: str,
++        keyfile: str | None = None,
++        password: str | bytes | None = None,
++    ) -> None:
++        try:
++            self._ctx.use_certificate_chain_file(certfile)
++            if password is not None:
++                if not isinstance(password, bytes):
++                    password = password.encode("utf-8")
++                # pyOpenSSL added cryptography-key support in 24.3.0.
++                # Keep using the older password-callback path until 2026's
++                # versions because set_passwd_cb() became deprecated in 26.3.0.
++                if int(OpenSSL.__version__.split(".")[0]) >= 26:
++                    with open(keyfile or certfile, "rb") as key_file:
++                        key_data = key_file.read()
++                    try:
++                        private_key = load_pem_private_key(key_data, password)
++                    except TypeError:
++                        # Match SSLContext by ignoring passwords supplied
++                        # for unencrypted keys.
++                        # Incorrect passwords for encrypted keys raise
++                        # ValueError instead.
++                        private_key = load_pem_private_key(key_data, None)
++                    # cryptography's loader returns a wider private-key union
++                    # than pyOpenSSL accepts, so we add `type: ignore` here.
++                    self._ctx.use_privatekey(private_key)  # type: ignore[arg-type]
++                else:
++                    self._ctx.set_passwd_cb(lambda *_: password)
++                    self._ctx.use_privatekey_file(keyfile or certfile)
++            else:
++                self._ctx.use_privatekey_file(keyfile or certfile)
++        except (OpenSSL.SSL.Error, TypeError, ValueError) as e:
++            raise ssl.SSLError(f"Unable to load certificate chain: {e!r}") from e
+ 
+     def set_alpn_protocols(self, protocols: list[bytes | str]) -> None:
+         protocols = [util.util.to_bytes(p, "ascii") for p in protocols]

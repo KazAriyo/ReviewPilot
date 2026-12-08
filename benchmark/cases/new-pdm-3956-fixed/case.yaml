@@ -1,0 +1,11 @@
+id: new-pdm-3956-fixed
+set: D6-fixed
+title: Add _read_pylock
+body: ''
+source: pdm-project/pdm#3956, fix adfdb5dcca committed 2026-10-27, buggy parent 3b82f52919;
+  the developer's fix applied
+defects: []
+fix_region:
+  file: src/pdm/models/repositories/lock.py
+  line_start: 150
+  line_end: 156

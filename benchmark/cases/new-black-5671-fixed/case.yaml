@@ -1,0 +1,11 @@
+id: new-black-5671-fixed
+set: D6-fixed
+title: Add is_stub_suite
+body: ''
+source: psf/black#5671, fix 58fc838521 committed 2026-11-12, buggy parent 19d74e4208;
+  the developer's fix applied
+defects: []
+fix_region:
+  file: src/black/nodes.py
+  line_start: 892
+  line_end: 899

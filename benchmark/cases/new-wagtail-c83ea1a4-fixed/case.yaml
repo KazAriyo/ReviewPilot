@@ -1,0 +1,11 @@
+id: new-wagtail-c83ea1a4-fixed
+set: D6-fixed
+title: Add find_page
+body: ''
+source: wagtail/wagtail@c83ea1a469, fix c83ea1a469 committed 2026-08-04, buggy parent
+  94e76ee167; the developer's fix applied
+defects: []
+fix_region:
+  file: wagtail/api/v3/routers/pages.py
+  line_start: 434
+  line_end: 434

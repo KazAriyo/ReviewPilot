@@ -1,0 +1,11 @@
+id: new-conan-20407-fixed
+set: D6-fixed
+title: Add deduce_subsystem
+body: ''
+source: conan-io/conan#20407, fix 86805d78d5 committed 2026-10-14, buggy parent dc99e7a800;
+  the developer's fix applied
+defects: []
+fix_region:
+  file: conan/internal/subsystems.py
+  line_start: 155
+  line_end: 159

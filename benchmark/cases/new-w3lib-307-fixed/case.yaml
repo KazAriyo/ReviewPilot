@@ -1,0 +1,11 @@
+id: new-w3lib-307-fixed
+set: D6-fixed
+title: Add resolve_encoding
+body: ''
+source: scrapy/w3lib#307, fix 9283a4d01d committed 2026-08-30, buggy parent 3fff50ff63;
+  the developer's fix applied
+defects: []
+fix_region:
+  file: w3lib/encoding.py
+  line_start: 191
+  line_end: 201

@@ -1,0 +1,43 @@
+diff --git a/src/mistune/helpers.py b/src/mistune/helpers.py
+--- a/src/mistune/helpers.py
++++ b/src/mistune/helpers.py
+@@ -128,6 +128,39 @@
+     return None, None
+ 
+ 
++def parse_link_href(src: str, start_pos: int, block: bool = False) -> Union[Tuple[str, int], Tuple[None, None]]:
++    pos = _skip_link_start_whitespace(src, start_pos)
++    if pos >= len(src):
++        return None, None
++
++    if src[pos] == "<":
++        return _parse_angle_link_href(src, pos)
++    if block and src[pos] in ASCII_WHITESPACE:
++        return None, None
++
++    start = pos
++    level = 0
++    while pos < len(src):
++        c = src[pos]
++        if c in ASCII_WHITESPACE:
++            break
++        if c == "\x00":
++            return None, None
++        if c == "\\" and pos + 1 < len(src) and src[pos + 1] in string.punctuation:
++            pos = min(pos + 2, len(src))
++            continue
++        if not block:
++            if c == "(":
++                level += 1
++            elif c == ")":
++                if level == 0:
++                    break
++                level -= 1
++        pos += 1
++
++    if not block and level != 0:
++        return None, None
++    return src[start:pos], pos
+ 
+ 
+ def parse_link_title(src: str, start_pos: int, max_pos: int) -> Union[Tuple[str, int], Tuple[None, None]]:

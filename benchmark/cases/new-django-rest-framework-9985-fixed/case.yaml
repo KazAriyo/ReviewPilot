@@ -1,0 +1,11 @@
+id: new-django-rest-framework-9985-fixed
+set: D6-fixed
+title: Add get_choices
+body: ''
+source: encode/django-rest-framework#9985, fix 3f21f79707 committed 2026-11-19, buggy
+  parent 916e197bd4; the developer's fix applied
+defects: []
+fix_region:
+  file: rest_framework/relations.py
+  line_start: 201
+  line_end: 209

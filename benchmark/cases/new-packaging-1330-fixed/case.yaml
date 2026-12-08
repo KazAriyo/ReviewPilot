@@ -1,0 +1,11 @@
+id: new-packaging-1330-fixed
+set: D6-fixed
+title: Add _process_description_content_type
+body: ''
+source: pypa/packaging#1330, fix abf000549c committed 2026-07-20, buggy parent 58c6cd700b;
+  the developer's fix applied
+defects: []
+fix_region:
+  file: src/packaging/metadata.py
+  line_start: 671
+  line_end: 671

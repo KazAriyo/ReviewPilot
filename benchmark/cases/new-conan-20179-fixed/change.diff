@@ -1,0 +1,17 @@
+diff --git a/conan/tools/gnu/autotoolsdeps.py b/conan/tools/gnu/autotoolsdeps.py
+--- a/conan/tools/gnu/autotoolsdeps.py
++++ b/conan/tools/gnu/autotoolsdeps.py
+@@ -27,6 +27,13 @@
+             ret.merge(dep_cppinfo)
+         return ret
+ 
++    def _rpaths_flags(self):
++        flags = []
++        for dep in self.ordered_deps:
++            if dep.package_type is PackageType.SHARED:
++                flags.extend(["-Wl,-rpath,{}".format(libdir) for libdir in
++                              dep.cpp_info.aggregated_components().libdirs])
++        return flags
+ 
+     @property
+     def environment(self):

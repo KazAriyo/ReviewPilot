@@ -1,0 +1,11 @@
+id: new-django-rest-framework-10071-fixed
+set: D6-fixed
+title: Add must_call_distinct
+body: ''
+source: encode/django-rest-framework#10071, fix 6f6f44bca2 committed 2026-10-08, buggy
+  parent 1af5b55758; the developer's fix applied
+defects: []
+fix_region:
+  file: rest_framework/filters.py
+  line_start: 125
+  line_end: 126

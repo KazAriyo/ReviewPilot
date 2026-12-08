@@ -1,0 +1,11 @@
+id: new-beets-6875-fixed
+set: D6-fixed
+title: Add unique_path
+body: ''
+source: beetbox/beets#6875, fix e808a3c868 committed 2026-07-30, buggy parent be5e2ed8ca;
+  the developer's fix applied
+defects: []
+fix_region:
+  file: beets/util/__init__.py
+  line_start: 647
+  line_end: 647

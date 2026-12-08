@@ -1,0 +1,11 @@
+id: new-scikit-learn-35531-fixed
+set: D6-fixed
+title: Add _c_step
+body: ''
+source: scikit-learn/scikit-learn#35531, fix b16165a485 committed 2026-11-30, buggy
+  parent 1c4b351cf1; the developer's fix applied
+defects: []
+fix_region:
+  file: sklearn/covariance/_robust_covariance.py
+  line_start: 178
+  line_end: 184

@@ -1,0 +1,16 @@
+diff --git a/yt_dlp/utils/_utils.py b/yt_dlp/utils/_utils.py
+--- a/yt_dlp/utils/_utils.py
++++ b/yt_dlp/utils/_utils.py
+@@ -1936,6 +1936,12 @@
+         return None
+ 
+ 
++def fix_xml_ampersands(xml_str):
++    """Replace all the '&' by '&amp;' in XML"""
++    return re.sub(
++        r'&(?!amp;|lt;|gt;|apos;|quot;|#x[0-9a-fA-F]+;|#[0-9]+;)',
++        '&amp;',
++        xml_str)
+ 
+ 
+ def setproctitle(title):

@@ -1,0 +1,11 @@
+id: new-dateutil-393c770c-fixed
+set: D6-fixed
+title: Add fromutc
+body: ''
+source: dateutil/dateutil@393c770c41, fix 393c770c41 committed 2026-10-20, buggy parent
+  d7bf2e478e; the developer's fix applied
+defects: []
+fix_region:
+  file: src/dateutil/tz/_tzfile.py
+  line_start: 306
+  line_end: 308

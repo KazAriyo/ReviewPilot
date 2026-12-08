@@ -1,0 +1,28 @@
+diff --git a/lib/mpl_toolkits/mplot3d/art3d.py b/lib/mpl_toolkits/mplot3d/art3d.py
+--- a/lib/mpl_toolkits/mplot3d/art3d.py
++++ b/lib/mpl_toolkits/mplot3d/art3d.py
+@@ -352,6 +352,24 @@
+         """
+         return self._verts3d
+ 
++    @artist.allow_rasterization
++    def draw(self, renderer):
++        scale_mask = _scale_invalid_mask(*self._verts3d, self.axes)
++        if self._axlim_clip:
++            scale_mask |= _viewlim_mask(*self._verts3d, self.axes)
++        if np.any(scale_mask):
++            mask = np.broadcast_to(
++                scale_mask,
++                (len(self._verts3d), *np.shape(self._verts3d[0]))
++            )
++            xs3d, ys3d, zs3d = np.ma.array(self._verts3d,
++                                           dtype=float, mask=mask).filled(np.nan)
++        else:
++            xs3d, ys3d, zs3d = self._verts3d
++        xs, ys, zs, tis = proj3d._scale_proj_transform_clip(xs3d, ys3d, zs3d, self.axes)
++        self.set_data(xs, ys)
++        super().draw(renderer)
++        self.stale = False
+ 
+ 
+ def line_2d_to_3d(line, zs=0, zdir='z', axlim_clip=False):

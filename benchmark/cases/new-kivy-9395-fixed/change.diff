@@ -1,0 +1,16 @@
+diff --git a/kivy/utils.py b/kivy/utils.py
+--- a/kivy/utils.py
++++ b/kivy/utils.py
+@@ -492,6 +492,12 @@
+     .. versionadded:: 1.0.4
+     '''
+ 
++    def __getattr__(self, attr):
++        try:
++            return self.__getitem__(attr)
++        except KeyError:
++            raise AttributeError("%r object has no attribute %r" % (
++                type(self).__name__, attr))
+ 
+     def __setattr__(self, attr, value):
+         self.__setitem__(attr, value)

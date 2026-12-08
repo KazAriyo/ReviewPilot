@@ -1,0 +1,11 @@
+id: new-django-36998-fixed
+set: D6-fixed
+title: Add firstof
+body: ''
+source: django/django#36998, fix 3f079b9d84 committed 2026-11-10, buggy parent 2d50268e63;
+  the developer's fix applied
+defects: []
+fix_region:
+  file: django/template/defaulttags.py
+  line_start: 806
+  line_end: 809

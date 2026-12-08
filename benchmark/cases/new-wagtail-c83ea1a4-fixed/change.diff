@@ -1,0 +1,50 @@
+diff --git a/wagtail/api/v3/routers/pages.py b/wagtail/api/v3/routers/pages.py
+--- a/wagtail/api/v3/routers/pages.py
++++ b/wagtail/api/v3/routers/pages.py
+@@ -398,6 +398,46 @@
+     return queryset
+ 
+ 
++@router.get(
++    "/find/",
++    response=PageDetailSchema,
++    url_name="find_page",
++    summary="Find page",
++    operation_id="pages_find",
++)
++def find_page(
++    request: HttpRequest,
++    id: Optional[PositiveInt] = None,
++    html_path: Optional[str] = None,
++    site: Optional[str] = None,
++):
++    page = None
++
++    if html_path:
++        path_components = [component for component in html_path.split("/") if component]
++        try:
++            site_obj = SiteFilterValidator(site=site, request=request).site_obj
++            if site_obj is None:  # No Site records
++                raise Http404
++            page, _, _ = site_obj.root_page.specific.route(request, path_components)
++        except Http404:
++            page = None
++        else:
++            if not _public_pages_queryset(request).filter(id=page.id).exists():
++                page = None
++
++    if page is None and id:
++        # _public_pages_queryset() already does site filtering
++        page = get_object_or_404(_public_pages_queryset(request), pk=id)
++
++    if page is None:
++        raise Http404(f"No {Page._meta.object_name} matches the given query.")
++
++    url = reverse("wagtailapi_v3:detail_page", kwargs={"page_id": page.pk})
++    query = request.GET.copy()
++    query.pop("id", None)
++    query.pop("html_path", None)
++    return redirect(f"{url}?{query.urlencode()}")
+ 
+ 
+ @router.get(

@@ -1,0 +1,104 @@
+diff --git a/src/poetry/utils/helpers.py b/src/poetry/utils/helpers.py
+--- a/src/poetry/utils/helpers.py
++++ b/src/poetry/utils/helpers.py
+@@ -297,6 +297,100 @@
+                 archive.extractall(dest, filter="data")
+             else:
+ 
++                def _get_filtered_attrs(
++                    member: tarfile.TarInfo, dest_path: str
++                ) -> dict[str, Any]:
++                    """copied from CPython 3.14.7 with slight adaptions:
++                    - removed parameter for_data (always True in this case)
++                    - replaced exceptions with ValueError
++                    - removed ALLOW_MISSING
++                    - added some type hints to make mypy happy
++                    """
++                    new_attrs: dict[str, Any] = {}
++                    name = member.name
++                    dest_path = os.path.realpath(
++                        dest_path,
++                    )
++                    # Strip leading / (tar's directory separator) from filenames.
++                    # Include os.sep (target OS directory separator) as well.
++                    if name.startswith(("/", os.sep)):
++                        name = new_attrs["name"] = member.path.lstrip("/" + os.sep)
++                    if os.path.isabs(name):
++                        # Path is absolute even after stripping.
++                        # For example, 'C:/foo' on Windows.
++                        raise ValueError(
++                            f"Refusing to extract {member.name}: absolute path"
++                        )
++                    # Ensure we stay in the destination
++                    target_path = os.path.realpath(os.path.join(dest_path, name))
++                    if os.path.commonpath([target_path, dest_path]) != dest_path:
++                        raise ValueError(
++                            f"Refusing to extract {member.name}: would write outside {dest_path}"
++                        )
++                    # Limit permissions (no high bits, and go-w)
++                    mode: int | None = member.mode
++                    if mode is not None:
++                        # Strip high bits & group/other write bits
++                        mode = mode & 0o755
++                        # For data, handle permissions & file types
++                        if member.isreg() or member.islnk():
++                            if not mode & 0o100:
++                                # Clear executable bits if not executable by user
++                                mode &= ~0o111
++                            # Ensure owner can read & write
++                            mode |= 0o600
++                        elif member.isdir() or member.issym():
++                            # Ignore mode for directories & symlinks
++                            mode = None
++                        else:
++                            # Reject special files
++                            raise ValueError(
++                                f"Refusing to extract special file {member.name}"
++                            )
++                        if mode != member.mode:
++                            new_attrs["mode"] = mode
++                    # Ignore ownership for 'data'
++                    # Unlike newer versions, TarFile.chown() of older Python
++                    # versions does not tolerate None here: it passes the ids
++                    # straight to os.chown() and looks the names up with
++                    # pwd/grp, catching only KeyError. Use values that are
++                    # accepted and resolve to "leave ownership alone".
++                    new_attrs["uid"] = -1
++                    new_attrs["gid"] = -1
++                    new_attrs["uname"] = ""
++                    new_attrs["gname"] = ""
++                    # Check link destination for 'data'
++                    if member.islnk() or member.issym():
++                        if os.path.isabs(member.linkname):
++                            raise ValueError(
++                                f"Refusing to extract {member.name}: link has an absolute target"
++                            )
++                        # A link member that resolves to the destination directory itself
++                        # would replace it with a (sym)link, redirecting the destination
++                        # for all subsequent members.
++                        if target_path == dest_path:
++                            raise ValueError(
++                                f"Refusing to extract {member.name}: "
++                                "link target is the destination directory"
++                            )
++                        normalized = os.path.normpath(member.linkname)
++                        if normalized != member.linkname:
++                            new_attrs["linkname"] = normalized
++                        if member.issym():
++                            # The symlink is created at `name` with trailing separators
++                            # stripped, so its target is relative to the directory
++                            # containing that path.
++                            link_dir = os.path.dirname(name.rstrip("/" + os.sep))
++                            target_path = os.path.join(dest_path, link_dir, normalized)
++                        else:
++                            target_path = os.path.join(dest_path, normalized)
++                        target_path = os.path.realpath(target_path)
++                        if os.path.commonpath([target_path, dest_path]) != dest_path:
++                            raise ValueError(
++                                f"Refusing to extract {member.name}: "
++                                f"link target {member.linkname} outside {dest_path}"
++                            )
++                    return new_attrs
+ 
+                 dest = Path(os.path.abspath(dest))
+                 for member in archive.getmembers():

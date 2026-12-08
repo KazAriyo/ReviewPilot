@@ -1,0 +1,11 @@
+id: new-urllib3-5254-fixed
+set: D6-fixed
+title: Add acquire_and_get
+body: ''
+source: urllib3/urllib3#5254, fix a164d79c8c committed 2026-10-04, buggy parent 089176c179;
+  the developer's fix applied
+defects: []
+fix_region:
+  file: src/urllib3/http2/probe.py
+  line_start: 49
+  line_end: 53

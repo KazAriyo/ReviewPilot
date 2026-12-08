@@ -1,0 +1,11 @@
+id: new-conan-20179-fixed
+set: D6-fixed
+title: Add _rpaths_flags
+body: ''
+source: conan-io/conan#20179, fix 71d30b4345 committed 2026-07-16, buggy parent c830631706;
+  the developer's fix applied
+defects: []
+fix_region:
+  file: conan/tools/gnu/autotoolsdeps.py
+  line_start: 34
+  line_end: 34

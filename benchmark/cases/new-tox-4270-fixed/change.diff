@@ -1,0 +1,16 @@
+diff --git a/src/tox/provision.py b/src/tox/provision.py
+--- a/src/tox/provision.py
++++ b/src/tox/provision.py
+@@ -165,3 +165,12 @@
+             tox_env.teardown()
+ 
+ 
++def _setup_and_execute(tox_env: PythonRun, env_python: Path, state: State) -> int:
++    tox_env.setup()
++    # -m adds the start directory to sys.path, where another user may have planted a module.
++    args: list[str] = [str(env_python), "-P" if tox_env.base_python.version_info >= (3, 11) else "-I", "-m", "tox"]
++    if state.conf.options.is_colored and "--colored" not in state.args:
++        args.extend(["--colored", "yes"])
++    args.extend(state.args)
++    outcome = tox_env.execute(cmd=args, stdin=StdinSource.user_only(), show=True, run_id="provision", cwd=Path.cwd())
++    return cast("int", outcome.exit_code)

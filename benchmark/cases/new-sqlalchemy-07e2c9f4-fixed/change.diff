@@ -1,0 +1,34 @@
+diff --git a/lib/sqlalchemy/dialects/sqlite/base.py b/lib/sqlalchemy/dialects/sqlite/base.py
+--- a/lib/sqlalchemy/dialects/sqlite/base.py
++++ b/lib/sqlalchemy/dialects/sqlite/base.py
+@@ -2779,6 +2779,30 @@
+         )
+         unique_constraints = []
+ 
++        def parse_uqs():
++            if table_data is None:
++                return
++            UNIQUE_PATTERN = (
++                r'(?:CONSTRAINT +(?:"(.+?)"|(\w+)) +)?UNIQUE *\((.+?)\)'
++            )
++            INLINE_UNIQUE_PATTERN = (
++                r'(?:(".+?")|(?:[\[`])?([a-z0-9_]+)(?:[\]`])?)[\t ]'
++                r"+[a-z0-9_]+(?:[\t ]+[a-z0-9_]+)*?[\t ]+UNIQUE"
++            )
++
++            for match in re.finditer(UNIQUE_PATTERN, table_data, re.I):
++                quoted_name, unquoted_name, cols = match.group(1, 2, 3)
++                name = quoted_name or unquoted_name
++                yield name, list(self._find_cols_in_sig(cols))
++
++            # we need to match inlines as well, as we seek to differentiate
++            # a UNIQUE constraint from a UNIQUE INDEX, even though these
++            # are kind of the same thing :)
++            for match in re.finditer(INLINE_UNIQUE_PATTERN, table_data, re.I):
++                cols = list(
++                    self._find_cols_in_sig(match.group(1) or match.group(2))
++                )
++                yield None, cols
+ 
+         for name, cols in parse_uqs():
+             sig = tuple(cols)

@@ -1,0 +1,11 @@
+id: new-streamlit-17551-fixed
+set: D6-fixed
+title: Add _on_source_file_changed
+body: ''
+source: streamlit/streamlit#17551, fix 9b727fc7cc committed 2026-10-20, buggy parent
+  e8646d9b31; the developer's fix applied
+defects: []
+fix_region:
+  file: lib/streamlit/runtime/app_session.py
+  line_start: 685
+  line_end: 690

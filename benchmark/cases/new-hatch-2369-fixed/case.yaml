@@ -1,0 +1,11 @@
+id: new-hatch-2369-fixed
+set: D6-fixed
+title: Add run_shell_commands
+body: ''
+source: pypa/hatch#2369, fix 4ccc9ea9cd committed 2026-08-09, buggy parent a8858032b3;
+  the developer's fix applied
+defects: []
+fix_region:
+  file: src/hatch/cli/application.py
+  line_start: 78
+  line_end: 84

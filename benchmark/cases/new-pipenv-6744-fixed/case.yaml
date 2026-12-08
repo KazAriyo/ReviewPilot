@@ -1,0 +1,11 @@
+id: new-pipenv-6744-fixed
+set: D6-fixed
+title: Add get_constraints_from_resolved_deps
+body: ''
+source: pypa/pipenv#6744, fix 26baf6306b committed 2026-10-18, buggy parent 1ba34c25a9;
+  the developer's fix applied
+defects: []
+fix_region:
+  file: pipenv/utils/dependencies.py
+  line_start: 1577
+  line_end: 1579

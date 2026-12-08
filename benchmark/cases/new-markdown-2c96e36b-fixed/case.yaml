@@ -1,0 +1,11 @@
+id: new-markdown-2c96e36b-fixed
+set: D6-fixed
+title: Add run
+body: ''
+source: Python-Markdown/markdown@2c96e36ba4, fix 2c96e36ba4 committed 2026-11-17,
+  buggy parent 4177c1b8f3; the developer's fix applied
+defects: []
+fix_region:
+  file: markdown/extensions/toc.py
+  line_start: 412
+  line_end: 418

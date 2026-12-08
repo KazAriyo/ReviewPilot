@@ -1,0 +1,11 @@
+id: new-sentry-python-7224-fixed
+set: D6-fixed
+title: Add _get_request_context_data
+body: ''
+source: getsentry/sentry-python#7224, fix 589f108e95 committed 2026-08-25, buggy parent
+  139d86395d; the developer's fix applied
+defects: []
+fix_region:
+  file: sentry_sdk/integrations/mcp.py
+  line_start: 166
+  line_end: 166

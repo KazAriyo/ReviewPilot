@@ -1,0 +1,11 @@
+id: new-matplotlib-32306-fixed
+set: D6-fixed
+title: Add draw
+body: ''
+source: matplotlib/matplotlib#32306, fix a009fbaf21 committed 2026-10-13, buggy parent
+  23b5a0d851; the developer's fix applied
+defects: []
+fix_region:
+  file: lib/mpl_toolkits/mplot3d/art3d.py
+  line_start: 363
+  line_end: 363

@@ -1,0 +1,11 @@
+id: new-pillow-10591-fixed
+set: D6-fixed
+title: Add preserve_aspect_ratio
+body: ''
+source: python-pillow/Pillow#10591, fix 4b9766b5ec committed 2026-11-23, buggy parent
+  688d01d11c; the developer's fix applied
+defects: []
+fix_region:
+  file: src/PIL/Image.py
+  line_start: 2962
+  line_end: 2963

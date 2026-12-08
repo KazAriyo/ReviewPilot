@@ -1,0 +1,18 @@
+diff --git a/more_itertools/more.py b/more_itertools/more.py
+--- a/more_itertools/more.py
++++ b/more_itertools/more.py
+@@ -1178,6 +1178,14 @@
+ 
+     """
+ 
++    def __init__(self, iterable, key, validator=None):
++        self._it = iter(iterable)
++        self._key = key
++        self._cache = defaultdict(deque)
++        # Use ``is None`` rather than truthiness: a valid validator may be a
++        # callable object that is falsey (e.g. an empty ``set`` subclass with
++        # ``__call__``), and ``validator or ...`` would silently replace it.
++        self._validator = (lambda x: True) if validator is None else validator
+ 
+     def __contains__(self, value):
+         if not self._validator(value):

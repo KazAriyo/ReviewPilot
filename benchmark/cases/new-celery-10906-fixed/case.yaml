@@ -1,0 +1,11 @@
+id: new-celery-10906-fixed
+set: D6-fixed
+title: Add chord_error_from_stack
+body: ''
+source: celery/celery#10906, fix a94212e38a committed 2026-11-24, buggy parent 97f05d745e;
+  the developer's fix applied
+defects: []
+fix_region:
+  file: celery/backends/base.py
+  line_start: 493
+  line_end: 495

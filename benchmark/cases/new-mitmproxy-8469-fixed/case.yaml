@@ -1,0 +1,11 @@
+id: new-mitmproxy-8469-fixed
+set: D6-fixed
+title: Add parse_http_basic_auth
+body: ''
+source: mitmproxy/mitmproxy#8469, fix 3368a0a06a committed 2026-10-03, buggy parent
+  2e8915671d; the developer's fix applied
+defects: []
+fix_region:
+  file: mitmproxy/addons/proxyauth.py
+  line_start: 172
+  line_end: 174

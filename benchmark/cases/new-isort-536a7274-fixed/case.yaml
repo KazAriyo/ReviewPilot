@@ -1,0 +1,11 @@
+id: new-isort-536a7274-fixed
+set: D6-fixed
+title: Add ask_whether_to_apply_changes_to_file
+body: ''
+source: PyCQA/isort@536a72749a, fix 536a72749a committed 2026-09-21, buggy parent
+  9501e61b74; the developer's fix applied
+defects: []
+fix_region:
+  file: isort/format.py
+  line_start: 79
+  line_end: 87

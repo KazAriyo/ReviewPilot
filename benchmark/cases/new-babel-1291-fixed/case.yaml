@@ -1,0 +1,11 @@
+id: new-babel-1291-fixed
+set: D6-fixed
+title: Add get_timezone_gmt
+body: ''
+source: python-babel/babel#1291, fix 6e7e221720 committed 2026-08-12, buggy parent
+  2f5219a7e3; the developer's fix applied
+defects: []
+fix_region:
+  file: babel/dates.py
+  line_start: 462
+  line_end: 474

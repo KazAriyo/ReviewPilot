@@ -1,0 +1,61 @@
+diff --git a/django/template/defaulttags.py b/django/template/defaulttags.py
+--- a/django/template/defaulttags.py
++++ b/django/template/defaulttags.py
+@@ -757,6 +757,57 @@
+     return FilterNode(filter_expr, nodelist)
+ 
+ 
++@register.tag
++def firstof(parser, token):
++    """
++    Output the first variable passed that is not False.
++
++    Output nothing if all the passed variables are False.
++
++    Sample usage::
++
++        {% firstof var1 var2 var3 as myvar %}
++
++    This is equivalent to::
++
++        {% if var1 %}
++            {{ var1 }}
++        {% elif var2 %}
++            {{ var2 }}
++        {% elif var3 %}
++            {{ var3 }}
++        {% endif %}
++
++    but much cleaner!
++
++    You can also use a literal string as a fallback value in case all
++    passed variables are False::
++
++        {% firstof var1 var2 var3 "fallback value" %}
++
++    If you want to disable auto-escaping of variables you can use::
++
++        {% autoescape off %}
++            {% firstof var1 var2 var3 "<strong>fallback value</strong>" %}
++        {% autoescape %}
++
++    Or if only some variables should be escaped, you can use::
++
++        {% firstof var1 var2|safe var3 "<strong>fallback</strong>"|safe %}
++    """
++    bits = token.split_contents()[1:]
++    asvar = None
++    if not bits:
++        raise TemplateSyntaxError("'firstof' statement requires at least one argument")
++
++    if len(bits) >= 2 and bits[-2] == "as":
++        asvar = bits[-1]
++        bits = bits[:-2]
++    if not bits:
++        raise TemplateSyntaxError(
++            "'firstof' statement requires at least one argument before 'as'"
++        )
++    return FirstOfNode([parser.compile_filter(bit) for bit in bits], asvar)
+ 
+ 
+ @register.tag("for")

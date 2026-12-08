@@ -1,0 +1,44 @@
+diff --git a/src/black/linegen.py b/src/black/linegen.py
+--- a/src/black/linegen.py
++++ b/src/black/linegen.py
+@@ -275,6 +275,40 @@
+ 
+             yield from self.visit(child)
+ 
++    def visit_dictsetmaker(self, node: Node) -> Iterator[Line]:
++        if Preview.wrap_long_dict_values_in_parens in self.mode:
++            for i, child in enumerate(node.children):
++                if not child.prev_sibling or child.prev_sibling.type != token.COLON:
++                    continue
++
++                if not is_walrus_assignment(child):
++                    maybe_make_parens_invisible_in_atom(
++                        child,
++                        parent=node,
++                        mode=self.mode,
++                        features=self.features,
++                        remove_brackets_around_comma=False,
++                    )
++
++                key = node.children[i - 2]
++                if max_delimiter_priority(child.children) > 0 or (
++                    # Allow parens around the value if otherwise the key would split
++                    key and max_delimiter_priority(key.children) > 0
++                ):
++                    while (
++                        child
++                        and len(child.children) == 3
++                        and is_lpar_token(child.children[0])
++                        and is_rpar_token(child.children[-1])
++                        # Only look through invisible parens; visible ones here
++                        # are required (e.g. around a tuple, walrus or `yield`)
++                        and not child.children[0].value
++                    ):
++                        child = child.children[1]
++
++                    wrap_in_parentheses(node, child, visible=False, index=i)
++
++        yield from self.visit_default(node)
+ 
+     def visit_funcdef(self, node: Node) -> Iterator[Line]:
+         """Visit function definition."""

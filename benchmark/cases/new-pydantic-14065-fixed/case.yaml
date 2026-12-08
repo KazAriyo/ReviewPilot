@@ -1,0 +1,11 @@
+id: new-pydantic-14065-fixed
+set: D6-fixed
+title: Add _generate_schema_inner
+body: ''
+source: pydantic/pydantic#14065, fix 27f3c351f9 committed 2026-10-23, buggy parent
+  26693b2a9b; the developer's fix applied
+defects: []
+fix_region:
+  file: pydantic/_internal/_generate_schema.py
+  line_start: 1101
+  line_end: 1103

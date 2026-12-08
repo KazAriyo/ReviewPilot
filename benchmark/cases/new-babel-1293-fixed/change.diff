@@ -1,0 +1,48 @@
+diff --git a/babel/messages/catalog.py b/babel/messages/catalog.py
+--- a/babel/messages/catalog.py
++++ b/babel/messages/catalog.py
+@@ -562,6 +562,44 @@
+         ]
+         return headers
+ 
++    def _set_mime_headers(self, headers: Iterable[tuple[str, str]]) -> None:
++        for name, value in headers:
++            name = _force_text(name.lower(), encoding=self.charset)
++            value = _force_text(value, encoding=self.charset)
++            if name == 'project-id-version':
++                parts = value.split(' ')
++                self.project = ' '.join(parts[:-1])
++                self.version = parts[-1]
++            elif name == 'report-msgid-bugs-to':
++                self.msgid_bugs_address = value
++            elif name == 'last-translator':
++                self.last_translator = value
++            elif name == 'language':
++                value = value.replace('-', '_')
++                # The `or None` makes sure that the locale is set to None
++                # if the header's value is an empty string, which is what
++                # some tools generate (instead of eliding the empty Language
++                # header altogether).
++                self._set_locale(value or None)
++            elif name == 'language-team':
++                self.language_team = value
++            elif name == 'content-type':
++                params = parse_separated_header(value)
++                if 'charset' in params:
++                    self.charset = params['charset'].lower()
++            elif name == 'plural-forms':
++                params = parse_separated_header(f" ;{value}")
++                self._num_plurals = int(params.get('nplurals', 2))
++                self._plural_expr = params.get('plural', '(n != 1)')
++            elif name == 'pot-creation-date':
++                # Keep last value instead of crashing on blank values
++                if value.strip():
++                    self.creation_date = _parse_datetime_header(value)
++            elif name == 'po-revision-date':
++                # Keep the value if it's not the default one
++                # and don't crash trying to parse blank values
++                if 'YEAR' not in value and value.strip():
++                    self.revision_date = _parse_datetime_header(value)
+ 
+     @property
+     def mime_headers(self) -> list[tuple[str, str]]:

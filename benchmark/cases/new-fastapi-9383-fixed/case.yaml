@@ -1,0 +1,11 @@
+id: new-fastapi-9383-fixed
+set: D6-fixed
+title: Add _extract_form_body
+body: ''
+source: fastapi/fastapi#9383, fix fab6eeacae committed 2026-10-18, buggy parent b23d78f2ce;
+  the developer's fix applied
+defects: []
+fix_region:
+  file: fastapi/dependencies/utils.py
+  line_start: 936
+  line_end: 939

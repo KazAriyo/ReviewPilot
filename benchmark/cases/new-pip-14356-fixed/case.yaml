@@ -1,0 +1,11 @@
+id: new-pip-14356-fixed
+set: D6-fixed
+title: Add _get_linked_req_hashes
+body: ''
+source: pypa/pip#14356, fix dbd347b451 committed 2026-11-02, buggy parent 08420b4263;
+  the developer's fix applied
+defects: []
+fix_region:
+  file: src/pip/_internal/operations/prepare.py
+  line_start: 452
+  line_end: 453

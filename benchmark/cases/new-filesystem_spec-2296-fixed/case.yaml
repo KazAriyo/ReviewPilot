@@ -1,0 +1,11 @@
+id: new-filesystem_spec-2296-fixed
+set: D6-fixed
+title: Add cat
+body: ''
+source: fsspec/filesystem_spec#2296, fix 2972d217c6 committed 2026-10-20, buggy parent
+  f248e0277e; the developer's fix applied
+defects: []
+fix_region:
+  file: fsspec/implementations/cached.py
+  line_start: 763
+  line_end: 769

@@ -1,0 +1,11 @@
+id: new-hatch-2390-fixed
+set: D6-fixed
+title: Add ensure_plugin_dependencies
+body: ''
+source: pypa/hatch#2390, fix 7c26ebeaf8 committed 2026-09-20, buggy parent c4abc454f9;
+  the developer's fix applied
+defects: []
+fix_region:
+  file: src/hatch/cli/application.py
+  line_start: 172
+  line_end: 187

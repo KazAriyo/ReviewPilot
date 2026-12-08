@@ -1,0 +1,34 @@
+diff --git a/beets/util/__init__.py b/beets/util/__init__.py
+--- a/beets/util/__init__.py
++++ b/beets/util/__init__.py
+@@ -634,6 +634,30 @@
+         ) from exc
+ 
+ 
++def unique_path(path: AnyStr) -> AnyStr:
++    """Returns a version of ``path`` that does not exist on the
++    filesystem. Specifically, if ``path` itself already exists, then
++    something unique is appended to the path.
++    """
++    if not os.path.exists(syspath(path)):
++        return path
++
++    byte_path = os.fsencode(path)
++    base, ext = os.path.splitext(byte_path)
++    match = re.search(rb"\.(\d+)$", base)
++    if match:
++        num = int(match.group(1))
++        base = base[: match.start()]
++    else:
++        num = 0
++    while True:
++        num += 1
++        suffix = f".{num}".encode() + ext
++        new_path = base + suffix
++        if not os.path.exists(new_path):
++            if not isinstance(path, bytes):
++                return os.fsdecode(new_path)
++            return new_path
+ 
+ 
+ # Note: The Windows "reserved characters" are, of course, allowed on

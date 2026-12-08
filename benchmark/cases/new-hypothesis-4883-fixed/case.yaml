@@ -1,0 +1,11 @@
+id: new-hypothesis-4883-fixed
+set: D6-fixed
+title: Add _make_test_body
+body: ''
+source: HypothesisWorks/hypothesis#4883, fix 29a1dc0da1 committed 2026-10-14, buggy
+  parent b94375310c; the developer's fix applied
+defects: []
+fix_region:
+  file: hypothesis/src/hypothesis/extra/ghostwriter.py
+  line_start: 846
+  line_end: 851

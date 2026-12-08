@@ -1,0 +1,19 @@
+diff --git a/rq/cron.py b/rq/cron.py
+--- a/rq/cron.py
++++ b/rq/cron.py
+@@ -662,3 +662,15 @@
+     return job_data
+ 
+ 
++def create_cron(connection: Redis) -> CronScheduler:
++    """Create a CronScheduler instance with all registered jobs"""
++    cron_instance = CronScheduler(connection=connection)
++
++    # Snapshot and consume the registry so a second call doesn't re-register the same jobs
++    job_definitions = _job_data_registry[:]
++    _job_data_registry.clear()
++    for data in job_definitions:
++        logging.debug(f'Registering job: {data["func"].__name__}')
++        cron_instance.register(**data)
++
++    return cron_instance

@@ -1,0 +1,42 @@
+diff --git a/src/pip/_internal/operations/prepare.py b/src/pip/_internal/operations/prepare.py
+--- a/src/pip/_internal/operations/prepare.py
++++ b/src/pip/_internal/operations/prepare.py
+@@ -442,6 +442,38 @@
+         )
+         req.ensure_pristine_source_checkout()
+ 
++    def _get_linked_req_hashes(self, req: InstallRequirement) -> Hashes:
++        # By the time this is called, the requirement's link should have
++        # been checked so we can tell what kind of requirements req is
++        # and raise some more informative errors than otherwise.
++        # (For example, we can raise VcsHashUnsupported for a VCS URL
++        # rather than HashMissing.)
++        if not self.require_hashes:
++            # An index-provided hash must not override one supplied by the user.
++            return req.hashes(trust_internet=not req.has_hash_options)
++
++        # We could check these first 2 conditions inside unpack_url
++        # and save repetition of conditions, but then we would
++        # report less-useful error messages for unhashable
++        # requirements, complaining that there's no hash provided.
++        if req.link.is_vcs:
++            raise VcsHashUnsupported()
++        if req.link.is_existing_dir():
++            raise DirectoryUrlHashUnsupported()
++
++        # Unpinned packages are asking for trouble when a new version
++        # is uploaded.  This isn't a security check, but it saves users
++        # a surprising hash mismatch in the future.
++        # file:/// URLs aren't pinnable, so don't complain about them
++        # not being pinned.
++        if not req.is_direct and not req.is_pinned:
++            raise HashUnpinned()
++
++        # If known-good hashes are missing for this requirement,
++        # shim it with a facade object that will provoke hash
++        # computation and then raise a HashMissing exception
++        # showing the user what the hash should be.
++        return req.hashes(trust_internet=False) or MissingHashes()
+ 
+     def _fetch_metadata_only(
+         self,

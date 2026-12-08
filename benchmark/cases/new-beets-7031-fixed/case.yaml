@@ -1,0 +1,11 @@
+id: new-beets-7031-fixed
+set: D6-fixed
+title: Add before_choose_candidate_event
+body: ''
+source: beetbox/beets#7031, fix a04c5f5bd7 committed 2026-10-08, buggy parent 1a56ed566c;
+  the developer's fix applied
+defects: []
+fix_region:
+  file: beetsplug/mbsubmit.py
+  line_start: 58
+  line_end: 58

@@ -1,0 +1,28 @@
+diff --git a/src/tox/config/loader/api.py b/src/tox/config/loader/api.py
+--- a/src/tox/config/loader/api.py
++++ b/src/tox/config/loader/api.py
+@@ -53,6 +53,24 @@
+ 
+     """
+ 
++    def __init__(self, value: str) -> None:
++        key, equal, self.value = value.partition("=")
++        if not equal:
++            msg = f"override {value} has no = sign in it"
++            raise ArgumentTypeError(msg)
++
++        self.append = False
++        if key.endswith("+"):  # key += value appends to a list
++            key = key[:-1]
++            self.append = True
++
++        parts = self._split_on_unescaped_dot(key)
++        if not parts[-1]:
++            msg = f"override {value} has no key in it"
++            raise ArgumentTypeError(msg)
++        self._namespace_parts = parts[:-1]
++        self.namespace = ".".join(self._namespace_parts)
++        self.key = parts[-1]
+ 
+     @staticmethod
+     def _split_on_unescaped_dot(value: str) -> list[str]:

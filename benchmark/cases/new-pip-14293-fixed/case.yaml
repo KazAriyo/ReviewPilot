@@ -1,0 +1,11 @@
+id: new-pip-14293-fixed
+set: D6-fixed
+title: Add __init__
+body: ''
+source: pypa/pip#14293, fix 4e9af9e485 committed 2026-11-02, buggy parent dbd347b451;
+  the developer's fix applied
+defects: []
+fix_region:
+  file: src/pip/_internal/resolution/resolvelib/reporter.py
+  line_start: 20
+  line_end: 22

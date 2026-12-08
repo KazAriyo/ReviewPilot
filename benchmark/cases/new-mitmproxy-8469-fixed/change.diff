@@ -1,0 +1,27 @@
+diff --git a/mitmproxy/addons/proxyauth.py b/mitmproxy/addons/proxyauth.py
+--- a/mitmproxy/addons/proxyauth.py
++++ b/mitmproxy/addons/proxyauth.py
+@@ -159,6 +159,23 @@
+     return scheme + " " + v
+ 
+ 
++def parse_http_basic_auth(s: str) -> tuple[str, str, str]:
++    """
++    Parse a basic auth header.
++    Raises a ValueError if the input is invalid.
++    """
++    scheme, authinfo = s.split()
++    if scheme.lower() != "basic":
++        raise ValueError("Unknown scheme")
++    try:
++        user, password = (
++            binascii.a2b_base64(authinfo.encode())
++            .decode("utf8", "replace")
++            .split(":", 1)
++        )
++    except binascii.Error as e:
++        raise ValueError(str(e))
++    return scheme, user, password
+ 
+ 
+ class Validator(ABC):

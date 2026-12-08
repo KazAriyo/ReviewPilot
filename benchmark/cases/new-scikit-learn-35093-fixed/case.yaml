@@ -1,0 +1,11 @@
+id: new-scikit-learn-35093-fixed
+set: D6-fixed
+title: Add estimator_html_repr
+body: ''
+source: scikit-learn/scikit-learn#35093, fix 700e8a88ec committed 2026-10-13, buggy
+  parent f9b84ece17; the developer's fix applied
+defects: []
+fix_region:
+  file: sklearn/utils/_repr_html/estimator.py
+  line_start: 565
+  line_end: 565

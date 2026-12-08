@@ -1,0 +1,11 @@
+id: new-anyio-1307-fixed
+set: D6-fixed
+title: Add sleep
+body: ''
+source: agronholm/anyio#1307, fix d0e32aa181 committed 2026-09-06, buggy parent ffcd1542cd;
+  the developer's fix applied
+defects: []
+fix_region:
+  file: src/anyio/_core/_eventloop.py
+  line_start: 93
+  line_end: 98

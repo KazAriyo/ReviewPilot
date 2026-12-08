@@ -1,0 +1,11 @@
+id: new-packaging-1446-fixed
+set: D6-fixed
+title: Add is_valid_pylock_path
+body: ''
+source: pypa/packaging#1446, fix ae9d39c13b committed 2026-10-13, buggy parent 332d716676;
+  the developer's fix applied
+defects: []
+fix_region:
+  file: src/packaging/pylock.py
+  line_start: 87
+  line_end: 87

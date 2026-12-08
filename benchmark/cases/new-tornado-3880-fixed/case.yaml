@@ -1,0 +1,11 @@
+id: new-tornado-3880-fixed
+set: D6-fixed
+title: Add _server_request_loop
+body: ''
+source: tornadoweb/tornado#3880, fix 1d790afd31 committed 2026-11-12, buggy parent
+  6ef5ce8ee5; the developer's fix applied
+defects: []
+fix_region:
+  file: tornado/http1connection.py
+  line_start: 960
+  line_end: 962

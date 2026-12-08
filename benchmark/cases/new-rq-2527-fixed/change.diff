@@ -1,0 +1,72 @@
+diff --git a/rq/worker/worker_classes.py b/rq/worker/worker_classes.py
+--- a/rq/worker/worker_classes.py
++++ b/rq/worker/worker_classes.py
+@@ -214,6 +214,68 @@
+             )
+         )
+ 
++    def fork_work_horse(self, job: Job, queue: Queue):
++        """Spawns a work horse to perform the actual work using `os.posix_spawn()`."""
++        os.environ['RQ_WORKER_ID'] = self.name
++        os.environ['RQ_JOB_ID'] = job.id
++        os.environ['RQ_EXECUTION_ID'] = self.execution.id  # type: ignore
++
++        redis_kwargs = get_connection_kwargs(self.connection)
++        if 'path' in redis_kwargs:
++            redis_kwargs['unix_socket_path'] = redis_kwargs.pop('path')
++        if redis_kwargs.get('retry'):
++            # Remove retry from connection kwargs so they can be embedded in the child source
++            del redis_kwargs['retry']
++        if redis_kwargs.get('driver_info'):
++            del redis_kwargs['driver_info']
++
++        worker_config_payload = self._dump_worker_config()
++        child_source = f"""
++import os
++import pickle
++import sys
++
++sys.path[:] = {sys.path!r}
++
++from redis import Redis
++from rq.executions import Execution
++
++worker_class, worker_attributes = pickle.loads({worker_config_payload!r})
++
++# Recreate worker instance
++redis = Redis(**{redis_kwargs!r})
++worker = worker_class.find_by_key(
++    {self.key!r},
++    connection=redis,
++    job_class=worker_attributes['job_class'],
++    queue_class=worker_attributes['queue_class'],
++    serializer={self._serializer_arg!r},
++)
++if not worker:
++    sys.exit(1)
++for name, value in worker_attributes.items():
++    setattr(worker, name, value)
++
++# Reconstruct job, queue and execution objects
++job = worker.job_class.fetch({job.id!r}, connection=worker.connection, serializer=worker.serializer)
++queue = worker.queue_class(
++    {queue.name!r},
++    connection=worker.connection,
++    job_class=worker.job_class,
++    serializer=worker.serializer,
++    death_penalty_class=worker.death_penalty_class,
++)
++execution = Execution.fetch(os.environ['RQ_EXECUTION_ID'], job.id, connection=worker.connection)
++execution._job = job
++worker.execution = execution
++
++worker.main_work_horse(job, queue)
++"""
++        # setpgroup=0 puts the horse in its own process group before any of its code runs
++        child_pid = os.posix_spawn(sys.executable, [sys.executable, '-c', child_source], os.environ, setpgroup=0)
++
++        self._horse_pid = child_pid
++        self.procline(f'Spawned {child_pid} at {time.time()}')
+ 
+ 
+ class SimpleWorker(BaseWorker):

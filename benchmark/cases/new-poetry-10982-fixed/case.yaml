@@ -1,0 +1,11 @@
+id: new-poetry-10982-fixed
+set: D6-fixed
+title: Add find_latest_package
+body: ''
+source: python-poetry/poetry#10982, fix 62018d1055 committed 2026-08-01, buggy parent
+  3a95c37c5d; the developer's fix applied
+defects: []
+fix_region:
+  file: src/poetry/console/commands/show.py
+  line_start: 664
+  line_end: 676

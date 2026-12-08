@@ -1,0 +1,11 @@
+id: new-kivy-9434-fixed
+set: D6-fixed
+title: Add circumcircle
+body: ''
+source: kivy/kivy#9434, fix bdac6a6f25 committed 2026-10-20, buggy parent db3846aeff;
+  the developer's fix applied
+defects: []
+fix_region:
+  file: kivy/geometry.py
+  line_start: 43
+  line_end: 45

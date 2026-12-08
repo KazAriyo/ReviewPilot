@@ -1,0 +1,11 @@
+id: new-pydantic-14115-fixed
+set: D6-fixed
+title: Add __getattr__
+body: ''
+source: pydantic/pydantic#14115, fix 577e542aa3 committed 2026-10-29, buggy parent
+  43e992d405; the developer's fix applied
+defects: []
+fix_region:
+  file: pydantic/_internal/_mock_val_ser.py
+  line_start: 98
+  line_end: 101

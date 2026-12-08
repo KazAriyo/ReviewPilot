@@ -1,0 +1,11 @@
+id: new-rq-2447-fixed
+set: D6-fixed
+title: Add create_cron
+body: ''
+source: rq/rq#2447, fix df5c2895f0 committed 2026-07-30, buggy parent cb25f2ea50;
+  the developer's fix applied
+defects: []
+fix_region:
+  file: rq/cron.py
+  line_start: 669
+  line_end: 672

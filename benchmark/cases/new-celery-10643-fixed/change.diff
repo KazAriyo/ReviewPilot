@@ -1,0 +1,37 @@
+diff --git a/celery/apps/multi.py b/celery/apps/multi.py
+--- a/celery/apps/multi.py
++++ b/celery/apps/multi.py
+@@ -297,6 +297,33 @@
+         self.suffix = suffix
+         self.range_prefix = range_prefix
+ 
++    def parse(self, p):
++        names = p.values
++        options = dict(p.options)
++        ranges = len(names) == 1
++        prefix = self.prefix
++        cmd = options.pop('--cmd', self.cmd)
++        append = options.pop('--append', self.append)
++        hostname = options.pop('--hostname', options.pop('-n', gethostname()))
++        prefix = options.pop('--prefix', prefix) or ''
++        suffix = options.pop('--suffix', self.suffix) or hostname
++        suffix = '' if suffix in ('""', "''") else suffix
++        range_prefix = options.pop('--range-prefix', '') or self.range_prefix
++        if ranges:
++            try:
++                names, prefix = self._get_ranges(names), range_prefix
++            except ValueError:
++                # The single argument isn't a node count, so it's a plain
++                # node name and dashes in it are not range separators.
++                ranges = False
++        self._update_ns_opts(p, names)
++        self._update_ns_ranges(p, ranges)
++
++        return (
++            self._node_from_options(
++                p, name, prefix, suffix, cmd, append, options)
++            for name in names
++        )
+ 
+     def _node_from_options(self, p, name, prefix,
+                            suffix, cmd, append, options):

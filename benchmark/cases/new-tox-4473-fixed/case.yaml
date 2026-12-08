@@ -1,0 +1,11 @@
+id: new-tox-4473-fixed
+set: D6-fixed
+title: Add __init__
+body: ''
+source: tox-dev/tox#4473, fix 98591a7f2d committed 2026-11-27, buggy parent 060a86d773;
+  the developer's fix applied
+defects: []
+fix_region:
+  file: src/tox/config/loader/api.py
+  line_start: 68
+  line_end: 70

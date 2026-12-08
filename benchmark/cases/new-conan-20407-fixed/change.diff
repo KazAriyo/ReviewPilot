@@ -1,0 +1,53 @@
+diff --git a/conan/internal/subsystems.py b/conan/internal/subsystems.py
+--- a/conan/internal/subsystems.py
++++ b/conan/internal/subsystems.py
+@@ -130,6 +130,49 @@
+     return "".join(["^%s" % arg if arg in r'()%!^"<>&|' else arg for arg in quoted_arg])
+ 
+ 
++def deduce_subsystem(conanfile, scope):
++    """ used by:
++    - EnvVars: to decide if using :  ; as path separator, translate paths to subsystem
++               and decide to generate a .bat or .sh
++    - Autotools: to define the full abs path to the "configure" script
++    - GnuDeps: to map all the paths from dependencies
++    - Aggregation of envfiles: to map each aggregated path to the subsystem
++    - unix_path: util for recipes
++    """
++    scope = "build" if scope is None else scope  # let's assume build context if scope=None
++    if scope.startswith("build"):
++        the_os = conanfile.settings_build.get_safe("os")
++        if the_os is None:
++            raise ConanException("The 'build' profile must have a 'os' declared")
++    else:
++        the_os = conanfile.settings.get_safe("os")
++
++    if not str(the_os).startswith("Windows"):
++        return None
++
++    subsystem, _ = _extract_subsystem(conanfile)
++    if not subsystem:
++        # win_bash only applies to the "build" scope, win_bash_run only to the "run" scope
++        if scope.startswith("build") and conanfile.win_bash:
++            raise ConanException("win_bash=True but tools.microsoft.bash:subsystem "
++                                 "configuration not defined")
++        if scope.startswith("run") and conanfile.win_bash_run:
++            raise ConanException("win_bash_run=True but tools.microsoft.bash:subsystem "
++                                 "configuration not defined")
++        return WINDOWS
++
++    active = conanfile.conf.get("tools.microsoft.bash:active", check_type=bool)
++    if active:
++        return subsystem
++
++    if scope.startswith("build"):  # "run" scope do not follow win_bash
++        if conanfile.win_bash:
++            return subsystem
++    elif scope.startswith("run"):
++        if conanfile.win_bash_run:
++            return subsystem
++
++    return WINDOWS
+ 
+ 
+ def subsystem_path(subsystem, path):

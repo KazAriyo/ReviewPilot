@@ -1,0 +1,11 @@
+id: new-pillow-10689-fixed
+set: D6-fixed
+title: Add getpalette
+body: ''
+source: python-pillow/Pillow#10689, fix 046a61b874 committed 2026-12-02, buggy parent
+  3fe340a93f; the developer's fix applied
+defects: []
+fix_region:
+  file: src/PIL/GimpGradientFile.py
+  line_start: 126
+  line_end: 127

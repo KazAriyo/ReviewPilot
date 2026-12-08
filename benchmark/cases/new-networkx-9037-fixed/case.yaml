@@ -1,0 +1,11 @@
+id: new-networkx-9037-fixed
+set: D6-fixed
+title: Add chordal_graph_cliques
+body: ''
+source: networkx/networkx#9037, fix 2fbfa1447c committed 2026-12-01, buggy parent
+  7bae4cac87; the developer's fix applied
+defects: []
+fix_region:
+  file: networkx/algorithms/chordal.py
+  line_start: 238
+  line_end: 238

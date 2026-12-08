@@ -1,0 +1,26 @@
+diff --git a/scrapy/commands/parse.py b/scrapy/commands/parse.py
+--- a/scrapy/commands/parse.py
++++ b/scrapy/commands/parse.py
+@@ -340,6 +340,22 @@
+     def prepare_request(
+         self, spider: Spider, request: Request, opts: argparse.Namespace
+     ) -> Request:
++        def callback(response: Response, **cb_kwargs: Any) -> Deferred[list[Any]]:
++            # memorize first request
++            if not self.first_response:
++                self.first_response = response
++
++            cb = self._get_callback(spider=spider, opts=opts, response=response)
++            assert response.request
++            response.request.callback = cb
++
++            # parse items and requests
++            depth: int = response.meta["_depth"]
++
++            d = self.run_callback(response, cb, cb_kwargs)
++            d.addCallback(self._get_items_and_requests, opts, depth, spider, callback)
++            d.addCallback(self.scraped_data)
++            return d
+ 
+         # update request meta if any extra meta was passed through the --meta/-m opts.
+         if opts.meta:

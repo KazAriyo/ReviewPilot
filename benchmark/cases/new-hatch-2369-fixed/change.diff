@@ -1,0 +1,61 @@
+diff --git a/src/hatch/cli/application.py b/src/hatch/cli/application.py
+--- a/src/hatch/cli/application.py
++++ b/src/hatch/cli/application.py
+@@ -51,6 +51,57 @@
+     def prepare_environment(self, environment: EnvironmentInterface, *, keep_env: bool = False):
+         self.project.prepare_environment(environment, keep_env=keep_env)
+ 
++    def run_shell_commands(self, context: ExecutionContext) -> None:
++        with context.env.command_context():
++            try:
++                resolved_commands = list(context.env.resolve_commands(context.shell_commands))
++            except Exception as e:  # noqa: BLE001
++                self.abort(str(e))
++
++            first_error_code = None
++            should_display_command = not context.hide_commands and (self.verbose or len(resolved_commands) > 1)
++            for i, raw_command in enumerate(resolved_commands, 1):
++                if should_display_command:
++                    self.display_info(f"{context.source} [{i}] | {raw_command}")
++
++                command = raw_command
++                continue_on_error = context.force_continue
++                if raw_command.startswith("- "):
++                    continue_on_error = True
++                    command = command[2:]
++
++                # Ignore SIGINT in the parent process while the child command runs so that
++                # only the child handles Ctrl-C.  The terminal sends SIGINT to the entire
++                # foreground process group; without this the parent raises KeyboardInterrupt
++                # and aborts even though the child (e.g. a Python REPL) may choose to stay
++                # alive.  The child's exit code is still used to determine success/failure.
++                # A handler that does nothing is used rather than `signal.SIG_IGN` because
++                # handled signals are reset to their default action when the child is
++                # executed whereas ignored signals stay ignored, which would otherwise make
++                # the child itself unable to be interrupted.
++                original_sigint = signal.getsignal(signal.SIGINT)
++                try:
++                    signal.signal(signal.SIGINT, lambda *_: None)
++                    process = context.env.run_shell_command(command)
++                finally:
++                    # Restore the original handler in finally so the parent stays
++                    # responsive to Ctrl-C even if the child raises or is cancelled.
++                    # Don't hoist this out of the finally block.
++                    signal.signal(signal.SIGINT, original_sigint)
++                sys.stdout.flush()
++                sys.stderr.flush()
++                if process.returncode:
++                    first_error_code = first_error_code or process.returncode
++                    if continue_on_error:
++                        continue
++
++                    if context.show_code_on_error:
++                        self.abort(f"Failed with exit code: {process.returncode}", code=process.returncode)
++                    else:
++                        self.abort(code=process.returncode)
++
++            if first_error_code and context.force_continue:
++                self.abort(code=first_error_code)
+ 
+     def runner_context(
+         self,

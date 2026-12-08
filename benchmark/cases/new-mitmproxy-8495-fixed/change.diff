@@ -1,0 +1,83 @@
+diff --git a/mitmproxy/contrib/wbxml/ASWBXML.py b/mitmproxy/contrib/wbxml/ASWBXML.py
+--- a/mitmproxy/contrib/wbxml/ASWBXML.py
++++ b/mitmproxy/contrib/wbxml/ASWBXML.py
+@@ -825,3 +825,79 @@
+ 			except:
+ 				return self.xmlDoc.toxml()
+ 	
++	def loadBytes(self, byteWBXML):
++		
++		currentNode = self.xmlDoc
++		
++		wbXMLBytes = ASWBXMLByteQueue(byteWBXML)
++		# Version is ignored
++		version = wbXMLBytes.dequeueAndLog()
++
++		# Public Identifier is ignored
++		publicId = wbXMLBytes.dequeueMultibyteInt()
++		
++		logging.debug("Version: %d, Public Identifier: %d" % (version, publicId))
++		
++		# Character set
++		# Currently only UTF-8 is supported, throw if something else
++		charset = wbXMLBytes.dequeueMultibyteInt()
++		if (charset != 0x6A):
++			raise InvalidDataException("ASWBXML only supports UTF-8 encoded XML.")
++
++		# String table length
++		# This should be 0, MS-ASWBXML does not use string tables
++		stringTableLength = wbXMLBytes.dequeueMultibyteInt()
++		if (stringTableLength != 0):
++			raise InvalidDataException("WBXML data contains a string table.")
++
++		# Now we should be at the body of the data.
++		# Add the declaration
++		unusedArray = [GlobalTokens.ENTITY, GlobalTokens.EXT_0, GlobalTokens.EXT_1, GlobalTokens.EXT_2, GlobalTokens.EXT_I_0, GlobalTokens.EXT_I_1, GlobalTokens.EXT_I_2, GlobalTokens.EXT_T_0, GlobalTokens.EXT_T_1, GlobalTokens.EXT_T_2, GlobalTokens.LITERAL, GlobalTokens.LITERAL_A, GlobalTokens.LITERAL_AC, GlobalTokens.LITERAL_C, GlobalTokens.PI, GlobalTokens.STR_T]
++		
++		while ( wbXMLBytes.qsize() > 0):
++			currentByte = wbXMLBytes.dequeueAndLog()
++			if ( currentByte == GlobalTokens.SWITCH_PAGE ):
++				newCodePage = wbXMLBytes.dequeueAndLog()
++				if (newCodePage >= 0 and newCodePage < 25):
++					self.currentCodePage = newCodePage
++				else:
++					raise InvalidDataException("Unknown code page ID 0x{0:X} encountered in WBXML".format(currentByte))
++			elif  ( currentByte == GlobalTokens.END ):
++				if (currentNode != None and currentNode.parentNode != None):
++					currentNode = currentNode.parentNode
++				else:
++					raise InvalidDataException("END global token encountered out of sequence")
++					break
++			elif  ( currentByte == GlobalTokens.OPAQUE ):
++				CDATALength = wbXMLBytes.dequeueMultibyteInt()
++				newOpaqueNode = self.xmlDoc.createCDATASection(wbXMLBytes.dequeueString(CDATALength))
++				currentNode.appendChild(newOpaqueNode)
++
++			elif  ( currentByte == GlobalTokens.STR_I ):
++				newTextNode = self.xmlDoc.createTextNode(wbXMLBytes.dequeueString())
++				currentNode.appendChild(newTextNode)
++
++			elif ( currentByte in unusedArray):
++				raise InvalidDataException("Encountered unknown global token 0x{0:X}.".format(currentByte))
++			else:
++				hasAttributes = (currentByte & 0x80) > 0
++				hasContent = (currentByte & 0x40) > 0
++
++				token = currentByte & 0x3F
++				if (hasAttributes):
++					raise InvalidDataException("Token 0x{0:X} has attributes.".format(token))
++
++				strTag = self.codePages[self.currentCodePage].getTag(token)
++				if (strTag == None):
++					strTag = "UNKNOWN_TAG_{0:02X}".format(token)
++
++				newNode = self.xmlDoc.createElement(strTag)
++				# not sure if this should be set on every node or not
++				#newNode.setAttribute("xmlns", self.codePages[self.currentCodePage].xmlns)
++				
++				currentNode.appendChild(newNode)
++
++				if (hasContent):
++					currentNode = newNode
++
++		logging.debug("Total bytes dequeued: %d" % wbXMLBytes.bytesDequeued)

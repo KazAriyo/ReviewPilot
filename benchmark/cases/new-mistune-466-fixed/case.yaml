@@ -1,0 +1,11 @@
+id: new-mistune-466-fixed
+set: D6-fixed
+title: Add parse_link_href
+body: ''
+source: lepture/mistune#466, fix 46da727365 committed 2026-07-21, buggy parent 7da7e1b69b;
+  the developer's fix applied
+defects: []
+fix_region:
+  file: src/mistune/helpers.py
+  line_start: 149
+  line_end: 149

@@ -1,0 +1,11 @@
+id: new-filesystem_spec-2352-fixed
+set: D6-fixed
+title: Add main
+body: ''
+source: fsspec/filesystem_spec#2352, fix b079ca5408 committed 2026-10-21, buggy parent
+  9fc57d9ccc; the developer's fix applied
+defects: []
+fix_region:
+  file: fsspec/fuse.py
+  line_start: 256
+  line_end: 256

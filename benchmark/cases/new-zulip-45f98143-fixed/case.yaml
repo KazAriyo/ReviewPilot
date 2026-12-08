@@ -1,0 +1,11 @@
+id: new-zulip-45f98143-fixed
+set: D6-fixed
+title: Add check_full_name
+body: ''
+source: zulip/zulip@45f98143be, fix 45f98143be committed 2026-09-04, buggy parent
+  8b8ccfbe79; the developer's fix applied
+defects: []
+fix_region:
+  file: zerver/lib/users.py
+  line_start: 70
+  line_end: 70

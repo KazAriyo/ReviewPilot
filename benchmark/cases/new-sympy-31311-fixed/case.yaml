@@ -1,0 +1,11 @@
+id: new-sympy-31311-fixed
+set: D6-fixed
+title: Add _eval_power
+body: ''
+source: sympy/sympy#31311, fix 3adc8f5308 committed 2026-11-24, buggy parent a1d1dec22a;
+  the developer's fix applied
+defects: []
+fix_region:
+  file: sympy/matrices/expressions/permutation.py
+  line_start: 89
+  line_end: 91

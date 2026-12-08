@@ -1,0 +1,11 @@
+id: new-scrapy-8266-fixed
+set: D6-fixed
+title: Add request_httprepr
+body: ''
+source: scrapy/scrapy#8266, fix b05336f199 committed 2026-10-03, buggy parent e49bc32d0e;
+  the developer's fix applied
+defects: []
+fix_region:
+  file: scrapy/utils/request.py
+  line_start: 148
+  line_end: 149

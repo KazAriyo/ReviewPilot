@@ -1,0 +1,11 @@
+id: new-celery-10643-fixed
+set: D6-fixed
+title: Add parse
+body: ''
+source: celery/celery#10643, fix 5353088940 committed 2026-09-16, buggy parent c1fd34ebc7;
+  the developer's fix applied
+defects: []
+fix_region:
+  file: celery/apps/multi.py
+  line_start: 316
+  line_end: 318

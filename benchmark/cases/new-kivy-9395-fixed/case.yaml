@@ -1,0 +1,11 @@
+id: new-kivy-9395-fixed
+set: D6-fixed
+title: Add __getattr__
+body: ''
+source: kivy/kivy#9395, fix c8e1f5f258 committed 2026-10-03, buggy parent 951556e093;
+  the developer's fix applied
+defects: []
+fix_region:
+  file: kivy/utils.py
+  line_start: 500
+  line_end: 500

@@ -1,0 +1,58 @@
+diff --git a/fsspec/implementations/cached.py b/fsspec/implementations/cached.py
+--- a/fsspec/implementations/cached.py
++++ b/fsspec/implementations/cached.py
+@@ -741,6 +741,54 @@
+             # a compressed download is left unrecorded, for open() to redo
+             self._make_local_details(path, uid=await self._ukey_async(path))
+ 
++    def cat(
++        self,
++        path,
++        recursive=False,
++        on_error="raise",
++        callback=DEFAULT_CALLBACK,
++        **kwargs,
++    ):
++        paths = self.expand_path(
++            path, recursive=recursive, maxdepth=kwargs.get("maxdepth")
++        )
++        getpaths = []
++        storepaths = []
++        fns = []
++        out = {}
++        for p in paths.copy():
++            try:
++                detail = self._check_file(p)
++                if not detail:
++                    if self.compression:
++                        self._get_cached_file_before_open(p)
++                        fn = os.path.join(self.storage[-1], self._mapper(p))
++                    else:
++                        fn = self._make_local_details(p)
++                        getpaths.append(p)
++                        storepaths.append(fn)
++                else:
++                    detail, fn = detail if isinstance(detail, tuple) else (None, detail)
++                fns.append(fn)
++            except Exception as e:
++                if on_error == "raise":
++                    raise
++                if on_error == "return":
++                    out[p] = e
++                paths.remove(p)
++
++        if getpaths:
++            _atomic_get(self.fs, getpaths, storepaths, callback=self.callback)
++            self.save_cache()
++
++        callback.set_size(len(paths))
++        for p, fn in zip(paths, fns):
++            with open(fn, "rb") as f:
++                out[p] = f.read()
++            callback.relative_update(1)
++        if isinstance(path, str) and len(paths) == 1 and recursive is False:
++            out = out[paths[0]]
++        return out
+ 
+     def _get_cached_file_before_open(self, path, **kwargs):
+         fn = self._make_local_details(path)

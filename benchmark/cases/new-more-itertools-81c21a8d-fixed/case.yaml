@@ -1,0 +1,11 @@
+id: new-more-itertools-81c21a8d-fixed
+set: D6-fixed
+title: Add __init__
+body: ''
+source: more-itertools/more-itertools@81c21a8db1, fix 81c21a8db1 committed 2026-10-07,
+  buggy parent 1ea82a711c; the developer's fix applied
+defects: []
+fix_region:
+  file: more_itertools/more.py
+  line_start: 1185
+  line_end: 1188

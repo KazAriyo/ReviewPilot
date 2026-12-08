@@ -1,0 +1,11 @@
+id: new-streamlit-15971-fixed
+set: D6-fixed
+title: Add simplify_number
+body: ''
+source: streamlit/streamlit#15971, fix 817cb5d15c committed 2026-07-14, buggy parent
+  cbb9c00622; the developer's fix applied
+defects: []
+fix_region:
+  file: lib/streamlit/string_util.py
+  line_start: 225
+  line_end: 233

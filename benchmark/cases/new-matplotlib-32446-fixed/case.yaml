@@ -1,0 +1,11 @@
+id: new-matplotlib-32446-fixed
+set: D6-fixed
+title: Add tick_values
+body: ''
+source: matplotlib/matplotlib#32446, fix b9ca6c2fd7 committed 2026-11-11, buggy parent
+  4f28d43762; the developer's fix applied
+defects: []
+fix_region:
+  file: lib/matplotlib/ticker.py
+  line_start: 2909
+  line_end: 2910

@@ -1,0 +1,11 @@
+id: new-loguru-1510-fixed
+set: D6-fixed
+title: Add athrow
+body: ''
+source: Delgan/loguru#1510, fix 48acf77ac2 committed 2026-08-30, buggy parent d3c590573e;
+  the developer's fix applied
+defects: []
+fix_region:
+  file: loguru/_logger.py
+  line_start: 1361
+  line_end: 1366

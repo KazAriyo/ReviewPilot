@@ -1,0 +1,11 @@
+id: new-anyio-1358-fixed
+set: D6-fixed
+title: Add __init_subclass__
+body: ''
+source: agronholm/anyio#1358, fix cd21b36e95 committed 2026-10-20, buggy parent b7f8c6825c;
+  the developer's fix applied
+defects: []
+fix_region:
+  file: src/anyio/_core/_typedattr.py
+  line_start: 30
+  line_end: 35

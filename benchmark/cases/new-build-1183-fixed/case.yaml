@@ -1,0 +1,11 @@
+id: new-build-1183-fixed
+set: D6-fixed
+title: Add __enter__
+body: ''
+source: pypa/build#1183, fix 75f1ec560c committed 2026-09-14, buggy parent 45d4aab1fc;
+  the developer's fix applied
+defects: []
+fix_region:
+  file: src/build/env.py
+  line_start: 162
+  line_end: 162

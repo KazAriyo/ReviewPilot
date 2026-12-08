@@ -1,0 +1,11 @@
+id: new-w3lib-321-fixed
+set: D6-fixed
+title: Add convert_entity
+body: ''
+source: scrapy/w3lib#321, fix 86392a9837 committed 2026-09-09, buggy parent 5114aa67d2;
+  the developer's fix applied
+defects: []
+fix_region:
+  file: w3lib/html.py
+  line_start: 143
+  line_end: 149

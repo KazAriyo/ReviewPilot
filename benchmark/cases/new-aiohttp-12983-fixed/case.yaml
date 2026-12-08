@@ -1,0 +1,11 @@
+id: new-aiohttp-12983-fixed
+set: D6-fixed
+title: Add _authenticate
+body: ''
+source: aio-libs/aiohttp#12983, fix 20cde095cf committed 2026-07-07, buggy parent
+  4002772f6d; the developer's fix applied
+defects: []
+fix_region:
+  file: aiohttp/client_middleware_digest_auth.py
+  line_start: 437
+  line_end: 453

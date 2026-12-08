@@ -1,0 +1,11 @@
+id: new-parsel-374-fixed
+set: D6-fixed
+title: Add iflatten
+body: ''
+source: scrapy/parsel#374, fix e5ebcdfabd committed 2026-09-21, buggy parent 08625d09d3;
+  the developer's fix applied
+defects: []
+fix_region:
+  file: parsel/utils.py
+  line_start: 37
+  line_end: 37
