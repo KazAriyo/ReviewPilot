@@ -216,6 +216,7 @@ jobs:
       - run: mkdir -p results && cat parts/*.jsonl > results/eval.jsonl && wc -l results/eval.jsonl
       - name: Judge diagnoses
         if: inputs.judge_model != ''
+        continue-on-error: true
         env:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
           SETS: ${{ inputs.sets }}
@@ -251,6 +252,7 @@ jobs:
                     round(u.get('cost_usd', 0), 5), r.get('wall_time_s', ''), r.get('error', ''), found)
           "
       - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        if: always()
         with:
           name: evaluation-results
           path: results/
