@@ -5,6 +5,8 @@ import builtins
 import fnmatch
 import keyword
 import re
+import warnings
+from collections import OrderedDict
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -42,14 +44,26 @@ def safe_read(root: Path, rel: str, max_bytes: int = 400_000) -> str | None:
         return None
 
 
+TREE_CACHE = 32
+
+
+def parse(src: str) -> ast.AST | None:
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore", SyntaxWarning)
+        try:
+            return ast.parse(src)
+        except (SyntaxError, ValueError):
+            return None
+
+
 class RepoIndex:
     def __init__(self, root: str | Path, ignore: list[str] | tuple[str, ...] = (), max_files: int = 3000):
         self.root = Path(root)
         self.ignore = list(ignore)
         self.defs: dict[str, list[Definition]] = {}
         self._sources: dict[str, str] = {}
-        self._trees: dict[str, ast.AST | None] = {}
-        self._calls: dict[str, list[tuple[str, int]]] | None = None
+        self._trees: OrderedDict[str, ast.AST | None] = OrderedDict()
+        self._calls: dict[str, list[tuple[str, int]]] = {}
         self._build(max_files)
 
     def _iter_py(self, max_files: int):
@@ -72,19 +86,20 @@ class RepoIndex:
             if src is None:
                 continue
             self._sources[rel] = src
-            try:
-                tree = ast.parse(src)
-            except SyntaxError:
-                self._trees[rel] = None
+            tree = parse(src)
+            if tree is None:
                 continue
-            self._trees[rel] = tree
             lines = src.splitlines()
             for node in ast.walk(tree):
                 if isinstance(node, _DEF_NODES):
                     start = min([d.lineno for d in node.decorator_list] + [node.lineno])
                     body = "\n".join(lines[start - 1 : node.end_lineno])
-                    d = Definition(node.name, rel, start, node.end_lineno, body)
-                    self.defs.setdefault(node.name, []).append(d)
+                    self.defs.setdefault(node.name, []).append(Definition(node.name, rel, start, node.end_lineno, body))
+                elif isinstance(node, ast.Call):
+                    func = node.func
+                    called = func.id if isinstance(func, ast.Name) else getattr(func, "attr", None)
+                    if called:
+                        self._calls.setdefault(called, []).append((rel, node.lineno))
 
     @property
     def files(self) -> int:
@@ -99,13 +114,15 @@ class RepoIndex:
         return self.defs.get(name, [])
 
     def _tree(self, rel: str) -> ast.AST | None:
-        if rel not in self._trees:
-            src = self.source(rel)
-            try:
-                self._trees[rel] = ast.parse(src) if src is not None else None
-            except SyntaxError:
-                self._trees[rel] = None
-        return self._trees[rel]
+        if rel in self._trees:
+            self._trees.move_to_end(rel)
+            return self._trees[rel]
+        src = self.source(rel)
+        tree = parse(src) if src is not None else None
+        self._trees[rel] = tree
+        if len(self._trees) > TREE_CACHE:
+            self._trees.popitem(last=False)
+        return tree
 
     def enclosing(self, rel: str, line: int) -> Definition | None:
         tree = self._tree(rel)
@@ -168,16 +185,6 @@ class RepoIndex:
         return sorted(candidates, key=closeness)[:2]
 
     def callers(self, name: str) -> list[tuple[str, int]]:
-        if self._calls is None:
-            self._calls = {}
-            for rel in self._sources:
-                tree = self._tree(rel)
-                for node in ast.walk(tree) if tree is not None else ():
-                    if isinstance(node, ast.Call):
-                        func = node.func
-                        called = func.id if isinstance(func, ast.Name) else getattr(func, "attr", None)
-                        if called:
-                            self._calls.setdefault(called, []).append((rel, node.lineno))
         return self._calls.get(name, [])
 
     def window(self, rel: str, line: int, radius: int) -> Definition | None:

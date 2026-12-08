@@ -109,3 +109,26 @@ def test_runner_reviews_against_the_full_checkout(tmp_path):
     assert "shop/helpers.py" in prompts[0] and "shop/helpers.py" not in prompts[1]
     first = Reviewer(cfg, provider, repo_root=root).index
     assert Reviewer(cfg, provider, repo_root=root).index is first
+
+
+def test_index_survives_null_bytes_and_bad_escapes(tmp_path, recwarn):
+    (tmp_path / "pkg").mkdir()
+    (tmp_path / "pkg" / "blob.py").write_bytes(b"x = 1\x00\n")
+    (tmp_path / "pkg" / "rx.py").write_text('import re\n\ndef digits(s):\n    return re.findall("\\d+", s)\n')
+    (tmp_path / "pkg" / "use.py").write_text("from pkg.rx import digits\n\ndef total(s):\n    return sum(digits(s))\n")
+    index = RepoIndex(tmp_path)
+    assert index.files == 3
+    assert [d.path for d in index.lookup("digits")] == ["pkg/rx.py"]
+    assert index.callers("digits") == [("pkg/use.py", 4)]
+    assert index.enclosing("pkg/blob.py", 1) is None
+    assert index.enclosing("pkg/rx.py", 4).name == "digits"
+    assert not [w for w in recwarn if issubclass(w.category, SyntaxWarning)]
+
+
+def test_parsed_trees_are_bounded(tmp_path):
+    for i in range(40):
+        (tmp_path / f"m{i}.py").write_text(f"def f{i}():\n    return {i}\n")
+    index = RepoIndex(tmp_path)
+    for i in range(40):
+        assert index.enclosing(f"m{i}.py", 2).name == f"f{i}"
+    assert index.enclosing("m0.py", 1).name == "f0"
