@@ -1,0 +1,154 @@
+bip-cookiecutter-1:
+  cookiecutter/generate.py:85:quality:unspecified-encoding: correct
+bip-httpie-3:
+  httpie/sessions.py:104:logic:Assumes header values are bytes: wrong_reason
+bip-httpie-4:
+  'httpie/models.py:94:logic:headers property returns string instead ': wrong_reason
+  httpie/models.py:94:quality:duplicate headers property definition: wrong_reason
+bip-luigi-1:
+  luigi/server.py:279:quality:attribute-defined-outside-init: wrong_reason
+  luigi/server.py:282:quality:protected-access: wrong_reason
+bip-matplotlib-10:
+  lib/matplotlib/axis.py:822:quality:protected-access: wrong_reason
+  lib/matplotlib/axis.py:826:quality:protected-access: wrong_reason
+bip-matplotlib-9:
+  lib/matplotlib/projections/polar.py:949:quality:protected-access: wrong_reason
+  lib/matplotlib/projections/polar.py:950:quality:protected-access: wrong_reason
+bip-pysnooper-3:
+  pysnooper/pysnooper.py:26:logic:undefined-variable: correct
+  pysnooper/pysnooper.py:26:quality:unspecified-encoding: wrong_reason
+bip-scrapy-21:
+  scrapy/downloadermiddlewares/robotstxt.py:103:quality:unused-argument: wrong_reason
+bip-scrapy-39:
+  scrapy/spiders/__init__.py:65:quality:attribute-defined-outside-init: wrong_reason
+bip-spacy-4:
+  spacy/cli/converters/conllu2json.py:68:quality:unused-variable: wrong_reason
+bip-thefuck-32:
+  thefuck/rules/ls_lah.py:1:quality:unused-argument: wrong_reason
+  thefuck/rules/ls_lah.py:5:quality:unused-argument: wrong_reason
+bip-tornado-3:
+  tornado/httpclient.py:234:quality:attribute-defined-outside-init: wrong_reason
+bip-tqdm-1:
+  tqdm/contrib/__init__.py:24:logic:Incorrect start parameter passed to tqdm: correct
+bip-youtube-dl-11:
+  youtube_dl/utils.py:3520:logic:int conversion may fail on unexpected ch: wrong_reason
+rec-aiohttp-13468:
+  aiohttp/web_protocol.py:809:quality:protected-access: wrong_reason
+rec-anyio-1312:
+  src/anyio/_backends/_asyncio.py:3180:logic:get_current_task may receive None: correct
+rec-babel-1198:
+  babel/messages/checkers.py:60:logic:IndexError potential in plural format va: wrong_reason
+rec-beets-7052:
+  beetsplug/titlecase.py:206:logic:Potential infinite recursion with leadin: wrong_reason
+rec-black-5564:
+  src/black/linegen.py:410:quality:unused-argument: wrong_reason
+rec-black-5625:
+  src/black/lines.py:521:logic:Potential StopIteration on empty leaves: wrong_reason
+rec-build-1294:
+  src/build/__main__.py:766:quality:Broad exception handling: wrong_reason
+rec-click-3764:
+  src/click/_termui_impl.py:634:logic:Missing imports for os and sys: wrong_reason
+rec-conan-20150:
+  conan/api/subapi/workspace.py:234:logic:Premature return skips other packages: correct
+rec-django-37242:
+  django/contrib/gis/gdal/field.py:216:quality:unused-variable: wrong_reason
+rec-django-rest-framework-10073:
+  rest_framework/filters.py:298:quality:protected-access: wrong_reason
+rec-falcon-2673:
+  falcon/responders.py:107:quality:unused-argument: wrong_reason
+  falcon/responders.py:99:quality:unused-argument: wrong_reason
+rec-filesystem_spec-2380:
+  fsspec/implementations/local.py:477:logic:Unprotected os.remove call: wrong_reason
+rec-hatch-2397:
+  src/hatch/env/utils.py:5:logic:import-error: wrong_reason
+rec-kivy-9393:
+  kivy/lang/parser.py:224:quality:Missing type check for None nodes: wrong_reason
+  kivy/lang/parser.py:227:logic:Incorrect attribute access in BoolOp han: correct
+rec-loguru-1507:
+  loguru/_datetime.py:40:logic:Incorrect handling of timezone offset co: wrong_reason
+rec-marshmallow-3016:
+  src/marshmallow/validate.py:101:quality:Method defined inside __init__: wrong_reason
+rec-mistune-462:
+  src/mistune/renderers/markdown.py:42:quality:unused-argument: wrong_reason
+rec-parsel-369:
+  parsel/selector.py:819:quality:raise-missing-from: wrong_reason
+  parsel/selector.py:835:quality:raise-missing-from: wrong_reason
+rec-pillow-10431:
+  src/PIL/GifImagePlugin.py:529:logic:Incorrect palette transparency handling: wrong_reason
+rec-pip-14418:
+  src/pip/_internal/configuration.py:321:quality:raise-missing-from: wrong_reason
+  src/pip/_internal/configuration.py:327:quality:raise-missing-from: wrong_reason
+rec-pipenv-6818:
+  pipenv/utils/dependencies.py:244:logic:os_name marker not removed: wrong_reason
+rec-pipenv-6823:
+  pipenv/utils/markers.py:47:quality:Duplicate method definition: wrong_reason
+rec-pluggy-772:
+  src/pluggy/_manager.py:289:quality:Use of assert for argument validation: correct
+rec-pluggy-809:
+  src/pluggy/_manager.py:520:logic:Counting None plugins: wrong_reason
+rec-pygithub-3487:
+  github/GitRelease.py:448:quality:attribute-defined-outside-init: wrong_reason
+  github/GitRelease.py:452:quality:attribute-defined-outside-init: wrong_reason
+  github/GitRelease.py:454:quality:attribute-defined-outside-init: wrong_reason
+  github/GitRelease.py:456:quality:attribute-defined-outside-init: wrong_reason
+rec-pyinstaller-9490:
+  PyInstaller/hooks/rthooks/pyi_rth_gstreamer.py:20:logic:no-member: wrong_reason
+  PyInstaller/hooks/rthooks/pyi_rth_gstreamer.py:20:quality:protected-access: wrong_reason
+  PyInstaller/hooks/rthooks/pyi_rth_gstreamer.py:24:logic:no-member: wrong_reason
+  PyInstaller/hooks/rthooks/pyi_rth_gstreamer.py:24:quality:protected-access: wrong_reason
+rec-pyupgrade-1086:
+  pyupgrade/_plugins/type_checking_imports.py:46:quality:unused-argument: wrong_reason
+rec-rq-2505:
+  rq/registry.py:225:quality:protected-access: wrong_reason
+  rq/registry.py:227:quality:protected-access: wrong_reason
+rec-rq-2506:
+  rq/scheduler.py:271:quality:protected-access: wrong_reason
+rec-sentry-python-7955:
+  sentry_sdk/integrations/boto3/_context.py:35:logic:AttributeError on service_id.hyphenize(): wrong_reason
+rec-sqlalchemy-b4e04dc2:
+  lib/sqlalchemy/engine/characteristics.py:142:logic:AttributeError on del conn._message_form: correct
+  lib/sqlalchemy/engine/characteristics.py:143:quality:protected-access: wrong_reason
+rec-streamlit-15949:
+  lib/streamlit/web/bootstrap.py:41:quality:unused-argument: wrong_reason
+rec-sympy-30955:
+  sympy/combinatorics/fp_groups.py:713:logic:Incorrect subgroup call: correct
+rec-tornado-3747:
+  tornado/httputil.py:336:logic:KeyError on missing header: wrong_reason
+rec-yt-dlp-17841:
+  yt_dlp/utils/_utils.py:265:logic:Uninitialized variable 'n' when xpath it: correct
+x-01-find-hook:
+  cookiecutter/hooks.py:134:logic:Incorrect handling of hook return value: correct
+x-02-valid-hook:
+  cookiecutter/hooks.py:134:logic:Incorrect argument order to valid_hook: correct
+x-04-prompt-delete:
+  cookiecutter/cache.py:12:logic:Incorrect reuse logic in non-interactive: correct
+x-05-get-closest:
+  thefuck/suggest.py:1:logic:import-error: wrong_reason
+x-06-replace-argument:
+  thefuck/utils.py:341:logic:Incorrect flag replacement order: correct
+x-08-close-matches:
+  thefuck/utils.py:341:logic:Incorrect argument order to get_close_ma: correct
+x-09-content-range:
+  httpie/downloads.py:471:logic:Incorrect calculation of resumed byte co: correct
+x-11-entity-headers:
+  sanic/helpers.py:160:logic:Entity headers not removed: correct
+x-12-import-string:
+  sanic/renderers.py:4:logic:Unused RENDERERS mapping: wrong_reason
+  sanic/renderers.py:9:security:Arbitrary code execution via dynamic imp: correct
+x-13-load-object:
+  scrapy/utils/dupes.py:1:logic:import-error: wrong_reason
+  scrapy/utils/dupes.py:4:logic:Missing settings key check: wrong_reason
+x-14-extract-regex:
+  scrapy/utils/misc.py:213:logic:extract_regex returns list, .strip() cal: correct
+x-15-set-environ:
+  scrapy/utils/misc.py:213:logic:HTTPS_PROXY not restored after fetch: correct
+x-16-md5sum-path:
+  scrapy/utils/misc.py:213:logic:file_checksum passes path to md5sum: correct
+x-18-half-open:
+  luigi/date_interval.py:279:logic:Inclusive range mis‑calculated: correct
+x-19-shared-settings:
+  thefuck/conf.py:134:logic:Missing settings file for shared setting: wrong_reason
+  thefuck/conf.py:138:quality:attribute-defined-outside-init: wrong_reason
+  thefuck/conf.py:139:quality:protected-access: wrong_reason
+x-20-replay-name:
+  cookiecutter/replay.py:55:logic:Missing check for 'cookiecutter' key: wrong_reason

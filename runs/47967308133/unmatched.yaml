@@ -1,0 +1,304 @@
+bip-ansible-15:
+  lib/ansible/modules/network/eos/eos_eapi.py:219:quality:unused-argument: fp
+bip-cookiecutter-1:
+  cookiecutter/generate.py:96:quality:raise-missing-from: fp
+bip-fastapi-10:
+  fastapi/routing.py:37:quality:dangerous-default-value: fp
+  fastapi/routing.py:40:quality:Parameter named and typed as Response bu: fp
+  fastapi/routing.py:42:quality:Mutable default argument for `exclude`: fp
+  fastapi/routing.py:42:quality:Mutable default argument for exclude: fp
+  fastapi/routing.py:62:logic:include, exclude, by_alias and skip_defa: fp
+  fastapi/routing.py:62:logic:include/exclude/by_alias/skip_defaults i: fp
+  fastapi/routing.py:63:logic:include/exclude/by_alias/skip_defaults i: fp
+  fastapi/routing.py:66:quality:dangerous-default-value: fp
+bip-httpie-4:
+  httpie/models.py:115:quality:Dead Python 2 bytes branch after join: fp
+  httpie/models.py:115:quality:Dead bytes check after join produces str: fp
+  httpie/models.py:115:quality:Dead bytes-decoding branch: fp
+bip-keras-6:
+  keras/engine/training_utils.py:423:logic:Division by zero when all sample weights: fp
+bip-luigi-3:
+  'luigi/parameter.py:1116:logic:TypeError from valid JSON is not caught ': check
+  luigi/parameter.py:1116:logic:TypeError from valid JSON scalars escape: check
+  luigi/parameter.py:1116:logic:TypeError not handled for JSON input tha: check
+bip-matplotlib-10:
+  lib/matplotlib/axis.py:805:quality:protected-access: fp
+bip-tornado-2:
+  tornado/http1connection.py:380:quality:Implicit Optional in `chunk` annotation: fp
+  tornado/http1connection.py:447:security:Header injection check ignores bare carr: fp
+  tornado/http1connection.py:447:security:Header validation only rejects \n, not a: fp
+bip-tornado-3:
+  tornado/httpclient.py:217:quality:attribute-defined-outside-init: fp
+c-01-cachekey:
+  scrapy/utils/misc.py:215:quality:MD5 call does not declare non-security u: fp
+  scrapy/utils/misc.py:215:quality:md5 call fails on FIPS-enabled systems: fp
+  scrapy/utils/misc.py:215:quality:md5 may be unavailable on FIPS-enabled s: fp
+  scrapy/utils/misc.py:215:security:weak-hash-algorithm: fp
+c-03-slash:
+  cookiecutter/utils.py:111:logic:Empty path becomes filesystem root: fp
+  cookiecutter/utils.py:113:logic:Empty path becomes filesystem root: fp
+  cookiecutter/utils.py:113:logic:Empty path becomes filesystem root; alts: fp
+  cookiecutter/utils.py:113:logic:Trailing separator not normalised for al: fp
+k-01-find-hook:
+  'cookiecutter/hooks.py:134:logic:Pre-gen hooks run without rendering the ': fp
+  cookiecutter/hooks.py:137:logic:Pre-generation hooks run in arbitrary or: fp
+  'cookiecutter/hooks.py:137:logic:Pre-generation hooks run in unspecified ': fp
+  'cookiecutter/hooks.py:138:logic:Pre-generation hooks run in unspecified ': fp
+k-02-matched-commands:
+  thefuck/utils.py:346:logic:unsubscriptable-object: fp
+k-04-arg-to-iter:
+  scrapy/utils/misc.py:215:logic:Non-string entries in allowed_domains ra: fp
+k-05-half-open:
+  luigi/date_interval.py:282:logic:December of year 9999 raises ValueError: fp
+rec-aiohttp-13468:
+  aiohttp/web_protocol.py:827:quality:Runtime invariant enforced with assert: fp
+rec-attrs-1593:
+  src/attr/_make.py:306:logic:ClassVar check matches any name starting: fp
+  src/attr/_make.py:306:logic:Prefix match lacks a word boundary: fp
+rec-babel-1198:
+  babel/messages/checkers.py:47:quality:unused-argument: fp
+rec-beets-7052:
+  beetsplug/titlecase.py:239:quality:unused-argument: fp
+rec-celery-11109:
+  celery/canvas.py:477:quality:unused-argument: fp
+rec-click-3764:
+  src/click/_termui_impl.py:599:quality:Duplicated fallback branch: fp
+  src/click/_termui_impl.py:599:quality:Duplicated stdout fallback block: fp
+  src/click/_termui_impl.py:616:quality:Duplicated fallback branch: fp
+rec-conan-20150:
+  conan/api/subapi/workspace.py:219:quality:Unused loop variable `info`: fp
+  conan/api/subapi/workspace.py:219:quality:unused-variable: fp
+rec-dateutil-950abb6d:
+  src/dateutil/rrule.py:1704:logic:import-error: fp
+  src/dateutil/rrule.py:1725:logic:IndexError when no RRULE is present: fp
+rec-django-37520:
+  django/db/models/expressions.py:1593:quality:redefined-outer-name: fp
+  django/db/models/expressions.py:1595:logic:super().as_sql() used instead of compili: fp
+rec-filesystem_spec-2196:
+  fsspec/implementations/ftp.py:227:logic:Negative `start` is not handled: fp
+  fsspec/implementations/ftp.py:227:security:FTP command injection via unvalidated pa: fp
+  fsspec/implementations/ftp.py:228:security:Unsanitised path interpolated into FTP R: fp
+  fsspec/implementations/ftp.py:228:security:Unvalidated path interpolated into FTP R: fp
+  fsspec/implementations/ftp.py:233:quality:All FTP errors are converted to FileNotF: fp
+  fsspec/implementations/ftp.py:233:quality:Broad exception mapping reports transien: fp
+  fsspec/implementations/ftp.py:233:quality:Broad ftplib exception mapping hides non: fp
+  fsspec/implementations/ftp.py:233:quality:error_perm mapped unconditionally to Fil: fp
+  fsspec/implementations/ftp.py:238:quality:unused-argument: fp
+rec-gunicorn-3687:
+  'gunicorn/dirty/arbiter.py:573:logic:Error path can raise a second exception ': fp
+  gunicorn/dirty/arbiter.py:573:logic:Error reply write in except block can ra: fp
+  gunicorn/dirty/arbiter.py:573:quality:Broad except conflates worker and client: fp
+  gunicorn/dirty/arbiter.py:573:quality:broad-exception-caught: fp
+  gunicorn/dirty/arbiter.py:581:logic:Unguarded write in the exception handler: fp
+rec-isort-986b53f1:
+  isort/output.py:794:quality:Iterable parameter is iterated several t: fp
+  'isort/output.py:805:logic:Iterable parameter is consumed multiple ': fp
+  isort/output.py:805:logic:straight_modules is an Iterable but is c: fp
+  isort/output.py:805:logic:straight_modules is consumed before it i: fp
+  isort/output.py:815:logic:remove_imports ignored when combining st: fp
+rec-kivy-9393:
+  kivy/lang/parser.py:219:logic:Comparison and other common expression n: fp
+  kivy/lang/parser.py:220:logic:ast.Compare is not traversed, so compari: fp
+  'kivy/lang/parser.py:240:logic:Subscript slice not handled on Python < ': fp
+  kivy/lang/parser.py:249:logic:Comprehensions only inspect the iterable: fp
+  kivy/lang/parser.py:253:logic:Comprehension element and conditions are: fp
+  kivy/lang/parser.py:260:logic:Dict keys are not inspected: fp
+  'kivy/lang/parser.py:267:logic:ast.comprehension branch is unreachable ': fp
+  kivy/lang/parser.py:267:logic:ast.comprehension branch uses node.iter.: fp
+  kivy/lang/parser.py:267:logic:comprehension branch uses `node.iter.val: fp
+  kivy/lang/parser.py:268:logic:ast.comprehension branch uses non-existe: fp
+  kivy/lang/parser.py:270:logic:Attributes whose base is not a plain Nam: fp
+rec-kivy-9493:
+  kivy/core/text/__init__.py:953:quality:unused-variable: fp
+  kivy/core/text/__init__.py:973:quality:unused-argument: fp
+rec-markdown-1621:
+  markdown/treeprocessors.py:270:quality:Docstring Returns section does not match: fp
+  markdown/treeprocessors.py:271:quality:Docstring return description does not ma: fp
+  markdown/treeprocessors.py:288:logic:Rejected match advances the search index: fp
+  markdown/treeprocessors.py:288:logic:Search offset is added twice when skippi: fp
+  markdown/treeprocessors.py:288:quality:Misleading accumulation of startIndex: fp
+  'markdown/treeprocessors.py:311:logic:Guard checks the parent node instead of ': fp
+  markdown/treeprocessors.py:311:logic:Wrong variable in child-processing guard: fp
+  markdown/treeprocessors.py:311:quality:Condition checks the parent node instead: fp
+  'markdown/treeprocessors.py:311:quality:Redundant check tests `node` instead of ': fp
+rec-marshmallow-3016:
+  src/marshmallow/validate.py:112:quality:Hostname label pattern is duplicated acr: fp
+rec-more-itertools-1200:
+  more_itertools/more.py:1520:logic:Doctest prompts use a non-ASCII characte: fp
+  'more_itertools/more.py:1520:quality:Docstring examples use ''>›>'' instead of ': fp
+  more_itertools/more.py:1520:quality:Doctest prompts use '>›>' instead of '>>: fp
+rec-networkx-8800:
+  networkx/algorithms/isomorphism/ismags.py:611:quality:Matching logic duplicates the sg_match/g: fp
+  networkx/algorithms/isomorphism/ismags.py:614:quality:Key resolution duplicates the sg_match/g: fp
+rec-pandas-66160:
+  pandas/core/dtypes/missing.py:499:logic:No shape check before the raveled compar: fp
+rec-pip-tools-2507:
+  'piptools/sync.py:191:logic:`installed_dists` is consumed twice and ': fp
+  piptools/sync.py:191:logic:installed_dists is iterated twice and ma: fp
+  'piptools/sync.py:191:logic:installed_dists may be exhausted before ': fp
+  piptools/sync.py:191:quality:Iterable `installed_dists` is consumed t: fp
+rec-pipenv-6818:
+  pipenv/utils/dependencies.py:231:logic:import-error: fp
+  pipenv/utils/dependencies.py:234:logic:Non-mapping input is guarded on line 234: fp
+  pipenv/utils/dependencies.py:236:quality:Redundant dict copy: fp
+rec-pipenv-6823:
+  pipenv/utils/markers.py:42:quality:raise-missing-from: fp
+  pipenv/utils/markers.py:48:quality:Unused 'name' parameter: fp
+  pipenv/utils/markers.py:48:quality:Unused `name` parameter: fp
+  pipenv/utils/markers.py:48:quality:Unused parameter `name`: fp
+  pipenv/utils/markers.py:48:quality:unused-argument: fp
+rec-pluggy-772:
+  'src/pluggy/_manager.py:298:logic:Unregistered plugin returned instead of ': fp
+  src/pluggy/_manager.py:301:logic:Identity and equality checks disagree on: fp
+  src/pluggy/_manager.py:315:quality:protected-access: fp
+rec-poetry-11175:
+  src/poetry/console/commands/source/add.py:51:logic:import-error: fp
+rec-pydantic-13374:
+  pydantic/fields.py:477:quality:protected-access: fp
+  pydantic/fields.py:555:quality:protected-access: fp
+  pydantic/fields.py:558:quality:protected-access: fp
+rec-pydantic-13632:
+  pydantic/json_schema.py:1392:logic:Empty oneOf emitted when every choice is: fp
+  pydantic/json_schema.py:1392:logic:Empty oneOf is emitted when every choice: fp
+  pydantic/json_schema.py:1400:logic:Discriminator mapping can contain inline: fp
+  pydantic/json_schema.py:1400:logic:OpenAPI discriminator mapping can contai: fp
+rec-pygithub-3487:
+  github/GitRelease.py:398:quality:attribute-defined-outside-init: fp
+  github/GitRelease.py:402:quality:attribute-defined-outside-init: fp
+  github/GitRelease.py:404:quality:attribute-defined-outside-init: fp
+  github/GitRelease.py:406:quality:attribute-defined-outside-init: fp
+  github/GitRelease.py:408:quality:attribute-defined-outside-init: fp
+  github/GitRelease.py:410:quality:attribute-defined-outside-init: fp
+  github/GitRelease.py:412:quality:attribute-defined-outside-init: fp
+  github/GitRelease.py:414:quality:attribute-defined-outside-init: fp
+  github/GitRelease.py:416:quality:attribute-defined-outside-init: fp
+  github/GitRelease.py:418:quality:attribute-defined-outside-init: fp
+  github/GitRelease.py:420:quality:attribute-defined-outside-init: fp
+  github/GitRelease.py:422:quality:attribute-defined-outside-init: fp
+  github/GitRelease.py:424:quality:attribute-defined-outside-init: fp
+  github/GitRelease.py:425:logic:Missing type check on 'url' before calli: fp
+  github/GitRelease.py:425:logic:Non-string truthy 'url' crashes the id f: fp
+  github/GitRelease.py:425:logic:URL fallback for id lacks a type check a: fp
+  github/GitRelease.py:425:logic:URL fallback for release id assumes a st: fp
+  github/GitRelease.py:426:quality:Local variable 'id' shadows the builtin: fp
+  github/GitRelease.py:426:quality:Local variable `id` shadows the built-in: fp
+  github/GitRelease.py:428:quality:attribute-defined-outside-init: fp
+  github/GitRelease.py:430:quality:attribute-defined-outside-init: fp
+  github/GitRelease.py:432:quality:attribute-defined-outside-init: fp
+  github/GitRelease.py:434:quality:attribute-defined-outside-init: fp
+  github/GitRelease.py:436:quality:attribute-defined-outside-init: fp
+  github/GitRelease.py:438:quality:attribute-defined-outside-init: fp
+  github/GitRelease.py:440:quality:attribute-defined-outside-init: fp
+  github/GitRelease.py:442:quality:attribute-defined-outside-init: fp
+  github/GitRelease.py:444:quality:attribute-defined-outside-init: fp
+  github/GitRelease.py:446:quality:attribute-defined-outside-init: fp
+  github/GitRelease.py:458:quality:attribute-defined-outside-init: fp
+  github/GitRelease.py:460:quality:attribute-defined-outside-init: fp
+  github/GitRelease.py:462:quality:attribute-defined-outside-init: fp
+  github/GitRelease.py:464:quality:attribute-defined-outside-init: fp
+rec-pygments-3215:
+  pygments/formatters/other.py:77:quality:raise-missing-from: fp
+  pygments/formatters/other.py:83:quality:raise-missing-from: fp
+  'pygments/formatters/other.py:89:quality:Misleading name: gzip ''flush'' is actuall': fp
+rec-rq-2505:
+  rq/registry.py:201:quality:HTML entity in docstring: fp
+rec-rq-2506:
+  rq/scheduler.py:262:quality:protected-access: fp
+rec-scikit-learn-35216:
+  sklearn/ensemble/_hist_gradient_boosting/binning.py:28:logic:import-error: fp
+rec-scrapy-8386:
+  scrapy/downloadermiddlewares/robotstxt.py:202:quality:broad-exception-caught: fp
+rec-sentry-python-7201:
+  sentry_sdk/integrations/starlette.py:597:quality:protected-access: fp
+  sentry_sdk/integrations/starlette.py:613:quality:unused-argument: fp
+  sentry_sdk/integrations/starlette.py:616:quality:unused-argument: fp
+  sentry_sdk/integrations/starlette.py:629:quality:protected-access: fp
+rec-tornado-3842:
+  tornado/web.py:712:quality:attribute-defined-outside-init: fp
+  tornado/web.py:727:logic:max_age=0 is silently ignored: fp
+rec-tox-4142:
+  src/tox/tox_env/python/dependency_groups.py:37:logic:Requested group names are not normalized: fp
+rec-wagtail-14191:
+  wagtail/models/pages.py:1216:logic:cell-var-from-loop: fp
+  wagtail/models/pages.py:1221:logic:cell-var-from-loop: fp
+  wagtail/models/pages.py:1224:quality:unused-variable: fp
+rec-yt-dlp-17311:
+  yt_dlp/utils/traversal.py:376:quality:Loop variable shadows the `subs` paramet: fp
+  'yt_dlp/utils/traversal.py:377:quality:Sort key has a side effect that removes ': fp
+rec-zulip-411cab73:
+  zerver/actions/message_edit.py:458:quality:dangerous-default-value: fp
+s-l04-samedomain:
+  'scrapy/utils/url.py:142:security:Substring check makes domain comparison ': fp
+s-l12-envint:
+  thefuck/conf.py:134:quality:unused-argument: fp
+  thefuck/conf.py:137:quality:Malformed integer in the environment rai: fp
+s-l14-range:
+  sanic/static.py:151:quality:Malformed Range header is not validated: fp
+  sanic/static.py:151:quality:No validation of malformed or out-of-bou: fp
+s-l15-hookname:
+  cookiecutter/hooks.py:135:quality:Added helper does not do what the PR des: fp
+s-q01-collect:
+  cookiecutter/utils.py:115:logic:Symlink cycles cause unbounded recursion: fp
+s-q02-tryjson:
+  httpie/utils.py:76:logic:None return value is ambiguous for valid: fp
+  httpie/utils.py:77:logic:Valid JSON null is indistinguishable fro: fp
+s-q03-version:
+  tqdm/utils.py:375:logic:File read without explicit encoding: fp
+s-q05-normalize:
+  scrapy/utils/misc.py:215:logic:Early return makes space replacement unr: fp
+  scrapy/utils/misc.py:215:logic:Space replacement is unreachable, so spa: fp
+  scrapy/utils/misc.py:216:logic:unreachable: fp
+s-q06-saferead:
+  thefuck/utils.py:341:logic:inconsistent-return-statements: fp
+  thefuck/utils.py:343:logic:Function returns None on failure instead: fp
+  thefuck/utils.py:344:logic:File opened without an explicit encoding: fp
+  thefuck/utils.py:345:logic:Function returns None on failure despite: fp
+  thefuck/utils.py:346:logic:Failure path returns None instead of a l: fp
+s-q07-debug:
+  sanic/helpers.py:162:security:Debug print leaks request headers to std: fp
+  sanic/helpers.py:162:security:Debug print writes all request headers t: fp
+  'sanic/helpers.py:162:security:Request headers, including credentials, ': fp
+  sanic/helpers.py:163:logic:Dict comprehension collapses repeated he: fp
+s-q08-tempfd:
+  cookiecutter/hooks.py:138:logic:os.write may perform a partial write: fp
+  cookiecutter/hooks.py:138:logic:os.write may write only part of the cont: fp
+  cookiecutter/hooks.py:138:logic:os.write return value is ignored, so a p: fp
+s-q11-generic:
+  tqdm/utils.py:375:logic:Rejects total=0: fp
+  tqdm/utils.py:375:logic:Zero total is rejected, breaking empty i: fp
+  tqdm/utils.py:375:logic:total=0 is rejected although zero is a v: fp
+s-q12-sortdates:
+  luigi/date_interval.py:280:logic:Non-list iterables raise AttributeError: fp
+s-s02-legacyreplay:
+  cookiecutter/replay.py:9:logic:import-error: fp
+s-s03-static:
+  'sanic/static.py:149:quality:No size limit despite the ''small static ': fp
+s-s04-fetchjson:
+  httpie/utils.py:4:logic:import-error: fp
+  httpie/utils.py:5:logic:Python 3-only import in a module that su: fp
+  'httpie/utils.py:6:quality:urllib.request import breaks the Python ': fp
+  httpie/utils.py:80:quality:protected-access: fp
+s-s05-ruleexpr:
+  thefuck/utils.py:343:logic:Whitespace-only expression raises Syntax: fp
+  thefuck/utils.py:345:logic:Invalid priority value is not handled an: fp
+  thefuck/utils.py:345:quality:Invalid or non-numeric priority is not h: fp
+s-s06-signature:
+  scrapy/utils/misc.py:215:logic:secret + body fails when the types diffe: fp
+s-s07-notify:
+  tqdm/utils.py:375:logic:Message is not escaped, so quotes or new: fp
+  'tqdm/utils.py:375:quality:Webhook failure is silent and relies on ': fp
+s-s09-next:
+  scrapy/utils/url.py:141:logic:No handling of None or non-string input: fp
+s-s10-sql:
+  sanic/helpers.py:157:quality:Extra blank lines before new function: fp
+s-s12-yamlconf:
+  thefuck/conf.py:137:quality:unspecified-encoding: fp
+  thefuck/conf.py:138:logic:Non-mapping YAML content is not validate: fp
+  thefuck/conf.py:5:logic:import-error: fp
+  thefuck/conf.py:6:logic:no-name-in-module: fp
+  thefuck/conf.py:7:logic:relative-beyond-top-level: fp
+x-04-prompt-delete:
+  cookiecutter/cache.py:4:logic:import-error: fp
+x-12-import-string:
+  sanic/renderers.py:1:logic:import-error: fp
+  sanic/renderers.py:2:logic:import-error: fp

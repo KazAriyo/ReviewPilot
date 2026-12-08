@@ -1,0 +1,443 @@
+bip-cookiecutter-1:
+  cookiecutter/generate.py:85:quality:unspecified-encoding: correct
+bip-httpie-3:
+  httpie/sessions.py:103:logic:Header values assumed to be bytes: wrong_reason
+  httpie/sessions.py:104:logic:Header value decode can raise on non-UTF: wrong_reason
+  httpie/sessions.py:104:logic:Unconditional decode of header values as: wrong_reason
+  httpie/sessions.py:104:logic:Values are decoded before the ignored-pr: wrong_reason
+  httpie/sessions.py:105:logic:Case-sensitive User-Agent comparison: wrong_reason
+  httpie/sessions.py:105:logic:User-Agent check is case-sensitive: wrong_reason
+  httpie/sessions.py:105:logic:User-Agent check is case-sensitive while: wrong_reason
+bip-httpie-4:
+  httpie/models.py:104:logic:Case-sensitive Host header check can pro: correct
+  httpie/models.py:106:logic:Case-sensitive check for an existing Hos: correct
+  httpie/models.py:106:logic:Host check is case-sensitive against a p: correct
+bip-keras-6:
+  keras/engine/training_utils.py:413:logic:Division by zero when the mask is all ze: correct
+  keras/engine/training_utils.py:413:logic:Division by zero when the mask is entire: correct
+bip-luigi-1:
+  luigi/server.py:279:quality:attribute-defined-outside-init: wrong_reason
+  luigi/server.py:282:logic:No guard when the metrics collector is u: wrong_reason
+  luigi/server.py:282:logic:configure_http_handler called on the met: correct
+  luigi/server.py:282:quality:Handler reaches through private schedule: wrong_reason
+  luigi/server.py:282:quality:protected-access: wrong_reason
+  luigi/server.py:283:logic:Empty metrics produce a silent 200 respo: wrong_reason
+  luigi/server.py:283:logic:Metrics endpoint returns an empty 200 wh: wrong_reason
+bip-luigi-3:
+  luigi/parameter.py:1116:logic:Non-nested JSON input raises TypeError i: correct
+  luigi/parameter.py:1118:logic:Return type differs between the JSON and: correct
+bip-matplotlib-10:
+  lib/matplotlib/axis.py:822:quality:protected-access: wrong_reason
+  lib/matplotlib/axis.py:826:quality:protected-access: wrong_reason
+bip-matplotlib-9:
+  lib/matplotlib/projections/polar.py:949:quality:protected-access: wrong_reason
+  lib/matplotlib/projections/polar.py:950:quality:protected-access: wrong_reason
+bip-pysnooper-3:
+  pysnooper/pysnooper.py:26:logic:undefined-variable: correct
+  pysnooper/pysnooper.py:26:quality:unspecified-encoding: wrong_reason
+bip-scrapy-21:
+  scrapy/downloadermiddlewares/robotstxt.py:103:quality:unused-argument: wrong_reason
+bip-scrapy-39:
+  scrapy/spiders/__init__.py:65:quality:attribute-defined-outside-init: wrong_reason
+  scrapy/spiders/__init__.py:69:logic:Deprecated-method check is always true: correct
+  scrapy/spiders/__init__.py:69:logic:Identity check against the unbound funct: correct
+  scrapy/spiders/__init__.py:69:logic:Override check compares a bound method t: correct
+  scrapy/spiders/__init__.py:70:quality:Deprecation warning lacks a specific cat: wrong_reason
+bip-spacy-4:
+  spacy/cli/converters/conllu2json.py:68:quality:unused-variable: wrong_reason
+bip-thefuck-32:
+  thefuck/rules/ls_lah.py:1:quality:unused-argument: wrong_reason
+  thefuck/rules/ls_lah.py:5:quality:unused-argument: wrong_reason
+bip-tornado-3:
+  tornado/httpclient.py:232:quality:_closed is set before the cache consiste: wrong_reason
+  tornado/httpclient.py:234:quality:attribute-defined-outside-init: wrong_reason
+bip-tqdm-1:
+  tqdm/contrib/__init__.py:39:logic:Wrong default `total` for multi-dimensio: wrong_reason
+  tqdm/contrib/__init__.py:39:logic:Wrong default total for multi-dimensiona: wrong_reason
+  tqdm/contrib/__init__.py:39:logic:`start` is ignored for numpy arrays: wrong_reason
+  tqdm/contrib/__init__.py:40:logic:`total or len(iterable)` mishandles expl: wrong_reason
+  tqdm/contrib/__init__.py:41:logic:`start` is ignored by enumerate: correct
+  'tqdm/contrib/__init__.py:41:logic:`start` is passed to tqdm as `desc` and ': correct
+  tqdm/contrib/__init__.py:41:logic:`start` is passed to tqdm as `desc` inst: correct
+bip-tqdm-6:
+  tqdm/_tqdm.py:852:logic:Adding __len__ changes truthiness and ca: wrong_reason
+  tqdm/_tqdm.py:852:logic:__len__ can return None or a non-int, ra: wrong_reason
+  tqdm/_tqdm.py:852:logic:__len__ can return None, which makes len: wrong_reason
+  tqdm/_tqdm.py:853:logic:__len__ can return None, causing TypeErr: wrong_reason
+  'tqdm/_tqdm.py:853:quality:Deeply nested conditional expression is ': wrong_reason
+bip-youtube-dl-11:
+  youtube_dl/utils.py:3524:logic:Dot is stripped unconditionally, so deci: wrong_reason
+  youtube_dl/utils.py:3524:logic:Dots are stripped unconditionally, so de: wrong_reason
+  youtube_dl/utils.py:3524:logic:Non-string input raises TypeError despit: correct
+  youtube_dl/utils.py:3524:logic:Unparseable input raises instead of retu: wrong_reason
+bip-youtube-dl-7:
+  youtube_dl/utils.py:1699:quality:fix_kv is defined but not used in the vi: wrong_reason
+  youtube_dl/utils.py:1707:logic:Escaped double quote inside single-quote: wrong_reason
+rec-aiohttp-13069:
+  aiohttp/multipart.py:151:logic:Unknown charset in RFC 5987 parameter ra: wrong_reason
+  aiohttp/multipart.py:151:logic:Unknown charset in RFC 5987 value raises: wrong_reason
+  aiohttp/multipart.py:152:logic:Unknown charset in RFC 5987 parameter ra: wrong_reason
+rec-aiohttp-13468:
+  aiohttp/web_protocol.py:802:quality:Docstring does not match the return valu: wrong_reason
+  aiohttp/web_protocol.py:809:quality:protected-access: wrong_reason
+  aiohttp/web_protocol.py:814:logic:Parse errors from buffered tail data are: wrong_reason
+  aiohttp/web_protocol.py:814:logic:Parser errors from buffered tail are not: wrong_reason
+  aiohttp/web_protocol.py:814:logic:Parser errors from the buffered tail are: wrong_reason
+  aiohttp/web_protocol.py:814:logic:Parser errors on buffered tail are not h: wrong_reason
+rec-anyio-1312:
+  src/anyio/_backends/_asyncio.py:3182:logic:None from current_task() is passed on un: correct
+  src/anyio/_backends/_asyncio.py:3182:logic:Unhandled None when no current task exis: correct
+  'src/anyio/_backends/_asyncio.py:3182:logic:current_task() can return None, and the ': correct
+rec-beets-7052:
+  beetsplug/titlecase.py:208:logic:Remainder offset computed from the trans: correct
+  beetsplug/titlecase.py:208:logic:Remainder slice uses titlecased length i: correct
+  beetsplug/titlecase.py:209:logic:Assumes `separators` regex always yields: wrong_reason
+  beetsplug/titlecase.py:212:logic:Remainder slice uses the length of title: correct
+  beetsplug/titlecase.py:212:logic:Remaining-text offset is computed from t: correct
+rec-black-5564:
+  src/black/linegen.py:410:quality:unused-argument: wrong_reason
+rec-borg-9871:
+  'src/borg/storelocking.py:185:logic:Own exclusive lock is left in the store ': correct
+  src/borg/storelocking.py:191:logic:Exclusive lock left in the store when ac: correct
+  src/borg/storelocking.py:191:logic:Exclusive lock left in the store when th: correct
+  src/borg/storelocking.py:192:logic:Exclusive lock left in store when acquis: correct
+rec-build-1294:
+  src/build/__main__.py:774:quality:Report file gets mkstemp's 0600 mode ins: correct
+  src/build/__main__.py:775:logic:Report file ends up with 0600 permission: correct
+  src/build/__main__.py:775:logic:Report file gets mode 0600 instead of th: correct
+  src/build/__main__.py:775:logic:Report file gets owner-only permissions: correct
+rec-celery-10836:
+  celery/backends/base.py:301:logic:Chord part return skipped based on a rac: wrong_reason
+rec-click-3764:
+  src/click/_termui_impl.py:610:logic:Pager arguments after the command name a: wrong_reason
+  'src/click/_termui_impl.py:610:logic:Pager arguments after the first element ': wrong_reason
+  src/click/_termui_impl.py:634:logic:Temp file opened in text mode but expose: wrong_reason
+  src/click/_termui_impl.py:634:quality:Temporary file is not closed if the cons: correct
+  src/click/_termui_impl.py:634:quality:Temporary file is not closed when the bo: correct
+  src/click/_termui_impl.py:635:quality:File is not closed on the error path bef: correct
+  src/click/_termui_impl.py:639:logic:Pager arguments from cmd_parts are silen: wrong_reason
+  src/click/_termui_impl.py:639:logic:Pager arguments in cmd_parts[1:] are sil: wrong_reason
+rec-conan-20150:
+  conan/api/subapi/workspace.py:234:logic:Early return skips remaining packages: correct
+  conan/api/subapi/workspace.py:234:logic:Early return stops completing the remain: correct
+  'conan/api/subapi/workspace.py:234:logic:Early return stops processing remaining ': correct
+  'conan/api/subapi/workspace.py:234:logic:`return` inside the package loop aborts ': correct
+rec-dateutil-950abb6d:
+  src/dateutil/rrule.py:1669:quality:Dead check on str.split result: wrong_reason
+  src/dateutil/rrule.py:1669:quality:Unreachable empty-parms check: wrong_reason
+  src/dateutil/rrule.py:1669:quality:Unreachable empty-property-name check: wrong_reason
+  'src/dateutil/rrule.py:1674:quality:Loop that raises on its first iteration ': wrong_reason
+rec-django-37242:
+  django/contrib/gis/gdal/field.py:216:quality:unused-variable: wrong_reason
+rec-django-rest-framework-10073:
+  rest_framework/filters.py:298:quality:protected-access: wrong_reason
+rec-falcon-2673:
+  falcon/responders.py:107:quality:unused-argument: wrong_reason
+  falcon/responders.py:99:quality:unused-argument: wrong_reason
+rec-fastapi-16011:
+  fastapi/routing.py:1997:logic:Accept-header result depends on entry or: wrong_reason
+  fastapi/routing.py:2002:logic:Wildcard Accept treated as a browser nav: correct
+rec-filesystem_spec-2380:
+  'fsspec/implementations/local.py:477:logic:discard() removes the temp file without ': correct
+  fsspec/implementations/local.py:480:logic:Temp file removed while its handle may s: correct
+  fsspec/implementations/local.py:480:logic:discard removes temp file without closin: correct
+  'fsspec/implementations/local.py:480:logic:discard() removes the temp file without ': correct
+rec-gunicorn-3687:
+  gunicorn/dirty/arbiter.py:544:logic:Timed-out worker connection is left open: correct
+  gunicorn/dirty/arbiter.py:544:logic:Timed-out worker connection is reused wi: correct
+  gunicorn/dirty/arbiter.py:544:logic:Worker connection is reused after a read: correct
+  gunicorn/dirty/arbiter.py:544:logic:Worker connection left open after timeou: correct
+rec-hatch-2397:
+  src/hatch/env/utils.py:5:logic:import-error: wrong_reason
+rec-hypothesis-4986:
+  hypothesis/src/hypothesis/internal/conjecture/shrinker.py:1547:logic:Stale node1/node2 used after the first f: wrong_reason
+  hypothesis/src/hypothesis/internal/conjecture/shrinker.py:1556:logic:shrink_towards offset applied incorrectl: correct
+rec-kivy-9393:
+  kivy/lang/parser.py:227:logic:BoolOp operands are accessed via a non-e: correct
+  kivy/lang/parser.py:227:logic:BoolOp values accessed via `.value`, rai: correct
+  kivy/lang/parser.py:229:logic:BoolOp operands accessed via non-existen: correct
+rec-loguru-1507:
+  'loguru/_datetime.py:44:logic:Floor division before abs() gives wrong ': correct
+  loguru/_datetime.py:44:logic:Negative UTC offsets with a seconds comp: correct
+  loguru/_datetime.py:44:logic:Negative UTC offsets with sub-minute sec: correct
+  loguru/_datetime.py:44:logic:Negative offsets with sub-minute seconds: correct
+rec-luigi-3491:
+  luigi/safe_extractor.py:77:security:Path check accepts sibling directories t: correct
+  luigi/safe_extractor.py:77:security:Path containment check is a string prefi: correct
+  'luigi/safe_extractor.py:77:security:Path traversal check uses string prefix ': correct
+  luigi/safe_extractor.py:77:security:Sibling-directory prefix bypasses the tr: correct
+rec-marshmallow-3016:
+  src/marshmallow/validate.py:157:logic:Port is not range- or length-bounded: wrong_reason
+rec-matplotlib-32067:
+  lib/matplotlib/animation.py:363:logic:Abstract method returns the exception in: correct
+  lib/matplotlib/animation.py:363:logic:Base _args returns the exception instead: correct
+  'lib/matplotlib/animation.py:363:logic:NotImplementedError is returned instead ': correct
+rec-mistune-462:
+  src/mistune/renderers/markdown.py:42:logic:Text escaping only covers backticks: correct
+  src/mistune/renderers/markdown.py:42:quality:unused-argument: wrong_reason
+  src/mistune/renderers/markdown.py:45:logic:Backslash before a backtick is not escap: wrong_reason
+  src/mistune/renderers/markdown.py:45:logic:Backslashes before a backtick are not es: wrong_reason
+  src/mistune/renderers/markdown.py:45:logic:Only backticks are escaped in plain text: correct
+rec-mistune-505:
+  src/mistune/renderers/_list.py:47:logic:splitlines() splits on non-newline separ: correct
+rec-more-itertools-1200:
+  more_itertools/more.py:1537:logic:No validation of n: correct
+  'more_itertools/more.py:1537:logic:No validation of n; n <= 0 gives silent ': correct
+  more_itertools/more.py:1537:logic:No validation of n; non-positive n silen: correct
+rec-networkx-8800:
+  networkx/algorithms/isomorphism/ismags.py:648:quality:Same empty set object repeated across un: wrong_reason
+  networkx/algorithms/isomorphism/ismags.py:649:quality:Padding with `[set()] * n` creates alias: wrong_reason
+  networkx/algorithms/isomorphism/ismags.py:649:quality:Same empty set object repeated in result: wrong_reason
+rec-pandas-66160:
+  pandas/core/dtypes/missing.py:488:logic:Complex NaN equality differs between the: wrong_reason
+  pandas/core/dtypes/missing.py:489:quality:Duplicated NaN-aware elementwise compari: wrong_reason
+  pandas/core/dtypes/missing.py:489:quality:Duplicated NaN-aware fallback expression: wrong_reason
+  pandas/core/dtypes/missing.py:489:quality:Duplicated elementwise NaN-aware compari: wrong_reason
+  pandas/core/dtypes/missing.py:489:quality:Non-contiguous fallback expression is du: wrong_reason
+  pandas/core/dtypes/missing.py:491:logic:Right operand's dtype is not checked bef: wrong_reason
+  pandas/core/dtypes/missing.py:492:logic:Right operand is viewed as float without: wrong_reason
+rec-parsel-369:
+  parsel/selector.py:819:quality:raise-missing-from: wrong_reason
+  parsel/selector.py:828:logic:ValueError for parentless XML node escap: correct
+  parsel/selector.py:828:logic:XML no-parent case raises ValueError ins: correct
+  parsel/selector.py:830:logic:XML and HTML branches remove the node di: wrong_reason
+  parsel/selector.py:833:quality:Broad AttributeError catch can mask unre: wrong_reason
+  parsel/selector.py:835:quality:raise-missing-from: wrong_reason
+rec-pdm-3864:
+  src/pdm/formats/flit.py:54:logic:Docstring promises empty result on failu: correct
+  src/pdm/formats/flit.py:56:logic:Parse errors propagate despite docstring: correct
+  src/pdm/formats/flit.py:56:logic:Parse errors propagate despite the docum: correct
+  src/pdm/formats/flit.py:56:logic:Syntax errors in the target file propaga: correct
+rec-pdm-3951:
+  src/pdm/models/markers.py:127:logic:Non-python_version markers are converted: wrong_reason
+  src/pdm/models/markers.py:141:logic:Non-python_version markers are converted: wrong_reason
+rec-pip-14418:
+  src/pip/_internal/configuration.py:321:quality:raise-missing-from: wrong_reason
+  src/pip/_internal/configuration.py:327:quality:raise-missing-from: wrong_reason
+rec-pipenv-6818:
+  pipenv/utils/dependencies.py:246:logic:os_name entries are silently dropped ins: wrong_reason
+  pipenv/utils/dependencies.py:247:logic:os_name constraint is silently dropped: wrong_reason
+  pipenv/utils/dependencies.py:247:logic:os_name entries are silently dropped fro: wrong_reason
+  pipenv/utils/dependencies.py:251:logic:Marker clauses joined with 'and' without: correct
+  pipenv/utils/dependencies.py:251:logic:Marker clauses joined without parenthese: correct
+  pipenv/utils/dependencies.py:252:logic:Disjunctive markers are joined with 'and: correct
+  pipenv/utils/dependencies.py:252:logic:Markers containing 'or' are joined witho: correct
+  pipenv/utils/dependencies.py:252:quality:Conditional f-string has no effect: correct
+  pipenv/utils/dependencies.py:252:quality:No-op f-string and conditional in join e: wrong_reason
+rec-pipenv-6823:
+  pipenv/utils/markers.py:52:logic:User-supplied `markers` joined with `and: correct
+  pipenv/utils/markers.py:58:logic:Invalid marker combination silently drop: wrong_reason
+  pipenv/utils/markers.py:58:quality:Invalid marker error is swallowed and No: wrong_reason
+  pipenv/utils/markers.py:59:logic:Combined markers lose operator precedenc: correct
+  pipenv/utils/markers.py:59:logic:Joining markers with 'and' without paren: correct
+  pipenv/utils/markers.py:59:quality:Invalid marker error is silently swallow: wrong_reason
+  pipenv/utils/markers.py:60:logic:Invalid marker is silently dropped and N: wrong_reason
+rec-pluggy-772:
+  src/pluggy/_manager.py:289:logic:Unregistering an unknown plugin object r: correct
+  src/pluggy/_manager.py:290:quality:Argument validation relies on assert: correct
+rec-pluggy-809:
+  src/pluggy/_manager.py:519:logic:Count and distribution record updated ev: correct
+  src/pluggy/_manager.py:519:logic:Counts and records entry points that wer: correct
+  src/pluggy/_manager.py:519:logic:Duplicate plugin object aborts the whole: wrong_reason
+  src/pluggy/_manager.py:519:logic:Entry points that load to None are count: correct
+rec-pydantic-13632:
+  pydantic/json_schema.py:1386:logic:Distinct choice keys can collide after s: wrong_reason
+rec-pygithub-3487:
+  github/GitRelease.py:448:quality:attribute-defined-outside-init: wrong_reason
+  github/GitRelease.py:449:logic:tag_name fallback may take the release i: wrong_reason
+  github/GitRelease.py:449:logic:tag_name inferred from the last URL segm: wrong_reason
+  github/GitRelease.py:452:quality:attribute-defined-outside-init: wrong_reason
+  github/GitRelease.py:454:quality:attribute-defined-outside-init: wrong_reason
+  github/GitRelease.py:456:quality:attribute-defined-outside-init: wrong_reason
+rec-pygments-3215:
+  pygments/formatters/other.py:107:logic:colorize() is called on a bytes line, so: correct
+  pygments/formatters/other.py:109:logic:colorize() may receive bytes while its c: correct
+rec-pyinstaller-9490:
+  PyInstaller/hooks/rthooks/pyi_rth_gstreamer.py:20:logic:no-member: wrong_reason
+  PyInstaller/hooks/rthooks/pyi_rth_gstreamer.py:20:quality:protected-access: wrong_reason
+  PyInstaller/hooks/rthooks/pyi_rth_gstreamer.py:24:logic:no-member: wrong_reason
+  PyInstaller/hooks/rthooks/pyi_rth_gstreamer.py:24:quality:protected-access: wrong_reason
+rec-pyupgrade-1086:
+  pyupgrade/_plugins/type_checking_imports.py:46:quality:unused-argument: wrong_reason
+rec-pyupgrade-1091:
+  pyupgrade/_plugins/identity_equality.py:39:logic:Integer and float literals 0 and 1 are w: correct
+  pyupgrade/_plugins/identity_equality.py:39:logic:Set membership also excludes 0, 1, 0.0 a: correct
+  pyupgrade/_plugins/identity_equality.py:39:logic:Set membership check wrongly excludes 0,: correct
+rec-quart-cb4d1b60:
+  src/quart/asgi.py:403:logic:Exception handling branch may be inverte: correct
+  src/quart/asgi.py:403:logic:PROPAGATE_EXCEPTIONS condition appears i: correct
+  src/quart/asgi.py:403:security:Traceback returned to the client in non-: wrong_reason
+rec-rq-2505:
+  rq/registry.py:217:logic:Removal from registry is not atomic with: wrong_reason
+  'rq/registry.py:217:logic:Requeue is not atomic: job can be lost i': wrong_reason
+  rq/registry.py:217:logic:ZREM runs outside the transaction that r: wrong_reason
+  rq/registry.py:223:quality:Direct mutation of job private state wit: wrong_reason
+  rq/registry.py:225:quality:protected-access: wrong_reason
+  rq/registry.py:227:quality:protected-access: wrong_reason
+rec-rq-2506:
+  rq/scheduler.py:229:logic:Scheduler status is left as WORKING if e: wrong_reason
+  rq/scheduler.py:229:logic:Scheduler status left as WORKING if enqu: wrong_reason
+  rq/scheduler.py:271:quality:protected-access: wrong_reason
+  rq/scheduler.py:273:quality:Runtime check implemented with assert: wrong_reason
+  rq/scheduler.py:273:quality:Runtime invariant enforced with assert: wrong_reason
+  rq/scheduler.py:273:quality:assert used for runtime validation after: wrong_reason
+rec-scrapy-8113:
+  scrapy/utils/datatypes.py:97:logic:Overwriting an existing key evicts an un: correct
+  scrapy/utils/datatypes.py:97:logic:Updating an existing key at capacity evi: correct
+  scrapy/utils/datatypes.py:97:logic:Updating an existing key in a full cache: correct
+rec-scrapy-8386:
+  scrapy/downloadermiddlewares/robotstxt.py:199:logic:Cancellation leaves the robots.txt Defer: wrong_reason
+  scrapy/downloadermiddlewares/robotstxt.py:199:logic:Pending robots.txt Deferred is never fir: wrong_reason
+  scrapy/downloadermiddlewares/robotstxt.py:206:logic:Shared Deferred awaited by several concu: correct
+rec-sqlalchemy-a1a59d3a:
+  lib/sqlalchemy/engine/url.py:579:logic:Iterable `names` is consumed by the firs: correct
+  lib/sqlalchemy/engine/url.py:579:logic:Iterable `names` is consumed twice, so a: correct
+  lib/sqlalchemy/engine/url.py:579:logic:One-shot iterable `names` is consumed tw: correct
+  lib/sqlalchemy/engine/url.py:579:logic:One-shot iterable for `names` is consume: correct
+rec-sqlalchemy-b4e04dc2:
+  lib/sqlalchemy/engine/characteristics.py:135:quality:Message-formatter logic placed in the ge: wrong_reason
+  lib/sqlalchemy/engine/characteristics.py:143:quality:protected-access: wrong_reason
+  lib/sqlalchemy/engine/characteristics.py:144:logic:del raises AttributeError when no format: correct
+  lib/sqlalchemy/engine/characteristics.py:145:logic:del of possibly-unset attribute raises A: correct
+  lib/sqlalchemy/engine/characteristics.py:145:logic:del raises AttributeError if _message_fo: correct
+rec-streamlit-15949:
+  lib/streamlit/web/bootstrap.py:41:quality:unused-argument: wrong_reason
+rec-sympy-30955:
+  sympy/combinatorics/fp_groups.py:716:logic:Returns a FreeGroup instead of an FpGrou: wrong_reason
+  sympy/combinatorics/fp_groups.py:717:logic:Missing required `gens` argument in subg: correct
+  sympy/combinatorics/fp_groups.py:717:logic:subgroup() called without required `gens: correct
+  'sympy/combinatorics/fp_groups.py:717:logic:subgroup() called without required gens ': correct
+rec-tornado-3747:
+  'tornado/httputil.py:338:logic:__delitem__ raises KeyError for headers ': correct
+rec-tox-4142:
+  'src/tox/tox_env/python/dependency_groups.py:24:logic:Missing pyproject.toml silently ignores ': correct
+rec-tox-4260:
+  src/tox/config/set_env.py:343:quality:Suppression comment uses a syntax Ruff m: wrong_reason
+rec-tqdm-1714:
+  tqdm/asyncio.py:26:logic:Async iterables that only define __aiter: correct
+  tqdm/asyncio.py:26:logic:iterable_next is never set when no itera: wrong_reason
+rec-urllib3-5315:
+  'src/urllib3/response.py:200:logic:Multi-member gzip can be corrupted when ': correct
+  'src/urllib3/response.py:203:logic:Early break can leave stale unused_data ': correct
+rec-w3lib-431:
+  w3lib/_url.py:796:logic:ASCII fast path skips the netloc strippi: wrong_reason
+rec-yt-dlp-17311:
+  yt_dlp/utils/traversal.py:359:quality:Function mutates the caller's subtitle d: wrong_reason
+  yt_dlp/utils/traversal.py:362:quality:Function mutates the caller's subtitle d: wrong_reason
+  yt_dlp/utils/traversal.py:362:quality:Input subtitle dicts are mutated in plac: wrong_reason
+rec-yt-dlp-17841:
+  yt_dlp/utils/_utils.py:268:logic:Empty xpath list raises UnboundLocalErro: correct
+  yt_dlp/utils/_utils.py:268:logic:Empty xpath sequence raises UnboundLocal: correct
+  'yt_dlp/utils/_utils.py:268:logic:Unbound variable `n` when `xpath` is an ': correct
+x-01-find-hook:
+  'cookiecutter/hooks.py:137:logic:Missing hook is passed to run_script as ': correct
+  cookiecutter/hooks.py:137:logic:No check for a missing hook before runni: correct
+  cookiecutter/hooks.py:138:logic:Crash when template has no pre-generatio: correct
+  cookiecutter/hooks.py:138:logic:Crash when the template has no pre-gener: correct
+x-02-valid-hook:
+  cookiecutter/hooks.py:139:logic:Arguments to valid_hook are swapped: correct
+  'cookiecutter/hooks.py:139:logic:Arguments to valid_hook are swapped, so ': correct
+x-03-replay-except:
+  cookiecutter/replay.py:56:logic:Fallback does not cover the cases the do: correct
+  'cookiecutter/replay.py:58:logic:Fallback catches KeyError, which load() ': correct
+  cookiecutter/replay.py:58:logic:Incomplete replay raises ValueError inst: correct
+  cookiecutter/replay.py:58:logic:Incomplete replay raises ValueError, whi: correct
+x-04-prompt-delete:
+  cookiecutter/cache.py:14:logic:Non-interactive mode deletes the cache i: correct
+  'cookiecutter/cache.py:14:logic:Non-interactive mode deletes the cached ': correct
+  cookiecutter/cache.py:14:logic:no_input mode deletes the cached templat: correct
+x-05-get-closest:
+  thefuck/suggest.py:1:logic:import-error: wrong_reason
+  thefuck/suggest.py:6:logic:Fallback makes suggest_command never ret: correct
+  thefuck/suggest.py:6:logic:None branch is unreachable; unrelated co: correct
+  thefuck/suggest.py:6:logic:Unrelated command suggested when nothing: correct
+  thefuck/suggest.py:6:logic:get_closest falls back to the first comm: correct
+  thefuck/suggest.py:7:quality:Redundant None check: wrong_reason
+  thefuck/suggest.py:7:quality:Redundant None check and pass-through re: wrong_reason
+x-06-replace-argument:
+  thefuck/utils.py:343:logic:Arguments to replace_argument are swappe: correct
+  thefuck/utils.py:343:logic:Wrong and right flags are swapped in rep: correct
+  thefuck/utils.py:343:logic:fix_flag passes the flags to replace_arg: correct
+  thefuck/utils.py:343:logic:fix_flag swaps the wrong and right flags: correct
+x-07-memoized-list:
+  'thefuck/utils.py:343:logic:Extending the memoized executables list ': correct
+  thefuck/utils.py:343:logic:Mutates memoized list returned by get_al: correct
+  'thefuck/utils.py:344:logic:Extending the memoized list mutates the ': correct
+  thefuck/utils.py:344:logic:extend() mutates the memoized list retur: correct
+x-08-close-matches:
+  thefuck/utils.py:343:logic:0.8 is passed as `n` instead of `cutoff`: correct
+  thefuck/utils.py:343:logic:Cutoff passed as `n` instead of `cutoff`: correct
+  thefuck/utils.py:343:logic:Similarity threshold passed as `n` inste: correct
+  thefuck/utils.py:343:logic:Similarity threshold passed as the match: correct
+x-09-content-range:
+  httpie/downloads.py:473:logic:Unpacking a scalar return value raises T: correct
+  'httpie/downloads.py:473:logic:Unpacking a single integer return value ': correct
+  'httpie/downloads.py:473:logic:parse_content_range returns an int, not ': correct
+  httpie/downloads.py:474:logic:Return value is not the count of bytes t: correct
+  httpie/downloads.py:474:logic:Returned count is the absolute end offse: correct
+x-10-unique-filename:
+  httpie/downloads.py:473:logic:Existence check ignores the target direc: correct
+  httpie/downloads.py:473:logic:Uniqueness check ignores the target dire: correct
+  httpie/downloads.py:473:logic:Uniqueness check runs against the curren: correct
+  httpie/downloads.py:473:security:Server-influenced file name not confined: wrong_reason
+x-11-entity-headers:
+  sanic/helpers.py:162:logic:Result of remove_entity_headers is disca: correct
+  sanic/helpers.py:162:logic:Return value of remove_entity_headers is: correct
+x-12-import-string:
+  sanic/renderers.py:10:logic:Request without a JSON body is passed to: wrong_reason
+  sanic/renderers.py:4:quality:RENDERERS allowlist is defined but never: wrong_reason
+  sanic/renderers.py:4:quality:RENDERERS mapping is defined but never u: correct
+  sanic/renderers.py:9:logic:Malformed renderer value causes an unhan: wrong_reason
+  sanic/renderers.py:9:logic:Renderer name without a dot raises an un: wrong_reason
+  sanic/renderers.py:9:logic:Renderer value without a dot causes an u: wrong_reason
+  sanic/renderers.py:9:security:Client-controlled dynamic import and ins: correct
+  sanic/renderers.py:9:security:Client-controlled string selects and ins: correct
+  'sanic/renderers.py:9:security:Client-selected dotted path is imported ': correct
+  sanic/renderers.py:9:security:Client-selected import path lets callers: correct
+x-13-load-object:
+  scrapy/utils/dupes.py:1:logic:import-error: wrong_reason
+  scrapy/utils/dupes.py:6:logic:DUPEFILTER class is used without being i: correct
+  scrapy/utils/dupes.py:6:logic:DUPEFILTER is loaded as a class and neve: correct
+  scrapy/utils/dupes.py:6:logic:DUPEFILTER is used as a class, not an in: correct
+  scrapy/utils/dupes.py:6:logic:request_seen called on the loaded object: correct
+x-14-extract-regex:
+  'scrapy/utils/misc.py:215:logic:`.strip()` called on a list returned by ': correct
+  scrapy/utils/misc.py:215:logic:page_title calls .strip() on a list: correct
+  scrapy/utils/misc.py:215:logic:page_title calls .strip() on the list re: correct
+x-15-set-environ:
+  scrapy/utils/misc.py:215:logic:set_environ context manager is called bu: correct
+  scrapy/utils/misc.py:215:logic:set_environ is called without `with`, so: correct
+  scrapy/utils/misc.py:215:logic:set_environ is called without a `with` b: correct
+  scrapy/utils/misc.py:215:logic:set_environ is called without entering i: correct
+x-16-md5sum-path:
+  scrapy/utils/misc.py:213:logic:file_checksum passes a path to md5sum, w: correct
+  scrapy/utils/misc.py:215:logic:file_checksum passes a path string to md: correct
+  scrapy/utils/misc.py:215:logic:file_checksum passes a path string where: correct
+  scrapy/utils/misc.py:215:logic:file_checksum passes a path to md5sum, w: correct
+x-17-domain-string:
+  scrapy/utils/url.py:142:logic:REDIRECT_DOMAIN string is iterated chara: correct
+  scrapy/utils/url.py:142:logic:String passed where a list of domains is: correct
+  'scrapy/utils/url.py:142:security:Open redirect allow-list is effectively ': correct
+x-18-half-open:
+  'luigi/date_interval.py:282:logic:Last day of the quarter is missing from ': correct
+  luigi/date_interval.py:283:logic:Last day of the quarter is dropped: correct
+  luigi/date_interval.py:283:logic:Last day of the quarter is excluded from: correct
+x-19-shared-settings:
+  thefuck/conf.py:138:quality:attribute-defined-outside-init: wrong_reason
+  thefuck/conf.py:138:security:Executes Python from a predictable, worl: correct
+  thefuck/conf.py:138:security:Executing settings.py from a world-writa: correct
+  thefuck/conf.py:138:security:Settings loaded and executed from a pred: correct
+  thefuck/conf.py:138:security:Settings loaded from a predictable, worl: correct
+  'thefuck/conf.py:139:logic:Missing file leaves the shared settings ': wrong_reason
+  thefuck/conf.py:139:logic:Missing settings file raises an unhandle: wrong_reason
+  thefuck/conf.py:139:logic:Missing settings.py raises an uncaught e: wrong_reason
+  thefuck/conf.py:139:quality:protected-access: wrong_reason
+x-20-replay-name:
+  cookiecutter/replay.py:57:logic:Context is indexed before dump() validat: wrong_reason
+  cookiecutter/replay.py:57:logic:Missing 'cookiecutter' key raises KeyErr: wrong_reason
+  cookiecutter/replay.py:57:logic:Null or non-string project_slug is not h: wrong_reason
+  cookiecutter/replay.py:57:logic:project_slug is not the template name an: wrong_reason
+  'cookiecutter/replay.py:57:security:Path traversal via project_slug used as ': correct
+  cookiecutter/replay.py:57:security:Template-controlled project_slug used as: correct
+  cookiecutter/replay.py:57:security:Template-supplied project_slug is used d: correct
+  cookiecutter/replay.py:57:security:project_slug from the template is used u: correct
