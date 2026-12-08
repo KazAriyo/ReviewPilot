@@ -1,0 +1,85 @@
+bip-cookiecutter-1:
+  cookiecutter/generate.py:85:quality:unspecified-encoding: correct
+bip-luigi-1:
+  luigi/server.py:279:quality:attribute-defined-outside-init: wrong_reason
+  luigi/server.py:282:quality:protected-access: wrong_reason
+bip-matplotlib-10:
+  lib/matplotlib/axis.py:822:quality:protected-access: wrong_reason
+  lib/matplotlib/axis.py:826:quality:protected-access: wrong_reason
+bip-matplotlib-9:
+  lib/matplotlib/projections/polar.py:949:quality:protected-access: wrong_reason
+  lib/matplotlib/projections/polar.py:950:quality:protected-access: wrong_reason
+bip-pysnooper-3:
+  pysnooper/pysnooper.py:26:logic:undefined-variable: correct
+  pysnooper/pysnooper.py:26:quality:unspecified-encoding: wrong_reason
+bip-sanic-1:
+  sanic/app.py:645:logic:Invalid attach_to value is silently igno: wrong_reason
+  sanic/app.py:645:logic:Unknown attach_to value is silently igno: wrong_reason
+  sanic/app.py:645:quality:Duplicated request and response registra: wrong_reason
+  sanic/app.py:645:quality:Duplicated request/response registration: wrong_reason
+  sanic/app.py:645:quality:Unknown attach_to value is silently igno: wrong_reason
+  sanic/app.py:656:logic:Named response middleware appended inste: correct
+bip-scrapy-21:
+  scrapy/downloadermiddlewares/robotstxt.py:103:quality:unused-argument: wrong_reason
+bip-scrapy-39:
+  scrapy/spiders/__init__.py:65:quality:attribute-defined-outside-init: wrong_reason
+bip-spacy-4:
+  spacy/cli/converters/conllu2json.py:68:quality:unused-variable: wrong_reason
+bip-thefuck-32:
+  thefuck/rules/ls_lah.py:1:quality:unused-argument: wrong_reason
+  thefuck/rules/ls_lah.py:5:quality:unused-argument: wrong_reason
+bip-tornado-3:
+  tornado/httpclient.py:234:quality:attribute-defined-outside-init: wrong_reason
+rec-aiohttp-13468:
+  aiohttp/web_protocol.py:809:quality:protected-access: wrong_reason
+rec-black-5564:
+  src/black/linegen.py:410:quality:unused-argument: wrong_reason
+rec-django-37242:
+  django/contrib/gis/gdal/field.py:216:quality:unused-variable: wrong_reason
+rec-django-rest-framework-10073:
+  rest_framework/filters.py:298:quality:protected-access: wrong_reason
+  rest_framework/filters.py:300:logic:Annotation labels are lists instead of s: correct
+  rest_framework/filters.py:300:logic:Annotation verbose name is a list, not a: correct
+  rest_framework/filters.py:300:quality:Annotation label is a list, unlike the o: correct
+  rest_framework/filters.py:304:logic:Non-'__all__' string value is iterated c: wrong_reason
+rec-falcon-2673:
+  falcon/responders.py:107:quality:unused-argument: wrong_reason
+  falcon/responders.py:99:quality:unused-argument: wrong_reason
+rec-hatch-2397:
+  src/hatch/env/utils.py:5:logic:import-error: wrong_reason
+rec-mistune-462:
+  src/mistune/renderers/markdown.py:42:quality:unused-argument: wrong_reason
+rec-parsel-369:
+  parsel/selector.py:819:quality:raise-missing-from: wrong_reason
+  parsel/selector.py:835:quality:raise-missing-from: wrong_reason
+rec-pip-14418:
+  src/pip/_internal/configuration.py:321:quality:raise-missing-from: wrong_reason
+  src/pip/_internal/configuration.py:327:quality:raise-missing-from: wrong_reason
+rec-pygithub-3487:
+  github/GitRelease.py:448:quality:attribute-defined-outside-init: wrong_reason
+  github/GitRelease.py:452:quality:attribute-defined-outside-init: wrong_reason
+  github/GitRelease.py:454:quality:attribute-defined-outside-init: wrong_reason
+  github/GitRelease.py:456:quality:attribute-defined-outside-init: wrong_reason
+rec-pyinstaller-9490:
+  PyInstaller/hooks/rthooks/pyi_rth_gstreamer.py:20:logic:no-member: wrong_reason
+  PyInstaller/hooks/rthooks/pyi_rth_gstreamer.py:20:quality:protected-access: wrong_reason
+  PyInstaller/hooks/rthooks/pyi_rth_gstreamer.py:24:logic:no-member: wrong_reason
+  PyInstaller/hooks/rthooks/pyi_rth_gstreamer.py:24:quality:protected-access: wrong_reason
+rec-pyupgrade-1086:
+  pyupgrade/_plugins/type_checking_imports.py:46:quality:unused-argument: wrong_reason
+rec-rq-2505:
+  rq/registry.py:225:quality:protected-access: wrong_reason
+  rq/registry.py:227:quality:protected-access: wrong_reason
+rec-rq-2506:
+  rq/scheduler.py:271:quality:protected-access: wrong_reason
+rec-sqlalchemy-b4e04dc2:
+  lib/sqlalchemy/engine/characteristics.py:143:quality:protected-access: wrong_reason
+rec-streamlit-15949:
+  lib/streamlit/web/bootstrap.py:41:quality:unused-argument: wrong_reason
+x-05-get-closest:
+  thefuck/suggest.py:1:logic:import-error: wrong_reason
+x-13-load-object:
+  scrapy/utils/dupes.py:1:logic:import-error: wrong_reason
+x-19-shared-settings:
+  thefuck/conf.py:138:quality:attribute-defined-outside-init: wrong_reason
+  thefuck/conf.py:139:quality:protected-access: wrong_reason
