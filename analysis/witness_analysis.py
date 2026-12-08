@@ -5,7 +5,7 @@ import json
 import math
 import random
 import statistics
-from collections import defaultdict
+from collections import Counter, defaultdict
 from pathlib import Path
 
 from reproduce import load_runs
@@ -80,10 +80,11 @@ def paired_difference(a: dict, b: dict, num: int, den: int, rng: random.Random) 
     return round(point, 3), ci, draws
 
 
-def witness_outcomes(records: list[dict], cases: dict, adjudications: dict, clean_sets: set[str]) -> dict:
+def witness_outcomes(records: list[dict], cases: dict, adjudications: dict, clean_sets: set[str],
+                     real_sets: set[str]) -> dict:
     false_positive_witnessed = [0, 0]
     witnessed_true = [0, 0]
-    validity = [0, 0]
+    validity = {True: [0, 0], False: [0, 0]}
     agreement: list[tuple[bool, bool]] = []
     counts: dict[str, int] = defaultdict(int)
     for rec in records:
@@ -109,8 +110,9 @@ def witness_outcomes(records: list[dict], cases: dict, adjudications: dict, clea
                 witnessed_true[0] += key in true_keys
                 witnessed_true[1] += 1
                 if i in oracle:
-                    validity[0] += oracle[i] == WitnessOutcome.REFUTED.value
-                    validity[1] += 1
+                    pair = validity[case.set in real_sets]
+                    pair[0] += oracle[i] == WitnessOutcome.REFUTED.value
+                    pair[1] += 1
             if f.witness in WITNESS_RAN and verdicts.get(key) in ("correct", "wrong_reason") and case.fix:
                 executed = witnessed and oracle.get(i) == WitnessOutcome.REFUTED.value
                 agreement.append((verdicts[key] == "correct", executed))
@@ -118,9 +120,14 @@ def witness_outcomes(records: list[dict], cases: dict, adjudications: dict, clea
         "outcome_counts": dict(counts),
         "O4_false_witness_rate": _share(false_positive_witnessed),
         "O4b_witness_precision": _share(witnessed_true),
-        "O5_witness_validity": _share(validity),
+        "O5_witness_validity": _share(validity[True]),
+        "O5_other_sets_descriptive": _share(validity[False]),
         "O6_judge_execution_kappa": {"kappa": kappa(agreement), "n": len(agreement)},
     }
+
+
+def majority(votes: dict, cases: dict, sets: set[str]) -> dict:
+    return {k: sum(v) * 2 > len(v) for k, v in votes.items() if cases[k.rsplit("/", 1)[0]].set in sets}
 
 
 def _share(pair: list[int]) -> dict:
@@ -130,14 +137,15 @@ def _share(pair: list[int]) -> dict:
 
 def analyse(records: list[dict], cases: dict, adjudications: dict, real_sets: set[str], clean_sets: set[str],
             exclude: set[str]) -> dict:
-    records = [r for r in records if r.get("condition") == "C6" and r["case_id"] not in exclude
-               and "error" not in r]
+    records = [r for r in records if r.get("condition") == "C6" and r["case_id"] not in exclude]
+    errored = Counter(str(r["error"])[:80] for r in records if "error" in r)
+    records = [r for r in records if "error" not in r]
     views = score_views(records, cases, adjudications)
     cells = views["cells"]
     rng = random.Random(SEED)
     pooled = {p: {cid: v for s in real_sets for cid, v in cells[p][s].items()} for p in POLICIES}
     clean = {p: {cid: v for s in clean_sets for cid, v in cells[p][s].items()} for p in POLICIES}
-    results: dict = {"reviews": len(records)}
+    results: dict = {"reviews": len(records), "errored_reviews": dict(errored)}
     for p in POLICIES:
         results[p] = {
             "O1_precision": _round(ratio(list(pooled[p].values()), 2, 3)),
@@ -147,8 +155,8 @@ def analyse(records: list[dict], cases: dict, adjudications: dict, real_sets: se
     for p in ("balanced", "strict"):
         d1, ci1, draws1 = paired_difference(pooled["none"], pooled[p], 2, 3, rng)
         d2, ci2, draws2 = paired_difference(pooled["none"], pooled[p], 0, 1, rng)
-        mc = mcnemar_exact({k: sum(v) * 2 > len(v) for k, v in views["votes"]["none"].items()},
-                           {k: sum(v) * 2 > len(v) for k, v in views["votes"][p].items()})
+        mc = mcnemar_exact(majority(views["votes"]["none"], cases, real_sets),
+                           majority(views["votes"][p], cases, real_sets))
         results[f"{p}_vs_none"] = {
             "precision_difference": d1, "precision_ci95": ci1,
             "precision_p_one_sided": round(sum(x <= 0 for x in draws1) / len(draws1), 4),
@@ -160,7 +168,7 @@ def analyse(records: list[dict], cases: dict, adjudications: dict, real_sets: se
     pvalues = {"H7": primary["precision_p_one_sided"], "H8": primary["recall_noninferiority_p"],
                "McNemar": primary["mcnemar"]["p_value"]}
     adjusted = holm(pvalues)
-    outcomes = witness_outcomes(records, cases, adjudications, clean_sets)
+    outcomes = witness_outcomes(records, cases, adjudications, clean_sets, real_sets)
     o4 = outcomes["O4_false_witness_rate"]
     o6 = outcomes["O6_judge_execution_kappa"]["kappa"]
     results["witness"] = outcomes
