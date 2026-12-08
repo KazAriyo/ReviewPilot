@@ -13,7 +13,7 @@ from .config import CONDITIONS, load_config, tune_model
 from .eval.benchmark import load_benchmark, make_diff
 from .eval.judge import judge_agreement, run_judge
 from .eval.runner import run_baseline, run_llm_condition, summarise, summary_markdown, unmatched_template
-from .github_client import GitHubClient, GitHubError, already_posted, format_summary
+from .github_client import GitHubClient, GitHubError, already_posted, format_summary, split_tiers
 from .models import WitnessOutcome
 from .pipeline import Reviewer
 from .providers import KEY_ENV, ProviderError, make_provider
@@ -57,8 +57,9 @@ def cmd_action(args: argparse.Namespace) -> int:
          f"${result.usage.cost_usd:.4f}")
     posted = gh.posted_findings(repo, pr["number"])
     new = [f for f in result.findings if not already_posted(f, posted)]
-    summary = format_summary(result, repeated=len(result.findings) - len(new))
-    gh.post_review(repo, pr["number"], pr["head"]["sha"], summary, new)
+    inline, notes = split_tiers(new, cfg.inline_min_severity)
+    summary = format_summary(result, repeated=len(result.findings) - len(new), notes=notes)
+    gh.post_review(repo, pr["number"], pr["head"]["sha"], summary, inline)
     if args.results:
         store.append(args.results, store.make_record(result, repo=repo, pr=pr["number"]))
     return 0

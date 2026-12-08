@@ -36,6 +36,7 @@ class Config(BaseModel):
     ignore_paths: list[str] = Field(default_factory=lambda: ["**/migrations/**", "**/*.lock"])
     include_extensions: list[str] = Field(default_factory=lambda: [".py"])
     min_severity: Severity = Severity.LOW
+    inline_min_severity: Severity = Severity.MEDIUM
     min_confidence: float = 0.3
     max_comments: int = 25
     max_unit_tokens: int = 6000

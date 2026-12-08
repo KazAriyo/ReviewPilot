@@ -5,8 +5,9 @@ import pytest
 
 from reviewpilot import cli
 from reviewpilot.config import ModelConfig
-from reviewpilot.github_client import GitHubClient, already_posted, comment_payload, format_comment, format_summary
-from reviewpilot.models import Finding, ReviewResult
+from reviewpilot.github_client import (GitHubClient, already_posted, comment_payload, format_comment, format_summary,
+                                       split_tiers)
+from reviewpilot.models import Finding, ReviewResult, Severity
 from reviewpilot.providers import AnthropicProvider, OpenAICompatibleProvider, ProviderError
 
 
@@ -141,3 +142,12 @@ def test_posted_findings_are_not_repeated():
     assert not already_posted(_finding(line_start=9, line_end=9), posted)
     assert not already_posted(_finding(category="logic"), posted)
     assert "not repeated: 1." in format_summary(ReviewResult(findings=[_finding()], model="m"), repeated=1)
+
+
+def test_low_severity_notes_go_to_the_summary_only():
+    low, high = _finding(severity="low", title="Minor"), _finding(severity="high", title="Major")
+    inline, notes = split_tiers([low, high], Severity.MEDIUM)
+    assert inline == [high] and notes == [low]
+    s = format_summary(ReviewResult(findings=[low, high], model="m"), notes=notes)
+    assert "1 lower-severity note(s)" in s and "`a.py:3` **Minor**" in s
+    assert "lower-severity" not in format_summary(ReviewResult(findings=[high], model="m"))

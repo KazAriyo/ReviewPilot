@@ -10,6 +10,7 @@ features:
   agent: false
 
 min_severity: low
+inline_min_severity: medium
 min_confidence: 0.3
 max_comments: 25
 include_extensions: [".py"]

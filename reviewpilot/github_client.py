@@ -5,7 +5,7 @@ import time
 
 import httpx
 
-from .models import Category, Finding, ReviewResult, WitnessOutcome
+from .models import Category, Finding, ReviewResult, Severity, WitnessOutcome
 from .providers import PRICE_SNAPSHOT_DATE
 
 API_VERSION = "2022-11-28"
@@ -106,7 +106,12 @@ def format_comment(f: Finding) -> str:
     return "\n".join(parts)
 
 
-def format_summary(result: ReviewResult, repeated: int = 0) -> str:
+def split_tiers(findings: list[Finding], minimum: Severity) -> tuple[list[Finding], list[Finding]]:
+    inline = [f for f in findings if f.severity.rank >= minimum.rank]
+    return inline, [f for f in findings if f.severity.rank < minimum.rank]
+
+
+def format_summary(result: ReviewResult, repeated: int = 0, notes: list[Finding] | None = None) -> str:
     counts = {c: sum(f.category == c for f in result.findings) for c in Category}
     u = result.usage
     lines = ["### ReviewPilot review", ""]
@@ -125,4 +130,9 @@ def format_summary(result: ReviewResult, repeated: int = 0) -> str:
         f"Model `{result.model}` · {result.wall_time_s:.1f} s · {u.input_tokens + u.output_tokens} tokens · "
         f"${u.cost_usd:.4f} (prices as of {PRICE_SNAPSHOT_DATE})",
     ]
+    if notes:
+        lines += ["", f"<details><summary>{len(notes)} lower-severity note(s), not posted on the code</summary>",
+                  ""]
+        lines += [f"- `{f.file}:{f.line_start}` **{f.title}** · {f.category.value}: {f.message}" for f in notes]
+        lines += ["", "</details>"]
     return "\n".join(lines)
