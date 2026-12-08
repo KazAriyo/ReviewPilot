@@ -24,14 +24,11 @@ def classify_findings(records: list[dict], cases: dict, adjudications: dict, exc
     for rec in records:
         if rec.get("condition") != "C6" or "error" in rec or rec["case_id"] in exclude:
             continue
-        case = cases[rec["case_id"]]
-        verdicts = adjudications.get(case.id, {})
-        findings = [Finding.model_validate(f) for f in rec.get("findings", [])]
-        oracle = {o["index"]: o["on_fixed"] for o in rec.get("oracle", [])}
-        s = score_case(case, findings, adjudications=verdicts)
+        case, findings = cases[rec["case_id"]], [Finding.model_validate(f) for f in rec.get("findings", [])]
+        verdicts, oracle = adjudications.get(case.id, {}), {o["index"]: o["on_fixed"] for o in rec.get("oracle", [])}
+        scored = score_case(case, findings, adjudications=verdicts)
+        tp, fp = {finding_key(f) for f in scored.tp_findings}, {finding_key(f) for f in scored.false_positives}
         needs_judge = any(d.confirm for d in case.defects)
-        tp = {finding_key(f) for f in s.tp_findings}
-        fp = {finding_key(f) for f in s.false_positives}
         for i, f in enumerate(findings):
             key = finding_key(f)
             verdict = verdicts.get(key)
@@ -95,22 +92,19 @@ def main() -> None:
     ap.add_argument("--sample", type=Path, help="write a random sample of false witnessed findings (seed 2026)")
     ap.add_argument("--out", type=Path)
     args = ap.parse_args()
-    cases = {c.id: c for c in load_benchmark(args.bench)}
     records, adjudications = load_runs(args.runs)
-    records = [r for r in records if r.get("model") == args.model]
-    exclude = set(args.exclude.read_text(encoding="utf-8").split()) if args.exclude else set()
-    rows = classify_findings(records, cases, adjudications, exclude)
-    result = summarise(rows, set(args.real.split(",")))
+    rows = classify_findings([r for r in records if r.get("model") == args.model],
+                             {c.id: c for c in load_benchmark(args.bench)}, adjudications,
+                             set(args.exclude.read_text(encoding="utf-8").split()) if args.exclude else set())
     if args.sample:
         false_witnessed = [r for r in rows if r["witness"] == "witnessed"
                            and r["status"] in ("clean change", "wrong reason", "no defect near")]
         sample = random.Random(2026).sample(false_witnessed, min(40, len(false_witnessed)))
         args.sample.write_text("".join(json.dumps(r) + "\n" for r in sample), encoding="utf-8")
-    text = json.dumps(result, indent=1)
-    if args.out:
-        args.out.write_text(text, encoding="utf-8")
-    print(text)
+    report = json.dumps(summarise(rows, set(args.real.split(","))), indent=1)
+    print(report)
+    if args.out is not None:
+        args.out.write_text(report, encoding="utf-8")
 
 
-if __name__ == "__main__":
-    main()
+main()
