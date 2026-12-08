@@ -185,7 +185,9 @@ needs no extra spending, because the planned C3 test runs already produce three 
   collects call sites in the same pass that finds definitions and keeps no trees; a tree needed later is re-parsed
   through a cache of 32 files. For pandas, the peak fell to 141 MB and the build time from 12.0 s to 5.8 s. The
   context given to the reviewer is unchanged: it was identical, character for character, in all 896 standard and
-  rich contexts built from the case folders and in the pandas and scikit-learn cases built from full checkouts.
+  rich contexts built from the case folders and in the pandas and scikit-learn cases built from full checkouts. A
+  rerun of the same gpt-oss dry run on the new index (Evaluate 48057600586) completed all 20 shards, with 72 of 72
+  reviews in each condition and no errors, including the shards that had failed.
 - **Unparsable files:** a Python file with a null byte made `ast.parse` raise `ValueError`, which the index did not
   catch, so one such file stopped the whole review. Invalid escape sequences in third-party files printed
   `SyntaxWarning` lines into the Action log. Both are now handled where files are parsed.
