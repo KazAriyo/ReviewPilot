@@ -123,6 +123,8 @@ def install(venv: Path, tree: Path, python: str, recipe: dict, cutoff: str = "")
         cutoff = max(cutoff, recipe.get("cutoff_floor", cutoff))
         pip += ["--exclude-newer", f"{cutoff}T23:59:59Z"]
         pip += [arg for tool in TOOLS for arg in ("--exclude-newer-package", f"{tool}=2026-12-07T00:00:00Z")]
+        pip += [arg for name, day in recipe.get("later", {}).items()
+                for arg in ("--exclude-newer-package", f"{name}={day}T23:59:59Z")]
     if recipe.get("pre"):
         r = run(pip + recipe["pre"], cwd=target, env=env)
         log.append(r.stderr[-400:])
