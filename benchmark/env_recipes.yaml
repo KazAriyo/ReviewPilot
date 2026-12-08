@@ -11,7 +11,7 @@ host:tqdm/tqdm: {python: "3.8", cutoff_floor: "2020-06-01"}
 s-s12-yamlconf: {extra: [pyyaml]}
 
 aio-libs/aiohttp: {submodules: true, env: {AIOHTTP_NO_EXTENSIONS: "1"}, pytest_args: [-p, "no:aiohttp"]}
-HypothesisWorks/hypothesis: {subdir: hypothesis, extra: [-r, ../requirements/test.in, attrs]}
+HypothesisWorks/hypothesis: {subdir: hypothesis, extra: [-r, ../requirements/test.in, attrs, click, black]}
 python-pillow/Pillow: {apt: [libjpeg-dev, zlib1g-dev, libtiff-dev, libfreetype-dev, liblcms2-dev, libwebp-dev]}
 borgbackup/borg:
   apt: [libacl1-dev, liblz4-dev, libzstd-dev, libxxhash-dev, libssl-dev, pkg-config]
@@ -62,6 +62,6 @@ psf/black: {tests: [tests/test_format.py]}
 fsspec/filesystem_spec: {extra: [pyftpdlib]}
 pypa/setuptools: {extra: [coverage]}
 rec-kivy-9493: {exclude: "the changed tests need the SDL3 text provider, which needs a display"}
-python-poetry/poetry: {extra: [responses]}
+python-poetry/poetry: {extra: [responses, pytest-mock]}
 pypa/hatch: {extra: [pytest-mock]}
 Delgan/loguru: {driver: {data: tests/exceptions/source/, runner: tests/test_exceptions_formatting.py}}
