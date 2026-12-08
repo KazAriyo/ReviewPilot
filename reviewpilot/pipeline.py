@@ -10,7 +10,7 @@ from .context import RepoIndex, build_context
 from .diff import parse_unified_diff
 from .models import Finding, ReviewResult, Usage
 from .prompt import build_review_prompt, build_verify_prompt
-from .providers import Provider, ProviderError
+from .providers import AccountError, Provider, ProviderError
 from .static import run_pylint, run_semgrep
 from .validate import dedupe, extract_json, parse_findings
 
@@ -56,6 +56,8 @@ class Reviewer:
             unit_static = [f for f in static if f.file == unit.path and _touches(f, unit.commentable_lines)]
             try:
                 findings, dropped, usage, tool_calls = self._review_unit(unit, pr_title, pr_body, unit_static)
+            except AccountError:
+                raise
             except ProviderError as e:
                 result.errors.append(f"{unit.path}: {str(e)[:200]}")
                 continue

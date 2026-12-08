@@ -9,7 +9,7 @@ from pathlib import Path
 from ..config import CONDITIONS, Config
 from ..models import Finding, WitnessOutcome
 from ..pipeline import Reviewer, static_baseline
-from ..providers import Provider
+from ..providers import AccountError, Provider
 from .. import results as store
 from ..witness import Sandbox, attach, execute, gate
 from .benchmark import Case
@@ -56,6 +56,8 @@ def _review_case(c: Case, cfg: Config, provider: Provider, condition: str, run: 
                 rec["oracle"] = _oracle(res.findings, sandbox, Path(env["fixed_root"]), env.get("fixed_files"))
             return rec
         return store.make_record(res, case_id=c.id, set=c.set, condition=condition, run=run)
+    except AccountError:
+        raise
     except Exception as e:
         return store.make_record(None, case_id=c.id, set=c.set, condition=condition, run=run,
                                  model=getattr(provider, "name", ""), error=str(e)[:300])

@@ -1,12 +1,15 @@
 import json
 
 import httpx
+import pytest
 
 from reviewpilot.chunker import ReviewUnit
 from reviewpilot.diff import FilePatch
-from reviewpilot.config import CONDITIONS, Features, ModelConfig, tune_model
+from reviewpilot.config import CONDITIONS, Config, Features, ModelConfig, tune_model
+from reviewpilot.eval.benchmark import Case
+from reviewpilot.eval.runner import run_llm_condition
 from reviewpilot.prompt import DELIBERATE, SYSTEM_PROMPT, WRITTEN_ANALYSIS, build_review_prompt
-from reviewpilot.providers import AnthropicProvider
+from reviewpilot.providers import AccountError, AnthropicProvider, ProviderError
 from reviewpilot.validate import parse_findings
 
 
@@ -65,3 +68,30 @@ def test_analysis_field_is_ignored_when_parsing():
          "message": "m", "confidence": 0.9}]})
     findings, dropped = parse_findings(text, "a.py", {3})
     assert len(findings) == 1 and not dropped
+
+
+def test_account_problems_stop_the_run(monkeypatch, tmp_path):
+    monkeypatch.setenv("ANTHROPIC_API_KEY", "k")
+    credit = {"type": "error", "error": {"type": "invalid_request_error",
+                                         "message": "Your credit balance is too low to access the Anthropic API."}}
+    client = httpx.Client(transport=httpx.MockTransport(lambda req: httpx.Response(400, json=credit)))
+    provider = AnthropicProvider(ModelConfig(name="claude-haiku-5-5"), client=client)
+    with pytest.raises(AccountError):
+        provider.complete("s", "u")
+    bad = httpx.Client(transport=httpx.MockTransport(lambda req: httpx.Response(400, json={"error": "bad field"})))
+    with pytest.raises(ProviderError) as other:
+        AnthropicProvider(ModelConfig(name="m"), client=bad).complete("s", "u")
+    assert not isinstance(other.value, AccountError)
+
+    case_dir = tmp_path / "case"
+    (case_dir / "repo").mkdir(parents=True)
+    (case_dir / "repo" / "a.py").write_text("def f():\n    return 1\n", encoding="utf-8")
+    (case_dir / "change.diff").write_text("diff --git a/a.py b/a.py\n--- /dev/null\n+++ b/a.py\n@@ -0,0 +1,2 @@\n"
+                                          "+def f():\n+    return 1\n", encoding="utf-8")
+    cfg = Config()
+    cfg.features.semgrep = False
+    out = tmp_path / "res.jsonl"
+    with pytest.raises(AccountError):
+        run_llm_condition([Case(id="a1", set="D6", path=case_dir)], cfg, provider, "C3", 1, out,
+                          progress=lambda m: None)
+    assert not out.exists()

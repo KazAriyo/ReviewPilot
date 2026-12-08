@@ -30,6 +30,13 @@ class ProviderError(RuntimeError):
     pass
 
 
+class AccountError(ProviderError):
+    pass
+
+
+ACCOUNT_PROBLEMS = ("credit balance", "invalid x-api-key", "authentication_error", "permission_error")
+
+
 @dataclass
 class Completion:
     text: str
@@ -71,7 +78,9 @@ class _HttpProvider:
                     time.sleep(min(60.0, wait))
                     continue
                 if r.status_code >= 400:
-                    raise ProviderError(f"HTTP {r.status_code}: {r.text[:300]}")
+                    kind = AccountError if r.status_code in (400, 401, 403) and any(
+                        p in r.text for p in ACCOUNT_PROBLEMS) else ProviderError
+                    raise kind(f"HTTP {r.status_code}: {r.text[:300]}")
                 return r.json()
             except httpx.TransportError as e:
                 last = e
