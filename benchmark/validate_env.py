@@ -155,7 +155,7 @@ def install(venv: Path, tree: Path, python: str, recipe: dict, cutoff: str = "")
     python_bin = str(venv / "bin" / "python")
     for command in recipe.get("setup", []):
         r = run(command.format(python=python_bin), cwd=target, env=env, timeout=900)
-        log.append(f"$ {command}\n{r.stderr[-400:]}")
+        log.append(f"$ {command}: exit {r.returncode}\n{(r.stdout + r.stderr)[-400:]}")
     return True, "\n".join(log)
 
 

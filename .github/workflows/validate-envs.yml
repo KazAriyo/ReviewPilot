@@ -44,10 +44,13 @@ jobs:
       - uses: astral-sh/setup-uv@c771a70e6277c0a99b617c7a806ffedaca235ff9
       - run: pip install --quiet ".[analysis]"
       - name: Install micromamba for BugsInPy interpreters
-        if: startsWith(matrix.case, 'bip-')
+        if: startsWith(matrix.case, 'bip-') && !endsWith(matrix.case, '-r')
         run: |
           mkdir -p "$HOME/.local/bin"
-          curl -fsSL https://micro.mamba.pm/api/micromamba/linux-64/latest | tar -xj -C "$HOME/.local" bin/micromamba
+          curl -fsSL --retry 6 --retry-all-errors --retry-delay 10 -o /tmp/micromamba.tar.bz2 \
+            https://micro.mamba.pm/api/micromamba/linux-64/latest
+          tar -xjf /tmp/micromamba.tar.bz2 -C "$HOME/.local" bin/micromamba
+          "$HOME/.local/bin/micromamba" --version
           echo "MAMBA_EXE=$HOME/.local/bin/micromamba" >> "$GITHUB_ENV"
           echo "MAMBA_ROOT_PREFIX=$HOME/micromamba" >> "$GITHUB_ENV"
       - name: Validate ${{ matrix.case }}
