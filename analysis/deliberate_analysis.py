@@ -11,6 +11,7 @@ import yaml
 from common import emit
 from reproduce import load_runs
 from witness_analysis import paired_difference
+from reviewpilot.ensemble import merge_samples
 from reviewpilot.eval.benchmark import load_benchmark
 from reviewpilot.eval.scoring import holm, mcnemar_exact, score_case
 from reviewpilot.models import Finding, Severity
@@ -19,6 +20,7 @@ SEED = 2027
 MARGIN = 0.05
 INLINE = (Severity.MEDIUM, Severity.HIGH)
 INLINE_CONFIDENCE = 0.6
+INLINE_SUPPORT = 0.5
 CONFIRMED, DEFECTS, TP, SCORED, FP, REVIEWS, TP_IN, SCORED_IN, FP_IN, FIX_HITS, FIX_HITS_IN, CONFIRMED_IN = range(12)
 
 
@@ -38,13 +40,34 @@ def hits(findings: list[Finding], region: dict | None) -> int:
                    for f in findings))
 
 
+def is_inline(f: Finding) -> bool:
+    if f.severity not in INLINE:
+        return False
+    return f.confidence >= INLINE_CONFIDENCE if f.support is None else f.support >= INLINE_SUPPORT
+
+
+def merged(records: list[dict], condition: str) -> list[dict]:
+    by_case: dict = defaultdict(dict)
+    for rec in records:
+        if rec["condition"] == condition:
+            by_case[rec["case_id"]][rec.get("run", 1)] = [Finding.model_validate(f) for f in rec.get("findings", [])]
+    out = []
+    for cid, runs in sorted(by_case.items()):
+        samples = [runs[r] for r in sorted(runs)][:3]
+        findings = [a.finding.model_copy(update={"votes": a.votes, "support": round(a.support, 3)})
+                    for a in merge_samples(samples)]
+        out.append({"case_id": cid, "condition": f"{condition}x3", "run": 1,
+                    "findings": [f.model_dump(mode="json") for f in findings]})
+    return out
+
+
 def score(records: list[dict], cases: dict, adjudications: dict, regions: dict) -> tuple[dict, dict]:
     cells: dict = defaultdict(lambda: defaultdict(lambda: [0] * 12))
     votes: dict = defaultdict(lambda: defaultdict(list))
     for rec in records:
         case = cases[rec["case_id"]]
         findings = [Finding.model_validate(f) for f in rec.get("findings", [])]
-        inline = [f for f in findings if f.severity in INLINE and f.confidence >= INLINE_CONFIDENCE]
+        inline = [f for f in findings if is_inline(f)]
         verdicts = adjudications.get(case.id, {})
         everything, shown = score_case(case, findings, adjudications=verdicts), score_case(case, inline,
                                                                                            adjudications=verdicts)
@@ -133,6 +156,15 @@ def hypotheses(block: dict) -> dict:
     tests = {"H11_recall_up": block.get("recall", {}).get("p_superior"),
              "H12_inline_precision_noninferior": block.get("precision_inline", {}).get("p_noninferior"),
              "H13_fix_region_alarms_noninferior": block.get("fix_region_alarm_rate_inline", {}).get("p_noninferior")}
+    return corrected(tests)
+
+
+def ensemble_hypotheses(block: dict) -> dict:
+    return corrected({"H14_recall_up": block.get("recall", {}).get("p_superior"),
+                      "H15_inline_precision_noninferior": block.get("precision_inline", {}).get("p_noninferior")})
+
+
+def corrected(tests: dict) -> dict:
     adjusted = holm({k: v for k, v in tests.items() if v is not None})
     return {k: {"p": p, "p_holm": adjusted.get(k), "supported": adjusted.get(k, 1) < 0.05} for k, p in tests.items()}
 
@@ -144,9 +176,10 @@ def main() -> None:
     ap.add_argument("--model", default="claude-haiku-5-5")
     ap.add_argument("--baseline", default="C3")
     ap.add_argument("--primary", default="C7")
-    for group, default in (("real", "D6"), ("fixed", "D6-fixed"), ("seeded", "D1-test,D4"),
+    for group, default in (("real", "D5,D6"), ("fixed", "D6-fixed"), ("seeded", "D1-test,D4"),
                            ("clean", "D1-clean,D4-clean")):
         ap.add_argument(f"--{group}", default=default)
+    ap.add_argument("--ensemble-real", default="D6", help="real-bug sets for H14 and H15")
     ap.add_argument("--only", type=Path, help="restrict to the case ids in this file")
     ap.add_argument("--exclude", type=Path, help="drop the case ids in this file, and their fixed counterparts")
     ap.add_argument("--out", type=Path)
@@ -159,11 +192,22 @@ def main() -> None:
     records = [r for r in records if r.get("model") == args.model and "error" not in r
                and r.get("condition") != "C0" and r["case_id"] not in drop
                and (keep is None or r["case_id"] in keep)]
+    records += merged(records, args.baseline)
     groups = {g: set(getattr(args, g).split(",")) for g in ("real", "fixed", "seeded", "clean")}
-    result = analyse(records, cases, adjudications, fix_regions(args.bench), groups, args.baseline)
+    regions = fix_regions(args.bench)
+    result = analyse(records, cases, adjudications, regions, groups, args.baseline)
     primary = result["versus_" + args.baseline].get(args.primary)
     if primary:
         result["hypotheses"] = hypotheses(primary)
+    narrow = dict(groups, real=set(args.ensemble_real.split(",")))
+    cells, _ = score(records, cases, adjudications, regions)
+    ensemble = f"{args.baseline}x3"
+    if ensemble in cells:
+        block = compare(cells[args.baseline], cells[ensemble], cases, narrow, random.Random(2041))
+        result["ensemble"] = {"real_sets": sorted(narrow["real"]), "versus_" + args.baseline: block,
+                              "summary": summary(cells[ensemble], cases, narrow),
+                              "baseline_summary": summary(cells[args.baseline], cases, narrow),
+                              "hypotheses": ensemble_hypotheses(block)}
     emit(result, args.out)
 
 

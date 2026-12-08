@@ -20,8 +20,10 @@ The reviewer prompt asks for "JSON only", and no thinking was enabled, so the mo
 the code. This study tests whether letting it reason first, and telling it how to reason, raises recall without
 adding false alarms.
 
-The analysis that motivated the study used the D5 test set, among other cases. The study is therefore confirmed
-on D6, which is new data, and D5 is reported beside it.
+The analysis that motivated the study used archived reviews of the D5 test set, among other cases. It chose no
+setting of C7 on them, and every review in this study is new. H11-H13 are therefore tested on D5 and D6 pooled,
+with D6 alone reported as a fresh-data replication. The ensemble (H14, H15) is different: its settings were chosen
+on training data, but its D5 result was seen before it was registered, so it is tested on D6 alone.
 
 ## 2. Conditions
 
@@ -37,7 +39,7 @@ the changed file (`docs/improvement-log.md`, section 5).
 | C7c | no | no | yes |
 | C7 | adaptive, same effort | yes | yes |
 
-The deliberate prompt (`reviewpilot/prompt.py`, `DELIBERATE`) asks the model to do four things, in order:
+The deliberate prompt (`reviewpilot/prompt.py`, `DELIBERATE`) asks the model to do five things, in order:
 
 1. Work out what each changed function must do.
 2. Walk every branch with concrete typical, empty, boundary and error inputs.
@@ -55,6 +57,14 @@ In brief:
 **Inline comments.** A comment is posted on the code when its severity is medium or high and its confidence is at
 least 0.6. Other comments go into the review summary. The rule was chosen on training data before this study
 (`docs/improvement-log.md`, section 4) and applies to every condition alike.
+
+**Ensemble of three C3 reviews (C3x3).** `reviewpilot/ensemble.py` merges the three C3 runs of each case into one
+review (`docs/improvement-log.md`, section 7). Comments are grouped when they are on the same lines and their words
+have a Jaccard similarity of at least 0.2. Each group keeps its most confident comment, with its support: the mean
+of the three samples' confidence, counting 0 for a sample without it. A merged comment is inline when its severity
+is medium or high and its support is at least 0.5. These settings were fixed on training data (D2, D2r and D3)
+before this registration. C3x3 needs no extra review, since it is built from the three C3 runs. Runs missing for a
+case are left out of its merge, as the deployed reviewer skips failed samples.
 
 ## 3. Data
 
@@ -87,7 +97,7 @@ input `full_repo: true`.
 
 ## 5. Outcomes
 
-Computed by `analysis/deliberate_analysis.py`:
+Computed by `analysis/deliberate_analysis.py`. For C3x3, "inline" means the support rule above:
 
 - **O1:** confirmed recall on real bugs, counting every comment, inline or in the summary. Recall from inline
   comments alone is reported beside it.
@@ -104,14 +114,25 @@ Computed by `analysis/deliberate_analysis.py`:
 - **H12:** O2 is non-inferior, with a margin of 0.05.
 - **H13:** O3 is non-inferior, with a margin of 0.05.
 
+**Ensemble (C3x3 against one C3 review, Claude Haiku 5.5, D6 test bugs only):**
+
+- **H14:** O1 is higher (one-sided).
+- **H15:** O2 is non-inferior, with a margin of 0.05.
+
 **Tests.** p-values come from a paired case-level bootstrap with 4,000 draws (seed 2027), with Holm correction
-across H11–H13 at α = 0.05. Exact McNemar on per-bug majority detection is reported beside them.
+across H11–H13 at α = 0.05. Exact McNemar on per-bug majority detection is reported beside them. H14 and H15
+form a second family, with their own Holm correction (bootstrap seed 2041).
+
+**Power of H14.** Resampling the per-case gains of the archived D5 holdout (exploratory, section 7 of the
+improvement log) to 49 bugs gave a power of 0.89 at α = 0.05. The gain on the older D5 subsets under C1-C5 was
+smaller (0.013 to 0.051), so the power may be lower.
 
 **Secondary analyses, not tested for confirmation:**
 - C7a, C7b and C7c against C3, to separate thinking, the prompt and the context;
 - D6 test alone, as fresh-data replication;
 - Sonnet;
-- the guardrails.
+- the guardrails;
+- C3x3 on D5 and on the fixed counterparts, and an ensemble of three C7 runs.
 
 ## 7. Deviations
 

@@ -4,6 +4,9 @@ import argparse
 import json
 from pathlib import Path
 
+from reproduce import load_runs
+from reviewpilot.eval.benchmark import load_benchmark
+
 BENCH = Path(__file__).resolve().parents[1] / "benchmark" / "cases"
 
 
@@ -19,3 +22,12 @@ def emit(result: dict, out: Path | None) -> None:
     print(text)
     if out is not None:
         out.write_text(text, encoding="utf-8")
+
+
+def load_reviews(args: argparse.Namespace, condition: str | None = None) -> tuple[dict, list[dict], dict]:
+    cases = {c.id: c for c in load_benchmark(args.bench)}
+    exclude = set(args.exclude.read_text(encoding="utf-8").split()) if args.exclude else set()
+    records, adjudications = load_runs(args.runs)
+    records = [r for r in records if r.get("model") == args.model and "error" not in r
+               and r["case_id"] not in exclude and condition in (None, r.get("condition"))]
+    return cases, records, adjudications

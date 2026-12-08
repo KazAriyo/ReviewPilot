@@ -116,7 +116,59 @@ describe a different issue in shared code. Only 17 (3.6%) are anchored more than
 themselves, the case that automatic re-anchoring could fix. That is too few to justify a correction step that could
 also flatter the scores, so it was not built.
 
-## 7. Engineering fixes made along the way
+## 7. Several samples find more bugs than one
+
+The model samples at the API's default temperature, so three reviews of the same change differ: 57 of 175 changes
+in the C6 runs got a different number of comments across the three runs. Section 2 used agreement between runs
+only to filter one run, which costs recall. `analysis/simulate_ensemble.py` tests the other use: merge the samples,
+show every merged comment, and post on the code only those the samples support.
+
+**Merging.** `reviewpilot/ensemble.py` groups comments from different samples when they are on the same lines and
+their titles and messages share enough words (Jaccard similarity of the content words). Each group keeps its most
+confident comment and records two numbers:
+
+- votes: how many samples made the comment;
+- support: the mean of each sample's confidence in it, counting 0 for a sample that did not make it.
+
+Grouping by line alone, as the agreement filter did, merged a correct comment with a wrong one on the same line and
+kept the more confident of the two. That lost most of the gain: with every comment kept, three samples reach a
+recall of 0.373 on D5, but grouping by line alone reached 0.325.
+
+**Selection on training data only.** Training data are Haiku's archived three-run reviews of D2, D2r and D3 under
+C1-C6 (355 change-condition pairs). Both criteria were fixed in the script before the holdout was examined:
+
+- merge settings: the highest training recall of all comments (within 0.005), then the fewest comments per review.
+  Chosen: same lines, similarity at least 0.2;
+- inline rule: among rules for three samples, the highest training recall of inline comments whose training inline
+  precision is at least that of one review (0.897). Chosen: support at least 0.5 and severity at least medium.
+
+Training on D2 and D3 alone, without the fix-visible D2r, chooses the same settings and rule.
+
+**Holdout.** The 83 D5 test bugs from the C6 runs, never used for selection. Intervals are case-level bootstrap
+intervals; the recall gain is paired by case.
+
+| Measure on D5 test | One review | Three samples, merged |
+|---|---|---|
+| Recall, all comments | 0.321 | 0.373 (gain 0.052, 95% CI 0.020 to 0.088) |
+| Inline precision | 0.590 | 0.607 |
+| Inline recall | 0.197 | 0.205 (gain 0.008, -0.024 to 0.040) |
+| Inline false positives per change | 0.137 | 0.133 |
+| Comments per review | 0.87 | 1.19 |
+| Seeded defects, inline recall / precision | 0.889 / 0.925 | 0.900 / 0.931 |
+| Clean changes, inline false positives per change | 0.020 | 0 |
+
+Three samples find about five more real bugs in a hundred. The extra findings go to the summary, and inline comments
+keep their precision. The price is three model calls per review ($0.0015 instead of $0.0005 with Haiku). The calls
+run in parallel, so the review takes no longer. More of the summary notes are wrong: 0.74 per change instead of
+0.51.
+
+**Shipped as an option.** `samples: 3` in `.reviewpilot.yml` reviews each part of the change three times in
+parallel, deduplicates each sample, merges them, and places comments by support (`inline_min_support: 0.5`).
+Failed samples are skipped; the support is then averaged over the samples that returned. The default stays at one
+sample until the confirmatory test in `docs/preregistration-deliberate.md` (H14 and H15) is run on D6. That test
+needs no extra spending, because the planned C3 test runs already produce three samples per change.
+
+## 8. Engineering fixes made along the way
 
 - **Lost case files:** `.gitignore` excluded every `build/` folder, which silently dropped the source files of the
   cases from the `pypa/build` project. The rules now apply only at the repository root. The affected cases are D5

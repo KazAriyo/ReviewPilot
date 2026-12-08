@@ -1,0 +1,3418 @@
+{
+ "cases": {
+  "train": 355,
+  "holdout": 83,
+  "seeded": 60,
+  "clean": 17
+ },
+ "merge_selection": {
+  "criterion": "highest training recall of all comments (within 0.005), then fewest comments per review",
+  "chosen": {
+   "tolerance": 0,
+   "min_similarity": 0.2
+  },
+  "training": {
+   "tolerance 0, similarity 0.0": {
+    "comments": 1.262,
+    "all_precision": 0.625,
+    "all_recall": 0.687,
+    "all_fp_per_change": 0.442,
+    "inline_precision": 0.853,
+    "inline_recall": 0.592,
+    "inline_fp_per_change": 0.11
+   },
+   "tolerance 0, similarity 0.1": {
+    "comments": 1.335,
+    "all_precision": 0.604,
+    "all_recall": 0.692,
+    "all_fp_per_change": 0.487,
+    "inline_precision": 0.853,
+    "inline_recall": 0.592,
+    "inline_fp_per_change": 0.11
+   },
+   "tolerance 0, similarity 0.2": {
+    "comments": 1.442,
+    "all_precision": 0.575,
+    "all_recall": 0.695,
+    "all_fp_per_change": 0.549,
+    "inline_precision": 0.843,
+    "inline_recall": 0.592,
+    "inline_fp_per_change": 0.118
+   },
+   "tolerance 0, similarity 0.3": {
+    "comments": 1.687,
+    "all_precision": 0.538,
+    "all_recall": 0.697,
+    "all_fp_per_change": 0.642,
+    "inline_precision": 0.825,
+    "inline_recall": 0.592,
+    "inline_fp_per_change": 0.135
+   },
+   "tolerance 0, similarity 0.4": {
+    "comments": 2.363,
+    "all_precision": 0.47,
+    "all_recall": 0.697,
+    "all_fp_per_change": 0.842,
+    "inline_precision": 0.782,
+    "inline_recall": 0.595,
+    "inline_fp_per_change": 0.177
+   },
+   "tolerance 3, similarity 0.0": {
+    "comments": 1.051,
+    "all_precision": 0.628,
+    "all_recall": 0.605,
+    "all_fp_per_change": 0.386,
+    "inline_precision": 0.842,
+    "inline_recall": 0.516,
+    "inline_fp_per_change": 0.104
+   },
+   "tolerance 3, similarity 0.1": {
+    "comments": 1.259,
+    "all_precision": 0.61,
+    "all_recall": 0.676,
+    "all_fp_per_change": 0.465,
+    "inline_precision": 0.858,
+    "inline_recall": 0.587,
+    "inline_fp_per_change": 0.104
+   },
+   "tolerance 3, similarity 0.2": {
+    "comments": 1.417,
+    "all_precision": 0.572,
+    "all_recall": 0.687,
+    "all_fp_per_change": 0.549,
+    "inline_precision": 0.846,
+    "inline_recall": 0.592,
+    "inline_fp_per_change": 0.115
+   },
+   "tolerance 3, similarity 0.3": {
+    "comments": 1.682,
+    "all_precision": 0.538,
+    "all_recall": 0.697,
+    "all_fp_per_change": 0.642,
+    "inline_precision": 0.825,
+    "inline_recall": 0.592,
+    "inline_fp_per_change": 0.135
+   },
+   "tolerance 3, similarity 0.4": {
+    "comments": 2.361,
+    "all_precision": 0.47,
+    "all_recall": 0.697,
+    "all_fp_per_change": 0.842,
+    "inline_precision": 0.782,
+    "inline_recall": 0.595,
+    "inline_fp_per_change": 0.177
+   }
+  }
+ },
+ "rule_selection": {
+  "criterion": "k = 3; highest training recall of inline comments among rules whose training inline precision is at least that of one review",
+  "single_review_training_inline_precision": 0.897,
+  "chosen": "support >= 0.5, severity >= medium"
+ },
+ "designs": {
+  "k=1: severity >= medium, confidence >= 0.6": {
+   "train": {
+    "point": {
+     "comments": 1.149,
+     "all_precision": 0.663,
+     "all_recall": 0.657,
+     "all_fp_per_change": 0.36,
+     "inline_precision": 0.897,
+     "inline_recall": 0.535,
+     "inline_fp_per_change": 0.067
+    },
+    "ci95": {
+     "comments": [
+      1.084,
+      1.215
+     ],
+     "all_precision": [
+      0.609,
+      0.72
+     ],
+     "all_recall": [
+      0.61,
+      0.704
+     ],
+     "all_fp_per_change": [
+      0.292,
+      0.429
+     ],
+     "inline_precision": [
+      0.859,
+      0.932
+     ],
+     "inline_recall": [
+      0.485,
+      0.587
+     ],
+     "inline_fp_per_change": [
+      0.043,
+      0.091
+     ]
+    }
+   },
+   "holdout": {
+    "point": {
+     "comments": 0.867,
+     "all_precision": 0.385,
+     "all_recall": 0.321,
+     "all_fp_per_change": 0.514,
+     "inline_precision": 0.59,
+     "inline_recall": 0.197,
+     "inline_fp_per_change": 0.137
+    },
+    "ci95": {
+     "comments": [
+      0.703,
+      1.052
+     ],
+     "all_precision": [
+      0.279,
+      0.5
+     ],
+     "all_recall": [
+      0.225,
+      0.422
+     ],
+     "all_fp_per_change": [
+      0.365,
+      0.679
+     ],
+     "inline_precision": [
+      0.426,
+      0.742
+     ],
+     "inline_recall": [
+      0.116,
+      0.285
+     ],
+     "inline_fp_per_change": [
+      0.072,
+      0.209
+     ]
+    }
+   },
+   "seeded": {
+    "point": {
+     "comments": 1.283,
+     "all_precision": 0.837,
+     "all_recall": 0.967,
+     "all_fp_per_change": 0.189,
+     "inline_precision": 0.925,
+     "inline_recall": 0.889,
+     "inline_fp_per_change": 0.072
+    },
+    "ci95": {
+     "comments": [
+      1.172,
+      1.406
+     ],
+     "all_precision": [
+      0.769,
+      0.899
+     ],
+     "all_recall": [
+      0.922,
+      1.0
+     ],
+     "all_fp_per_change": [
+      0.111,
+      0.283
+     ],
+     "inline_precision": [
+      0.856,
+      0.981
+     ],
+     "inline_recall": [
+      0.811,
+      0.95
+     ],
+     "inline_fp_per_change": [
+      0.017,
+      0.139
+     ]
+    }
+   },
+   "clean": {
+    "point": {
+     "comments": 0.216,
+     "all_precision": 0.0,
+     "all_recall": 0.0,
+     "all_fp_per_change": 0.216,
+     "inline_precision": 0.0,
+     "inline_recall": 0.0,
+     "inline_fp_per_change": 0.02
+    },
+    "ci95": {
+     "comments": [
+      0.059,
+      0.412
+     ],
+     "all_precision": [
+      0.0,
+      0.0
+     ],
+     "all_recall": [
+      0.0,
+      0.0
+     ],
+     "all_fp_per_change": [
+      0.059,
+      0.412
+     ],
+     "inline_precision": [
+      0.0,
+      0.0
+     ],
+     "inline_recall": [
+      0.0,
+      0.0
+     ],
+     "inline_fp_per_change": [
+      0.0,
+      0.059
+     ]
+    }
+   }
+  },
+  "k=2: severity >= medium, confidence >= 0.6": {
+   "train": {
+    "point": {
+     "comments": 1.347,
+     "all_precision": 0.602,
+     "all_recall": 0.682,
+     "all_fp_per_change": 0.485,
+     "inline_precision": 0.863,
+     "inline_recall": 0.575,
+     "inline_fp_per_change": 0.099
+    },
+    "ci95": {
+     "comments": [
+      1.27,
+      1.424
+     ],
+     "all_precision": [
+      0.546,
+      0.663
+     ],
+     "all_recall": [
+      0.635,
+      0.729
+     ],
+     "all_fp_per_change": [
+      0.394,
+      0.576
+     ],
+     "inline_precision": [
+      0.817,
+      0.907
+     ],
+     "inline_recall": [
+      0.523,
+      0.629
+     ],
+     "inline_fp_per_change": [
+      0.066,
+      0.132
+     ]
+    }
+   },
+   "holdout": {
+    "point": {
+     "comments": 1.092,
+     "all_precision": 0.346,
+     "all_recall": 0.357,
+     "all_fp_per_change": 0.675,
+     "inline_precision": 0.535,
+     "inline_recall": 0.213,
+     "inline_fp_per_change": 0.185
+    },
+    "ci95": {
+     "comments": [
+      0.88,
+      1.325
+     ],
+     "all_precision": [
+      0.249,
+      0.452
+     ],
+     "all_recall": [
+      0.253,
+      0.462
+     ],
+     "all_fp_per_change": [
+      0.486,
+      0.888
+     ],
+     "inline_precision": [
+      0.376,
+      0.696
+     ],
+     "inline_recall": [
+      0.129,
+      0.309
+     ],
+     "inline_fp_per_change": [
+      0.1,
+      0.281
+     ]
+    }
+   },
+   "seeded": {
+    "point": {
+     "comments": 1.439,
+     "all_precision": 0.773,
+     "all_recall": 0.967,
+     "all_fp_per_change": 0.283,
+     "inline_precision": 0.922,
+     "inline_recall": 0.917,
+     "inline_fp_per_change": 0.078
+    },
+    "ci95": {
+     "comments": [
+      1.294,
+      1.594
+     ],
+     "all_precision": [
+      0.695,
+      0.851
+     ],
+     "all_recall": [
+      0.917,
+      1.0
+     ],
+     "all_fp_per_change": [
+      0.172,
+      0.411
+     ],
+     "inline_precision": [
+      0.855,
+      0.977
+     ],
+     "inline_recall": [
+      0.844,
+      0.972
+     ],
+     "inline_fp_per_change": [
+      0.022,
+      0.15
+     ]
+    }
+   },
+   "clean": {
+    "point": {
+     "comments": 0.294,
+     "all_precision": 0.0,
+     "all_recall": 0.0,
+     "all_fp_per_change": 0.294,
+     "inline_precision": 0.0,
+     "inline_recall": 0.0,
+     "inline_fp_per_change": 0.039
+    },
+    "ci95": {
+     "comments": [
+      0.078,
+      0.549
+     ],
+     "all_precision": [
+      0.0,
+      0.0
+     ],
+     "all_recall": [
+      0.0,
+      0.0
+     ],
+     "all_fp_per_change": [
+      0.078,
+      0.549
+     ],
+     "inline_precision": [
+      0.0,
+      0.0
+     ],
+     "inline_recall": [
+      0.0,
+      0.0
+     ],
+     "inline_fp_per_change": [
+      0.0,
+      0.118
+     ]
+    }
+   }
+  },
+  "k=2: majority": {
+   "train": {
+    "point": {
+     "comments": 1.347,
+     "all_precision": 0.602,
+     "all_recall": 0.682,
+     "all_fp_per_change": 0.485,
+     "inline_precision": 0.745,
+     "inline_recall": 0.619,
+     "inline_fp_per_change": 0.228
+    },
+    "ci95": {
+     "comments": [
+      1.27,
+      1.424
+     ],
+     "all_precision": [
+      0.546,
+      0.663
+     ],
+     "all_recall": [
+      0.635,
+      0.729
+     ],
+     "all_fp_per_change": [
+      0.394,
+      0.576
+     ],
+     "inline_precision": [
+      0.693,
+      0.799
+     ],
+     "inline_recall": [
+      0.569,
+      0.669
+     ],
+     "inline_fp_per_change": [
+      0.178,
+      0.28
+     ]
+    }
+   },
+   "holdout": {
+    "point": {
+     "comments": 1.092,
+     "all_precision": 0.346,
+     "all_recall": 0.357,
+     "all_fp_per_change": 0.675,
+     "inline_precision": 0.455,
+     "inline_recall": 0.285,
+     "inline_fp_per_change": 0.341
+    },
+    "ci95": {
+     "comments": [
+      0.88,
+      1.325
+     ],
+     "all_precision": [
+      0.249,
+      0.452
+     ],
+     "all_recall": [
+      0.253,
+      0.462
+     ],
+     "all_fp_per_change": [
+      0.486,
+      0.888
+     ],
+     "inline_precision": [
+      0.325,
+      0.592
+     ],
+     "inline_recall": [
+      0.197,
+      0.382
+     ],
+     "inline_fp_per_change": [
+      0.225,
+      0.474
+     ]
+    }
+   },
+   "seeded": {
+    "point": {
+     "comments": 1.439,
+     "all_precision": 0.773,
+     "all_recall": 0.967,
+     "all_fp_per_change": 0.283,
+     "inline_precision": 0.912,
+     "inline_recall": 0.917,
+     "inline_fp_per_change": 0.089
+    },
+    "ci95": {
+     "comments": [
+      1.294,
+      1.594
+     ],
+     "all_precision": [
+      0.695,
+      0.851
+     ],
+     "all_recall": [
+      0.917,
+      1.0
+     ],
+     "all_fp_per_change": [
+      0.172,
+      0.411
+     ],
+     "inline_precision": [
+      0.847,
+      0.966
+     ],
+     "inline_recall": [
+      0.85,
+      0.972
+     ],
+     "inline_fp_per_change": [
+      0.033,
+      0.161
+     ]
+    }
+   },
+   "clean": {
+    "point": {
+     "comments": 0.294,
+     "all_precision": 0.0,
+     "all_recall": 0.0,
+     "all_fp_per_change": 0.294,
+     "inline_precision": 0.0,
+     "inline_recall": 0.0,
+     "inline_fp_per_change": 0.137
+    },
+    "ci95": {
+     "comments": [
+      0.078,
+      0.549
+     ],
+     "all_precision": [
+      0.0,
+      0.0
+     ],
+     "all_recall": [
+      0.0,
+      0.0
+     ],
+     "all_fp_per_change": [
+      0.078,
+      0.549
+     ],
+     "inline_precision": [
+      0.0,
+      0.0
+     ],
+     "inline_recall": [
+      0.0,
+      0.0
+     ],
+     "inline_fp_per_change": [
+      0.0,
+      0.314
+     ]
+    }
+   }
+  },
+  "k=2: majority, severity >= medium, confidence >= 0.6": {
+   "train": {
+    "point": {
+     "comments": 1.347,
+     "all_precision": 0.602,
+     "all_recall": 0.682,
+     "all_fp_per_change": 0.485,
+     "inline_precision": 0.901,
+     "inline_recall": 0.554,
+     "inline_fp_per_change": 0.066
+    },
+    "ci95": {
+     "comments": [
+      1.27,
+      1.424
+     ],
+     "all_precision": [
+      0.546,
+      0.663
+     ],
+     "all_recall": [
+      0.635,
+      0.729
+     ],
+     "all_fp_per_change": [
+      0.394,
+      0.576
+     ],
+     "inline_precision": [
+      0.863,
+      0.937
+     ],
+     "inline_recall": [
+      0.501,
+      0.606
+     ],
+     "inline_fp_per_change": [
+      0.041,
+      0.091
+     ]
+    }
+   },
+   "holdout": {
+    "point": {
+     "comments": 1.092,
+     "all_precision": 0.346,
+     "all_recall": 0.357,
+     "all_fp_per_change": 0.675,
+     "inline_precision": 0.595,
+     "inline_recall": 0.201,
+     "inline_fp_per_change": 0.137
+    },
+    "ci95": {
+     "comments": [
+      0.88,
+      1.325
+     ],
+     "all_precision": [
+      0.249,
+      0.452
+     ],
+     "all_recall": [
+      0.253,
+      0.462
+     ],
+     "all_fp_per_change": [
+      0.486,
+      0.888
+     ],
+     "inline_precision": [
+      0.422,
+      0.754
+     ],
+     "inline_recall": [
+      0.12,
+      0.293
+     ],
+     "inline_fp_per_change": [
+      0.072,
+      0.213
+     ]
+    }
+   },
+   "seeded": {
+    "point": {
+     "comments": 1.439,
+     "all_precision": 0.773,
+     "all_recall": 0.967,
+     "all_fp_per_change": 0.283,
+     "inline_precision": 0.934,
+     "inline_recall": 0.867,
+     "inline_fp_per_change": 0.061
+    },
+    "ci95": {
+     "comments": [
+      1.294,
+      1.594
+     ],
+     "all_precision": [
+      0.695,
+      0.851
+     ],
+     "all_recall": [
+      0.917,
+      1.0
+     ],
+     "all_fp_per_change": [
+      0.172,
+      0.411
+     ],
+     "inline_precision": [
+      0.865,
+      0.988
+     ],
+     "inline_recall": [
+      0.789,
+      0.933
+     ],
+     "inline_fp_per_change": [
+      0.011,
+      0.128
+     ]
+    }
+   },
+   "clean": {
+    "point": {
+     "comments": 0.294,
+     "all_precision": 0.0,
+     "all_recall": 0.0,
+     "all_fp_per_change": 0.294,
+     "inline_precision": 0.0,
+     "inline_recall": 0.0,
+     "inline_fp_per_change": 0.02
+    },
+    "ci95": {
+     "comments": [
+      0.078,
+      0.549
+     ],
+     "all_precision": [
+      0.0,
+      0.0
+     ],
+     "all_recall": [
+      0.0,
+      0.0
+     ],
+     "all_fp_per_change": [
+      0.078,
+      0.549
+     ],
+     "inline_precision": [
+      0.0,
+      0.0
+     ],
+     "inline_recall": [
+      0.0,
+      0.0
+     ],
+     "inline_fp_per_change": [
+      0.0,
+      0.059
+     ]
+    }
+   }
+  },
+  "k=2: support >= 0.3, severity >= medium": {
+   "train": {
+    "point": {
+     "comments": 1.347,
+     "all_precision": 0.602,
+     "all_recall": 0.682,
+     "all_fp_per_change": 0.485,
+     "inline_precision": 0.824,
+     "inline_recall": 0.612,
+     "inline_fp_per_change": 0.141
+    },
+    "ci95": {
+     "comments": [
+      1.27,
+      1.424
+     ],
+     "all_precision": [
+      0.546,
+      0.663
+     ],
+     "all_recall": [
+      0.635,
+      0.729
+     ],
+     "all_fp_per_change": [
+      0.394,
+      0.576
+     ],
+     "inline_precision": [
+      0.777,
+      0.872
+     ],
+     "inline_recall": [
+      0.562,
+      0.663
+     ],
+     "inline_fp_per_change": [
+      0.102,
+      0.18
+     ]
+    }
+   },
+   "holdout": {
+    "point": {
+     "comments": 1.092,
+     "all_precision": 0.346,
+     "all_recall": 0.357,
+     "all_fp_per_change": 0.675,
+     "inline_precision": 0.481,
+     "inline_recall": 0.253,
+     "inline_fp_per_change": 0.273
+    },
+    "ci95": {
+     "comments": [
+      0.88,
+      1.325
+     ],
+     "all_precision": [
+      0.249,
+      0.452
+     ],
+     "all_recall": [
+      0.253,
+      0.462
+     ],
+     "all_fp_per_change": [
+      0.486,
+      0.888
+     ],
+     "inline_precision": [
+      0.348,
+      0.622
+     ],
+     "inline_recall": [
+      0.161,
+      0.353
+     ],
+     "inline_fp_per_change": [
+      0.173,
+      0.386
+     ]
+    }
+   },
+   "seeded": {
+    "point": {
+     "comments": 1.439,
+     "all_precision": 0.773,
+     "all_recall": 0.967,
+     "all_fp_per_change": 0.283,
+     "inline_precision": 0.907,
+     "inline_recall": 0.922,
+     "inline_fp_per_change": 0.094
+    },
+    "ci95": {
+     "comments": [
+      1.294,
+      1.594
+     ],
+     "all_precision": [
+      0.695,
+      0.851
+     ],
+     "all_recall": [
+      0.917,
+      1.0
+     ],
+     "all_fp_per_change": [
+      0.172,
+      0.411
+     ],
+     "inline_precision": [
+      0.837,
+      0.967
+     ],
+     "inline_recall": [
+      0.856,
+      0.978
+     ],
+     "inline_fp_per_change": [
+      0.033,
+      0.172
+     ]
+    }
+   },
+   "clean": {
+    "point": {
+     "comments": 0.294,
+     "all_precision": 0.0,
+     "all_recall": 0.0,
+     "all_fp_per_change": 0.294,
+     "inline_precision": 0.0,
+     "inline_recall": 0.0,
+     "inline_fp_per_change": 0.039
+    },
+    "ci95": {
+     "comments": [
+      0.078,
+      0.549
+     ],
+     "all_precision": [
+      0.0,
+      0.0
+     ],
+     "all_recall": [
+      0.0,
+      0.0
+     ],
+     "all_fp_per_change": [
+      0.078,
+      0.549
+     ],
+     "inline_precision": [
+      0.0,
+      0.0
+     ],
+     "inline_recall": [
+      0.0,
+      0.0
+     ],
+     "inline_fp_per_change": [
+      0.0,
+      0.118
+     ]
+    }
+   }
+  },
+  "k=2: support >= 0.4, severity >= medium": {
+   "train": {
+    "point": {
+     "comments": 1.347,
+     "all_precision": 0.602,
+     "all_recall": 0.682,
+     "all_fp_per_change": 0.485,
+     "inline_precision": 0.865,
+     "inline_recall": 0.6,
+     "inline_fp_per_change": 0.1
+    },
+    "ci95": {
+     "comments": [
+      1.27,
+      1.424
+     ],
+     "all_precision": [
+      0.546,
+      0.663
+     ],
+     "all_recall": [
+      0.635,
+      0.729
+     ],
+     "all_fp_per_change": [
+      0.394,
+      0.576
+     ],
+     "inline_precision": [
+      0.826,
+      0.905
+     ],
+     "inline_recall": [
+      0.548,
+      0.65
+     ],
+     "inline_fp_per_change": [
+      0.07,
+      0.131
+     ]
+    }
+   },
+   "holdout": {
+    "point": {
+     "comments": 1.092,
+     "all_precision": 0.346,
+     "all_recall": 0.357,
+     "all_fp_per_change": 0.675,
+     "inline_precision": 0.496,
+     "inline_recall": 0.237,
+     "inline_fp_per_change": 0.241
+    },
+    "ci95": {
+     "comments": [
+      0.88,
+      1.325
+     ],
+     "all_precision": [
+      0.249,
+      0.452
+     ],
+     "all_recall": [
+      0.253,
+      0.462
+     ],
+     "all_fp_per_change": [
+      0.486,
+      0.888
+     ],
+     "inline_precision": [
+      0.354,
+      0.645
+     ],
+     "inline_recall": [
+      0.153,
+      0.333
+     ],
+     "inline_fp_per_change": [
+      0.157,
+      0.341
+     ]
+    }
+   },
+   "seeded": {
+    "point": {
+     "comments": 1.439,
+     "all_precision": 0.773,
+     "all_recall": 0.967,
+     "all_fp_per_change": 0.283,
+     "inline_precision": 0.912,
+     "inline_recall": 0.922,
+     "inline_fp_per_change": 0.089
+    },
+    "ci95": {
+     "comments": [
+      1.294,
+      1.594
+     ],
+     "all_precision": [
+      0.695,
+      0.851
+     ],
+     "all_recall": [
+      0.917,
+      1.0
+     ],
+     "all_fp_per_change": [
+      0.172,
+      0.411
+     ],
+     "inline_precision": [
+      0.845,
+      0.971
+     ],
+     "inline_recall": [
+      0.856,
+      0.978
+     ],
+     "inline_fp_per_change": [
+      0.028,
+      0.167
+     ]
+    }
+   },
+   "clean": {
+    "point": {
+     "comments": 0.294,
+     "all_precision": 0.0,
+     "all_recall": 0.0,
+     "all_fp_per_change": 0.294,
+     "inline_precision": 0.0,
+     "inline_recall": 0.0,
+     "inline_fp_per_change": 0.02
+    },
+    "ci95": {
+     "comments": [
+      0.078,
+      0.549
+     ],
+     "all_precision": [
+      0.0,
+      0.0
+     ],
+     "all_recall": [
+      0.0,
+      0.0
+     ],
+     "all_fp_per_change": [
+      0.078,
+      0.549
+     ],
+     "inline_precision": [
+      0.0,
+      0.0
+     ],
+     "inline_recall": [
+      0.0,
+      0.0
+     ],
+     "inline_fp_per_change": [
+      0.0,
+      0.059
+     ]
+    }
+   }
+  },
+  "k=2: support >= 0.5, severity >= medium": {
+   "train": {
+    "point": {
+     "comments": 1.347,
+     "all_precision": 0.602,
+     "all_recall": 0.682,
+     "all_fp_per_change": 0.485,
+     "inline_precision": 0.895,
+     "inline_recall": 0.566,
+     "inline_fp_per_change": 0.071
+    },
+    "ci95": {
+     "comments": [
+      1.27,
+      1.424
+     ],
+     "all_precision": [
+      0.546,
+      0.663
+     ],
+     "all_recall": [
+      0.635,
+      0.729
+     ],
+     "all_fp_per_change": [
+      0.394,
+      0.576
+     ],
+     "inline_precision": [
+      0.856,
+      0.933
+     ],
+     "inline_recall": [
+      0.513,
+      0.617
+     ],
+     "inline_fp_per_change": [
+      0.046,
+      0.098
+     ]
+    }
+   },
+   "holdout": {
+    "point": {
+     "comments": 1.092,
+     "all_precision": 0.346,
+     "all_recall": 0.357,
+     "all_fp_per_change": 0.675,
+     "inline_precision": 0.581,
+     "inline_recall": 0.217,
+     "inline_fp_per_change": 0.157
+    },
+    "ci95": {
+     "comments": [
+      0.88,
+      1.325
+     ],
+     "all_precision": [
+      0.249,
+      0.452
+     ],
+     "all_recall": [
+      0.253,
+      0.462
+     ],
+     "all_fp_per_change": [
+      0.486,
+      0.888
+     ],
+     "inline_precision": [
+      0.419,
+      0.745
+     ],
+     "inline_recall": [
+      0.133,
+      0.309
+     ],
+     "inline_fp_per_change": [
+      0.084,
+      0.237
+     ]
+    }
+   },
+   "seeded": {
+    "point": {
+     "comments": 1.439,
+     "all_precision": 0.773,
+     "all_recall": 0.967,
+     "all_fp_per_change": 0.283,
+     "inline_precision": 0.917,
+     "inline_recall": 0.861,
+     "inline_fp_per_change": 0.078
+    },
+    "ci95": {
+     "comments": [
+      1.294,
+      1.594
+     ],
+     "all_precision": [
+      0.695,
+      0.851
+     ],
+     "all_recall": [
+      0.917,
+      1.0
+     ],
+     "all_fp_per_change": [
+      0.172,
+      0.411
+     ],
+     "inline_precision": [
+      0.845,
+      0.976
+     ],
+     "inline_recall": [
+      0.778,
+      0.928
+     ],
+     "inline_fp_per_change": [
+      0.022,
+      0.15
+     ]
+    }
+   },
+   "clean": {
+    "point": {
+     "comments": 0.294,
+     "all_precision": 0.0,
+     "all_recall": 0.0,
+     "all_fp_per_change": 0.294,
+     "inline_precision": 0.0,
+     "inline_recall": 0.0,
+     "inline_fp_per_change": 0.02
+    },
+    "ci95": {
+     "comments": [
+      0.078,
+      0.549
+     ],
+     "all_precision": [
+      0.0,
+      0.0
+     ],
+     "all_recall": [
+      0.0,
+      0.0
+     ],
+     "all_fp_per_change": [
+      0.078,
+      0.549
+     ],
+     "inline_precision": [
+      0.0,
+      0.0
+     ],
+     "inline_recall": [
+      0.0,
+      0.0
+     ],
+     "inline_fp_per_change": [
+      0.0,
+      0.059
+     ]
+    }
+   }
+  },
+  "k=2: support >= 0.6, severity >= medium": {
+   "train": {
+    "point": {
+     "comments": 1.347,
+     "all_precision": 0.602,
+     "all_recall": 0.682,
+     "all_fp_per_change": 0.485,
+     "inline_precision": 0.931,
+     "inline_recall": 0.505,
+     "inline_fp_per_change": 0.04
+    },
+    "ci95": {
+     "comments": [
+      1.27,
+      1.424
+     ],
+     "all_precision": [
+      0.546,
+      0.663
+     ],
+     "all_recall": [
+      0.635,
+      0.729
+     ],
+     "all_fp_per_change": [
+      0.394,
+      0.576
+     ],
+     "inline_precision": [
+      0.898,
+      0.96
+     ],
+     "inline_recall": [
+      0.454,
+      0.558
+     ],
+     "inline_fp_per_change": [
+      0.023,
+      0.059
+     ]
+    }
+   },
+   "holdout": {
+    "point": {
+     "comments": 1.092,
+     "all_precision": 0.346,
+     "all_recall": 0.357,
+     "all_fp_per_change": 0.675,
+     "inline_precision": 0.662,
+     "inline_recall": 0.189,
+     "inline_fp_per_change": 0.096
+    },
+    "ci95": {
+     "comments": [
+      0.88,
+      1.325
+     ],
+     "all_precision": [
+      0.249,
+      0.452
+     ],
+     "all_recall": [
+      0.253,
+      0.462
+     ],
+     "all_fp_per_change": [
+      0.486,
+      0.888
+     ],
+     "inline_precision": [
+      0.479,
+      0.837
+     ],
+     "inline_recall": [
+      0.108,
+      0.277
+     ],
+     "inline_fp_per_change": [
+      0.04,
+      0.165
+     ]
+    }
+   },
+   "seeded": {
+    "point": {
+     "comments": 1.439,
+     "all_precision": 0.773,
+     "all_recall": 0.967,
+     "all_fp_per_change": 0.283,
+     "inline_precision": 0.933,
+     "inline_recall": 0.844,
+     "inline_fp_per_change": 0.061
+    },
+    "ci95": {
+     "comments": [
+      1.294,
+      1.594
+     ],
+     "all_precision": [
+      0.695,
+      0.851
+     ],
+     "all_recall": [
+      0.917,
+      1.0
+     ],
+     "all_fp_per_change": [
+      0.172,
+      0.411
+     ],
+     "inline_precision": [
+      0.862,
+      0.988
+     ],
+     "inline_recall": [
+      0.756,
+      0.917
+     ],
+     "inline_fp_per_change": [
+      0.011,
+      0.128
+     ]
+    }
+   },
+   "clean": {
+    "point": {
+     "comments": 0.294,
+     "all_precision": 0.0,
+     "all_recall": 0.0,
+     "all_fp_per_change": 0.294,
+     "inline_precision": 0.0,
+     "inline_recall": 0.0,
+     "inline_fp_per_change": 0.0
+    },
+    "ci95": {
+     "comments": [
+      0.078,
+      0.549
+     ],
+     "all_precision": [
+      0.0,
+      0.0
+     ],
+     "all_recall": [
+      0.0,
+      0.0
+     ],
+     "all_fp_per_change": [
+      0.078,
+      0.549
+     ],
+     "inline_precision": [
+      0.0,
+      0.0
+     ],
+     "inline_recall": [
+      0.0,
+      0.0
+     ],
+     "inline_fp_per_change": [
+      0.0,
+      0.0
+     ]
+    }
+   }
+  },
+  "k=2: support >= 0.7, severity >= medium": {
+   "train": {
+    "point": {
+     "comments": 1.347,
+     "all_precision": 0.602,
+     "all_recall": 0.682,
+     "all_fp_per_change": 0.485,
+     "inline_precision": 0.952,
+     "inline_recall": 0.401,
+     "inline_fp_per_change": 0.022
+    },
+    "ci95": {
+     "comments": [
+      1.27,
+      1.424
+     ],
+     "all_precision": [
+      0.546,
+      0.663
+     ],
+     "all_recall": [
+      0.635,
+      0.729
+     ],
+     "all_fp_per_change": [
+      0.394,
+      0.576
+     ],
+     "inline_precision": [
+      0.922,
+      0.977
+     ],
+     "inline_recall": [
+      0.349,
+      0.453
+     ],
+     "inline_fp_per_change": [
+      0.01,
+      0.035
+     ]
+    }
+   },
+   "holdout": {
+    "point": {
+     "comments": 1.092,
+     "all_precision": 0.346,
+     "all_recall": 0.357,
+     "all_fp_per_change": 0.675,
+     "inline_precision": 0.774,
+     "inline_recall": 0.165,
+     "inline_fp_per_change": 0.048
+    },
+    "ci95": {
+     "comments": [
+      0.88,
+      1.325
+     ],
+     "all_precision": [
+      0.249,
+      0.452
+     ],
+     "all_recall": [
+      0.253,
+      0.462
+     ],
+     "all_fp_per_change": [
+      0.486,
+      0.888
+     ],
+     "inline_precision": [
+      0.585,
+      0.932
+     ],
+     "inline_recall": [
+      0.088,
+      0.249
+     ],
+     "inline_fp_per_change": [
+      0.012,
+      0.092
+     ]
+    }
+   },
+   "seeded": {
+    "point": {
+     "comments": 1.439,
+     "all_precision": 0.773,
+     "all_recall": 0.967,
+     "all_fp_per_change": 0.283,
+     "inline_precision": 0.947,
+     "inline_recall": 0.789,
+     "inline_fp_per_change": 0.044
+    },
+    "ci95": {
+     "comments": [
+      1.294,
+      1.594
+     ],
+     "all_precision": [
+      0.695,
+      0.851
+     ],
+     "all_recall": [
+      0.917,
+      1.0
+     ],
+     "all_fp_per_change": [
+      0.172,
+      0.411
+     ],
+     "inline_precision": [
+      0.879,
+      1.0
+     ],
+     "inline_recall": [
+      0.689,
+      0.878
+     ],
+     "inline_fp_per_change": [
+      0.0,
+      0.106
+     ]
+    }
+   },
+   "clean": {
+    "point": {
+     "comments": 0.294,
+     "all_precision": 0.0,
+     "all_recall": 0.0,
+     "all_fp_per_change": 0.294,
+     "inline_precision": 0.0,
+     "inline_recall": 0.0,
+     "inline_fp_per_change": 0.0
+    },
+    "ci95": {
+     "comments": [
+      0.078,
+      0.549
+     ],
+     "all_precision": [
+      0.0,
+      0.0
+     ],
+     "all_recall": [
+      0.0,
+      0.0
+     ],
+     "all_fp_per_change": [
+      0.078,
+      0.549
+     ],
+     "inline_precision": [
+      0.0,
+      0.0
+     ],
+     "inline_recall": [
+      0.0,
+      0.0
+     ],
+     "inline_fp_per_change": [
+      0.0,
+      0.0
+     ]
+    }
+   }
+  },
+  "k=3: severity >= medium, confidence >= 0.6": {
+   "train": {
+    "point": {
+     "comments": 1.442,
+     "all_precision": 0.575,
+     "all_recall": 0.695,
+     "all_fp_per_change": 0.549,
+     "inline_precision": 0.843,
+     "inline_recall": 0.592,
+     "inline_fp_per_change": 0.118
+    },
+    "ci95": {
+     "comments": [
+      1.358,
+      1.53
+     ],
+     "all_precision": [
+      0.519,
+      0.639
+     ],
+     "all_recall": [
+      0.648,
+      0.742
+     ],
+     "all_fp_per_change": [
+      0.445,
+      0.654
+     ],
+     "inline_precision": [
+      0.793,
+      0.894
+     ],
+     "inline_recall": [
+      0.539,
+      0.645
+     ],
+     "inline_fp_per_change": [
+      0.079,
+      0.161
+     ]
+    }
+   },
+   "holdout": {
+    "point": {
+     "comments": 1.193,
+     "all_precision": 0.337,
+     "all_recall": 0.373,
+     "all_fp_per_change": 0.735,
+     "inline_precision": 0.5,
+     "inline_recall": 0.217,
+     "inline_fp_per_change": 0.217
+    },
+    "ci95": {
+     "comments": [
+      0.964,
+      1.446
+     ],
+     "all_precision": [
+      0.243,
+      0.442
+     ],
+     "all_recall": [
+      0.265,
+      0.482
+     ],
+     "all_fp_per_change": [
+      0.53,
+      0.964
+     ],
+     "inline_precision": [
+      0.344,
+      0.667
+     ],
+     "inline_recall": [
+      0.133,
+      0.313
+     ],
+     "inline_fp_per_change": [
+      0.12,
+      0.325
+     ]
+    }
+   },
+   "seeded": {
+    "point": {
+     "comments": 1.533,
+     "all_precision": 0.725,
+     "all_recall": 0.967,
+     "all_fp_per_change": 0.367,
+     "inline_precision": 0.918,
+     "inline_recall": 0.933,
+     "inline_fp_per_change": 0.083
+    },
+    "ci95": {
+     "comments": [
+      1.35,
+      1.717
+     ],
+     "all_precision": [
+      0.64,
+      0.819
+     ],
+     "all_recall": [
+      0.917,
+      1.0
+     ],
+     "all_fp_per_change": [
+      0.217,
+      0.533
+     ],
+     "inline_precision": [
+      0.848,
+      0.983
+     ],
+     "inline_recall": [
+      0.867,
+      0.983
+     ],
+     "inline_fp_per_change": [
+      0.017,
+      0.167
+     ]
+    }
+   },
+   "clean": {
+    "point": {
+     "comments": 0.353,
+     "all_precision": 0.0,
+     "all_recall": 0.0,
+     "all_fp_per_change": 0.353,
+     "inline_precision": 0.0,
+     "inline_recall": 0.0,
+     "inline_fp_per_change": 0.059
+    },
+    "ci95": {
+     "comments": [
+      0.118,
+      0.647
+     ],
+     "all_precision": [
+      0.0,
+      0.0
+     ],
+     "all_recall": [
+      0.0,
+      0.0
+     ],
+     "all_fp_per_change": [
+      0.118,
+      0.647
+     ],
+     "inline_precision": [
+      0.0,
+      0.0
+     ],
+     "inline_recall": [
+      0.0,
+      0.0
+     ],
+     "inline_fp_per_change": [
+      0.0,
+      0.176
+     ]
+    }
+   }
+  },
+  "k=3: majority": {
+   "train": {
+    "point": {
+     "comments": 1.442,
+     "all_precision": 0.575,
+     "all_recall": 0.695,
+     "all_fp_per_change": 0.549,
+     "inline_precision": 0.684,
+     "inline_recall": 0.653,
+     "inline_fp_per_change": 0.324
+    },
+    "ci95": {
+     "comments": [
+      1.358,
+      1.53
+     ],
+     "all_precision": [
+      0.519,
+      0.639
+     ],
+     "all_recall": [
+      0.648,
+      0.742
+     ],
+     "all_fp_per_change": [
+      0.445,
+      0.654
+     ],
+     "inline_precision": [
+      0.626,
+      0.743
+     ],
+     "inline_recall": [
+      0.604,
+      0.701
+     ],
+     "inline_fp_per_change": [
+      0.254,
+      0.394
+     ]
+    }
+   },
+   "holdout": {
+    "point": {
+     "comments": 1.193,
+     "all_precision": 0.337,
+     "all_recall": 0.373,
+     "all_fp_per_change": 0.735,
+     "inline_precision": 0.397,
+     "inline_recall": 0.325,
+     "inline_fp_per_change": 0.494
+    },
+    "ci95": {
+     "comments": [
+      0.964,
+      1.446
+     ],
+     "all_precision": [
+      0.243,
+      0.442
+     ],
+     "all_recall": [
+      0.265,
+      0.482
+     ],
+     "all_fp_per_change": [
+      0.53,
+      0.964
+     ],
+     "inline_precision": [
+      0.278,
+      0.523
+     ],
+     "inline_recall": [
+      0.229,
+      0.434
+     ],
+     "inline_fp_per_change": [
+      0.325,
+      0.675
+     ]
+    }
+   },
+   "seeded": {
+    "point": {
+     "comments": 1.533,
+     "all_precision": 0.725,
+     "all_recall": 0.967,
+     "all_fp_per_change": 0.367,
+     "inline_precision": 0.892,
+     "inline_recall": 0.967,
+     "inline_fp_per_change": 0.117
+    },
+    "ci95": {
+     "comments": [
+      1.35,
+      1.717
+     ],
+     "all_precision": [
+      0.64,
+      0.819
+     ],
+     "all_recall": [
+      0.917,
+      1.0
+     ],
+     "all_fp_per_change": [
+      0.217,
+      0.533
+     ],
+     "inline_precision": [
+      0.824,
+      0.952
+     ],
+     "inline_recall": [
+      0.917,
+      1.0
+     ],
+     "inline_fp_per_change": [
+      0.05,
+      0.2
+     ]
+    }
+   },
+   "clean": {
+    "point": {
+     "comments": 0.353,
+     "all_precision": 0.0,
+     "all_recall": 0.0,
+     "all_fp_per_change": 0.353,
+     "inline_precision": 0.0,
+     "inline_recall": 0.0,
+     "inline_fp_per_change": 0.176
+    },
+    "ci95": {
+     "comments": [
+      0.118,
+      0.647
+     ],
+     "all_precision": [
+      0.0,
+      0.0
+     ],
+     "all_recall": [
+      0.0,
+      0.0
+     ],
+     "all_fp_per_change": [
+      0.118,
+      0.647
+     ],
+     "inline_precision": [
+      0.0,
+      0.0
+     ],
+     "inline_recall": [
+      0.0,
+      0.0
+     ],
+     "inline_fp_per_change": [
+      0.0,
+      0.353
+     ]
+    }
+   }
+  },
+  "k=3: majority, severity >= medium, confidence >= 0.6": {
+   "train": {
+    "point": {
+     "comments": 1.442,
+     "all_precision": 0.575,
+     "all_recall": 0.695,
+     "all_fp_per_change": 0.549,
+     "inline_precision": 0.872,
+     "inline_recall": 0.589,
+     "inline_fp_per_change": 0.093
+    },
+    "ci95": {
+     "comments": [
+      1.358,
+      1.53
+     ],
+     "all_precision": [
+      0.519,
+      0.639
+     ],
+     "all_recall": [
+      0.648,
+      0.742
+     ],
+     "all_fp_per_change": [
+      0.445,
+      0.654
+     ],
+     "inline_precision": [
+      0.827,
+      0.916
+     ],
+     "inline_recall": [
+      0.536,
+      0.642
+     ],
+     "inline_fp_per_change": [
+      0.059,
+      0.127
+     ]
+    }
+   },
+   "holdout": {
+    "point": {
+     "comments": 1.193,
+     "all_precision": 0.337,
+     "all_recall": 0.373,
+     "all_fp_per_change": 0.735,
+     "inline_precision": 0.545,
+     "inline_recall": 0.217,
+     "inline_fp_per_change": 0.181
+    },
+    "ci95": {
+     "comments": [
+      0.964,
+      1.446
+     ],
+     "all_precision": [
+      0.243,
+      0.442
+     ],
+     "all_recall": [
+      0.265,
+      0.482
+     ],
+     "all_fp_per_change": [
+      0.53,
+      0.964
+     ],
+     "inline_precision": [
+      0.382,
+      0.718
+     ],
+     "inline_recall": [
+      0.133,
+      0.313
+     ],
+     "inline_fp_per_change": [
+      0.096,
+      0.277
+     ]
+    }
+   },
+   "seeded": {
+    "point": {
+     "comments": 1.533,
+     "all_precision": 0.725,
+     "all_recall": 0.967,
+     "all_fp_per_change": 0.367,
+     "inline_precision": 0.933,
+     "inline_recall": 0.933,
+     "inline_fp_per_change": 0.067
+    },
+    "ci95": {
+     "comments": [
+      1.35,
+      1.717
+     ],
+     "all_precision": [
+      0.64,
+      0.819
+     ],
+     "all_recall": [
+      0.917,
+      1.0
+     ],
+     "all_fp_per_change": [
+      0.217,
+      0.533
+     ],
+     "inline_precision": [
+      0.867,
+      0.983
+     ],
+     "inline_recall": [
+      0.867,
+      0.983
+     ],
+     "inline_fp_per_change": [
+      0.017,
+      0.133
+     ]
+    }
+   },
+   "clean": {
+    "point": {
+     "comments": 0.353,
+     "all_precision": 0.0,
+     "all_recall": 0.0,
+     "all_fp_per_change": 0.353,
+     "inline_precision": 0.0,
+     "inline_recall": 0.0,
+     "inline_fp_per_change": 0.059
+    },
+    "ci95": {
+     "comments": [
+      0.118,
+      0.647
+     ],
+     "all_precision": [
+      0.0,
+      0.0
+     ],
+     "all_recall": [
+      0.0,
+      0.0
+     ],
+     "all_fp_per_change": [
+      0.118,
+      0.647
+     ],
+     "inline_precision": [
+      0.0,
+      0.0
+     ],
+     "inline_recall": [
+      0.0,
+      0.0
+     ],
+     "inline_fp_per_change": [
+      0.0,
+      0.176
+     ]
+    }
+   }
+  },
+  "k=3: support >= 0.3, severity >= medium": {
+   "train": {
+    "point": {
+     "comments": 1.442,
+     "all_precision": 0.575,
+     "all_recall": 0.695,
+     "all_fp_per_change": 0.549,
+     "inline_precision": 0.837,
+     "inline_recall": 0.621,
+     "inline_fp_per_change": 0.13
+    },
+    "ci95": {
+     "comments": [
+      1.358,
+      1.53
+     ],
+     "all_precision": [
+      0.519,
+      0.639
+     ],
+     "all_recall": [
+      0.648,
+      0.742
+     ],
+     "all_fp_per_change": [
+      0.445,
+      0.654
+     ],
+     "inline_precision": [
+      0.789,
+      0.884
+     ],
+     "inline_recall": [
+      0.57,
+      0.673
+     ],
+     "inline_fp_per_change": [
+      0.093,
+      0.169
+     ]
+    }
+   },
+   "holdout": {
+    "point": {
+     "comments": 1.193,
+     "all_precision": 0.337,
+     "all_recall": 0.373,
+     "all_fp_per_change": 0.735,
+     "inline_precision": 0.467,
+     "inline_recall": 0.253,
+     "inline_fp_per_change": 0.289
+    },
+    "ci95": {
+     "comments": [
+      0.964,
+      1.446
+     ],
+     "all_precision": [
+      0.243,
+      0.442
+     ],
+     "all_recall": [
+      0.265,
+      0.482
+     ],
+     "all_fp_per_change": [
+      0.53,
+      0.964
+     ],
+     "inline_precision": [
+      0.327,
+      0.61
+     ],
+     "inline_recall": [
+      0.157,
+      0.349
+     ],
+     "inline_fp_per_change": [
+      0.193,
+      0.41
+     ]
+    }
+   },
+   "seeded": {
+    "point": {
+     "comments": 1.533,
+     "all_precision": 0.725,
+     "all_recall": 0.967,
+     "all_fp_per_change": 0.367,
+     "inline_precision": 0.918,
+     "inline_recall": 0.933,
+     "inline_fp_per_change": 0.083
+    },
+    "ci95": {
+     "comments": [
+      1.35,
+      1.717
+     ],
+     "all_precision": [
+      0.64,
+      0.819
+     ],
+     "all_recall": [
+      0.917,
+      1.0
+     ],
+     "all_fp_per_change": [
+      0.217,
+      0.533
+     ],
+     "inline_precision": [
+      0.848,
+      0.983
+     ],
+     "inline_recall": [
+      0.867,
+      0.983
+     ],
+     "inline_fp_per_change": [
+      0.017,
+      0.167
+     ]
+    }
+   },
+   "clean": {
+    "point": {
+     "comments": 0.353,
+     "all_precision": 0.0,
+     "all_recall": 0.0,
+     "all_fp_per_change": 0.353,
+     "inline_precision": 0.0,
+     "inline_recall": 0.0,
+     "inline_fp_per_change": 0.059
+    },
+    "ci95": {
+     "comments": [
+      0.118,
+      0.647
+     ],
+     "all_precision": [
+      0.0,
+      0.0
+     ],
+     "all_recall": [
+      0.0,
+      0.0
+     ],
+     "all_fp_per_change": [
+      0.118,
+      0.647
+     ],
+     "inline_precision": [
+      0.0,
+      0.0
+     ],
+     "inline_recall": [
+      0.0,
+      0.0
+     ],
+     "inline_fp_per_change": [
+      0.0,
+      0.176
+     ]
+    }
+   }
+  },
+  "k=3: support >= 0.4, severity >= medium": {
+   "train": {
+    "point": {
+     "comments": 1.442,
+     "all_precision": 0.575,
+     "all_recall": 0.695,
+     "all_fp_per_change": 0.549,
+     "inline_precision": 0.881,
+     "inline_recall": 0.603,
+     "inline_fp_per_change": 0.087
+    },
+    "ci95": {
+     "comments": [
+      1.358,
+      1.53
+     ],
+     "all_precision": [
+      0.519,
+      0.639
+     ],
+     "all_recall": [
+      0.648,
+      0.742
+     ],
+     "all_fp_per_change": [
+      0.445,
+      0.654
+     ],
+     "inline_precision": [
+      0.84,
+      0.923
+     ],
+     "inline_recall": [
+      0.551,
+      0.654
+     ],
+     "inline_fp_per_change": [
+      0.056,
+      0.118
+     ]
+    }
+   },
+   "holdout": {
+    "point": {
+     "comments": 1.193,
+     "all_precision": 0.337,
+     "all_recall": 0.373,
+     "all_fp_per_change": 0.735,
+     "inline_precision": 0.541,
+     "inline_recall": 0.241,
+     "inline_fp_per_change": 0.205
+    },
+    "ci95": {
+     "comments": [
+      0.964,
+      1.446
+     ],
+     "all_precision": [
+      0.243,
+      0.442
+     ],
+     "all_recall": [
+      0.265,
+      0.482
+     ],
+     "all_fp_per_change": [
+      0.53,
+      0.964
+     ],
+     "inline_precision": [
+      0.389,
+      0.7
+     ],
+     "inline_recall": [
+      0.145,
+      0.337
+     ],
+     "inline_fp_per_change": [
+      0.12,
+      0.301
+     ]
+    }
+   },
+   "seeded": {
+    "point": {
+     "comments": 1.533,
+     "all_precision": 0.725,
+     "all_recall": 0.967,
+     "all_fp_per_change": 0.367,
+     "inline_precision": 0.932,
+     "inline_recall": 0.917,
+     "inline_fp_per_change": 0.067
+    },
+    "ci95": {
+     "comments": [
+      1.35,
+      1.717
+     ],
+     "all_precision": [
+      0.64,
+      0.819
+     ],
+     "all_recall": [
+      0.917,
+      1.0
+     ],
+     "all_fp_per_change": [
+      0.217,
+      0.533
+     ],
+     "inline_precision": [
+      0.864,
+      0.983
+     ],
+     "inline_recall": [
+      0.85,
+      0.983
+     ],
+     "inline_fp_per_change": [
+      0.017,
+      0.133
+     ]
+    }
+   },
+   "clean": {
+    "point": {
+     "comments": 0.353,
+     "all_precision": 0.0,
+     "all_recall": 0.0,
+     "all_fp_per_change": 0.353,
+     "inline_precision": 0.0,
+     "inline_recall": 0.0,
+     "inline_fp_per_change": 0.0
+    },
+    "ci95": {
+     "comments": [
+      0.118,
+      0.647
+     ],
+     "all_precision": [
+      0.0,
+      0.0
+     ],
+     "all_recall": [
+      0.0,
+      0.0
+     ],
+     "all_fp_per_change": [
+      0.118,
+      0.647
+     ],
+     "inline_precision": [
+      0.0,
+      0.0
+     ],
+     "inline_recall": [
+      0.0,
+      0.0
+     ],
+     "inline_fp_per_change": [
+      0.0,
+      0.0
+     ]
+    }
+   }
+  },
+  "k=3: support >= 0.5, severity >= medium": {
+   "train": {
+    "point": {
+     "comments": 1.442,
+     "all_precision": 0.575,
+     "all_recall": 0.695,
+     "all_fp_per_change": 0.549,
+     "inline_precision": 0.912,
+     "inline_recall": 0.571,
+     "inline_fp_per_change": 0.059
+    },
+    "ci95": {
+     "comments": [
+      1.358,
+      1.53
+     ],
+     "all_precision": [
+      0.519,
+      0.639
+     ],
+     "all_recall": [
+      0.648,
+      0.742
+     ],
+     "all_fp_per_change": [
+      0.445,
+      0.654
+     ],
+     "inline_precision": [
+      0.871,
+      0.947
+     ],
+     "inline_recall": [
+      0.517,
+      0.624
+     ],
+     "inline_fp_per_change": [
+      0.037,
+      0.087
+     ]
+    }
+   },
+   "holdout": {
+    "point": {
+     "comments": 1.193,
+     "all_precision": 0.337,
+     "all_recall": 0.373,
+     "all_fp_per_change": 0.735,
+     "inline_precision": 0.607,
+     "inline_recall": 0.205,
+     "inline_fp_per_change": 0.133
+    },
+    "ci95": {
+     "comments": [
+      0.964,
+      1.446
+     ],
+     "all_precision": [
+      0.243,
+      0.442
+     ],
+     "all_recall": [
+      0.265,
+      0.482
+     ],
+     "all_fp_per_change": [
+      0.53,
+      0.964
+     ],
+     "inline_precision": [
+      0.419,
+      0.8
+     ],
+     "inline_recall": [
+      0.12,
+      0.301
+     ],
+     "inline_fp_per_change": [
+      0.06,
+      0.217
+     ]
+    }
+   },
+   "seeded": {
+    "point": {
+     "comments": 1.533,
+     "all_precision": 0.725,
+     "all_recall": 0.967,
+     "all_fp_per_change": 0.367,
+     "inline_precision": 0.931,
+     "inline_recall": 0.9,
+     "inline_fp_per_change": 0.067
+    },
+    "ci95": {
+     "comments": [
+      1.35,
+      1.717
+     ],
+     "all_precision": [
+      0.64,
+      0.819
+     ],
+     "all_recall": [
+      0.917,
+      1.0
+     ],
+     "all_fp_per_change": [
+      0.217,
+      0.533
+     ],
+     "inline_precision": [
+      0.862,
+      0.983
+     ],
+     "inline_recall": [
+      0.817,
+      0.967
+     ],
+     "inline_fp_per_change": [
+      0.017,
+      0.133
+     ]
+    }
+   },
+   "clean": {
+    "point": {
+     "comments": 0.353,
+     "all_precision": 0.0,
+     "all_recall": 0.0,
+     "all_fp_per_change": 0.353,
+     "inline_precision": 0.0,
+     "inline_recall": 0.0,
+     "inline_fp_per_change": 0.0
+    },
+    "ci95": {
+     "comments": [
+      0.118,
+      0.647
+     ],
+     "all_precision": [
+      0.0,
+      0.0
+     ],
+     "all_recall": [
+      0.0,
+      0.0
+     ],
+     "all_fp_per_change": [
+      0.118,
+      0.647
+     ],
+     "inline_precision": [
+      0.0,
+      0.0
+     ],
+     "inline_recall": [
+      0.0,
+      0.0
+     ],
+     "inline_fp_per_change": [
+      0.0,
+      0.0
+     ]
+    }
+   }
+  },
+  "k=3: support >= 0.6, severity >= medium": {
+   "train": {
+    "point": {
+     "comments": 1.442,
+     "all_precision": 0.575,
+     "all_recall": 0.695,
+     "all_fp_per_change": 0.549,
+     "inline_precision": 0.946,
+     "inline_recall": 0.503,
+     "inline_fp_per_change": 0.031
+    },
+    "ci95": {
+     "comments": [
+      1.358,
+      1.53
+     ],
+     "all_precision": [
+      0.519,
+      0.639
+     ],
+     "all_recall": [
+      0.648,
+      0.742
+     ],
+     "all_fp_per_change": [
+      0.445,
+      0.654
+     ],
+     "inline_precision": [
+      0.913,
+      0.974
+     ],
+     "inline_recall": [
+      0.448,
+      0.556
+     ],
+     "inline_fp_per_change": [
+      0.014,
+      0.051
+     ]
+    }
+   },
+   "holdout": {
+    "point": {
+     "comments": 1.193,
+     "all_precision": 0.337,
+     "all_recall": 0.373,
+     "all_fp_per_change": 0.735,
+     "inline_precision": 0.696,
+     "inline_recall": 0.193,
+     "inline_fp_per_change": 0.084
+    },
+    "ci95": {
+     "comments": [
+      0.964,
+      1.446
+     ],
+     "all_precision": [
+      0.243,
+      0.442
+     ],
+     "all_recall": [
+      0.265,
+      0.482
+     ],
+     "all_fp_per_change": [
+      0.53,
+      0.964
+     ],
+     "inline_precision": [
+      0.5,
+      0.875
+     ],
+     "inline_recall": [
+      0.108,
+      0.289
+     ],
+     "inline_fp_per_change": [
+      0.036,
+      0.157
+     ]
+    }
+   },
+   "seeded": {
+    "point": {
+     "comments": 1.533,
+     "all_precision": 0.725,
+     "all_recall": 0.967,
+     "all_fp_per_change": 0.367,
+     "inline_precision": 0.946,
+     "inline_recall": 0.883,
+     "inline_fp_per_change": 0.05
+    },
+    "ci95": {
+     "comments": [
+      1.35,
+      1.717
+     ],
+     "all_precision": [
+      0.64,
+      0.819
+     ],
+     "all_recall": [
+      0.917,
+      1.0
+     ],
+     "all_fp_per_change": [
+      0.217,
+      0.533
+     ],
+     "inline_precision": [
+      0.879,
+      1.0
+     ],
+     "inline_recall": [
+      0.8,
+      0.95
+     ],
+     "inline_fp_per_change": [
+      0.0,
+      0.117
+     ]
+    }
+   },
+   "clean": {
+    "point": {
+     "comments": 0.353,
+     "all_precision": 0.0,
+     "all_recall": 0.0,
+     "all_fp_per_change": 0.353,
+     "inline_precision": 0.0,
+     "inline_recall": 0.0,
+     "inline_fp_per_change": 0.0
+    },
+    "ci95": {
+     "comments": [
+      0.118,
+      0.647
+     ],
+     "all_precision": [
+      0.0,
+      0.0
+     ],
+     "all_recall": [
+      0.0,
+      0.0
+     ],
+     "all_fp_per_change": [
+      0.118,
+      0.647
+     ],
+     "inline_precision": [
+      0.0,
+      0.0
+     ],
+     "inline_recall": [
+      0.0,
+      0.0
+     ],
+     "inline_fp_per_change": [
+      0.0,
+      0.0
+     ]
+    }
+   }
+  },
+  "k=3: support >= 0.7, severity >= medium": {
+   "train": {
+    "point": {
+     "comments": 1.442,
+     "all_precision": 0.575,
+     "all_recall": 0.695,
+     "all_fp_per_change": 0.549,
+     "inline_precision": 0.966,
+     "inline_recall": 0.376,
+     "inline_fp_per_change": 0.014
+    },
+    "ci95": {
+     "comments": [
+      1.358,
+      1.53
+     ],
+     "all_precision": [
+      0.519,
+      0.639
+     ],
+     "all_recall": [
+      0.648,
+      0.742
+     ],
+     "all_fp_per_change": [
+      0.445,
+      0.654
+     ],
+     "inline_precision": [
+      0.935,
+      0.993
+     ],
+     "inline_recall": [
+      0.321,
+      0.43
+     ],
+     "inline_fp_per_change": [
+      0.003,
+      0.025
+     ]
+    }
+   },
+   "holdout": {
+    "point": {
+     "comments": 1.193,
+     "all_precision": 0.337,
+     "all_recall": 0.373,
+     "all_fp_per_change": 0.735,
+     "inline_precision": 0.765,
+     "inline_recall": 0.157,
+     "inline_fp_per_change": 0.048
+    },
+    "ci95": {
+     "comments": [
+      0.964,
+      1.446
+     ],
+     "all_precision": [
+      0.243,
+      0.442
+     ],
+     "all_recall": [
+      0.265,
+      0.482
+     ],
+     "all_fp_per_change": [
+      0.53,
+      0.964
+     ],
+     "inline_precision": [
+      0.556,
+      0.941
+     ],
+     "inline_recall": [
+      0.084,
+      0.241
+     ],
+     "inline_fp_per_change": [
+      0.012,
+      0.096
+     ]
+    }
+   },
+   "seeded": {
+    "point": {
+     "comments": 1.533,
+     "all_precision": 0.725,
+     "all_recall": 0.967,
+     "all_fp_per_change": 0.367,
+     "inline_precision": 0.94,
+     "inline_recall": 0.783,
+     "inline_fp_per_change": 0.05
+    },
+    "ci95": {
+     "comments": [
+      1.35,
+      1.717
+     ],
+     "all_precision": [
+      0.64,
+      0.819
+     ],
+     "all_recall": [
+      0.917,
+      1.0
+     ],
+     "all_fp_per_change": [
+      0.217,
+      0.533
+     ],
+     "inline_precision": [
+      0.867,
+      1.0
+     ],
+     "inline_recall": [
+      0.667,
+      0.883
+     ],
+     "inline_fp_per_change": [
+      0.0,
+      0.117
+     ]
+    }
+   },
+   "clean": {
+    "point": {
+     "comments": 0.353,
+     "all_precision": 0.0,
+     "all_recall": 0.0,
+     "all_fp_per_change": 0.353,
+     "inline_precision": 0.0,
+     "inline_recall": 0.0,
+     "inline_fp_per_change": 0.0
+    },
+    "ci95": {
+     "comments": [
+      0.118,
+      0.647
+     ],
+     "all_precision": [
+      0.0,
+      0.0
+     ],
+     "all_recall": [
+      0.0,
+      0.0
+     ],
+     "all_fp_per_change": [
+      0.118,
+      0.647
+     ],
+     "inline_precision": [
+      0.0,
+      0.0
+     ],
+     "inline_recall": [
+      0.0,
+      0.0
+     ],
+     "inline_fp_per_change": [
+      0.0,
+      0.0
+     ]
+    }
+   }
+  }
+ },
+ "paired_recall_gain_vs_one_review": {
+  "k=2: severity >= medium, confidence >= 0.6": {
+   "train_all": {
+    "gain": 0.025,
+    "ci95": [
+     0.016,
+     0.033
+    ]
+   },
+   "train_inline": {
+    "gain": 0.04,
+    "ci95": [
+     0.029,
+     0.052
+    ]
+   },
+   "holdout_all": {
+    "gain": 0.036,
+    "ci95": [
+     0.016,
+     0.06
+    ]
+   },
+   "holdout_inline": {
+    "gain": 0.016,
+    "ci95": [
+     0.004,
+     0.032
+    ]
+   }
+  },
+  "k=2: majority": {
+   "train_all": {
+    "gain": 0.025,
+    "ci95": [
+     0.016,
+     0.033
+    ]
+   },
+   "train_inline": {
+    "gain": 0.084,
+    "ci95": [
+     0.06,
+     0.11
+    ]
+   },
+   "holdout_all": {
+    "gain": 0.036,
+    "ci95": [
+     0.016,
+     0.06
+    ]
+   },
+   "holdout_inline": {
+    "gain": 0.088,
+    "ci95": [
+     0.036,
+     0.153
+    ]
+   }
+  },
+  "k=2: majority, severity >= medium, confidence >= 0.6": {
+   "train_all": {
+    "gain": 0.025,
+    "ci95": [
+     0.016,
+     0.033
+    ]
+   },
+   "train_inline": {
+    "gain": 0.019,
+    "ci95": [
+     0.008,
+     0.031
+    ]
+   },
+   "holdout_all": {
+    "gain": 0.036,
+    "ci95": [
+     0.016,
+     0.06
+    ]
+   },
+   "holdout_inline": {
+    "gain": 0.004,
+    "ci95": [
+     -0.008,
+     0.02
+    ]
+   }
+  },
+  "k=2: support >= 0.3, severity >= medium": {
+   "train_all": {
+    "gain": 0.025,
+    "ci95": [
+     0.016,
+     0.033
+    ]
+   },
+   "train_inline": {
+    "gain": 0.077,
+    "ci95": [
+     0.058,
+     0.098
+    ]
+   },
+   "holdout_all": {
+    "gain": 0.036,
+    "ci95": [
+     0.016,
+     0.06
+    ]
+   },
+   "holdout_inline": {
+    "gain": 0.056,
+    "ci95": [
+     0.02,
+     0.104
+    ]
+   }
+  },
+  "k=2: support >= 0.4, severity >= medium": {
+   "train_all": {
+    "gain": 0.025,
+    "ci95": [
+     0.016,
+     0.033
+    ]
+   },
+   "train_inline": {
+    "gain": 0.065,
+    "ci95": [
+     0.045,
+     0.086
+    ]
+   },
+   "holdout_all": {
+    "gain": 0.036,
+    "ci95": [
+     0.016,
+     0.06
+    ]
+   },
+   "holdout_inline": {
+    "gain": 0.04,
+    "ci95": [
+     0.004,
+     0.084
+    ]
+   }
+  },
+  "k=2: support >= 0.5, severity >= medium": {
+   "train_all": {
+    "gain": 0.025,
+    "ci95": [
+     0.016,
+     0.033
+    ]
+   },
+   "train_inline": {
+    "gain": 0.031,
+    "ci95": [
+     0.016,
+     0.047
+    ]
+   },
+   "holdout_all": {
+    "gain": 0.036,
+    "ci95": [
+     0.016,
+     0.06
+    ]
+   },
+   "holdout_inline": {
+    "gain": 0.02,
+    "ci95": [
+     -0.004,
+     0.052
+    ]
+   }
+  },
+  "k=2: support >= 0.6, severity >= medium": {
+   "train_all": {
+    "gain": 0.025,
+    "ci95": [
+     0.016,
+     0.033
+    ]
+   },
+   "train_inline": {
+    "gain": -0.03,
+    "ci95": [
+     -0.042,
+     -0.019
+    ]
+   },
+   "holdout_all": {
+    "gain": 0.036,
+    "ci95": [
+     0.016,
+     0.06
+    ]
+   },
+   "holdout_inline": {
+    "gain": -0.008,
+    "ci95": [
+     -0.02,
+     0.0
+    ]
+   }
+  },
+  "k=2: support >= 0.7, severity >= medium": {
+   "train_all": {
+    "gain": 0.025,
+    "ci95": [
+     0.016,
+     0.033
+    ]
+   },
+   "train_inline": {
+    "gain": -0.134,
+    "ci95": [
+     -0.161,
+     -0.109
+    ]
+   },
+   "holdout_all": {
+    "gain": 0.036,
+    "ci95": [
+     0.016,
+     0.06
+    ]
+   },
+   "holdout_inline": {
+    "gain": -0.032,
+    "ci95": [
+     -0.068,
+     -0.008
+    ]
+   }
+  },
+  "k=3: severity >= medium, confidence >= 0.6": {
+   "train_all": {
+    "gain": 0.038,
+    "ci95": [
+     0.025,
+     0.052
+    ]
+   },
+   "train_inline": {
+    "gain": 0.057,
+    "ci95": [
+     0.04,
+     0.075
+    ]
+   },
+   "holdout_all": {
+    "gain": 0.052,
+    "ci95": [
+     0.02,
+     0.088
+    ]
+   },
+   "holdout_inline": {
+    "gain": 0.02,
+    "ci95": [
+     0.004,
+     0.044
+    ]
+   }
+  },
+  "k=3: majority": {
+   "train_all": {
+    "gain": 0.038,
+    "ci95": [
+     0.025,
+     0.052
+    ]
+   },
+   "train_inline": {
+    "gain": 0.118,
+    "ci95": [
+     0.089,
+     0.146
+    ]
+   },
+   "holdout_all": {
+    "gain": 0.052,
+    "ci95": [
+     0.02,
+     0.088
+    ]
+   },
+   "holdout_inline": {
+    "gain": 0.129,
+    "ci95": [
+     0.064,
+     0.201
+    ]
+   }
+  },
+  "k=3: majority, severity >= medium, confidence >= 0.6": {
+   "train_all": {
+    "gain": 0.038,
+    "ci95": [
+     0.025,
+     0.052
+    ]
+   },
+   "train_inline": {
+    "gain": 0.054,
+    "ci95": [
+     0.039,
+     0.072
+    ]
+   },
+   "holdout_all": {
+    "gain": 0.052,
+    "ci95": [
+     0.02,
+     0.088
+    ]
+   },
+   "holdout_inline": {
+    "gain": 0.02,
+    "ci95": [
+     0.004,
+     0.044
+    ]
+   }
+  },
+  "k=3: support >= 0.3, severity >= medium": {
+   "train_all": {
+    "gain": 0.038,
+    "ci95": [
+     0.025,
+     0.052
+    ]
+   },
+   "train_inline": {
+    "gain": 0.086,
+    "ci95": [
+     0.063,
+     0.11
+    ]
+   },
+   "holdout_all": {
+    "gain": 0.052,
+    "ci95": [
+     0.02,
+     0.088
+    ]
+   },
+   "holdout_inline": {
+    "gain": 0.056,
+    "ci95": [
+     0.016,
+     0.104
+    ]
+   }
+  },
+  "k=3: support >= 0.4, severity >= medium": {
+   "train_all": {
+    "gain": 0.038,
+    "ci95": [
+     0.025,
+     0.052
+    ]
+   },
+   "train_inline": {
+    "gain": 0.068,
+    "ci95": [
+     0.046,
+     0.09
+    ]
+   },
+   "holdout_all": {
+    "gain": 0.052,
+    "ci95": [
+     0.02,
+     0.088
+    ]
+   },
+   "holdout_inline": {
+    "gain": 0.044,
+    "ci95": [
+     0.008,
+     0.092
+    ]
+   }
+  },
+  "k=3: support >= 0.5, severity >= medium": {
+   "train_all": {
+    "gain": 0.038,
+    "ci95": [
+     0.025,
+     0.052
+    ]
+   },
+   "train_inline": {
+    "gain": 0.036,
+    "ci95": [
+     0.018,
+     0.055
+    ]
+   },
+   "holdout_all": {
+    "gain": 0.052,
+    "ci95": [
+     0.02,
+     0.088
+    ]
+   },
+   "holdout_inline": {
+    "gain": 0.008,
+    "ci95": [
+     -0.024,
+     0.04
+    ]
+   }
+  },
+  "k=3: support >= 0.6, severity >= medium": {
+   "train_all": {
+    "gain": 0.038,
+    "ci95": [
+     0.025,
+     0.052
+    ]
+   },
+   "train_inline": {
+    "gain": -0.032,
+    "ci95": [
+     -0.05,
+     -0.016
+    ]
+   },
+   "holdout_all": {
+    "gain": 0.052,
+    "ci95": [
+     0.02,
+     0.088
+    ]
+   },
+   "holdout_inline": {
+    "gain": -0.004,
+    "ci95": [
+     -0.028,
+     0.016
+    ]
+   }
+  },
+  "k=3: support >= 0.7, severity >= medium": {
+   "train_all": {
+    "gain": 0.038,
+    "ci95": [
+     0.025,
+     0.052
+    ]
+   },
+   "train_inline": {
+    "gain": -0.159,
+    "ci95": [
+     -0.193,
+     -0.126
+    ]
+   },
+   "holdout_all": {
+    "gain": 0.052,
+    "ci95": [
+     0.02,
+     0.088
+    ]
+   },
+   "holdout_inline": {
+    "gain": -0.04,
+    "ci95": [
+     -0.08,
+     -0.008
+    ]
+   }
+  }
+ }
+}

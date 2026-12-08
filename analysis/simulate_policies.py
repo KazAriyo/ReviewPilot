@@ -6,9 +6,7 @@ from collections import defaultdict
 from pathlib import Path
 from typing import Callable
 
-from common import emit, review_args
-from reproduce import load_runs
-from reviewpilot.eval.benchmark import load_benchmark
+from common import emit, load_reviews, review_args
 from reviewpilot.eval.scoring import score_case
 from reviewpilot.models import Category, Finding, Severity
 
@@ -121,11 +119,7 @@ def main() -> None:
     ap.add_argument("--exclude", type=Path)
     ap.add_argument("--out", type=Path)
     args = ap.parse_args()
-    cases = {c.id: c for c in load_benchmark(args.bench)}
-    exclude = set(args.exclude.read_text(encoding="utf-8").split()) if args.exclude else set()
-    records, adjudications = load_runs(args.runs)
-    records = [r for r in records if r.get("model") == args.model and r.get("condition") == args.condition
-               and "error" not in r and r["case_id"] not in exclude]
+    cases, records, adjudications = load_reviews(args, args.condition)
     sets = (set(args.real.split(",")), set(args.seeded.split(",")), set(args.clean.split(",")))
     result = {}
     for name, policy in POLICIES.items():
