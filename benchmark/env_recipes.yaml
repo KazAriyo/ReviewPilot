@@ -8,6 +8,7 @@ host:httpie/cli: {python: "3.8", cutoff_floor: "2020-06-01", extra: ["setuptools
 host:sanic-org/sanic: {python: "3.8", cutoff_floor: "2020-06-01"}
 host:spotify/luigi: {python: "3.8", cutoff_floor: "2020-06-01"}
 host:tqdm/tqdm: {python: "3.8", cutoff_floor: "2020-06-01"}
+s-s12-yamlconf: {extra: [pyyaml]}
 
 aio-libs/aiohttp: {submodules: true, env: {AIOHTTP_NO_EXTENSIONS: "1"}, pytest_args: [-p, "no:aiohttp"]}
 HypothesisWorks/hypothesis: {subdir: hypothesis, extra: [-r, ../requirements/test.in]}

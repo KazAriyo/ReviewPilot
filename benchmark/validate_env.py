@@ -330,8 +330,15 @@ def prepare_seeded(case_dir: Path, repos: Path, work: Path, recipes: dict) -> di
             entry["fixed_files"] = CHANGED.findall(fix.read_text(encoding="utf-8"))
     venv = work / "venvs" / f"host-{m['repo'].replace('/', '__')}-{sha[:10]}"
     ok, log = True, ""
+    day = commit_day(clone, sha)
     if not (venv / "bin" / "python").exists():
-        ok, log = install(venv, tree, recipe.get("python", "3.8"), recipe, commit_day(clone, sha))
+        ok, log = install(venv, tree, recipe.get("python", "3.8"), recipe, day)
+    own = recipes.get(meta["id"], {}).get("extra", [])
+    if ok and own:
+        cutoff = max(day, recipe.get("cutoff_floor", day))
+        r = run(["uv", "pip", "install", "-q", "-p", str(venv / "bin" / "python"), "--exclude-newer",
+                 f"{cutoff}T23:59:59Z", *own])
+        log += r.stderr[-400:]
     entry["python"] = str(venv / "bin" / "python")
     for path in CHANGED.findall((case_dir / "change.diff").read_text(encoding="utf-8")):
         if ok:
