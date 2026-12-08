@@ -67,6 +67,8 @@ Context lets the small model find every defect and cuts its false positives by t
 
 **Witness-gated review (C6, pre-registered, 8 December 2026).** Each logic or security comment must carry a pytest witness that fails on the code under review. The witness runs sandboxed in an environment validated against the developer's own test. On 175 changes, 83 of them recent real bugs, the gate did not raise precision: Haiku went from 0.385 to 0.391 and Sonnet from 0.473 to 0.486, so H7 is not supported. Recall held (H8 supported). Most wrong comments still got a failing test, 0.66 for Haiku and 0.79 for Sonnet (H9 not supported), because they describe behaviour the code really has. Where the developer's fix exists, a witness that fails before the fix and passes after it agreed with the LLM judge, with kappa 0.76 for Haiku and 0.85 for Sonnet (H10 supported).
 
+Witnesses are off by default. A witness imports and runs the pull request's code, so in a live review it runs with no network, an emptied environment holding no API key or token, a temporary folder and a 60-second limit, and only as a separate unprivileged account named in `witness_user` (for example `nobody`, with passwordless `sudo` on the runner). Without `witness_user` the Action skips witnesses unless `witness_same_user: true` accepts running them as the runner's own user.
+
 - Pre-registration and deviations: [`docs/preregistration-witness.md`](docs/preregistration-witness.md)
 - Prompt development: [`docs/witness-prompt-development.md`](docs/witness-prompt-development.md)
 - Results: [`analysis/witness-results/`](analysis/witness-results/)

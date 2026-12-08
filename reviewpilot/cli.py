@@ -66,6 +66,10 @@ def cmd_action(args: argparse.Namespace) -> int:
 
 
 def _witness_live(result, cfg, workspace: Path):
+    if not cfg.witness_user and not cfg.witness_same_user:
+        _log("witnesses skipped: pull-request code would run as the runner's own user; set witness_user to an "
+             "unprivileged account, or witness_same_user: true to accept that")
+        return result
     sandbox = Sandbox(python=cfg.witness_python or sys.executable, root=workspace, timeout=cfg.witness_timeout,
                       run_as=cfg.witness_user)
     findings, usage, witnesses = attach(result.findings, make_provider(cfg.model), sandbox)

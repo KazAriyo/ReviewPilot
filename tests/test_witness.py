@@ -307,8 +307,17 @@ def test_live_witness_marks_untestable_findings_and_keeps_them(tmp_path):
     cfg = Config()
     cfg.model.provider = "mock"
     cfg.witness_python = sys.executable
+    cfg.witness_same_user = True
     result = _witness_live(ReviewResult(findings=[finding()]), cfg, root)
     assert [f.witness for f in result.findings] == [WitnessOutcome.BROKEN]
+
+
+def test_live_witnesses_need_a_separate_user_unless_accepted(tmp_path, capsys):
+    cfg = Config()
+    cfg.model.provider = "mock"
+    result = _witness_live(ReviewResult(findings=[finding()]), cfg, repo(tmp_path, PAGES))
+    assert [f.witness for f in result.findings] == [None]
+    assert "witness_user" in capsys.readouterr().err
 
 
 def test_library_errors_count_at_the_repository_line_that_called_them(tmp_path):

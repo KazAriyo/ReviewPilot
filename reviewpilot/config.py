@@ -48,6 +48,7 @@ class Config(BaseModel):
     agent_max_steps: int = 5
     witness_python: str | None = None
     witness_user: str | None = None
+    witness_same_user: bool = False
     witness_timeout: int = 60
     semgrep_config: str | None = None
     custom_rules: list[str] = Field(default_factory=list)

@@ -28,3 +28,6 @@ include_extensions: [".py"]
 custom_rules:
   - Database access must go through the repository layer in app/db.py, not raw cursors.
   - Never log personal data such as emails or passwords.
+# Witness tests run pull-request code; enable only with a separate unprivileged account:
+# features: {witness: true}
+# witness_user: nobody
