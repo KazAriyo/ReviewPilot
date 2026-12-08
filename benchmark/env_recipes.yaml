@@ -14,7 +14,7 @@ HypothesisWorks/hypothesis: {subdir: hypothesis-python}
 python-pillow/Pillow: {apt: [libjpeg-dev, zlib1g-dev, libtiff-dev, libfreetype-dev, liblcms2-dev, libwebp-dev]}
 borgbackup/borg:
   apt: [libacl1-dev, liblz4-dev, libzstd-dev, libxxhash-dev, libssl-dev, pkg-config]
-  env: {SETUPTOOLS_SCM_PRETEND_VERSION: "2.0.0"}
+  env: {SETUPTOOLS_SCM_PRETEND_VERSION_FOR_BORGBACKUP: "2.0.0"}
 kivy/kivy: {apt: [libsdl2-dev, libsdl2-image-dev, libsdl2-mixer-dev, libsdl2-ttf-dev, libgl1-mesa-dev, libmtdev-dev,
                   pkg-config]}
 matplotlib/matplotlib:
@@ -26,6 +26,7 @@ scikit-learn/scikit-learn:
 pandas-dev/pandas:
   pre: [meson-python, meson, ninja, cython, numpy, versioneer]
   no_build_isolation: true
+  extra: [tzdata]
 python-babel/babel: {extra: [freezegun]}
 conan-io/conan: {extra: [-r, conans/requirements_dev.txt, -r, conans/requirements_server.txt]}
 sympy/sympy: {full_clone: true}
@@ -40,7 +41,7 @@ getsentry/sentry-python: {extra: [pytest-asyncio]}
 rec-sentry-python-7955: {extra: [boto3]}
 rec-sentry-python-7201: {extra: [starlette, httpx, python-multipart, jinja2, requests]}
 rq/rq: {apt: [redis-server], setup: ["redis-server --daemonize yes"]}
-pypa/pip: {setup: ["{python} -m pip wheel -q -w tests/data/common_wheels -r tests/requirements-common_wheels.txt"]}
+pypa/pip: {setup: ["{python} -m pip wheel -q -w tests/data/common_wheels setuptools wheel coverage"]}
 pylint-dev/pylint: {}
 rec-pylint-11780: {tests: ["tests/test_functional.py::test_functional[cs_consider_using_augmented_assign]"]}
 django/django:
@@ -50,8 +51,13 @@ rec-django-37242: {exclude: "the changed tests need GDAL and a spatial database 
 wagtail/wagtail:
   install: ["-e .[testing]"]
   command: "{python} runtests.py --parallel 1 -v 2 {labels}"
-tornadoweb/tornado: {command: "{python} -m unittest -v {labels}"}
+tornadoweb/tornado: {command: "{python} -m tornado.test.runtests --verbose {labels}"}
 pyinstaller/pyinstaller:
-  apt: [libgirepository-2.0-dev, libgirepository1.0-dev, libcairo2-dev, gir1.2-gtk-3.0, gobject-introspection]
+  apt: [libgirepository-2.0-dev, libgirepository1.0-dev, libcairo2-dev, gir1.2-gtk-3.0, gobject-introspection,
+        gstreamer1.0-tools, gstreamer1.0-plugins-base, gir1.2-gstreamer-1.0, gir1.2-gst-plugins-base-1.0]
   extra: [PyGObject]
 zulip/zulip: {exclude: "not installable as a package; tests need the provisioned Zulip development environment"}
+psf/black: {tests: [tests/test_format.py]}
+fsspec/filesystem_spec: {extra: [pyftpdlib]}
+pypa/setuptools: {extra: [coverage]}
+rec-kivy-9493: {exclude: "the changed tests need the SDL3 text provider, which needs a display"}

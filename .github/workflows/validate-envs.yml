@@ -43,6 +43,13 @@ jobs:
           persist-credentials: false
       - uses: astral-sh/setup-uv@c771a70e6277c0a99b617c7a806ffedaca235ff9
       - run: pip install --quiet ".[analysis]"
+      - name: Install micromamba for BugsInPy interpreters
+        if: startsWith(matrix.case, 'bip-')
+        run: |
+          mkdir -p "$HOME/.local/bin"
+          curl -fsSL https://micro.mamba.pm/api/micromamba/linux-64/latest | tar -xj -C "$HOME/.local" bin/micromamba
+          echo "MAMBA_EXE=$HOME/.local/bin/micromamba" >> "$GITHUB_ENV"
+          echo "MAMBA_ROOT_PREFIX=$HOME/micromamba" >> "$GITHUB_ENV"
       - name: Validate ${{ matrix.case }}
         env:
           CASE: ${{ matrix.case }}

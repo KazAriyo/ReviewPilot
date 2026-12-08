@@ -26,10 +26,11 @@ SEEDED = re.compile(r"^Seeded into (?P<repo>[\w.-]+/[\w.-]+)@(?P<sha>[0-9a-f]+)"
 CHANGED = re.compile(r"^\+\+\+ b/(\S+\.py)$", re.M)
 BIP = re.compile(r"^BugsInPy (?P<project>\S+) bug (?P<bug>\d+) \((?P<repo>[\w.-]+/[\w.-]+) (?P<sha>[0-9a-f]+)\)")
 REWRITTEN = "rewritten variant whose code is not in the project history"
-FIELD = re.compile(r'(\w+)="([^"]*)"')
+FIELD = re.compile(r'(\w+)\s*=\s*"([^"]*)"')
 RUNNERS = {"tox": "python -m pytest", "py.test": "python -m pytest", "pytest": "python -m pytest",
            "python3": "python"}
 MOVED = {"jakubroztocil/httpie": "httpie/cli", "huge-success/sanic": "sanic-org/sanic"}
+ERROR_LINE = re.compile(r"^(E |ERROR|INTERNALERROR> \w+(Error|Exception|Warning)|\w+(Error|Exception):)")
 UNITTEST = re.compile(r"^(?P<name>\w+) \((?P<where>[\w.]+)\)")
 VERDICT = re.compile(r"\.\.\. (?P<verdict>ok|FAIL|ERROR|skipped|expected failure|unexpected success)")
 
@@ -52,12 +53,12 @@ def recipe_for(recipes: dict, repo: str, case: str) -> dict:
 
 
 def resolve(clone: Path, fix: str) -> tuple[str, str]:
-    sha = git(clone, "rev-parse", fix)
-    parent = git(clone, "rev-parse", f"{sha}^")
-    if not parent or not sha:
+    sha = git(clone, "rev-parse", "--verify", "--quiet", f"{fix}^{{commit}}")
+    parent = git(clone, "rev-parse", "--verify", "--quiet", f"{sha}^") if sha else ""
+    if not parent:
         run(["git", "-C", str(clone), "fetch", "-q", "--unshallow", "--tags"])
-        sha = git(clone, "rev-parse", fix)
-        parent = git(clone, "rev-parse", f"{sha}^")
+        sha = git(clone, "rev-parse", "--verify", "--quiet", f"{fix}^{{commit}}")
+        parent = git(clone, "rev-parse", "--verify", "--quiet", f"{sha}^")
     return sha, parent
 
 
@@ -176,7 +177,7 @@ def pytest(venv: Path, cwd: Path, tests: list[str], report: Path, timeout: int,
             kinds = {child.tag for child in case}
             outcomes[name] = ("failed" if kinds & {"failure", "error"} else "skipped" if "skipped" in kinds
                               else "passed")
-    return outcomes, (r.stdout + r.stderr)[-2000:]
+    return outcomes, (r.stdout + r.stderr)[-8000:]
 
 
 def unittest_outcomes(output: str) -> dict[str, str]:
@@ -254,7 +255,12 @@ def validate(case_dir: Path, repos: Path, work: Path, recipes: dict) -> dict:
     if status != "valid":
         out["before_tail"] = before_tail[-1200:]
         out["after_tail"] = after_tail[-600:]
+        out["errors"] = error_lines(before_tail)
     return out
+
+
+def error_lines(output: str) -> list[str]:
+    return [line[:300] for line in output.splitlines() if ERROR_LINE.match(line)][:6]
 
 
 def worktree(clone: Path, tree: Path, sha: str) -> None:
@@ -331,18 +337,25 @@ def prepare_seeded(case_dir: Path, repos: Path, work: Path, recipes: dict) -> di
     return {"case": meta["id"], "ok": ok, "entry": entry, "log": log[-800:]}
 
 
+def text_of(path: Path) -> str:
+    if not path.exists():
+        return ""
+    data = path.read_bytes()
+    if data[:2] in (b"\xff\xfe", b"\xfe\xff"):
+        return data.decode("utf-16")
+    return data.decode("utf-8", errors="replace")
+
+
 def bugsinpy(repos: Path, project: str, bug: str) -> dict:
     root = repos / "BugsInPy"
     if not root.exists():
         run(["git", "clone", "-q", "--depth", "1", "https://github.com/soarsmu/BugsInPy", str(root)])
     folder = next(p for p in (root / "projects").iterdir() if p.name.lower() == project.lower())
     bug_dir = folder / "bugs" / bug
-    info = dict(FIELD.findall((bug_dir / "bug.info").read_text(encoding="utf-8")))
+    info = dict(FIELD.findall(text_of(bug_dir / "bug.info")))
 
     def lines(name: str) -> list[str]:
-        path = bug_dir / name
-        text = path.read_text(encoding="utf-8") if path.exists() else ""
-        return [line.strip() for line in text.splitlines() if line.strip()]
+        return [line.strip() for line in text_of(bug_dir / name).splitlines() if line.strip()]
 
     return {"python": info["python_version"], "buggy": info["buggy_commit_id"], "fixed": info["fixed_commit_id"],
             "run": lines("run_test.sh"), "setup": lines("setup.sh"),
@@ -350,9 +363,9 @@ def bugsinpy(repos: Path, project: str, bug: str) -> dict:
 
 
 def conda_env(venv: Path, version: str) -> tuple[bool, str]:
-    conda = str(Path(os.environ["CONDA"]) / "bin" / "conda") if os.environ.get("CONDA") else shutil.which("conda")
+    conda = os.environ.get("MAMBA_EXE") or shutil.which("micromamba") or shutil.which("conda")
     if not conda:
-        return False, "conda not available"
+        return False, "neither micromamba nor conda is available"
     shutil.rmtree(venv, ignore_errors=True)
     r = subprocess.CompletedProcess([], 1, "", "")
     for spec in (version, ".".join(version.split(".")[:2])):
