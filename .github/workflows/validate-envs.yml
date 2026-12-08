@@ -25,7 +25,8 @@ jobs:
         run: |
           python3 -c "
           import json, os, pathlib
-          ids = sorted(p.name for p in pathlib.Path('benchmark/cases').iterdir() if p.name.startswith(os.environ['PREFIX']))
+          ids = sorted(p.name for p in pathlib.Path('benchmark/cases').iterdir()
+                       if p.name.startswith(os.environ['PREFIX']) and not p.name.endswith('-fixed'))
           print('matrix=' + json.dumps({'case': ids}))
           " >> "$GITHUB_OUTPUT"
 

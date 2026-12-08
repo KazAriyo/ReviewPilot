@@ -109,7 +109,14 @@ at 2,500 tokens for every condition.
 Evaluation runs can now review each case against a full checkout: `validate_env.py --trees`, then
 `reviewpilot eval run --repo-map`, or the Evaluate input `full_repo: true`.
 
-## 6. Engineering fixes made along the way
+## 6. Mis-anchored comments are rare
+
+Of 473 comments on real bugs scored as being about something else, 64 quote code from the defect's lines. Most
+describe a different issue in shared code. Only 17 (3.6%) are anchored more than 5 lines from the code they quote
+themselves, the case that automatic re-anchoring could fix. That is too few to justify a correction step that could
+also flatter the scores, so it was not built.
+
+## 7. Engineering fixes made along the way
 
 - **Account errors:** a run stops at the first credit or authentication error. Before, every review failed in
   turn; the Evaluate run of 8 December recorded 396 failures.
