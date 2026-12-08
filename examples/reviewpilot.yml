@@ -8,6 +8,10 @@ features:
   semgrep: true
   verify: false
   agent: false
+  # Experimental, under evaluation (docs/preregistration-deliberate.md):
+  # rich_context: true     resolve imports and add constants, class outline and call sites
+  # deliberate: true       ask for a step-by-step review before the findings
+  # think: medium          model thinking (Claude adaptive effort or OpenAI reasoning effort)
 
 min_severity: low
 inline_min_severity: medium

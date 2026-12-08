@@ -11,9 +11,11 @@ pull_request event
   -> fetch the diff (GitHub REST API)
   -> split it into review units under a token budget
   -> add context: definitions of functions the change calls (ast)        [C2]
+       optional rich context: imports resolved, constants, class, callers  [C7c]
   -> run Semgrep and Pylint on the changed files and pass the results     [C3]
   -> build the prompt, with all pull-request text fenced as untrusted data
   -> call the model (Anthropic, OpenAI, Gemini or a local Ollama model)
+       optional step-by-step review procedure and model thinking          [C7b, C7a]
        optional read-only tool loop                                        [C5]
   -> validate: JSON schema, lines must be in the diff, sanitise, de-duplicate
        optional second-pass verifier                                       [C4]
@@ -31,6 +33,8 @@ The evaluation harness runs the same `Reviewer` class as the Action, so the syst
 | C3 | yes | yes | - | - |
 | C4 | yes | yes | yes | - |
 | C5 | yes | yes | - | yes |
+
+C6 adds executable witnesses to C3 (below). C7a, C7b and C7c add model thinking, a step-by-step review procedure and rich context to C3, and C7 combines all three; their evaluation is pre-registered in [`docs/preregistration-deliberate.md`](docs/preregistration-deliberate.md) and not yet run, so they are off by default.
 
 ## Results (7 December 2026)
 
