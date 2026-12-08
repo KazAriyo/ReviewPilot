@@ -41,7 +41,8 @@ jobs:
           jobs = [{'model': 'semgrep+pylint', 'condition': 'C0', 'runs': 1, 'shard': '', 'slug': 'C0-baseline'}]
           for part in filter(None, (p.strip() for p in os.environ['PLAN'].split(';'))):
               model, conditions, runs = (x.strip() for x in part.rsplit(':', 2))
-              shards = 10 if model.startswith('ollama/') or 'C6' in conditions.split() else 1
+              local, witness = model.startswith('ollama/'), 'C6' in conditions.split()
+              shards = 20 if local and witness else 10 if local or witness else 1
               safe = re.sub(r'[^A-Za-z0-9.-]', '_', model)
               for c in conditions.split():
                   for k in range(1, shards + 1):
@@ -53,7 +54,7 @@ jobs:
   run:
     needs: plan
     runs-on: ubuntu-latest
-    timeout-minutes: 240
+    timeout-minutes: 350
     strategy:
       fail-fast: false
       matrix: ${{ fromJSON(needs.plan.outputs.matrix) }}
@@ -134,20 +135,18 @@ jobs:
           out="results/${SLUG}.jsonl"
           if [ "$CONDITION" = "C0" ]; then
             reviewpilot eval baseline --bench benchmark/cases --sets "$SETS" --out "$out"
-          elif [ "${MODEL#ollama/}" != "$MODEL" ]; then
-            reviewpilot eval run --bench benchmark/cases --sets "$SETS" --condition "$CONDITION" --runs "$RUNS" \
-              --config .reviewpilot.yml --provider ollama --model "${MODEL#ollama/}" --timeout 900 \
-              --reasoning-effort low --shard "$SHARD" --out "$out"
-          elif [ "$CONDITION" = "C6" ]; then
-            filters=()
-            if [ -n "$ONLY" ]; then filters+=(--only "$ONLY"); fi
-            if [ -n "$SKIP" ]; then filters+=(--skip "$SKIP"); fi
-            reviewpilot eval run --bench benchmark/cases --sets "$SETS" --condition C6 --runs "$RUNS" \
-              --config .reviewpilot.yml --model "$MODEL" --shard "$SHARD" --exec-map /tmp/exec-map.json \
-              "${filters[@]}" --out "$out"
           else
-            reviewpilot eval run --bench benchmark/cases --sets "$SETS" --condition "$CONDITION" --runs "$RUNS" \
-              --config .reviewpilot.yml --model "$MODEL" --out "$out"
+            args=(--bench benchmark/cases --sets "$SETS" --condition "$CONDITION" --runs "$RUNS" --config .reviewpilot.yml)
+            if [ "${MODEL#ollama/}" != "$MODEL" ]; then
+              args+=(--provider ollama --model "${MODEL#ollama/}" --timeout 900 --reasoning-effort low)
+            else
+              args+=(--model "$MODEL")
+            fi
+            if [ -n "$SHARD" ]; then args+=(--shard "$SHARD"); fi
+            if [ "$CONDITION" = "C6" ]; then args+=(--exec-map /tmp/exec-map.json); fi
+            if [ -n "$ONLY" ]; then args+=(--only "$ONLY"); fi
+            if [ -n "$SKIP" ]; then args+=(--skip "$SKIP"); fi
+            reviewpilot eval run "${args[@]}" --out "$out"
           fi
       - name: Ollama log
         if: always() && startsWith(matrix.model, 'ollama/')
