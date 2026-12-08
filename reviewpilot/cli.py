@@ -57,7 +57,7 @@ def cmd_action(args: argparse.Namespace) -> int:
          f"${result.usage.cost_usd:.4f}")
     posted = gh.posted_findings(repo, pr["number"])
     new = [f for f in result.findings if not already_posted(f, posted)]
-    inline, notes = split_tiers(new, cfg.inline_min_severity, cfg.inline_min_confidence)
+    inline, notes = split_tiers(new, cfg.inline_min_severity, cfg.inline_min_confidence, cfg.inline_min_support)
     summary = format_summary(result, repeated=len(result.findings) - len(new), notes=notes)
     gh.post_review(repo, pr["number"], pr["head"]["sha"], summary, inline)
     if args.results:

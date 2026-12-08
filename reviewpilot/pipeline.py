@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import time
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 from .agent import ToolBox, run_agent
@@ -8,6 +9,7 @@ from .chunker import ReviewUnit, make_units
 from .config import Config
 from .context import RepoIndex, build_context
 from .diff import parse_unified_diff
+from .ensemble import merge_samples
 from .models import Finding, ReviewResult, Usage
 from .prompt import build_review_prompt, build_verify_prompt
 from .providers import AccountError, Provider, ProviderError
@@ -77,7 +79,9 @@ class Reviewer:
 
         if units and len(result.errors) == len(units):
             raise ProviderError(f"every review unit failed; first error: {result.errors[0]}")
-        kept = dedupe([f for f in found if self.cfg.passes_threshold(f.severity, f.confidence)])
+        kept = [f for f in found if self.cfg.passes_threshold(f.severity, f.confidence)]
+        if self.cfg.samples == 1:
+            kept = dedupe(kept)
         kept.sort(key=lambda f: (-f.severity.rank, -f.confidence))
         result.findings = sorted(kept[: self.cfg.max_comments], key=lambda f: (f.file, f.line_start))
         result.wall_time_s = time.perf_counter() - t0
@@ -87,7 +91,6 @@ class Reviewer:
         self, unit: ReviewUnit, title: str, body: str, static: list[Finding]
     ) -> tuple[list[Finding], list[dict], Usage, int]:
         usage = Usage()
-        tool_calls = 0
         context = ""
         if self.cfg.features.context and self.index is not None:
             context = build_context(unit, self.index, self.cfg.context_tokens, rich=self.cfg.features.rich_context)
@@ -95,6 +98,41 @@ class Reviewer:
         prompt = build_review_prompt(unit, title, body, context, static, self.cfg.custom_rules,
                                      deliberate=self.cfg.features.deliberate,
                                      written=self.cfg.features.deliberate and not self.cfg.model.reasoning_effort)
+        if self.cfg.samples == 1:
+            findings, dropped, u, tool_calls = self._sample(unit, prompt)
+            usage.add(u)
+        else:
+            findings, dropped, tool_calls = self._ensemble(unit, prompt, usage)
+        for d in dropped:
+            d.setdefault("file", unit.path)
+        return findings, dropped, usage, tool_calls
+
+    def _ensemble(self, unit: ReviewUnit, prompt, usage: Usage) -> tuple[list[Finding], list[dict], int]:
+        with ThreadPoolExecutor(max_workers=self.cfg.samples) as pool:
+            futures = [pool.submit(self._sample, unit, prompt) for _ in range(self.cfg.samples)]
+        done, failures = [], []
+        for future in futures:
+            try:
+                done.append(future.result())
+            except AccountError:
+                raise
+            except ProviderError as e:
+                failures.append(e)
+        if not done:
+            raise failures[0]
+        samples, dropped, tool_calls = [], [], 0
+        for findings, rejected, u, calls in done:
+            samples.append(dedupe([f for f in findings if self.cfg.passes_threshold(f.severity, f.confidence)]))
+            dropped += rejected
+            usage.add(u)
+            tool_calls += calls
+        merged = [a.finding.model_copy(update={"votes": a.votes, "support": round(a.support, 3)})
+                  for a in merge_samples(samples)]
+        return merged, dropped, tool_calls
+
+    def _sample(self, unit: ReviewUnit, prompt) -> tuple[list[Finding], list[dict], Usage, int]:
+        usage = Usage()
+        tool_calls = 0
         if self.cfg.features.agent and self.root is not None:
             toolbox = ToolBox(self.root, self.index, self.cfg.semgrep_config)
             text, u, tool_calls = run_agent(self.provider, prompt.system, prompt.user, toolbox,
@@ -103,14 +141,11 @@ class Reviewer:
             c = self.provider.complete(prompt.system, prompt.user)
             text, u = c.text, c.usage
         usage.add(u)
-
         findings, dropped = parse_findings(text, unit.path, unit.commentable_lines, self.known_secrets)
         if findings and self.cfg.features.verify:
             findings, rejected, u = self._verify(unit, findings)
             dropped += rejected
             usage.add(u)
-        for d in dropped:
-            d.setdefault("file", unit.path)
         return findings, dropped, usage, tool_calls
 
     def _verify(self, unit: ReviewUnit, findings: list[Finding]) -> tuple[list[Finding], list[dict], Usage]:

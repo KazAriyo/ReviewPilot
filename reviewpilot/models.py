@@ -49,6 +49,8 @@ class Finding(BaseModel):
     rule_id: str | None = None
     witness: WitnessOutcome | None = None
     witness_test: str | None = Field(default=None, max_length=8000)
+    votes: int | None = Field(default=None, ge=1)
+    support: float | None = Field(default=None, ge=0.0, le=1.0)
 
     @field_validator("line_end")
     @classmethod

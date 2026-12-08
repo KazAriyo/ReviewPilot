@@ -39,6 +39,8 @@ class Config(BaseModel):
     min_severity: Severity = Severity.LOW
     inline_min_severity: Severity = Severity.MEDIUM
     inline_min_confidence: float = 0.6
+    samples: int = Field(default=1, ge=1, le=5)
+    inline_min_support: float = 0.5
     min_confidence: float = 0.3
     max_comments: int = 25
     max_unit_tokens: int = 6000

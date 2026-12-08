@@ -106,10 +106,12 @@ def format_comment(f: Finding) -> str:
     return "\n".join(parts)
 
 
-def split_tiers(findings: list[Finding], minimum: Severity,
-                min_confidence: float = 0.0) -> tuple[list[Finding], list[Finding]]:
+def split_tiers(findings: list[Finding], minimum: Severity, min_confidence: float = 0.0,
+                min_support: float = 0.0) -> tuple[list[Finding], list[Finding]]:
     def shown(f: Finding) -> bool:
-        return f.severity.rank >= minimum.rank and f.confidence >= min_confidence
+        if f.severity.rank < minimum.rank:
+            return False
+        return f.confidence >= min_confidence if f.support is None else f.support >= min_support
     return [f for f in findings if shown(f)], [f for f in findings if not shown(f)]
 
 

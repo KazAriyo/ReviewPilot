@@ -16,6 +16,8 @@ features:
 min_severity: low
 inline_min_severity: medium
 inline_min_confidence: 0.6
+# samples: 3               review three times in parallel and merge; inline needs support >= inline_min_support
+# inline_min_support: 0.5
 min_confidence: 0.3
 max_comments: 25
 ignore_paths:
