@@ -1,0 +1,352 @@
+{
+  "conditions": {
+    "C0|semgrep+pylint|run1": {
+      "errors": 0,
+      "n_reviews": 194,
+      "D6": {
+        "overall": {
+          "precision": 0.3455,
+          "recall": 0.1959,
+          "f1": 0.25,
+          "confirmed_recall": 0.0,
+          "tp": 19,
+          "fp": 36,
+          "detected": 19,
+          "confirmed": 0,
+          "defects": 97
+        },
+        "by_category": {
+          "logic": {
+            "precision": 0.2917,
+            "recall": 0.1959,
+            "f1": 0.2344,
+            "confirmed_recall": 0.0,
+            "tp": 7,
+            "fp": 17,
+            "detected": 19,
+            "confirmed": 0,
+            "defects": 97
+          },
+          "quality": {
+            "precision": 0.3871,
+            "recall": 0.0,
+            "f1": 0.0,
+            "confirmed_recall": 0.0,
+            "tp": 12,
+            "fp": 19,
+            "detected": 0,
+            "confirmed": 0,
+            "defects": 0
+          }
+        },
+        "f1_ci95": [
+          0.1605,
+          0.3333
+        ],
+        "fp_per_pr": 0.371,
+        "duplicates": 9,
+        "unadjudicated_fp": 36,
+        "unconfirmed": 28
+      },
+      "D6-fixed": {
+        "overall": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "confirmed_recall": 0.0,
+          "tp": 0,
+          "fp": 64,
+          "detected": 0,
+          "confirmed": 0,
+          "defects": 0
+        },
+        "by_category": {
+          "logic": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "confirmed_recall": 0.0,
+            "tp": 0,
+            "fp": 33,
+            "detected": 0,
+            "confirmed": 0,
+            "defects": 0
+          },
+          "quality": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "confirmed_recall": 0.0,
+            "tp": 0,
+            "fp": 31,
+            "detected": 0,
+            "confirmed": 0,
+            "defects": 0
+          }
+        },
+        "f1_ci95": null,
+        "fp_per_pr": 0.66,
+        "duplicates": 0,
+        "unadjudicated_fp": 64,
+        "unconfirmed": 0
+      },
+      "latency_median_s": null,
+      "latency_p90_s": null,
+      "cost_per_review_usd": 0.0,
+      "cost_per_tp_usd": null
+    },
+    "C7b|gpt-oss:20b|run1": {
+      "errors": 0,
+      "n_reviews": 72,
+      "D6": {
+        "overall": {
+          "precision": 0.5882,
+          "recall": 0.2778,
+          "f1": 0.3774,
+          "confirmed_recall": 0.0,
+          "tp": 10,
+          "fp": 7,
+          "detected": 10,
+          "confirmed": 0,
+          "defects": 36
+        },
+        "by_category": {
+          "logic": {
+            "precision": 0.6429,
+            "recall": 0.2778,
+            "f1": 0.3879,
+            "confirmed_recall": 0.0,
+            "tp": 9,
+            "fp": 5,
+            "detected": 10,
+            "confirmed": 0,
+            "defects": 36
+          },
+          "quality": {
+            "precision": 0.3333,
+            "recall": 0.0,
+            "f1": 0.0,
+            "confirmed_recall": 0.0,
+            "tp": 1,
+            "fp": 2,
+            "detected": 0,
+            "confirmed": 0,
+            "defects": 0
+          }
+        },
+        "f1_ci95": [
+          0.1961,
+          0.5357
+        ],
+        "fp_per_pr": 0.194,
+        "duplicates": 1,
+        "unadjudicated_fp": 7,
+        "unconfirmed": 11
+      },
+      "D6-fixed": {
+        "overall": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "confirmed_recall": 0.0,
+          "tp": 0,
+          "fp": 12,
+          "detected": 0,
+          "confirmed": 0,
+          "defects": 0
+        },
+        "by_category": {
+          "logic": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "confirmed_recall": 0.0,
+            "tp": 0,
+            "fp": 9,
+            "detected": 0,
+            "confirmed": 0,
+            "defects": 0
+          },
+          "security": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "confirmed_recall": 0.0,
+            "tp": 0,
+            "fp": 1,
+            "detected": 0,
+            "confirmed": 0,
+            "defects": 0
+          },
+          "quality": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "confirmed_recall": 0.0,
+            "tp": 0,
+            "fp": 2,
+            "detected": 0,
+            "confirmed": 0,
+            "defects": 0
+          }
+        },
+        "f1_ci95": null,
+        "fp_per_pr": 0.333,
+        "duplicates": 0,
+        "unadjudicated_fp": 12,
+        "unconfirmed": 0
+      },
+      "latency_median_s": 195.98,
+      "latency_p90_s": 339.6,
+      "cost_per_review_usd": 0.0,
+      "cost_per_tp_usd": 0.0
+    },
+    "C7c|gpt-oss:20b|run1": {
+      "errors": 0,
+      "n_reviews": 72,
+      "D6": {
+        "overall": {
+          "precision": 0.72,
+          "recall": 0.5,
+          "f1": 0.5902,
+          "confirmed_recall": 0.0,
+          "tp": 18,
+          "fp": 7,
+          "detected": 18,
+          "confirmed": 0,
+          "defects": 36
+        },
+        "by_category": {
+          "logic": {
+            "precision": 0.7222,
+            "recall": 0.5,
+            "f1": 0.5909,
+            "confirmed_recall": 0.0,
+            "tp": 13,
+            "fp": 5,
+            "detected": 18,
+            "confirmed": 0,
+            "defects": 36
+          },
+          "quality": {
+            "precision": 0.6,
+            "recall": 0.0,
+            "f1": 0.0,
+            "confirmed_recall": 0.0,
+            "tp": 3,
+            "fp": 2,
+            "detected": 0,
+            "confirmed": 0,
+            "defects": 0
+          },
+          "security": {
+            "precision": 1.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "confirmed_recall": 0.0,
+            "tp": 2,
+            "fp": 0,
+            "detected": 0,
+            "confirmed": 0,
+            "defects": 0
+          }
+        },
+        "f1_ci95": [
+          0.4407,
+          0.7187
+        ],
+        "fp_per_pr": 0.194,
+        "duplicates": 1,
+        "unadjudicated_fp": 7,
+        "unconfirmed": 19
+      },
+      "D6-fixed": {
+        "overall": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "confirmed_recall": 0.0,
+          "tp": 0,
+          "fp": 19,
+          "detected": 0,
+          "confirmed": 0,
+          "defects": 0
+        },
+        "by_category": {
+          "quality": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "confirmed_recall": 0.0,
+            "tp": 0,
+            "fp": 4,
+            "detected": 0,
+            "confirmed": 0,
+            "defects": 0
+          },
+          "logic": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "confirmed_recall": 0.0,
+            "tp": 0,
+            "fp": 14,
+            "detected": 0,
+            "confirmed": 0,
+            "defects": 0
+          },
+          "security": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "confirmed_recall": 0.0,
+            "tp": 0,
+            "fp": 1,
+            "detected": 0,
+            "confirmed": 0,
+            "defects": 0
+          }
+        },
+        "f1_ci95": null,
+        "fp_per_pr": 0.528,
+        "duplicates": 0,
+        "unadjudicated_fp": 19,
+        "unconfirmed": 0
+      },
+      "latency_median_s": 193.76,
+      "latency_p90_s": 331.08,
+      "cost_per_review_usd": 0.0,
+      "cost_per_tp_usd": 0.0
+    }
+  },
+  "tolerance": 5,
+  "strict_category": true,
+  "stability": {
+    "C0|semgrep+pylint": null,
+    "C7b|gpt-oss:20b": null,
+    "C7c|gpt-oss:20b": null
+  },
+  "mcnemar": {
+    "C0|semgrep+pylint vs C7b|gpt-oss:20b": {
+      "only_a": 4,
+      "only_b": 7,
+      "p_value": 0.548828125,
+      "n_pairs": 36,
+      "p_holm": 0.548828125
+    },
+    "C0|semgrep+pylint vs C7c|gpt-oss:20b": {
+      "only_a": 2,
+      "only_b": 13,
+      "p_value": 0.0073852539,
+      "n_pairs": 36,
+      "p_holm": 0.0221557617
+    },
+    "C7b|gpt-oss:20b vs C7c|gpt-oss:20b": {
+      "only_a": 4,
+      "only_b": 12,
+      "p_value": 0.0768127441,
+      "n_pairs": 36,
+      "p_holm": 0.1536254882
+    }
+  }
+}
