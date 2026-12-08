@@ -76,3 +76,15 @@ def test_bugsinpy_commands_become_pytest_and_unittest_ids():
                           "tests/test_generate_context.py::test_decodes", "spacy/tests/test_errors.py::test_add_codes"]
     assert unittest_ids == ["tests.test_black.BlackTestCase.test_beginning_backslash"]
     assert validate_env.BIP.match("BugsInPy tqdm bug 1 (tqdm/tqdm 8cc777fe84)")["bug"] == "1"
+
+
+def test_driver_maps_data_files_to_the_projects_runner():
+    pylint = {"driver": {"data": "tests/functional/", "runner": "tests/test_functional.py::test_functional",
+                         "param": True}}
+    assert validate_env.driven(pylint, ["tests/functional/u/use/use_maxsplit_arg.py", "tests/test_self.py"]) == [
+        "tests/test_self.py", "tests/test_functional.py::test_functional[use_maxsplit_arg]"]
+    loguru = {"driver": {"data": "tests/exceptions/source/", "runner": "tests/test_exceptions_formatting.py"}}
+    assert validate_env.driven(loguru, ["tests/exceptions/source/modern/a.py", "tests/exceptions/source/b.py"]) == [
+        "tests/test_exceptions_formatting.py", "-k", "a or b"]
+    assert validate_env.driven({}, ["t.py"]) == ["t.py"]
+    assert validate_env.driven(loguru, ["tests/test_other.py"]) == ["tests/test_other.py"]

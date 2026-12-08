@@ -11,7 +11,7 @@ host:tqdm/tqdm: {python: "3.8", cutoff_floor: "2020-06-01"}
 s-s12-yamlconf: {extra: [pyyaml]}
 
 aio-libs/aiohttp: {submodules: true, env: {AIOHTTP_NO_EXTENSIONS: "1"}, pytest_args: [-p, "no:aiohttp"]}
-HypothesisWorks/hypothesis: {subdir: hypothesis, extra: [-r, ../requirements/test.in]}
+HypothesisWorks/hypothesis: {subdir: hypothesis, extra: [-r, ../requirements/test.in, attrs]}
 python-pillow/Pillow: {apt: [libjpeg-dev, zlib1g-dev, libtiff-dev, libfreetype-dev, liblcms2-dev, libwebp-dev]}
 borgbackup/borg:
   apt: [libacl1-dev, liblz4-dev, libzstd-dev, libxxhash-dev, libssl-dev, pkg-config]
@@ -25,15 +25,16 @@ scikit-learn/scikit-learn:
   pre: [meson-python, meson, ninja, cython, numpy, scipy]
   no_build_isolation: true
 pandas-dev/pandas:
+  full_clone: true
   pre: [meson-python, meson, ninja, cython, numpy, versioneer]
   no_build_isolation: true
   extra: [tzdata]
-python-babel/babel: {extra: [freezegun]}
+python-babel/babel: {extra: [freezegun], setup: ["{python} scripts/download_import_cldr.py"]}
 conan-io/conan: {extra: [-r, conans/requirements_dev.txt, -r, conans/requirements_server.txt]}
 sympy/sympy: {full_clone: true}
 streamlit/streamlit:
   subdir: lib
-  extra: [grpcio-tools]
+  extra: [grpcio-tools, parameterized]
   setup: ["{python} -m grpc_tools.protoc --proto_path=../proto --python_out=. ../proto/streamlit/proto/*.proto"]
 scrapy/scrapy: {extra: [pytest-asyncio]}
 tqdm/tqdm: {extra: [pytest-asyncio]}
@@ -43,8 +44,7 @@ rec-sentry-python-7955: {extra: [boto3]}
 rec-sentry-python-7201: {extra: [starlette, httpx, python-multipart, jinja2, requests]}
 rq/rq: {apt: [redis-server], setup: ["redis-server --daemonize yes"]}
 pypa/pip: {setup: ["{python} -m pip wheel -q -w tests/data/common_wheels setuptools wheel coverage"]}
-pylint-dev/pylint: {}
-rec-pylint-11780: {tests: ["tests/test_functional.py::test_functional[cs_consider_using_augmented_assign]"]}
+pylint-dev/pylint: {driver: {data: tests/functional/, runner: "tests/test_functional.py::test_functional", param: true}}
 django/django:
   command: "{python} tests/runtests.py --parallel 1 -v 2 {labels}"
   label_strip: tests/
@@ -62,3 +62,6 @@ psf/black: {tests: [tests/test_format.py]}
 fsspec/filesystem_spec: {extra: [pyftpdlib]}
 pypa/setuptools: {extra: [coverage]}
 rec-kivy-9493: {exclude: "the changed tests need the SDL3 text provider, which needs a display"}
+python-poetry/poetry: {extra: [responses]}
+pypa/hatch: {extra: [pytest-mock]}
+Delgan/loguru: {driver: {data: tests/exceptions/source/, runner: tests/test_exceptions_formatting.py}}

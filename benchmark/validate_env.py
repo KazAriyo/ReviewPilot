@@ -41,7 +41,8 @@ def run(cmd: list[str] | str, cwd: Path | None = None, timeout: int = 1800,
         return subprocess.run(cmd, cwd=cwd, capture_output=True, text=True, timeout=timeout, check=False,
                               env={**os.environ, **env} if env else None, shell=isinstance(cmd, str))
     except subprocess.TimeoutExpired as e:
-        return subprocess.CompletedProcess(cmd, 124, e.stdout or "", f"timeout after {timeout}s")
+        out = e.stdout.decode("utf-8", "replace") if isinstance(e.stdout, bytes) else e.stdout or ""
+        return subprocess.CompletedProcess(cmd, 124, out, f"timeout after {timeout}s")
 
 
 def recipe_for(recipes: dict, repo: str, case: str) -> dict:
@@ -180,6 +181,20 @@ def pytest(venv: Path, cwd: Path, tests: list[str], report: Path, timeout: int,
     return outcomes, (r.stdout + r.stderr)[-8000:]
 
 
+def driven(recipe: dict, tests: list[str]) -> list[str]:
+    spec = recipe.get("driver")
+    if not spec:
+        return tests
+    data = [t for t in tests if t.startswith(spec["data"])]
+    names = [Path(t).stem for t in data]
+    rest = [t for t in tests if t not in data]
+    if not names:
+        return rest
+    if spec.get("param"):
+        return rest + [f"{spec['runner']}[{n}]" for n in names]
+    return rest + [spec["runner"], "-k", " or ".join(names)]
+
+
 def unittest_outcomes(output: str) -> dict[str, str]:
     outcomes: dict[str, str] = {}
     pending = ""
@@ -240,9 +255,9 @@ def validate(case_dir: Path, repos: Path, work: Path, recipes: dict) -> dict:
     run(["git", "-C", str(tree), "checkout", fix, "--", *tests])
     sub = recipe.get("subdir", "")
     cwd = tree / sub
-    selected = recipe.get("tests") or [t[len(sub) + 1:] if sub and t.startswith(sub + "/") else t for t in tests
-                                       if t.endswith(".py") and "conftest" not in t
-                                       and (not sub or t.startswith(sub + "/"))]
+    selected = recipe.get("tests") or driven(recipe, [t[len(sub) + 1:] if sub and t.startswith(sub + "/") else t
+                                                      for t in tests if t.endswith(".py") and "conftest" not in t
+                                                      and (not sub or t.startswith(sub + "/"))])
     before, before_tail = check(venv, cwd, selected, recipe, work / f"{meta['id']}-before.xml")
     run(["git", "-C", str(tree), "checkout", fix, "--", *sources])
     after, after_tail = check(venv, cwd, selected, recipe, work / f"{meta['id']}-after.xml")
