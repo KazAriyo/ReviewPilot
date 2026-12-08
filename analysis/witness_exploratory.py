@@ -44,7 +44,8 @@ def classify_findings(records: list[dict], cases: dict, adjudications: dict, exc
                 status = "other"
             rows.append({"case": case.id, "set": case.set, "run": rec.get("run"), "category": f.category.value,
                          "witness": f.witness.value if f.witness else NOT_WITNESSED, "status": status,
-                         "on_fixed": oracle.get(i), "title": f.title, "message": f.message,
+                         "on_fixed": oracle.get(i), "file": f.file, "line": f.line_start,
+                         "title": f.title, "message": f.message,
                          "test": f.witness_test or ""})
     return rows
 
