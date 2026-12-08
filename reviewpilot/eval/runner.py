@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import statistics
 import time
+from contextlib import contextmanager
 from collections import defaultdict
 from pathlib import Path
 
@@ -49,7 +50,7 @@ def _review_case(c: Case, cfg: Config, provider: Provider, condition: str, run: 
             rec["witness_isolated"] = all(w.isolated for w in witnesses) if witnesses else None
             rec["witness_seconds"] = round(sum(w.seconds for w in witnesses), 2)
             if env.get("fixed_root"):
-                rec["oracle"] = _oracle(res.findings, sandbox, Path(env["fixed_root"]))
+                rec["oracle"] = _oracle(res.findings, sandbox, Path(env["fixed_root"]), env.get("fixed_files"))
             return rec
         return store.make_record(res, case_id=c.id, set=c.set, condition=condition, run=run)
     except Exception as e:
@@ -57,15 +58,39 @@ def _review_case(c: Case, cfg: Config, provider: Provider, condition: str, run: 
                                  model=getattr(provider, "name", ""), error=str(e)[:300])
 
 
-def _oracle(findings: list[Finding], sandbox: Sandbox, fixed_root: Path) -> list[dict]:
-    fixed = Sandbox(python=sandbox.python, root=fixed_root, timeout=sandbox.timeout,
-                    isolate_network=sandbox.isolate_network, extra_paths=sandbox.extra_paths)
-    out = []
-    for i, f in enumerate(findings):
-        if f.witness == WitnessOutcome.WITNESSED and f.witness_test:
-            outcome, _, _ = execute(f.witness_test, fixed)
-            out.append({"index": i, "on_fixed": outcome.value})
-    return out
+def _oracle(findings: list[Finding], sandbox: Sandbox, fixed_root: Path, files: list[str] | None = None) -> list[dict]:
+    tests = [(i, f.witness_test) for i, f in enumerate(findings)
+             if f.witness == WitnessOutcome.WITNESSED and f.witness_test]
+    if not tests:
+        return []
+    if not files:
+        fixed = Sandbox(python=sandbox.python, root=fixed_root, timeout=sandbox.timeout,
+                        isolate_network=sandbox.isolate_network, extra_paths=sandbox.extra_paths)
+        return [{"index": i, "on_fixed": execute(test, fixed)[0].value} for i, test in tests]
+    with _fixed_in_place(sandbox.root, fixed_root, files):
+        return [{"index": i, "on_fixed": execute(test, sandbox)[0].value} for i, test in tests]
+
+
+@contextmanager
+def _fixed_in_place(root: Path, fixed_root: Path, files: list[str]):
+    saved = {name: (root / name).read_bytes() if (root / name).exists() else None for name in files}
+    try:
+        for name in files:
+            _put(root / name, (fixed_root / name).read_bytes() if (fixed_root / name).exists() else None)
+        yield
+    finally:
+        for name, content in saved.items():
+            _put(root / name, content)
+
+
+def _put(path: Path, content: bytes | None) -> None:
+    if content is None:
+        path.unlink(missing_ok=True)
+    else:
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_bytes(content)
+    for cached in (path.parent / "__pycache__").glob(f"{path.stem}.*.pyc"):
+        cached.unlink(missing_ok=True)
 
 
 def run_baseline(cases: list[Case], cfg: Config, out: str | Path, progress=print) -> None:

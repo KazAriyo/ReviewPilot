@@ -127,3 +127,21 @@ benchmark case:
    the network namespace has no interfaces. This keeps the repair loop, which a job split cannot support. It
    concerns only live use; the evaluation runs witnesses with network isolation and no secrets in the environment,
    as registered.
+
+Clarifications made on 8 December 2026 while building execution environments, before any witness was generated on
+any benchmark case:
+
+6. Environments resolve every package, pytest included, as of the fixing commit's date; only build back-ends are
+   exempt. The tree under review is placed first on the import path, exactly as when a witness runs, so a released
+   copy of the same project pulled in by a test dependency cannot shadow it.
+7. The oracle runs a witness on the developer's fixed code by copying the fixed versions of the changed files into
+   the same tree, running the witness, and restoring the buggy files. A separate fixed checkout would be shadowed by
+   the editable install of compiled projects (pandas, matplotlib, scikit-learn), which always serves the buggy tree.
+8. Per-project recipes in `benchmark/env_recipes.yaml` record what a project's own continuous integration needs
+   (system libraries, test-only packages, services such as Redis, the project's own test runner for Django, Wagtail
+   and Tornado). Bugs whose tests cannot run outside a provisioned development system (Zulip; Django's GIS tests)
+   are excluded with the reason recorded there. D5-dev bugs that do not validate are dropped from development
+   rather than replaced, so the test set is unchanged.
+9. BugsInPy (D2) environments follow BugsInPy's own metadata for each bug: its Python version, pinned requirements,
+   setup script and failing test. The rewritten variants D2r are not executable, because their code is not in any
+   project's history, and are not part of C6.

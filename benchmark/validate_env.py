@@ -24,6 +24,11 @@ REQUIREMENTS = ("requirements/tests.txt", "requirements/test.txt", "requirements
 SOURCE = re.compile(r"^(?P<repo>[\w.-]+/[\w.-]+)[#@]\S+, fix (?P<fix>[0-9a-f]+)")
 SEEDED = re.compile(r"^Seeded into (?P<repo>[\w.-]+/[\w.-]+)@(?P<sha>[0-9a-f]+)")
 CHANGED = re.compile(r"^\+\+\+ b/(\S+\.py)$", re.M)
+BIP = re.compile(r"^BugsInPy (?P<project>\S+) bug (?P<bug>\d+) \((?P<repo>[\w.-]+/[\w.-]+) (?P<sha>[0-9a-f]+)\)")
+REWRITTEN = "rewritten variant whose code is not in the project history"
+FIELD = re.compile(r'(\w+)="([^"]*)"')
+RUNNERS = {"tox": "python -m pytest", "py.test": "python -m pytest", "pytest": "python -m pytest",
+           "python3": "python"}
 MOVED = {"jakubroztocil/httpie": "httpie/cli", "huge-success/sanic": "sanic-org/sanic"}
 UNITTEST = re.compile(r"^(?P<name>\w+) \((?P<where>[\w.]+)\)")
 VERDICT = re.compile(r"\.\.\. (?P<verdict>ok|FAIL|ERROR|skipped|expected failure|unexpected success)")
@@ -159,9 +164,9 @@ def import_path(cwd: Path, env: dict[str, str] | None = None) -> dict[str, str]:
 def pytest(venv: Path, cwd: Path, tests: list[str], report: Path, timeout: int,
            args: list[str] | None = None, env: dict[str, str] | None = None) -> tuple[dict[str, str], str]:
     report.unlink(missing_ok=True)
-    r = run([str(venv / "bin" / "python"), "-m", "pytest", "-q", "-p", "no:cacheprovider", "--timeout=120",
-             "-o", "addopts=", *(args or []), f"--junitxml={report}", *tests], cwd=cwd, timeout=timeout,
-            env=import_path(cwd, env))
+    r = run([str(venv / "bin" / "python"), "-m", "pytest", "-q", "-p", "no:cacheprovider", "-o", "addopts=",
+             *(args if args is not None else ["--timeout=120"]), f"--junitxml={report}", *tests], cwd=cwd,
+            timeout=timeout, env=import_path(cwd, env))
     outcomes: dict[str, str] = {}
     if report.exists():
         for case in ET.parse(report).getroot().iter("testcase"):
@@ -205,11 +210,14 @@ def check(venv: Path, cwd: Path, tests: list[str], recipe: dict, report: Path) -
     timeout = recipe.get("timeout", 1200)
     if recipe.get("command"):
         return unittest(venv, cwd, tests, recipe, timeout)
-    return pytest(venv, cwd, tests, report, timeout, recipe.get("pytest_args", []), recipe.get("env"))
+    return pytest(venv, cwd, tests, report, timeout, ["--timeout=120", *recipe.get("pytest_args", [])],
+                  recipe.get("env"))
 
 
 def validate(case_dir: Path, repos: Path, work: Path, recipes: dict) -> dict:
     meta = yaml.safe_load((case_dir / "case.yaml").read_text(encoding="utf-8"))
+    if BIP.match(meta["source"]):
+        return validate_bugsinpy(case_dir, repos, work)
     m = SOURCE.match(meta["source"])
     name = m["repo"]
     recipe = recipe_for(recipes, name, meta["id"])
@@ -281,10 +289,11 @@ def prepare_real(case_dir: Path, repos: Path, work: Path, recipes: dict) -> dict
     venv = work / "venvs" / meta["id"]
     ok, log = install(venv, tree, recipe.get("python", "3.12"), recipe, commit_day(clone, fix))
     root = tree / recipe.get("subdir", "")
-    entry = {"python": str(venv / "bin" / "python"), "root": str(root),
-             "fixed_root": str(fixed / recipe.get("subdir", ""))}
+    sub = recipe.get("subdir", "")
+    entry = {"python": str(venv / "bin" / "python"), "root": str(root), "fixed_root": str(fixed / sub),
+             "fixed_files": [f[len(sub):].lstrip("/") for f in sources if f.startswith(sub)]}
     if ok:
-        ok, error = importable(venv, root, sources[0][len(recipe.get("subdir", "")):].lstrip("/"))
+        ok, error = importable(venv, root, entry["fixed_files"][0])
         log += "\n" + error
     return {"case": meta["id"], "ok": ok, "entry": entry, "log": log[-800:]}
 
@@ -307,6 +316,7 @@ def prepare_seeded(case_dir: Path, repos: Path, work: Path, recipes: dict) -> di
         applied = run(["patch", "-p1", "--silent", "--no-backup-if-mismatch", "-i", str(fix.resolve())], cwd=fixed)
         if applied.returncode == 0:
             entry["fixed_root"] = str(fixed)
+            entry["fixed_files"] = CHANGED.findall(fix.read_text(encoding="utf-8"))
     venv = work / "venvs" / f"host-{m['repo'].replace('/', '__')}-{sha[:10]}"
     ok, log = True, ""
     if not (venv / "bin" / "python").exists():
@@ -319,6 +329,136 @@ def prepare_seeded(case_dir: Path, repos: Path, work: Path, recipes: dict) -> di
     return {"case": meta["id"], "ok": ok, "entry": entry, "log": log[-800:]}
 
 
+def bugsinpy(repos: Path, project: str, bug: str) -> dict:
+    root = repos / "BugsInPy"
+    if not root.exists():
+        run(["git", "clone", "-q", "--depth", "1", "https://github.com/soarsmu/BugsInPy", str(root)])
+    folder = next(p for p in (root / "projects").iterdir() if p.name.lower() == project.lower())
+    bug_dir = folder / "bugs" / bug
+    info = dict(FIELD.findall((bug_dir / "bug.info").read_text(encoding="utf-8")))
+
+    def lines(name: str) -> list[str]:
+        path = bug_dir / name
+        text = path.read_text(encoding="utf-8") if path.exists() else ""
+        return [line.strip() for line in text.splitlines() if line.strip()]
+
+    return {"python": info["python_version"], "buggy": info["buggy_commit_id"], "fixed": info["fixed_commit_id"],
+            "run": lines("run_test.sh"), "setup": lines("setup.sh"),
+            "requirements": [r for r in lines("requirements.txt") if not r.startswith("pkg-resources")]}
+
+
+def conda_env(venv: Path, version: str) -> tuple[bool, str]:
+    conda = str(Path(os.environ["CONDA"]) / "bin" / "conda") if os.environ.get("CONDA") else shutil.which("conda")
+    if not conda:
+        return False, "conda not available"
+    shutil.rmtree(venv, ignore_errors=True)
+    r = subprocess.CompletedProcess([], 1, "", "")
+    for spec in (version, ".".join(version.split(".")[:2])):
+        r = run([conda, "create", "-y", "-q", "-p", str(venv), "-c", "conda-forge", "--override-channels",
+                 f"python={spec}", "pip"])
+        if r.returncode == 0:
+            return True, f"python {spec}"
+    return False, r.stderr[-600:]
+
+
+def install_bugsinpy(venv: Path, tree: Path, meta: dict) -> tuple[bool, str]:
+    ok, log = conda_env(venv, meta["python"])
+    if not ok:
+        return False, log
+    bin_dir = venv / "bin"
+    env = {"PATH": f"{bin_dir}{os.pathsep}{os.environ['PATH']}", "PIP_DISABLE_PIP_VERSION_CHECK": "1"}
+    pip = [str(bin_dir / "python"), "-m", "pip", "install", "-q"]
+    requirements = tree / ".bugsinpy-requirements.txt"
+    requirements.write_text("\n".join(meta["requirements"]) + "\n", encoding="utf-8")
+    r = run(pip + ["-r", str(requirements)], cwd=tree, env=env)
+    if r.returncode:
+        failed = [req for req in meta["requirements"] if run(pip + [req], cwd=tree, env=env).returncode]
+        log += f"\nrequirements not installed: {failed}"
+    requirements.unlink()
+    for command in meta["setup"]:
+        r = run(command, cwd=tree, env=env, timeout=1800)
+        log += f"\n$ {command}: {r.returncode} {r.stderr[-300:]}"
+    run(pip + ["pytest"], cwd=tree, env=env)
+    return True, log
+
+
+def bugsinpy_tests(meta: dict) -> tuple[list[str], list[str]]:
+    pytest_ids, unittest_ids = [], []
+    for line in meta["run"]:
+        words = line.split()
+        command = " ".join(words[:3]) if words[:3] == ["python", "-m", "pytest"] else words[0]
+        if words[:3] in (["python", "-m", "unittest"], ["python3", "-m", "unittest"]):
+            unittest_ids += [w for w in words[3:] if not w.startswith("-")]
+        elif RUNNERS.get(command, command) == "python -m pytest" or words[:3] == ["python3", "-m", "pytest"]:
+            pytest_ids += [w for w in words if "::" in w or w.endswith(".py")]
+    return pytest_ids, unittest_ids
+
+
+def run_bugsinpy(venv: Path, tree: Path, meta: dict, report: Path) -> tuple[dict[str, str], str]:
+    pytest_ids, unittest_ids = bugsinpy_tests(meta)
+    outcomes, tail = {}, ""
+    if pytest_ids:
+        outcomes, tail = pytest(venv, tree, pytest_ids, report, 1200, [])
+    if unittest_ids:
+        r = run([str(venv / "bin" / "python"), "-m", "unittest", "-v", *unittest_ids], cwd=tree, timeout=1200,
+                env=import_path(tree))
+        outcomes.update(unittest_outcomes(r.stdout + r.stderr))
+        tail += (r.stdout + r.stderr)[-2000:]
+    return outcomes, tail
+
+
+def validate_bugsinpy(case_dir: Path, repos: Path, work: Path) -> dict:
+    case = yaml.safe_load((case_dir / "case.yaml").read_text(encoding="utf-8"))
+    if case.get("set") == "D2r":
+        return {"case": case["id"], "status": "excluded", "reason": REWRITTEN}
+    m = BIP.match(case["source"])
+    meta = bugsinpy(repos, m["project"], m["bug"])
+    clone = ensure_clone(m["repo"], repos, full=True)
+    tests, sources = changed(clone, meta["buggy"], meta["fixed"])
+    result = {"case": case["id"], "repo": m["repo"], "fix": meta["fixed"], "parent": meta["buggy"], "tests": tests,
+              "sources": sources, "python": meta["python"]}
+    tree, venv = work / "trees" / case["id"], work / "venvs" / case["id"]
+    worktree(clone, tree, meta["buggy"])
+    run(["git", "-C", str(tree), "checkout", meta["fixed"], "--", *tests])
+    ok, log = install_bugsinpy(venv, tree, meta)
+    if not ok:
+        return {**result, "status": "install_failed", "log": log[-1500:]}
+    before, before_tail = run_bugsinpy(venv, tree, meta, work / f"{case['id']}-before.xml")
+    run(["git", "-C", str(tree), "checkout", meta["fixed"], "--", *sources])
+    after, after_tail = run_bugsinpy(venv, tree, meta, work / f"{case['id']}-after.xml")
+    f2p = sorted(t for t, o in before.items() if o == "failed" and after.get(t) == "passed")
+    status = "valid" if f2p else ("no_tests_ran" if not before else "no_fail_to_pass")
+    out = {**result, "status": status, "fail_to_pass": f2p,
+           "before_failed": sum(o == "failed" for o in before.values()),
+           "after_failed": sum(o == "failed" for o in after.values()), "install_log": log[-600:]}
+    if status != "valid":
+        out["before_tail"] = before_tail[-1200:]
+        out["after_tail"] = after_tail[-600:]
+    return out
+
+
+def prepare_bugsinpy(case_dir: Path, repos: Path, work: Path) -> dict:
+    case = yaml.safe_load((case_dir / "case.yaml").read_text(encoding="utf-8"))
+    if case.get("set") == "D2r":
+        return {"case": case["id"], "ok": False, "entry": {}, "log": "excluded: " + REWRITTEN}
+    m = BIP.match(case["source"])
+    meta = bugsinpy(repos, m["project"], m["bug"])
+    clone = ensure_clone(m["repo"], repos, full=True)
+    _, sources = changed(clone, meta["buggy"], meta["fixed"])
+    tree, fixed = work / "trees" / case["id"], work / "fixed" / case["id"]
+    worktree(clone, tree, meta["buggy"])
+    worktree(clone, fixed, meta["buggy"])
+    run(["git", "-C", str(fixed), "checkout", meta["fixed"], "--", *sources])
+    venv = work / "venvs" / case["id"]
+    ok, log = install_bugsinpy(venv, tree, meta)
+    entry = {"python": str(venv / "bin" / "python"), "root": str(tree), "fixed_root": str(fixed),
+             "fixed_files": sources}
+    if ok:
+        ok, error = importable(venv, tree, sources[0])
+        log += "\n" + error
+    return {"case": case["id"], "ok": ok, "entry": entry, "log": log[-800:]}
+
+
 def prepare(case_dir: Path, repos: Path, work: Path, recipes: dict) -> dict:
     meta = yaml.safe_load((case_dir / "case.yaml").read_text(encoding="utf-8"))
     source = meta.get("source") or ""
@@ -327,6 +467,8 @@ def prepare(case_dir: Path, repos: Path, work: Path, recipes: dict) -> dict:
         return {"case": meta["id"], "ok": True, "entry": entry, "log": ""}
     if SEEDED.match(source):
         return prepare_seeded(case_dir, repos, work, recipes)
+    if BIP.match(source):
+        return prepare_bugsinpy(case_dir, repos, work)
     return prepare_real(case_dir, repos, work, recipes)
 
 

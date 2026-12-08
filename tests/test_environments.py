@@ -63,3 +63,16 @@ def test_excluded_cases_are_recorded_without_building(tmp_path):
     assert result == {"case": "rec-z-1", "repo": "o/z", "status": "excluded", "reason": "needs a database server"}
     prepared = validate_env.prepare_real(case, tmp_path / "repos", tmp_path / "work", recipes)
     assert not prepared["ok"] and "needs a database server" in prepared["log"]
+
+
+def test_bugsinpy_commands_become_pytest_and_unittest_ids():
+    meta = {"run": ["python3 -m pytest tqdm/tests/tests_contrib.py::test_enumerate",
+                    "pytest -q -s tests/test_a.py::test_b",
+                    "tox tests/test_generate_context.py::test_decodes",
+                    "py.test spacy/tests/test_errors.py::test_add_codes",
+                    "python -m unittest -q tests.test_black.BlackTestCase.test_beginning_backslash"]}
+    pytest_ids, unittest_ids = validate_env.bugsinpy_tests(meta)
+    assert pytest_ids == ["tqdm/tests/tests_contrib.py::test_enumerate", "tests/test_a.py::test_b",
+                          "tests/test_generate_context.py::test_decodes", "spacy/tests/test_errors.py::test_add_codes"]
+    assert unittest_ids == ["tests.test_black.BlackTestCase.test_beginning_backslash"]
+    assert validate_env.BIP.match("BugsInPy tqdm bug 1 (tqdm/tqdm 8cc777fe84)")["bug"] == "1"

@@ -8,7 +8,7 @@ from reviewpilot import results as store
 from reviewpilot.cli import _witness_live
 from reviewpilot.config import Config
 from reviewpilot.eval.benchmark import Case
-from reviewpilot.eval.runner import run_llm_condition
+from reviewpilot.eval.runner import _oracle, run_llm_condition
 from reviewpilot.github_client import format_comment
 from reviewpilot.models import Category, Finding, ReviewResult, WitnessOutcome
 from reviewpilot.providers import MockProvider
@@ -226,6 +226,21 @@ def test_c6_run_records_witness_outcomes(tmp_path):
     assert rec["witness_seconds"] >= 0
     assert rec["oracle"] == [{"index": 0, "on_fixed": "refuted"}]
     assert next(store.read(tmp_path / "none.jsonl"))["error"] == "no execution environment"
+
+
+def test_oracle_swaps_fixed_files_into_the_tree_and_restores_them(tmp_path):
+    root = repo(tmp_path, PAGES)
+    fixed = repo(tmp_path / "fixed", GOOD_PAGES)
+    (root / "shop" / "__pycache__").mkdir()
+    stale = root / "shop" / "__pycache__" / "pages.cpython-312.pyc"
+    stale.write_bytes(b"stale")
+    witnessed = finding(witness=WitnessOutcome.WITNESSED, witness_test=extract_test(WITNESS_PAGES))
+    box = Sandbox(python=sys.executable, root=root)
+    assert _oracle([witnessed, finding()], box, fixed, ["shop/pages.py", "shop/gone.py"]) == [
+        {"index": 0, "on_fixed": "refuted"}]
+    assert (root / "shop" / "pages.py").read_text(encoding="utf-8") == PAGES
+    assert not (root / "shop" / "gone.py").exists() and not stale.exists()
+    assert _oracle([finding()], box, fixed, ["shop/pages.py"]) == []
 
 
 def test_live_sandbox_drops_privileges_network_and_environment(tmp_path):
