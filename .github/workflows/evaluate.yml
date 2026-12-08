@@ -21,6 +21,9 @@ on:
       reuse_run:
         description: Also score the results of this earlier Evaluate run id (blank for none)
         default: ""
+      full_repo:
+        description: Review each case against a full checkout of its project ("true" or blank)
+        default: ""
 
 permissions:
   contents: read
@@ -91,6 +94,33 @@ jobs:
           "$HOME/.local/bin/micromamba" --version
           echo "MAMBA_EXE=$HOME/.local/bin/micromamba" >> "$GITHUB_ENV"
           echo "MAMBA_ROOT_PREFIX=$HOME/micromamba" >> "$GITHUB_ENV"
+      - name: Check out full repositories
+        if: inputs.full_repo == 'true' && matrix.condition != 'C0'
+        env:
+          SETS: ${{ inputs.sets }}
+          SHARD: ${{ matrix.shard }}
+          ONLY: ${{ inputs.only }}
+          SKIP: ${{ inputs.skip }}
+        run: |
+          python3 -c "
+          import os, pathlib
+          from reviewpilot.eval.benchmark import load_benchmark
+          cases = load_benchmark(pathlib.Path('benchmark/cases'), os.environ['SETS'].split(','))
+          only, skip = os.environ.get('ONLY'), os.environ.get('SKIP')
+          if only:
+              keep = set(open(only).read().split())
+              cases = [c for c in cases if c.id in keep]
+          if skip:
+              drop = set(open(skip).read().split())
+              cases = [c for c in cases if c.id not in drop]
+          if os.environ.get('SHARD'):
+              k, n = (int(x) for x in os.environ['SHARD'].split('/'))
+              cases = cases[k - 1::n]
+          print('\n'.join(str(c.path) for c in cases))
+          " > /tmp/tree-cases.txt
+          xargs -a /tmp/tree-cases.txt python benchmark/validate_env.py --trees --repos /tmp/repos \
+            --work /tmp/envwork --repo-map /tmp/repo-map.json
+          python3 -c "import json; print(len(json.load(open('/tmp/repo-map.json'))), 'full checkouts')"
       - name: Prepare execution environments
         if: matrix.condition == 'C6'
         env:
@@ -144,6 +174,7 @@ jobs:
             fi
             if [ -n "$SHARD" ]; then args+=(--shard "$SHARD"); fi
             if [ "$CONDITION" = "C6" ]; then args+=(--exec-map /tmp/exec-map.json); fi
+            if [ -f /tmp/repo-map.json ]; then args+=(--repo-map /tmp/repo-map.json); fi
             if [ -n "$ONLY" ]; then args+=(--only "$ONLY"); fi
             if [ -n "$SKIP" ]; then args+=(--skip "$SKIP"); fi
             reviewpilot eval run "${args[@]}" --out "$out"

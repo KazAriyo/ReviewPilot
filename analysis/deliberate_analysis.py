@@ -18,6 +18,7 @@ from reviewpilot.models import Finding, Severity
 SEED = 2027
 MARGIN = 0.05
 INLINE = (Severity.MEDIUM, Severity.HIGH)
+INLINE_CONFIDENCE = 0.6
 CONFIRMED, DEFECTS, TP, SCORED, FP, REVIEWS, TP_IN, SCORED_IN, FP_IN, FIX_HITS, FIX_HITS_IN = range(11)
 
 
@@ -43,7 +44,7 @@ def score(records: list[dict], cases: dict, adjudications: dict, regions: dict) 
     for rec in records:
         case = cases[rec["case_id"]]
         findings = [Finding.model_validate(f) for f in rec.get("findings", [])]
-        inline = [f for f in findings if f.severity in INLINE]
+        inline = [f for f in findings if f.severity in INLINE and f.confidence >= INLINE_CONFIDENCE]
         verdicts = adjudications.get(case.id, {})
         everything, shown = score_case(case, findings, adjudications=verdicts), score_case(case, inline,
                                                                                            adjudications=verdicts)

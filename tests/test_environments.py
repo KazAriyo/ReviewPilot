@@ -88,3 +88,31 @@ def test_driver_maps_data_files_to_the_projects_runner():
         "tests/test_exceptions_formatting.py", "-k", "a or b"]
     assert validate_env.driven({}, ["t.py"]) == ["t.py"]
     assert validate_env.driven(loguru, ["tests/test_other.py"]) == ["tests/test_other.py"]
+
+
+def test_checkout_overlays_each_case_on_its_project(tmp_path, monkeypatch):
+    made = []
+
+    def fake_worktree(clone, tree, sha):
+        (tree / "pkg").mkdir(parents=True)
+        (tree / "pkg" / "other.py").write_text("x = 1\n", encoding="utf-8")
+        made.append((clone.name, sha))
+
+    monkeypatch.setattr(validate_env, "ensure_clone", lambda name, repos, full=False: tmp_path / name.split("/")[1])
+    monkeypatch.setattr(validate_env, "worktree", fake_worktree)
+    monkeypatch.setattr(validate_env, "resolve", lambda clone, fix: (fix, "parent123"))
+    monkeypatch.setattr(validate_env, "git", lambda clone, *a: "abc1234")
+    for cid, source in (("new-a-1", "o/a#1, fix 1234567890 committed 2026-08-01, buggy parent 99"),
+                        ("s-x", "Seeded into o/b@abc1234; context in pkg/b.py"),
+                        ("ex-1", "")):
+        case = tmp_path / "cases" / cid
+        (case / "repo" / "pkg").mkdir(parents=True)
+        (case / "repo" / "pkg" / "b.py").write_text("y = 2\n", encoding="utf-8")
+        (case / "case.yaml").write_text(f"id: {cid}\nsource: '{source}'\n", encoding="utf-8")
+    work = tmp_path / "work"
+    real = validate_env.checkout(tmp_path / "cases" / "new-a-1", tmp_path, work, {})
+    seeded = validate_env.checkout(tmp_path / "cases" / "s-x", tmp_path, work, {})
+    assert real[1] == work / "review-trees" / "new-a-1" and (real[1] / "pkg" / "other.py").exists()
+    assert (seeded[1] / "pkg" / "b.py").read_text(encoding="utf-8") == "y = 2\n"
+    assert made == [("a", "parent123"), ("b", "abc1234")]
+    assert validate_env.checkout(tmp_path / "cases" / "ex-1", tmp_path, work, {}) == ("ex-1", None)

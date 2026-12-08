@@ -108,7 +108,7 @@ tests/                  pytest suite with a mock model
 1. Copy `examples/workflow/reviewpilot.yml` to `.github/workflows/reviewpilot.yml`.
 2. Copy `examples/reviewpilot.yml` to `.reviewpilot.yml` and choose the provider and model.
 3. Add the API key as a repository secret (Settings -> Secrets and variables -> Actions): `ANTHROPIC_API_KEY`, `OPENAI_API_KEY` or `GEMINI_API_KEY`. Never commit a key.
-4. Open a pull request. ReviewPilot posts a summary and inline comments. Comments below `inline_min_severity` (medium by default) are listed in the summary instead: in the evaluation, low-severity comments on real bugs were right only a fifth of the time.
+4. Open a pull request. ReviewPilot posts a summary and inline comments. Comments below `inline_min_severity` (medium by default) or `inline_min_confidence` (0.6) are listed in the summary instead. On held-out recent bugs this raised the precision of inline comments from 0.49 to 0.58 while keeping 87% of the correct ones (`docs/improvement-log.md`).
 
 ## Run locally
 

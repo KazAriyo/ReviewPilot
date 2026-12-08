@@ -19,24 +19,25 @@ from .scoring import (CaseScore, aggregate, bootstrap_ci, finding_key, holm, loa
 
 def run_llm_condition(
     cases: list[Case], cfg: Config, provider: Provider, condition: str, runs: int, out: str | Path,
-    progress=print, exec_map: dict | None = None,
+    progress=print, exec_map: dict | None = None, repo_map: dict | None = None,
 ) -> None:
     cfg = cfg.model_copy(deep=True)
     cfg.features = CONDITIONS[condition].model_copy()
     for run in range(1, runs + 1):
         for c in cases:
-            rec = _review_case(c, cfg, provider, condition, run, exec_map or {})
+            rec = _review_case(c, cfg, provider, condition, run, exec_map or {}, (repo_map or {}).get(c.id))
             store.append(out, rec)
             progress(f"[{condition} run {run}] {c.id}: {len(rec.get('findings', []))} finding(s)"
                      + (f" ERROR {rec['error']}" if "error" in rec else ""))
 
 
-def _review_case(c: Case, cfg: Config, provider: Provider, condition: str, run: int, exec_map: dict) -> dict:
+def _review_case(c: Case, cfg: Config, provider: Provider, condition: str, run: int, exec_map: dict,
+                 tree: str | None = None) -> dict:
     env = exec_map.get(c.id)
     if cfg.features.witness and env is None:
         return store.make_record(None, case_id=c.id, set=c.set, condition=condition, run=run,
                                  model=getattr(provider, "name", ""), error="no execution environment")
-    reviewer = Reviewer(cfg, provider, repo_root=c.repo, condition=condition)
+    reviewer = Reviewer(cfg, provider, repo_root=Path(tree) if tree else c.repo, condition=condition)
     try:
         res = reviewer.review_diff(c.diff, c.title, c.body)
         if cfg.features.witness:

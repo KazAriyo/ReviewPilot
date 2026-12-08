@@ -49,6 +49,7 @@ class RepoIndex:
         self.defs: dict[str, list[Definition]] = {}
         self._sources: dict[str, str] = {}
         self._trees: dict[str, ast.AST | None] = {}
+        self._calls: dict[str, list[tuple[str, int]]] | None = None
         self._build(max_files)
 
     def _iter_py(self, max_files: int):
@@ -115,6 +116,114 @@ class RepoIndex:
                           "\n".join(lines[best.lineno - 1 : best.end_lineno]))
 
 
+    def module_file(self, dotted: str) -> str | None:
+        base = dotted.replace(".", "/")
+        for prefix in ("", "src/", "lib/"):
+            for rel in (f"{prefix}{base}.py", f"{prefix}{base}/__init__.py"):
+                if rel in self._sources:
+                    return rel
+        return None
+
+    def imports(self, rel: str) -> dict[str, str]:
+        tree = self._tree(rel)
+        package = rel.rsplit("/", 1)[0].replace("/", ".") if "/" in rel else ""
+        found: dict[str, str] = {}
+        for node in ast.walk(tree) if tree is not None else ():
+            if isinstance(node, ast.Import):
+                for a in node.names:
+                    found[a.asname or a.name.split(".")[0]] = a.name if a.asname else a.name.split(".")[0]
+            elif isinstance(node, ast.ImportFrom):
+                parts = package.split(".") if package else []
+                base = ".".join(parts[: len(parts) - node.level + 1] if node.level else [])
+                module = ".".join(x for x in (base, node.module or "") if x)
+                for a in node.names:
+                    found[a.asname or a.name] = f"{module}.{a.name}" if module else a.name
+        return found
+
+    def resolve(self, name: str, rel: str) -> list[Definition]:
+        candidates = self.lookup(name)
+        local = [d for d in candidates if d.path == rel]
+        if local:
+            return local[:2]
+        target = self.imports(rel).get(name)
+        if target:
+            module, _, symbol = target.rpartition(".")
+            for path in filter(None, (self.module_file(module), self.module_file(target))):
+                hits = [d for d in candidates if d.path == path and d.name == (symbol or name)]
+                if hits:
+                    return hits[:1]
+        folder = rel.rsplit("/", 1)[0] if "/" in rel else ""
+
+        def closeness(d: Definition) -> int:
+            shared = 0
+            for a, b in zip(d.path.split("/"), folder.split("/")):
+                if a != b:
+                    break
+                shared += 1
+            return -shared
+        return sorted(candidates, key=closeness)[:2]
+
+    def callers(self, name: str) -> list[tuple[str, int]]:
+        if self._calls is None:
+            self._calls = {}
+            for rel in self._sources:
+                tree = self._tree(rel)
+                for node in ast.walk(tree) if tree is not None else ():
+                    if isinstance(node, ast.Call):
+                        func = node.func
+                        called = func.id if isinstance(func, ast.Name) else getattr(func, "attr", None)
+                        if called:
+                            self._calls.setdefault(called, []).append((rel, node.lineno))
+        return self._calls.get(name, [])
+
+    def window(self, rel: str, line: int, radius: int) -> Definition | None:
+        src = self.source(rel)
+        if src is None:
+            return None
+        lines = src.splitlines()
+        enc = self.enclosing(rel, line)
+        start = max(line - radius, enc.start if enc else 1)
+        end = min(line + radius, enc.end if enc else len(lines))
+        return Definition(enc.name if enc else "", rel, start, end, "\n".join(lines[start - 1 : end]))
+
+    def class_outline(self, rel: str, line: int) -> list[Definition]:
+        tree = self._tree(rel)
+        src = self.source(rel)
+        if tree is None or src is None:
+            return []
+        lines = src.splitlines()
+        classes = [n for n in ast.walk(tree) if isinstance(n, ast.ClassDef) and n.lineno <= line <= n.end_lineno]
+        if not classes:
+            return []
+        cls = min(classes, key=lambda n: n.end_lineno - n.lineno)
+        first = cls.body[0]
+        head_end = first.end_lineno if isinstance(first, ast.Expr) and isinstance(
+            getattr(first, "value", None), ast.Constant) else cls.lineno
+        out = [Definition(cls.name, rel, cls.lineno, head_end, "\n".join(lines[cls.lineno - 1 : head_end]))]
+        for node in cls.body:
+            if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)) and node.name == "__init__" and not (
+                    node.lineno <= line <= node.end_lineno):
+                out.append(Definition("__init__", rel, node.lineno, node.end_lineno,
+                                      "\n".join(lines[node.lineno - 1 : node.end_lineno])))
+        return out
+
+    def constants(self, rel: str, names: set[str]) -> list[Definition]:
+        tree = self._tree(rel)
+        src = self.source(rel)
+        if tree is None or src is None:
+            return []
+        lines = src.splitlines()
+        out = []
+        for node in getattr(tree, "body", []):
+            if isinstance(node, (ast.Assign, ast.AnnAssign)):
+                targets = node.targets if isinstance(node, ast.Assign) else [node.target]
+                hit = [t.id for t in targets if isinstance(t, ast.Name) and t.id in names]
+                if hit:
+                    out.append(Definition(hit[0], rel, node.lineno, node.end_lineno,
+                                          "\n".join(lines[node.lineno - 1 : node.end_lineno])))
+        return out
+
+
 def called_names(unit: ReviewUnit) -> list[str]:
     added = [l.text for h in unit.hunks for l in h.lines if l.kind == "+"]
     defined = {m.group(1) for text in added if (m := _DEF_RE.match(text))}
@@ -131,7 +240,17 @@ def _numbered(src: str, start: int) -> str:
     return "\n".join(f"{start + i:>5}  {line}" for i, line in enumerate(src.splitlines()))
 
 
-def build_context(unit: ReviewUnit, index: RepoIndex, budget_tokens: int) -> str:
+def defined_names(unit: ReviewUnit) -> list[str]:
+    return [m.group(1) for h in unit.hunks for l in h.lines if l.kind == "+" and (m := _DEF_RE.match(l.text))]
+
+
+def used_names(unit: ReviewUnit) -> set[str]:
+    return {n for h in unit.hunks for l in h.lines if l.kind == "+" for n in re.findall(r"\b[A-Za-z_]\w*\b", l.text)}
+
+
+def build_context(unit: ReviewUnit, index: RepoIndex, budget_tokens: int, rich: bool = False) -> str:
+    if rich:
+        return build_rich_context(unit, index, budget_tokens)
     parts: list[str] = []
     used = 0
     seen: set[tuple[str, int]] = set()
@@ -161,4 +280,48 @@ def build_context(unit: ReviewUnit, index: RepoIndex, budget_tokens: int) -> str
                 continue
             if not add(f"definition of `{name}`", d):
                 return "\n\n".join(parts)
+    return "\n\n".join(parts)
+
+
+def build_rich_context(unit: ReviewUnit, index: RepoIndex, budget_tokens: int) -> str:
+    parts: list[str] = []
+    used = 0
+    seen: set[tuple[str, int]] = set()
+    own = {l for h in unit.hunks for l in h.added_code_lines}
+
+    def add(title: str, d: Definition | None) -> bool:
+        nonlocal used
+        if d is None or (d.path, d.start) in seen:
+            return True
+        if d.path == unit.path and own and d.start <= min(own) and d.end >= max(own) and title.startswith("def"):
+            return True
+        block = f"# {title}: {d.path} lines {d.start}-{d.end}\n{_numbered(d.source, d.start)}"
+        t = estimate_tokens(block)
+        if used + t > budget_tokens:
+            return False
+        parts.append(block)
+        used += t
+        seen.add((d.path, d.start))
+        return True
+
+    edges = sorted(own)[:1] + sorted(own)[-1:]
+    for line in edges:
+        enc = index.enclosing(unit.path, line)
+        if enc and enc.end - enc.start < MAX_ENCLOSING_LINES and not (enc.start <= min(own) and enc.end >= max(own)):
+            add("enclosing definition (after change)", enc)
+    for name in called_names(unit):
+        for d in index.resolve(name, unit.path):
+            if d.path == unit.path and any(d.start <= l <= d.end for l in unit.commentable_lines):
+                continue
+            add(f"definition of `{name}`", d)
+    for d in index.constants(unit.path, used_names(unit)):
+        add(f"module constant `{d.name}`", d)
+    for line in edges[:1]:
+        for d in index.class_outline(unit.path, line):
+            add(f"class `{d.name}`" if d.name != "__init__" else "constructor of the enclosing class", d)
+    for name in defined_names(unit):
+        sites = [(r, l) for r, l in index.callers(name) if not (r == unit.path and l in own)]
+        sites.sort(key=lambda s: s[0] == unit.path)
+        for rel, line in sites[:2]:
+            add(f"call site of `{name}`", index.window(rel, line, 6))
     return "\n\n".join(parts)

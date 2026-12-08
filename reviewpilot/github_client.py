@@ -106,9 +106,11 @@ def format_comment(f: Finding) -> str:
     return "\n".join(parts)
 
 
-def split_tiers(findings: list[Finding], minimum: Severity) -> tuple[list[Finding], list[Finding]]:
-    inline = [f for f in findings if f.severity.rank >= minimum.rank]
-    return inline, [f for f in findings if f.severity.rank < minimum.rank]
+def split_tiers(findings: list[Finding], minimum: Severity,
+                min_confidence: float = 0.0) -> tuple[list[Finding], list[Finding]]:
+    def shown(f: Finding) -> bool:
+        return f.severity.rank >= minimum.rank and f.confidence >= min_confidence
+    return [f for f in findings if shown(f)], [f for f in findings if not shown(f)]
 
 
 def format_summary(result: ReviewResult, repeated: int = 0, notes: list[Finding] | None = None) -> str:

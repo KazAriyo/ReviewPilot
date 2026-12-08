@@ -499,6 +499,30 @@ def prepare_bugsinpy(case_dir: Path, repos: Path, work: Path) -> dict:
     return {"case": case["id"], "ok": ok, "entry": entry, "log": log[-800:]}
 
 
+def checkout(case_dir: Path, repos: Path, work: Path, recipes: dict) -> tuple[str, Path | None]:
+    meta = yaml.safe_load((case_dir / "case.yaml").read_text(encoding="utf-8"))
+    source = meta.get("source", "")
+    seeded, bip, real = SEEDED.match(source), BIP.match(source), SOURCE.match(source)
+    if seeded or bip:
+        found = seeded or bip
+        clone = ensure_clone(MOVED.get(found["repo"], found["repo"]) if seeded else found["repo"], repos, full=True)
+        base = git(clone, "rev-parse", "--verify", "--quiet", f"{found['sha']}^{{commit}}")
+    elif real:
+        clone = ensure_clone(real["repo"], repos, full=recipe_for(recipes, real["repo"], meta["id"]).get("full_clone",
+                                                                                                         False))
+        base = resolve(clone, real["fix"])[1]
+    else:
+        return meta["id"], None
+    if not base:
+        return meta["id"], None
+    tree = work / "review-trees" / meta["id"]
+    worktree(clone, tree, base)
+    if not tree.exists():
+        return meta["id"], None
+    shutil.copytree(case_dir / "repo", tree, dirs_exist_ok=True)
+    return meta["id"], tree
+
+
 def prepare(case_dir: Path, repos: Path, work: Path, recipes: dict) -> dict:
     meta = yaml.safe_load((case_dir / "case.yaml").read_text(encoding="utf-8"))
     source = meta.get("source") or ""
@@ -521,10 +545,22 @@ def main() -> None:
     ap.add_argument("--out", type=Path, default=Path("/tmp/envwork/validation.jsonl"))
     ap.add_argument("--prepare", action="store_true", help="build environments and write an execution map")
     ap.add_argument("--exec-map", type=Path, default=Path("/tmp/envwork/exec-map.json"))
+    ap.add_argument("--trees", action="store_true", help="check out each case's full repository and write a map")
+    ap.add_argument("--repo-map", type=Path, default=Path("/tmp/envwork/repo-map.json"))
     args = ap.parse_args()
     recipes = yaml.safe_load(args.recipes.read_text(encoding="utf-8")) if args.recipes.exists() else {}
     for sub in ("trees", "fixed", "venvs"):
         (args.work / sub).mkdir(parents=True, exist_ok=True)
+    if args.trees:
+        (args.work / "review-trees").mkdir(parents=True, exist_ok=True)
+        trees = {}
+        for case in args.cases:
+            cid, tree = checkout(case, args.repos, args.work, recipes or {})
+            if tree is not None:
+                trees[cid] = str(tree)
+            print("CHECKED OUT" if tree else "NO TREE", cid, flush=True)
+        args.repo_map.write_text(json.dumps(trees, indent=1), encoding="utf-8")
+        return
     if args.prepare:
         mapping = json.loads(args.exec_map.read_text(encoding="utf-8")) if args.exec_map.exists() else {}
         for case in args.cases:

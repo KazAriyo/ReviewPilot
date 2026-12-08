@@ -25,24 +25,34 @@ on D6, which is new data, and D5 is reported beside it.
 
 ## 2. Conditions
 
-All conditions are C3 (diff, repository context and static hints) plus the following:
+All conditions are C3 (diff, repository context and static hints) plus the following. Every condition reviews each
+case against a full checkout of its project, as a deployed reviewer does, instead of the case folder that holds only
+the changed file (`docs/improvement-log.md`, section 5).
 
-| Condition | Extended thinking | Deliberate prompt |
-|---|---|---|
-| C3 | no | no |
-| C7a | adaptive, effort *to be fixed at the freeze* | no |
-| C7b | no | yes; the walk-through is written in an `analysis` field before the findings |
-| C7 | adaptive, same effort | yes |
+| Condition | Extended thinking | Deliberate prompt | Rich context |
+|---|---|---|---|
+| C3 | no | no | no |
+| C7a | adaptive, effort *to be fixed at the freeze* | no | no |
+| C7b | no | yes; the walk-through is written in an `analysis` field | no |
+| C7c | no | no | yes |
+| C7 | adaptive, same effort | yes | yes |
 
 The deliberate prompt (`reviewpilot/prompt.py`, `DELIBERATE`) asks the model to do four things, in order:
 
 1. Work out what each changed function must do.
 2. Walk every branch with concrete typical, empty, boundary and error inputs.
 3. Check calls into other code.
-4. Report only where the code differs from what it must do, with severity set by harm and confidence by certainty.
+4. Report only where the code differs from what it must do.
 
-**Display tiers.** Comments with severity medium or high are posted inline. Low-severity comments go into the
-review summary. The tier is fixed in advance and applies to every condition alike.
+Rich context (`reviewpilot/context.py`, `build_rich_context`) is described in `docs/improvement-log.md`, section 5.
+In brief:
+- it resolves called names to the definitions each file imports;
+- it adds module constants, the class header with `__init__`, and up to two call sites of each changed function;
+- it keeps the same 2,500-token budget as C3.
+
+**Inline comments.** A comment is posted on the code when its severity is medium or high and its confidence is at
+least 0.6. Other comments go into the review summary. The rule was chosen on training data before this study
+(`docs/improvement-log.md`, section 4) and applies to every condition alike.
 
 ## 3. Data
 
@@ -58,7 +68,8 @@ review summary. The tier is fixed in advance and applies to every condition alik
 ## 4. Runs
 
 Claude Haiku 5.5 runs every condition three times on all sets. Claude Sonnet 5.5 runs C3 and C7 once, as a
-replication. Claude Sonnet 5.5 judges every comment on a real bug, as in earlier studies.
+replication. Claude Sonnet 5.5 judges every comment on a real bug, as in earlier studies. All runs use the Evaluate
+input `full_repo: true`.
 
 ## 5. Outcomes
 
@@ -82,7 +93,7 @@ Computed by `analysis/deliberate_analysis.py`:
 across H11–H13 at α = 0.05. Exact McNemar on per-bug majority detection is reported beside them.
 
 **Secondary analyses, not tested for confirmation:**
-- C7a and C7b against C3, to separate thinking from the prompt;
+- C7a, C7b and C7c against C3, to separate thinking, the prompt and the context;
 - D6 test alone, as fresh-data replication;
 - Sonnet;
 - the guardrails.

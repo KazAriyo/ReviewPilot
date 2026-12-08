@@ -19,6 +19,9 @@ def _touches(f: Finding, lines: set[int]) -> bool:
     return any(l in lines for l in range(f.line_start, f.line_end + 1))
 
 
+_INDEXES: dict[tuple[str, tuple[str, ...]], RepoIndex] = {}
+
+
 class Reviewer:
     def __init__(
         self,
@@ -38,7 +41,12 @@ class Reviewer:
     @property
     def index(self) -> RepoIndex | None:
         if self._index is None and self.root is not None:
-            self._index = RepoIndex(self.root, self.cfg.ignore_paths)
+            key = (str(self.root.resolve()), tuple(self.cfg.ignore_paths))
+            if key not in _INDEXES:
+                if len(_INDEXES) >= 4:
+                    _INDEXES.pop(next(iter(_INDEXES)))
+                _INDEXES[key] = RepoIndex(self.root, self.cfg.ignore_paths)
+            self._index = _INDEXES[key]
         return self._index
 
     def review_diff(self, diff_text: str, pr_title: str = "", pr_body: str = "") -> ReviewResult:
@@ -82,7 +90,7 @@ class Reviewer:
         tool_calls = 0
         context = ""
         if self.cfg.features.context and self.index is not None:
-            context = build_context(unit, self.index, self.cfg.context_tokens)
+            context = build_context(unit, self.index, self.cfg.context_tokens, rich=self.cfg.features.rich_context)
 
         prompt = build_review_prompt(unit, title, body, context, static, self.cfg.custom_rules,
                                      deliberate=self.cfg.features.deliberate,

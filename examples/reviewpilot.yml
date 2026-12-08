@@ -11,6 +11,7 @@ features:
 
 min_severity: low
 inline_min_severity: medium
+inline_min_confidence: 0.6
 min_confidence: 0.3
 max_comments: 25
 ignore_paths:

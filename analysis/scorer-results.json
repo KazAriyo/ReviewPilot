@@ -1,0 +1,100 @@
+{
+ "train_comments": 2885,
+ "train_correct": 1947,
+ "train_projects": 22,
+ "cross_validation": {
+  "logistic": {
+   "auc": 0.8247,
+   "brier": 0.176
+  },
+  "boosting": {
+   "auc": 0.8136,
+   "brier": 0.1829
+  },
+  "confidence only": {
+   "auc": 0.8381
+  },
+  "severity only": {
+   "auc": 0.8199
+  }
+ },
+ "weights": {
+  "severity": 0.7298,
+  "confidence": 1.3501,
+  "logic": -0.0809,
+  "security": -0.0406,
+  "quality": 0.1362,
+  "has_cwe": 0.0798,
+  "has_suggestion": 0.0,
+  "log_words": 0.8862,
+  "hedges": -0.0717,
+  "assertions": -0.2871,
+  "names": -0.1699,
+  "span": -0.5046,
+  "static_nearby": -0.1232,
+  "position": -0.4209
+ },
+ "holdout": {
+  "precision_when_keeping_top_share": {
+   "0.1": {
+    "scorer": 0.783,
+    "confidence": 0.759,
+    "severity then confidence": 0.675
+   },
+   "0.2": {
+    "scorer": 0.731,
+    "confidence": 0.701,
+    "severity then confidence": 0.689
+   },
+   "0.3": {
+    "scorer": 0.648,
+    "confidence": 0.636,
+    "severity then confidence": 0.644
+   },
+   "0.4": {
+    "scorer": 0.578,
+    "confidence": 0.59,
+    "severity then confidence": 0.608
+   },
+   "0.5": {
+    "scorer": 0.528,
+    "confidence": 0.535,
+    "severity then confidence": 0.549
+   },
+   "0.6": {
+    "scorer": 0.484,
+    "confidence": 0.474,
+    "severity then confidence": 0.49
+   }
+  },
+  "comments": 834,
+  "correct": 304,
+  "auc": {
+   "scorer": 0.7471,
+   "confidence": 0.731,
+   "severity": 0.693
+  },
+  "brier_scorer": 0.2128,
+  "ece_scorer": 0.1592,
+  "ece_raw_confidence": 0.2286,
+  "same_volume_as_severity_rule": {
+   "kept": 524,
+   "severity_rule": {
+    "precision": 0.487,
+    "correct_kept": 255
+   },
+   "scorer": {
+    "precision": 0.483,
+    "correct_kept": 253,
+    "threshold": 0.402
+   },
+   "difference": {
+    "ci95": [
+     -0.028,
+     0.026
+    ],
+    "p_one_sided": 0.6178
+   }
+  }
+ }
+}

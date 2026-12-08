@@ -16,8 +16,10 @@ from reviewpilot.validate import parse_findings
 def test_conditions_separate_thinking_from_the_deliberate_prompt():
     assert CONDITIONS["C7a"].think == "medium" and not CONDITIONS["C7a"].deliberate
     assert CONDITIONS["C7b"].deliberate and CONDITIONS["C7b"].think is None
-    assert CONDITIONS["C7"].deliberate and CONDITIONS["C7"].think == "medium"
-    assert all(CONDITIONS[c].context and CONDITIONS[c].semgrep for c in ("C7", "C7a", "C7b"))
+    assert CONDITIONS["C7c"].rich_context and not CONDITIONS["C7c"].deliberate and CONDITIONS["C7c"].think is None
+    assert CONDITIONS["C7"].deliberate and CONDITIONS["C7"].think == "medium" and CONDITIONS["C7"].rich_context
+    assert all(CONDITIONS[c].context and CONDITIONS[c].semgrep for c in ("C7", "C7a", "C7b", "C7c"))
+    assert not any(CONDITIONS[c].rich_context for c in ("C3", "C7a", "C7b"))
 
 
 def test_tune_model_sets_effort_and_room_for_reasoning():

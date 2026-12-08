@@ -16,6 +16,7 @@ class Features(BaseModel):
     witness: bool = False
     deliberate: bool = False
     think: str | None = None
+    rich_context: bool = False
 
 
 class ModelConfig(BaseModel):
@@ -37,6 +38,7 @@ class Config(BaseModel):
     include_extensions: list[str] = Field(default_factory=lambda: [".py"])
     min_severity: Severity = Severity.LOW
     inline_min_severity: Severity = Severity.MEDIUM
+    inline_min_confidence: float = 0.6
     min_confidence: float = 0.3
     max_comments: int = 25
     max_unit_tokens: int = 6000
@@ -66,7 +68,9 @@ CONDITIONS: dict[str, Features] = {
     "C6": Features(context=True, semgrep=True, verify=False, agent=False, witness=True),
     "C7a": Features(context=True, semgrep=True, verify=False, agent=False, think="medium"),
     "C7b": Features(context=True, semgrep=True, verify=False, agent=False, deliberate=True),
-    "C7": Features(context=True, semgrep=True, verify=False, agent=False, deliberate=True, think="medium"),
+    "C7c": Features(context=True, semgrep=True, verify=False, agent=False, rich_context=True),
+    "C7": Features(context=True, semgrep=True, verify=False, agent=False, deliberate=True, think="medium",
+                   rich_context=True),
 }
 
 

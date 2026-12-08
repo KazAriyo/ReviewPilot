@@ -57,7 +57,7 @@ def cmd_action(args: argparse.Namespace) -> int:
          f"${result.usage.cost_usd:.4f}")
     posted = gh.posted_findings(repo, pr["number"])
     new = [f for f in result.findings if not already_posted(f, posted)]
-    inline, notes = split_tiers(new, cfg.inline_min_severity)
+    inline, notes = split_tiers(new, cfg.inline_min_severity, cfg.inline_min_confidence)
     summary = format_summary(result, repeated=len(result.findings) - len(new), notes=notes)
     gh.post_review(repo, pr["number"], pr["head"]["sha"], summary, inline)
     if args.results:
@@ -104,8 +104,10 @@ def _run_condition(args: argparse.Namespace, cases: list, cfg) -> None:
         k, n = (int(x) for x in args.shard.split("/"))
         cases = cases[k - 1::n]
     exec_map = json.loads(Path(args.exec_map).read_text(encoding="utf-8")) if args.exec_map else None
+    repo_map = json.loads(Path(args.repo_map).read_text(encoding="utf-8")) if getattr(args, "repo_map", None) else None
     cfg.model = tune_model(cfg.model, CONDITIONS[args.condition])
-    run_llm_condition(cases, cfg, make_provider(cfg.model), args.condition, args.runs, args.out, exec_map=exec_map)
+    run_llm_condition(cases, cfg, make_provider(cfg.model), args.condition, args.runs, args.out, exec_map=exec_map,
+                      repo_map=repo_map)
 
 
 def cmd_eval(args: argparse.Namespace) -> int:
@@ -167,6 +169,7 @@ def _add_eval_parser(sub) -> None:
             x.add_argument("--reasoning-effort", help="passed to OpenAI-compatible providers")
             x.add_argument("--shard", help="k/n: run every n-th case starting at case k")
             x.add_argument("--exec-map", help="JSON map of case id to {python, root} for witness execution")
+            x.add_argument("--repo-map", help="JSON map of case id to a full checkout used as the repository")
         if name == "judge":
             x.add_argument("--adjudications", required=True)
             x.add_argument("--model", default="claude-sonnet-5-5")

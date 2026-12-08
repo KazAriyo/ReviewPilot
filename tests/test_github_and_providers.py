@@ -151,3 +151,5 @@ def test_low_severity_notes_go_to_the_summary_only():
     s = format_summary(ReviewResult(findings=[low, high], model="m"), notes=notes)
     assert "1 lower-severity note(s)" in s and "`a.py:3` **Minor**" in s
     assert "lower-severity" not in format_summary(ReviewResult(findings=[high], model="m"))
+    unsure = _finding(severity="high", confidence=0.4, title="Unsure")
+    assert split_tiers([unsure, high], Severity.MEDIUM, 0.6) == ([high], [unsure])

@@ -1,0 +1,1049 @@
+{
+ "summary": {
+  "cases": 50,
+  "cases_needing_outside_code": 28,
+  "case_folder": {
+   "symbol_coverage": 0.178,
+   "cases_fully_covered": 4,
+   "mean_tokens": 866,
+   "cases_with_callers": 0
+  },
+  "full_repo": {
+   "symbol_coverage": 0.311,
+   "cases_fully_covered": 7,
+   "mean_tokens": 1253,
+   "cases_with_callers": 0
+  },
+  "full_repo_rich": {
+   "symbol_coverage": 0.378,
+   "cases_fully_covered": 9,
+   "mean_tokens": 1347,
+   "cases_with_callers": 37
+  }
+ },
+ "cases": [
+  {
+   "case": "rec-celery-11109",
+   "needed": [
+    "kwargs"
+   ],
+   "case_folder": {
+    "tokens": 263,
+    "covered": 1,
+    "callers": 0
+   },
+   "full_repo": {
+    "tokens": 263,
+    "covered": 1,
+    "callers": 0
+   },
+   "full_repo_rich": {
+    "tokens": 741,
+    "covered": 0,
+    "callers": 2
+   }
+  },
+  {
+   "case": "rec-conan-20139",
+   "needed": [
+    "direct"
+   ],
+   "case_folder": {
+    "tokens": 1407,
+    "covered": 0,
+    "callers": 0
+   },
+   "full_repo": {
+    "tokens": 1335,
+    "covered": 0,
+    "callers": 0
+   },
+   "full_repo_rich": {
+    "tokens": 2489,
+    "covered": 0,
+    "callers": 0
+   }
+  },
+  {
+   "case": "rec-hatch-2397",
+   "needed": [
+    "AppEnvVars",
+    "plugin_name"
+   ],
+   "case_folder": {
+    "tokens": 59,
+    "covered": 0,
+    "callers": 0
+   },
+   "full_repo": {
+    "tokens": 59,
+    "covered": 0,
+    "callers": 0
+   },
+   "full_repo_rich": {
+    "tokens": 228,
+    "covered": 0,
+    "callers": 2
+   }
+  },
+  {
+   "case": "rec-marshmallow-5761beab",
+   "needed": [],
+   "case_folder": {
+    "tokens": 669,
+    "covered": 0,
+    "callers": 0
+   },
+   "full_repo": {
+    "tokens": 669,
+    "covered": 0,
+    "callers": 0
+   },
+   "full_repo_rich": {
+    "tokens": 451,
+    "covered": 0,
+    "callers": 0
+   }
+  },
+  {
+   "case": "rec-poetry-11175",
+   "needed": [
+    "Priority"
+   ],
+   "case_folder": {
+    "tokens": 664,
+    "covered": 0,
+    "callers": 0
+   },
+   "full_repo": {
+    "tokens": 2149,
+    "covered": 0,
+    "callers": 0
+   },
+   "full_repo_rich": {
+    "tokens": 2417,
+    "covered": 0,
+    "callers": 1
+   }
+  },
+  {
+   "case": "rec-pydantic-13374",
+   "needed": [],
+   "case_folder": {
+    "tokens": 2076,
+    "covered": 0,
+    "callers": 0
+   },
+   "full_repo": {
+    "tokens": 2076,
+    "covered": 0,
+    "callers": 0
+   },
+   "full_repo_rich": {
+    "tokens": 2497,
+    "covered": 0,
+    "callers": 0
+   }
+  },
+  {
+   "case": "rec-pyupgrade-1086",
+   "needed": [],
+   "case_folder": {
+    "tokens": 262,
+    "covered": 0,
+    "callers": 0
+   },
+   "full_repo": {
+    "tokens": 549,
+    "covered": 0,
+    "callers": 0
+   },
+   "full_repo_rich": {
+    "tokens": 549,
+    "covered": 0,
+    "callers": 0
+   }
+  },
+  {
+   "case": "rec-scikit-learn-35216",
+   "needed": [],
+   "case_folder": {
+    "tokens": 1067,
+    "covered": 0,
+    "callers": 0
+   },
+   "full_repo": {
+    "tokens": 2452,
+    "covered": 0,
+    "callers": 0
+   },
+   "full_repo_rich": {
+    "tokens": 2500,
+    "covered": 0,
+    "callers": 0
+   }
+  },
+  {
+   "case": "rec-sentry-python-7201",
+   "needed": [],
+   "case_folder": {
+    "tokens": 2026,
+    "covered": 0,
+    "callers": 0
+   },
+   "full_repo": {
+    "tokens": 2486,
+    "covered": 0,
+    "callers": 0
+   },
+   "full_repo_rich": {
+    "tokens": 2464,
+    "covered": 0,
+    "callers": 0
+   }
+  },
+  {
+   "case": "rec-sphinx-14416",
+   "needed": [
+    "language_name",
+    "replace"
+   ],
+   "case_folder": {
+    "tokens": 181,
+    "covered": 0,
+    "callers": 0
+   },
+   "full_repo": {
+    "tokens": 303,
+    "covered": 0,
+    "callers": 0
+   },
+   "full_repo_rich": {
+    "tokens": 1024,
+    "covered": 0,
+    "callers": 1
+   }
+  },
+  {
+   "case": "new-aiohttp-14519",
+   "needed": [
+    "ClientConnectionResetError",
+    "is_closing"
+   ],
+   "case_folder": {
+    "tokens": 1827,
+    "covered": 0,
+    "callers": 0
+   },
+   "full_repo": {
+    "tokens": 2310,
+    "covered": 0,
+    "callers": 0
+   },
+   "full_repo_rich": {
+    "tokens": 1672,
+    "covered": 0,
+    "callers": 2
+   }
+  },
+  {
+   "case": "new-black-5671",
+   "needed": [
+    "is_parent_function_or_class",
+    "prev_sibling"
+   ],
+   "case_folder": {
+    "tokens": 208,
+    "covered": 0,
+    "callers": 0
+   },
+   "full_repo": {
+    "tokens": 208,
+    "covered": 0,
+    "callers": 0
+   },
+   "full_repo_rich": {
+    "tokens": 227,
+    "covered": 0,
+    "callers": 2
+   }
+  },
+  {
+   "case": "new-black-5710",
+   "needed": [],
+   "case_folder": {
+    "tokens": 2393,
+    "covered": 0,
+    "callers": 0
+   },
+   "full_repo": {
+    "tokens": 2438,
+    "covered": 0,
+    "callers": 0
+   },
+   "full_repo_rich": {
+    "tokens": 2449,
+    "covered": 0,
+    "callers": 0
+   }
+  },
+  {
+   "case": "new-borg-10646",
+   "needed": [
+    "join_base_dir"
+   ],
+   "case_folder": {
+    "tokens": 486,
+    "covered": 1,
+    "callers": 0
+   },
+   "full_repo": {
+    "tokens": 680,
+    "covered": 1,
+    "callers": 0
+   },
+   "full_repo_rich": {
+    "tokens": 954,
+    "covered": 1,
+    "callers": 2
+   }
+  },
+  {
+   "case": "new-celery-10643",
+   "needed": [],
+   "case_folder": {
+    "tokens": 668,
+    "covered": 0,
+    "callers": 0
+   },
+   "full_repo": {
+    "tokens": 914,
+    "covered": 0,
+    "callers": 0
+   },
+   "full_repo_rich": {
+    "tokens": 982,
+    "covered": 0,
+    "callers": 2
+   }
+  },
+  {
+   "case": "new-django-rest-framework-10071",
+   "needed": [
+    "name",
+    "pk"
+   ],
+   "case_folder": {
+    "tokens": 375,
+    "covered": 0,
+    "callers": 0
+   },
+   "full_repo": {
+    "tokens": 375,
+    "covered": 0,
+    "callers": 0
+   },
+   "full_repo_rich": {
+    "tokens": 257,
+    "covered": 0,
+    "callers": 2
+   }
+  },
+  {
+   "case": "new-fastapi-16559",
+   "needed": [
+    "_get_param_aliases",
+    "alias",
+    "get_validation_alias"
+   ],
+   "case_folder": {
+    "tokens": 1102,
+    "covered": 1,
+    "callers": 0
+   },
+   "full_repo": {
+    "tokens": 1294,
+    "covered": 1,
+    "callers": 0
+   },
+   "full_repo_rich": {
+    "tokens": 894,
+    "covered": 1,
+    "callers": 1
+   }
+  },
+  {
+   "case": "new-fastapi-9383",
+   "needed": [
+    "UploadFile",
+    "read"
+   ],
+   "case_folder": {
+    "tokens": 796,
+    "covered": 0,
+    "callers": 0
+   },
+   "full_repo": {
+    "tokens": 1574,
+    "covered": 1,
+    "callers": 0
+   },
+   "full_repo_rich": {
+    "tokens": 1317,
+    "covered": 1,
+    "callers": 1
+   }
+  },
+  {
+   "case": "new-hypothesis-4883",
+   "needed": [
+    "_get_qualname"
+   ],
+   "case_folder": {
+    "tokens": 786,
+    "covered": 0,
+    "callers": 0
+   },
+   "full_repo": {
+    "tokens": 786,
+    "covered": 0,
+    "callers": 0
+   },
+   "full_repo_rich": {
+    "tokens": 2496,
+    "covered": 0,
+    "callers": 0
+   }
+  },
+  {
+   "case": "new-hypothesis-4965",
+   "needed": [],
+   "case_folder": {
+    "tokens": 184,
+    "covered": 0,
+    "callers": 0
+   },
+   "full_repo": {
+    "tokens": 184,
+    "covered": 0,
+    "callers": 0
+   },
+   "full_repo_rich": {
+    "tokens": 457,
+    "covered": 0,
+    "callers": 2
+   }
+  },
+  {
+   "case": "new-kivy-9395",
+   "needed": [],
+   "case_folder": {
+    "tokens": 85,
+    "covered": 0,
+    "callers": 0
+   },
+   "full_repo": {
+    "tokens": 159,
+    "covered": 0,
+    "callers": 0
+   },
+   "full_repo_rich": {
+    "tokens": 345,
+    "covered": 0,
+    "callers": 2
+   }
+  },
+  {
+   "case": "new-loguru-1560",
+   "needed": [],
+   "case_folder": {
+    "tokens": 2088,
+    "covered": 0,
+    "callers": 0
+   },
+   "full_repo": {
+    "tokens": 2088,
+    "covered": 0,
+    "callers": 0
+   },
+   "full_repo_rich": {
+    "tokens": 2448,
+    "covered": 0,
+    "callers": 0
+   }
+  },
+  {
+   "case": "new-luigi-3492",
+   "needed": [],
+   "case_folder": {
+    "tokens": 1110,
+    "covered": 0,
+    "callers": 0
+   },
+   "full_repo": {
+    "tokens": 1412,
+    "covered": 0,
+    "callers": 0
+   },
+   "full_repo_rich": {
+    "tokens": 1212,
+    "covered": 0,
+    "callers": 4
+   }
+  },
+  {
+   "case": "new-matplotlib-32306",
+   "needed": [
+    "shape"
+   ],
+   "case_folder": {
+    "tokens": 1841,
+    "covered": 0,
+    "callers": 0
+   },
+   "full_repo": {
+    "tokens": 2385,
+    "covered": 0,
+    "callers": 0
+   },
+   "full_repo_rich": {
+    "tokens": 1954,
+    "covered": 0,
+    "callers": 2
+   }
+  },
+  {
+   "case": "new-mistune-485",
+   "needed": [
+    "text",
+    "url"
+   ],
+   "case_folder": {
+    "tokens": 425,
+    "covered": 2,
+    "callers": 0
+   },
+   "full_repo": {
+    "tokens": 491,
+    "covered": 2,
+    "callers": 0
+   },
+   "full_repo_rich": {
+    "tokens": 271,
+    "covered": 0,
+    "callers": 1
+   }
+  },
+  {
+   "case": "new-mitmproxy-8495",
+   "needed": [],
+   "case_folder": {
+    "tokens": 934,
+    "covered": 0,
+    "callers": 0
+   },
+   "full_repo": {
+    "tokens": 2395,
+    "covered": 0,
+    "callers": 0
+   },
+   "full_repo_rich": {
+    "tokens": 1541,
+    "covered": 0,
+    "callers": 1
+   }
+  },
+  {
+   "case": "new-more-itertools-73b4b905",
+   "needed": [],
+   "case_folder": {
+    "tokens": 202,
+    "covered": 0,
+    "callers": 0
+   },
+   "full_repo": {
+    "tokens": 202,
+    "covered": 0,
+    "callers": 0
+   },
+   "full_repo_rich": {
+    "tokens": 340,
+    "covered": 0,
+    "callers": 2
+   }
+  },
+  {
+   "case": "new-networkx-8890",
+   "needed": [
+    "constraint",
+    "values"
+   ],
+   "case_folder": {
+    "tokens": 1883,
+    "covered": 0,
+    "callers": 0
+   },
+   "full_repo": {
+    "tokens": 1957,
+    "covered": 1,
+    "callers": 0
+   },
+   "full_repo_rich": {
+    "tokens": 2405,
+    "covered": 1,
+    "callers": 1
+   }
+  },
+  {
+   "case": "new-networkx-9037",
+   "needed": [
+    "subgraph"
+   ],
+   "case_folder": {
+    "tokens": 806,
+    "covered": 0,
+    "callers": 0
+   },
+   "full_repo": {
+    "tokens": 693,
+    "covered": 0,
+    "callers": 0
+   },
+   "full_repo_rich": {
+    "tokens": 2493,
+    "covered": 1,
+    "callers": 0
+   }
+  },
+  {
+   "case": "new-packaging-1446",
+   "needed": [],
+   "case_folder": {
+    "tokens": 72,
+    "covered": 0,
+    "callers": 0
+   },
+   "full_repo": {
+    "tokens": 72,
+    "covered": 0,
+    "callers": 0
+   },
+   "full_repo_rich": {
+    "tokens": 88,
+    "covered": 0,
+    "callers": 1
+   }
+  },
+  {
+   "case": "new-pandas-69450",
+   "needed": [
+    "from_arrays"
+   ],
+   "case_folder": {
+    "tokens": 513,
+    "covered": 0,
+    "callers": 0
+   },
+   "full_repo": {
+    "tokens": 2415,
+    "covered": 1,
+    "callers": 0
+   },
+   "full_repo_rich": {
+    "tokens": 2042,
+    "covered": 1,
+    "callers": 1
+   }
+  },
+  {
+   "case": "new-pdm-3908",
+   "needed": [
+    "make_array"
+   ],
+   "case_folder": {
+    "tokens": 2103,
+    "covered": 0,
+    "callers": 0
+   },
+   "full_repo": {
+    "tokens": 2439,
+    "covered": 0,
+    "callers": 0
+   },
+   "full_repo_rich": {
+    "tokens": 1644,
+    "covered": 1,
+    "callers": 0
+   }
+  },
+  {
+   "case": "new-pdm-3956",
+   "needed": [
+    "candidate",
+    "items",
+    "package"
+   ],
+   "case_folder": {
+    "tokens": 1224,
+    "covered": 1,
+    "callers": 0
+   },
+   "full_repo": {
+    "tokens": 1991,
+    "covered": 1,
+    "callers": 0
+   },
+   "full_repo_rich": {
+    "tokens": 1659,
+    "covered": 2,
+    "callers": 1
+   }
+  },
+  {
+   "case": "new-pip-14293",
+   "needed": [],
+   "case_folder": {
+    "tokens": 334,
+    "covered": 0,
+    "callers": 0
+   },
+   "full_repo": {
+    "tokens": 334,
+    "covered": 0,
+    "callers": 0
+   },
+   "full_repo_rich": {
+    "tokens": 154,
+    "covered": 0,
+    "callers": 2
+   }
+  },
+  {
+   "case": "new-pip-14356",
+   "needed": [
+    "has_hash_options",
+    "hashes",
+    "req"
+   ],
+   "case_folder": {
+    "tokens": 470,
+    "covered": 0,
+    "callers": 0
+   },
+   "full_repo": {
+    "tokens": 1430,
+    "covered": 1,
+    "callers": 0
+   },
+   "full_repo_rich": {
+    "tokens": 2036,
+    "covered": 1,
+    "callers": 2
+   }
+  },
+  {
+   "case": "new-poetry-11037",
+   "needed": [],
+   "case_folder": {
+    "tokens": 1511,
+    "covered": 0,
+    "callers": 0
+   },
+   "full_repo": {
+    "tokens": 1511,
+    "covered": 0,
+    "callers": 0
+   },
+   "full_repo_rich": {
+    "tokens": 193,
+    "covered": 0,
+    "callers": 1
+   }
+  },
+  {
+   "case": "new-pydantic-14065",
+   "needed": [
+    "get_origin"
+   ],
+   "case_folder": {
+    "tokens": 2443,
+    "covered": 0,
+    "callers": 0
+   },
+   "full_repo": {
+    "tokens": 2413,
+    "covered": 1,
+    "callers": 0
+   },
+   "full_repo_rich": {
+    "tokens": 2497,
+    "covered": 1,
+    "callers": 0
+   }
+  },
+  {
+   "case": "new-pydantic-14115",
+   "needed": [
+    "MockValSer"
+   ],
+   "case_folder": {
+    "tokens": 141,
+    "covered": 0,
+    "callers": 0
+   },
+   "full_repo": {
+    "tokens": 192,
+    "covered": 0,
+    "callers": 0
+   },
+   "full_repo_rich": {
+    "tokens": 429,
+    "covered": 1,
+    "callers": 2
+   }
+  },
+  {
+   "case": "new-rq-2527",
+   "needed": [
+    "pop"
+   ],
+   "case_folder": {
+    "tokens": 660,
+    "covered": 0,
+    "callers": 0
+   },
+   "full_repo": {
+    "tokens": 2038,
+    "covered": 0,
+    "callers": 0
+   },
+   "full_repo_rich": {
+    "tokens": 1821,
+    "covered": 0,
+    "callers": 2
+   }
+  },
+  {
+   "case": "new-scikit-learn-35093",
+   "needed": [
+    "read"
+   ],
+   "case_folder": {
+    "tokens": 1051,
+    "covered": 0,
+    "callers": 0
+   },
+   "full_repo": {
+    "tokens": 1051,
+    "covered": 0,
+    "callers": 0
+   },
+   "full_repo_rich": {
+    "tokens": 1773,
+    "covered": 1,
+    "callers": 2
+   }
+  },
+  {
+   "case": "new-sentry-python-6791",
+   "needed": [
+    "SegmentNameSource",
+    "get_attributes"
+   ],
+   "case_folder": {
+    "tokens": 330,
+    "covered": 0,
+    "callers": 0
+   },
+   "full_repo": {
+    "tokens": 1274,
+    "covered": 0,
+    "callers": 0
+   },
+   "full_repo_rich": {
+    "tokens": 1774,
+    "covered": 0,
+    "callers": 1
+   }
+  },
+  {
+   "case": "new-sentry-python-7224",
+   "needed": [],
+   "case_folder": {
+    "tokens": 413,
+    "covered": 0,
+    "callers": 0
+   },
+   "full_repo": {
+    "tokens": 882,
+    "covered": 0,
+    "callers": 0
+   },
+   "full_repo_rich": {
+    "tokens": 803,
+    "covered": 0,
+    "callers": 2
+   }
+  },
+  {
+   "case": "new-sqlalchemy-bef5d9a8",
+   "needed": [
+    "not_like"
+   ],
+   "case_folder": {
+    "tokens": 113,
+    "covered": 0,
+    "callers": 0
+   },
+   "full_repo": {
+    "tokens": 2213,
+    "covered": 1,
+    "callers": 0
+   },
+   "full_repo_rich": {
+    "tokens": 2460,
+    "covered": 1,
+    "callers": 1
+   }
+  },
+  {
+   "case": "new-streamlit-17551",
+   "needed": [
+    "_create_file_change_message",
+    "_enqueue_forward_msg"
+   ],
+   "case_folder": {
+    "tokens": 1669,
+    "covered": 2,
+    "callers": 0
+   },
+   "full_repo": {
+    "tokens": 2156,
+    "covered": 2,
+    "callers": 0
+   },
+   "full_repo_rich": {
+    "tokens": 2116,
+    "covered": 2,
+    "callers": 2
+   }
+  },
+  {
+   "case": "new-tornado-3763",
+   "needed": [],
+   "case_folder": {
+    "tokens": 2069,
+    "covered": 0,
+    "callers": 0
+   },
+   "full_repo": {
+    "tokens": 2069,
+    "covered": 0,
+    "callers": 0
+   },
+   "full_repo_rich": {
+    "tokens": 1771,
+    "covered": 0,
+    "callers": 2
+   }
+  },
+  {
+   "case": "new-tox-4270",
+   "needed": [
+    "base_python",
+    "env_python"
+   ],
+   "case_folder": {
+    "tokens": 146,
+    "covered": 0,
+    "callers": 0
+   },
+   "full_repo": {
+    "tokens": 1850,
+    "covered": 0,
+    "callers": 0
+   },
+   "full_repo_rich": {
+    "tokens": 2081,
+    "covered": 1,
+    "callers": 1
+   }
+  },
+  {
+   "case": "new-tox-4473",
+   "needed": [],
+   "case_folder": {
+    "tokens": 183,
+    "covered": 0,
+    "callers": 0
+   },
+   "full_repo": {
+    "tokens": 294,
+    "covered": 0,
+    "callers": 0
+   },
+   "full_repo_rich": {
+    "tokens": 499,
+    "covered": 0,
+    "callers": 2
+   }
+  },
+  {
+   "case": "new-urllib3-5255",
+   "needed": [],
+   "case_folder": {
+    "tokens": 430,
+    "covered": 0,
+    "callers": 0
+   },
+   "full_repo": {
+    "tokens": 596,
+    "covered": 0,
+    "callers": 0
+   },
+   "full_repo_rich": {
+    "tokens": 1161,
+    "covered": 0,
+    "callers": 2
+   }
+  },
+  {
+   "case": "new-w3lib-307",
+   "needed": [],
+   "case_folder": {
+    "tokens": 193,
+    "covered": 0,
+    "callers": 0
+   },
+   "full_repo": {
+    "tokens": 193,
+    "covered": 0,
+    "callers": 0
+   },
+   "full_repo_rich": {
+    "tokens": 280,
+    "covered": 0,
+    "callers": 1
+   }
+  },
+  {
+   "case": "new-w3lib-321",
+   "needed": [],
+   "case_folder": {
+    "tokens": 362,
+    "covered": 0,
+    "callers": 0
+   },
+   "full_repo": {
+    "tokens": 362,
+    "covered": 0,
+    "callers": 0
+   },
+   "full_repo_rich": {
+    "tokens": 1,
+    "covered": 0,
+    "callers": 0
+   }
+  }
+ ]
+}
