@@ -86,6 +86,10 @@ class RepoIndex:
                     d = Definition(node.name, rel, start, node.end_lineno, body)
                     self.defs.setdefault(node.name, []).append(d)
 
+    @property
+    def files(self) -> int:
+        return len(self._sources)
+
     def source(self, rel: str) -> str | None:
         if rel in self._sources:
             return self._sources[rel]

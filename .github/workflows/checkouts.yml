@@ -1,0 +1,59 @@
+name: Check full checkouts
+
+on:
+  workflow_dispatch:
+    inputs:
+      sets:
+        description: Benchmark sets (comma-separated)
+        default: D1-test,D1-clean,D2,D4,D4-clean,D5,D6,D6-fixed
+      shards:
+        description: Number of parallel jobs
+        default: "8"
+
+permissions:
+  contents: read
+
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      matrix: ${{ steps.plan.outputs.matrix }}
+    steps:
+      - id: plan
+        env:
+          SHARDS: ${{ inputs.shards }}
+        run: |
+          python3 -c "
+          import json, os
+          n = int(os.environ['SHARDS'])
+          print('matrix=' + json.dumps({'shard': [f'{k}/{n}' for k in range(1, n + 1)]}))
+          " >> "$GITHUB_OUTPUT"
+
+  check:
+    needs: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.plan.outputs.matrix) }}
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          persist-credentials: false
+      - run: pip install --quiet ".[analysis]"
+      - name: Check out and index ${{ matrix.shard }}
+        env:
+          SETS: ${{ inputs.sets }}
+          SHARD: ${{ matrix.shard }}
+        run: |
+          python3 -c "
+          import os, pathlib
+          from reviewpilot.eval.benchmark import load_benchmark
+          cases = load_benchmark(pathlib.Path('benchmark/cases'), os.environ['SETS'].split(','))
+          k, n = (int(x) for x in os.environ['SHARD'].split('/'))
+          print('\n'.join(str(c.path) for c in cases[k - 1::n]))
+          " > /tmp/cases.txt
+          xargs -a /tmp/cases.txt python benchmark/validate_env.py --trees --repos /tmp/repos --work /tmp/envwork \
+            --repo-map /tmp/repo-map.json
+          echo "=== CONTEXT"
+          xargs -a /tmp/cases.txt python benchmark/check_trees.py /tmp/repo-map.json

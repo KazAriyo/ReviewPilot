@@ -67,6 +67,7 @@ def change_to_total(root) -> str:
 
 def test_imports_resolve_the_definition_the_file_uses(tmp_path):
     index = RepoIndex(project(tmp_path))
+    assert index.files == 6
     assert [d.path for d in index.resolve("lookup", "shop/store.py")] == ["shop/helpers.py"]
     assert index.imports("shop/report.py")["Store"] == "shop.store.Store"
     assert index.module_file("shop.helpers") == "shop/helpers.py" and index.module_file("nope") is None
