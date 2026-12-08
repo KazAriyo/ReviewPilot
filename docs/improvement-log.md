@@ -179,3 +179,16 @@ needs no extra spending, because the planned C3 test runs already produce three 
 - **Timeouts:** output captured before a timeout is decoded, which fixes a crash in environment validation.
 - **Data-driven tests:** tests whose data is a Python file run through the project's own driver (Pylint functional
   tests, loguru exception sources).
+- **Index memory:** the repository index kept the syntax tree of every file. For pandas (1,553 files) that took
+  1,159 MB at peak, and up to four indexes stay cached during an evaluation. On a 16 GB runner that also holds the
+  13 GB gpt-oss model, two dry-run shards lost contact with GitHub, the usual sign of exhausted memory. The index now
+  collects call sites in the same pass that finds definitions and keeps no trees; a tree needed later is re-parsed
+  through a cache of 32 files. For pandas, the peak fell to 141 MB and the build time from 12.0 s to 5.8 s. The
+  context given to the reviewer is unchanged: it was identical, character for character, in all 896 standard and
+  rich contexts built from the case folders and in the pandas and scikit-learn cases built from full checkouts.
+- **Unparsable files:** a Python file with a null byte made `ast.parse` raise `ValueError`, which the index did not
+  catch, so one such file stopped the whole review. Invalid escape sequences in third-party files printed
+  `SyntaxWarning` lines into the Action log. Both are now handled where files are parsed.
+- **Judge failures:** when the judge could not run (the credit was exhausted), the scoring step and the upload of the
+  merged results were skipped, so a run's reviews could only be recovered part by part. The judge step may now fail
+  with a warning; scoring then runs on the verdicts available, and the merged results are always uploaded.
