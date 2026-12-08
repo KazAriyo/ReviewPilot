@@ -48,13 +48,9 @@ new-pydantic-14115
 new-rq-2527
 new-scikit-learn-35093
 new-sentry-python-6791
-new-sentry-python-7224
-new-sqlalchemy-bef5d9a8
 new-streamlit-17551
 new-tornado-3763
-new-tox-4270
 new-tox-4473
-new-urllib3-5255
 new-w3lib-307
 new-w3lib-321
 new-aiohttp-14519-fixed
@@ -88,12 +84,8 @@ new-pydantic-14115-fixed
 new-rq-2527-fixed
 new-scikit-learn-35093-fixed
 new-sentry-python-6791-fixed
-new-sentry-python-7224-fixed
-new-sqlalchemy-bef5d9a8-fixed
 new-streamlit-17551-fixed
 new-tornado-3763-fixed
-new-tox-4270-fixed
 new-tox-4473-fixed
-new-urllib3-5255-fixed
 new-w3lib-307-fixed
 new-w3lib-321-fixed
