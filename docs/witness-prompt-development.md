@@ -113,3 +113,33 @@ Changes for v4:
   called it (pre-registration clarification 10, amended the same day before any test-set witness).
 - Rule 5 now tells the model to answer NOT_TESTABLE when real objects cannot reach the code within 60 lines, rather
   than invent stand-ins.
+
+## Round 4: prompt v4 (commit 602d7ce)
+
+Claude Haiku 5.5, C6, one run, Evaluate run 47961455949.
+
+| | Count |
+|---|---|
+| Behavioural findings sent for a witness | 14 |
+| Witnessed | 9 |
+| Broken or not testable | 5 |
+| D1-dev seeded defects with a behavioural finding that is witnessed | 6 of 6 testable (the MD5 and timing claims are not testable by nature) |
+| Real-bug findings judged correct and witnessed | 2 (poetry-11175, scikit-learn-35216) |
+| ... of which fail on buggy code and pass on the fix | 2 |
+| Witnessed findings on real bugs that are not judge-confirmed | 1 (celery-11109, the `type` argument) |
+
+Observations:
+
+1. The conan-20139 finding, witnessed through stand-ins in rounds 1 to 3, is now answered NOT_TESTABLE and posted
+   as unverified.
+2. A correct hatch-2397 finding was answered NOT_TESTABLE. The finding itself hedged on whether plugin names can
+   contain hyphens, and the model found no evidence in the code for the expected behaviour. Under the balanced policy
+   it is still posted, unverified.
+3. Every witness on a judge-confirmed real bug in rounds 2 to 4 failed on the buggy code and passed on the
+   developer's fix.
+
+## Freeze
+
+The prompt was frozen at v4. Across the rounds, the remaining errors are single cases whose correction would tune the
+prompt to individual development bugs, and the development set has only 19 cases. The frozen code is the branch
+`frozen/v0.6`.
