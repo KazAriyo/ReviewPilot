@@ -53,6 +53,8 @@ def merged(records: list[dict], condition: str) -> list[dict]:
             by_case[rec["case_id"]][rec.get("run", 1)] = [Finding.model_validate(f) for f in rec.get("findings", [])]
     out = []
     for cid, runs in sorted(by_case.items()):
+        if len(runs) < 2:
+            continue
         samples = [runs[r] for r in sorted(runs)][:3]
         findings = [a.finding.model_copy(update={"votes": a.votes, "support": round(a.support, 3)})
                     for a in merge_samples(samples)]
@@ -204,7 +206,8 @@ def main() -> None:
     ensemble = f"{args.baseline}x3"
     if ensemble in cells:
         block = compare(cells[args.baseline], cells[ensemble], cases, narrow, random.Random(2041))
-        result["ensemble"] = {"real_sets": sorted(narrow["real"]), "versus_" + args.baseline: block,
+        result["ensemble"] = {"real_sets": sorted(narrow["real"]), "cases": len(cells[ensemble]),
+                              "versus_" + args.baseline: block,
                               "summary": summary(cells[ensemble], cases, narrow),
                               "baseline_summary": summary(cells[args.baseline], cases, narrow),
                               "hypotheses": ensemble_hypotheses(block)}

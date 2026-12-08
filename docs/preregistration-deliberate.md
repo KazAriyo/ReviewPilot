@@ -64,7 +64,8 @@ have a Jaccard similarity of at least 0.2. Each group keeps its most confident c
 of the three samples' confidence, counting 0 for a sample without it. A merged comment is inline when its severity
 is medium or high and its support is at least 0.5. These settings were fixed on training data (D2, D2r and D3)
 before this registration. C3x3 needs no extra review, since it is built from the three C3 runs. Runs missing for a
-case are left out of its merge, as the deployed reviewer skips failed samples.
+case are left out of its merge, as the deployed reviewer skips failed samples; a case with fewer than two
+runs has no C3x3 review.
 
 ## 3. Data
 
