@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
     inputs:
       plan:
-        description: "model:conditions:runs, separated by ';'"
+        description: "model:conditions:runs, separated by ';' (none: only score reuse_run)"
         default: "claude-haiku-5-5:C1 C2 C3 C4 C5:3;claude-sonnet-5-5:C1 C3:1"
       sets:
         description: Benchmark sets (comma-separated)
@@ -42,7 +42,8 @@ jobs:
           python3 -c "
           import json, os, re
           jobs = [{'model': 'semgrep+pylint', 'condition': 'C0', 'runs': 1, 'shard': '', 'slug': 'C0-baseline'}]
-          for part in filter(None, (p.strip() for p in os.environ['PLAN'].split(';'))):
+          plan = '' if os.environ['PLAN'].strip().lower() == 'none' else os.environ['PLAN']
+          for part in filter(None, (p.strip() for p in plan.split(';'))):
               model, conditions, runs = (x.strip() for x in part.rsplit(':', 2))
               local, witness = model.startswith('ollama/'), 'C6' in conditions.split()
               shards = 20 if local and witness else 10 if local or witness else 1
