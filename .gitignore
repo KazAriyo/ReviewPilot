@@ -4,9 +4,9 @@ __pycache__/
 .coverage
 .venv/
 venv/
-dist/
-build/
-results/
+/dist/
+/build/
+/results/
 benchmark/.tmp_before/
 .env
 benchmark/.hosts/

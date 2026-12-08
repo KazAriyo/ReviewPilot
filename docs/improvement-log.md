@@ -118,6 +118,10 @@ also flatter the scores, so it was not built.
 
 ## 7. Engineering fixes made along the way
 
+- **Lost case files:** `.gitignore` excluded every `build/` folder, which silently dropped the source files of the
+  cases from the `pypa/build` project. The rules now apply only at the repository root. The affected cases are D5
+  `rec-build-1294` and four D6 cases. For `rec-build-1294`, every earlier evaluation reviewed the diff without the
+  file it came from, so context retrieval had nothing to search.
 - **Account errors:** a run stops at the first credit or authentication error. Before, every review failed in
   turn; the Evaluate run of 8 December recorded 396 failures.
 - **Timeouts:** output captured before a timeout is decoded, which fixes a crash in environment validation.
