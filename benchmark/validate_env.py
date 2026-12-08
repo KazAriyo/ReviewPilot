@@ -256,6 +256,7 @@ def validate(case_dir: Path, repos: Path, work: Path, recipes: dict) -> dict:
         out["before_tail"] = before_tail[-1200:]
         out["after_tail"] = after_tail[-600:]
         out["errors"] = error_lines(before_tail)
+        out["install_log"] = log[-800:]
     return out
 
 
@@ -370,7 +371,7 @@ def conda_env(venv: Path, version: str) -> tuple[bool, str]:
     r = subprocess.CompletedProcess([], 1, "", "")
     for spec in (version, ".".join(version.split(".")[:2])):
         r = run([conda, "create", "-y", "-q", "-p", str(venv), "-c", "conda-forge", "--override-channels",
-                 f"python={spec}", "pip"])
+                 f"python={spec}", "pip", "setuptools<60"])
         if r.returncode == 0:
             return True, f"python {spec}"
     return False, r.stderr[-600:]

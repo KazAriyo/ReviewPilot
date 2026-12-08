@@ -9,8 +9,8 @@ host:sanic-org/sanic: {python: "3.8", cutoff_floor: "2020-06-01"}
 host:spotify/luigi: {python: "3.8", cutoff_floor: "2020-06-01"}
 host:tqdm/tqdm: {python: "3.8", cutoff_floor: "2020-06-01"}
 
-aio-libs/aiohttp: {submodules: true, env: {AIOHTTP_NO_EXTENSIONS: "1"}}
-HypothesisWorks/hypothesis: {subdir: hypothesis-python}
+aio-libs/aiohttp: {submodules: true, env: {AIOHTTP_NO_EXTENSIONS: "1"}, pytest_args: [-p, "no:aiohttp"]}
+HypothesisWorks/hypothesis: {subdir: hypothesis, extra: [-r, ../requirements/test.in]}
 python-pillow/Pillow: {apt: [libjpeg-dev, zlib1g-dev, libtiff-dev, libfreetype-dev, liblcms2-dev, libwebp-dev]}
 borgbackup/borg:
   apt: [libacl1-dev, liblz4-dev, libzstd-dev, libxxhash-dev, libssl-dev, pkg-config]
