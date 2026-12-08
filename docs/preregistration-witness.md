@@ -149,8 +149,10 @@ any benchmark case:
 10. Section 2 defines a witnessed finding as one whose test fails with a traceback that passes through the file the
     finding names. A failed assertion's traceback shows only the test, so the implementation now traces execution
     instead. The code in the named file must run while the test runs; the test is witnessed if it then fails on an
-    assertion in the test, or on an exception raised inside the named file. An exception raised anywhere else, for
-    example an unregistered name in a helper module, is an error in the test and goes back for repair. A test that
+    assertion in the test, or on an exception raised inside the named file. An exception raised in the standard
+    library or an installed package counts as raised by the repository code that called it. An exception raised in
+    another repository file, for example an unregistered name in a helper module, is an error in the test and goes
+    back for repair. A test that
     passes without running the named file cannot refute the finding and is recorded as broken. This was changed on
     8 December 2026 during prompt development, after the second round on the development cases (see
     `docs/witness-prompt-development.md`). No test-set witness existed then.

@@ -32,7 +32,8 @@ exceptions or public attributes, never private ones. Never wrap the failure the 
 if the finding says the code crashes, call it normally so that the crash fails the test.
 5. Reach the code through the entry point the finding names, with real objects made by the project's own \
 constructors, factories or test helpers (the project's tests package is importable when it exists). Use mocks, \
-SimpleNamespace or hand-written stand-ins only for network or other external services.
+SimpleNamespace or hand-written stand-ins only for network or other external services. If real objects cannot reach \
+the code within 60 lines, answer NOT_TESTABLE rather than invent stand-ins.
 6. Before answering, trace the test through the current code line by line. It must reach the lines in the finding \
 and fail there for the reason the finding gives, not earlier for another reason. For an injection, write out the \
 exact string the code builds from your input, choose an input that changes what that string means, and assert the \
@@ -189,11 +190,6 @@ def exception_name(trace: str) -> str:
     return ""
 
 
-def _raised_in(trace: str, path: Path) -> bool:
-    frames = _FRAME.findall(trace)
-    return bool(frames) and Path(frames[-1]).resolve() == path.resolve()
-
-
 def _from_code_under_review(trace: str, root: Path, test_file: Path) -> bool:
     frames = [Path(p) for p in _FRAME.findall(trace)]
     if not frames:
@@ -206,12 +202,22 @@ def _from_code_under_review(trace: str, root: Path, test_file: Path) -> bool:
     return last.resolve() != test_file.resolve()
 
 
+def _origin(trace: str, root: Path, test_file: Path) -> Path | None:
+    base, test = root.resolve(), test_file.resolve()
+    for frame in reversed(_FRAME.findall(trace)):
+        path = Path(frame).resolve()
+        if path == test or path.is_relative_to(base):
+            return path
+    return None
+
+
 def _demonstrates(kind: str, trace: str, root: Path, test_file: Path, target: Path | None) -> bool:
-    if kind == "Failed" or (kind == "AssertionError" and _raised_in(trace, test_file)):
-        return True
     if target is None:
         return kind in _ASSERTION or _from_code_under_review(trace, root, test_file)
-    return _raised_in(trace, target)
+    origin = _origin(trace, root, test_file)
+    if kind == "Failed" or (kind == "AssertionError" and origin == test_file.resolve()):
+        return True
+    return origin == target.resolve()
 
 
 def classify(returncode: int, report: Path, root: Path, test_file: Path, output: str,

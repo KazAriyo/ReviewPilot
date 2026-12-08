@@ -83,3 +83,33 @@ Changes for v3:
 - Rule 4 forbids wrapping the predicted failure in `pytest.raises`.
 - The repair message now says the test did not reach the finding's lines or failed for another reason, and shows the
   problem.
+
+## Round 3: prompt v3 (commit 992e355)
+
+Claude Haiku 5.5, C6, one run, Evaluate run 47959523716.
+
+| | Count |
+|---|---|
+| Behavioural findings sent for a witness | 18 |
+| Witnessed | 12 |
+| Refuted | 1 |
+| Broken or not testable | 5 |
+| Real-bug findings judged correct and witnessed | 1 (scikit-learn-35216) |
+| ... of which fail on buggy code and pass on the fix | 1 |
+
+Observations:
+
+1. **The evidence rule refuted a false finding.** A celery-11109 finding called the dropping of extra arguments a
+   bug. The witness quoted the docstring, which says those arguments are ignored when the first argument is a dict,
+   and asserted the documented behaviour. The test passed, so the finding was refuted and would not be posted.
+2. **A correct finding was classified broken.** The poetry-11175 test failed with `KeyError`, raised by the
+   standard library's `enum` lookup called at the line in the finding. The classifier required the raising frame
+   to be in the named file itself, so it rejected a genuine crash.
+3. The conan-20139 witness still built hand-written stand-ins for graph objects that need a full dependency graph.
+
+Changes for v4:
+
+- An exception raised in the standard library or an installed package is attributed to the repository frame that
+  called it (pre-registration clarification 10, amended the same day before any test-set witness).
+- Rule 5 now tells the model to answer NOT_TESTABLE when real objects cannot reach the code within 60 lines, rather
+  than invent stand-ins.

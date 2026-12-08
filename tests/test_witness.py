@@ -309,3 +309,18 @@ def test_live_witness_marks_untestable_findings_and_keeps_them(tmp_path):
     cfg.witness_python = sys.executable
     result = _witness_live(ReviewResult(findings=[finding()]), cfg, root)
     assert [f.witness for f in result.findings] == [WitnessOutcome.BROKEN]
+
+
+def test_library_errors_count_at_the_repository_line_that_called_them(tmp_path):
+    root = repo(tmp_path, "import enum\n\nfrom shop.helper import lookup\n\n\n"
+                          "class Size(enum.Enum):\n    SMALL = 1\n\n\n"
+                          "def size_of(name):\n    return Size[name.upper()]\n\n\n"
+                          "def via_helper(name):\n    return lookup(name)\n")
+    (root / "shop" / "helper.py").write_text("def lookup(name):\n    raise KeyError(name)\n", encoding="utf-8")
+    box = sandbox(root)
+    target = root / "shop" / "pages.py"
+    from_enum = ("from shop.pages import size_of\n\n\n"
+                 "def test_unknown_size():\n    assert size_of('huge') is None\n")
+    from_helper = "from shop.pages import via_helper\n\n\ndef test_helper():\n    assert via_helper('x') is None\n"
+    assert execute(from_enum, box, target)[0] == WitnessOutcome.WITNESSED
+    assert execute(from_helper, box, target)[0] == WitnessOutcome.BROKEN
