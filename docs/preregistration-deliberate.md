@@ -43,6 +43,8 @@ The deliberate prompt (`reviewpilot/prompt.py`, `DELIBERATE`) asks the model to 
 2. Walk every branch with concrete typical, empty, boundary and error inputs.
 3. Check calls into other code.
 4. Report only where the code differs from what it must do.
+5. Report a specific remaining doubt with low confidence rather than leave it out, since such findings are listed
+   apart from the inline comments.
 
 Rich context (`reviewpilot/context.py`, `build_rich_context`) is described in `docs/improvement-log.md`, section 5.
 In brief:
@@ -75,7 +77,8 @@ input `full_repo: true`.
 
 Computed by `analysis/deliberate_analysis.py`:
 
-- **O1:** confirmed recall on real bugs.
+- **O1:** confirmed recall on real bugs, counting every comment, inline or in the summary. Recall from inline
+  comments alone is reported beside it.
 - **O2:** precision of inline comments on real bugs.
 - **O3:** fix-region alarm rate. This is the share of fixed counterparts with an inline comment within 5 lines of
   the fix region: a false alarm on the very code the developer corrected.

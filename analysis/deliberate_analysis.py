@@ -19,7 +19,7 @@ SEED = 2027
 MARGIN = 0.05
 INLINE = (Severity.MEDIUM, Severity.HIGH)
 INLINE_CONFIDENCE = 0.6
-CONFIRMED, DEFECTS, TP, SCORED, FP, REVIEWS, TP_IN, SCORED_IN, FP_IN, FIX_HITS, FIX_HITS_IN = range(11)
+CONFIRMED, DEFECTS, TP, SCORED, FP, REVIEWS, TP_IN, SCORED_IN, FP_IN, FIX_HITS, FIX_HITS_IN, CONFIRMED_IN = range(12)
 
 
 def fix_regions(bench: Path) -> dict[str, dict]:
@@ -39,7 +39,7 @@ def hits(findings: list[Finding], region: dict | None) -> int:
 
 
 def score(records: list[dict], cases: dict, adjudications: dict, regions: dict) -> tuple[dict, dict]:
-    cells: dict = defaultdict(lambda: defaultdict(lambda: [0] * 11))
+    cells: dict = defaultdict(lambda: defaultdict(lambda: [0] * 12))
     votes: dict = defaultdict(lambda: defaultdict(list))
     for rec in records:
         case = cases[rec["case_id"]]
@@ -54,7 +54,8 @@ def score(records: list[dict], cases: dict, adjudications: dict, regions: dict) 
                                    len(everything.tp_findings) + len(everything.false_positives),
                                    len(everything.false_positives), 1, len(shown.tp_findings),
                                    len(shown.tp_findings) + len(shown.false_positives), len(shown.false_positives),
-                                   hits(findings, regions.get(case.id)), hits(inline, regions.get(case.id)))):
+                                   hits(findings, regions.get(case.id)), hits(inline, regions.get(case.id)),
+                                   sum(shown.confirmed.values()))):
             cell[i] += value
         for d, hit in everything.confirmed.items():
             votes[rec["condition"]][f"{case.id}/{d}"].append(hit)
@@ -70,6 +71,7 @@ def summary(cells: dict, cases: dict, groups: dict[str, set[str]]) -> dict:
     def ids(group: str) -> list[str]:
         return [i for i in cells if cases[i].set in groups[group]]
     return {"real_recall": share(cells, ids("real"), CONFIRMED, DEFECTS),
+            "real_recall_inline": share(cells, ids("real"), CONFIRMED_IN, DEFECTS),
             "real_precision_all": share(cells, ids("real"), TP, SCORED),
             "real_precision_inline": share(cells, ids("real"), TP_IN, SCORED_IN),
             "fixed_fp_per_change_all": share(cells, ids("fixed"), FP, REVIEWS),
@@ -83,6 +85,7 @@ def summary(cells: dict, cases: dict, groups: dict[str, set[str]]) -> dict:
 def compare(base: dict, other: dict, cases: dict, groups: dict, rng: random.Random) -> dict:
     out = {}
     for name, group, num, den in (("recall", "real", CONFIRMED, DEFECTS),
+                                  ("recall_inline", "real", CONFIRMED_IN, DEFECTS),
                                   ("precision_inline", "real", TP_IN, SCORED_IN),
                                   ("fix_region_alarm_rate_inline", "fixed", FIX_HITS_IN, REVIEWS),
                                   ("fixed_fp_per_change_inline", "fixed", FP_IN, REVIEWS)):
@@ -91,7 +94,7 @@ def compare(base: dict, other: dict, cases: dict, groups: dict, rng: random.Rand
         if not set(a) & set(b):
             continue
         point, ci, draws = paired_difference(a, b, num, den, rng)
-        worse = draws if name.startswith("precision") or name == "recall" else [-d for d in draws]
+        worse = draws if name.startswith(("precision", "recall")) else [-d for d in draws]
         out[name] = {"difference": point, "ci95": ci,
                      "p_superior": round(sum(d <= 0 for d in worse) / len(worse), 4),
                      "p_noninferior": round(sum(d <= -MARGIN for d in worse) / len(worse), 4)}

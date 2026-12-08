@@ -37,7 +37,10 @@ with what it must do.
 values, exceptions, and changes to shared state.
 4. Verdict. Report each place where the code does something other than what it must do. Leave out problems you \
 can only imagine in some other program. Set "severity" by the harm to users of the code and "confidence" by how \
-certain your walk-through is, so that a reader can trust a high value."""
+certain your walk-through is, so that a reader can trust a high value.
+5. Doubts. If the walk-through leaves a specific doubt about a specific line, report it with a low "confidence" \
+instead of leaving it out. Findings below 0.6 confidence are listed apart from the review comments, so an honest \
+doubt costs the reader little and a missed defect costs a lot."""
 
 WRITTEN_ANALYSIS = """Write this walk-through first, as a string in an "analysis" field placed before "findings": \
 {"analysis": "<your walk-through>", "findings": [...]}. Keep it under 400 words."""
