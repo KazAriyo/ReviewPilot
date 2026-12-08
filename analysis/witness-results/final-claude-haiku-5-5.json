@@ -1,0 +1,129 @@
+{
+ "reviews": 525,
+ "errored_reviews": {
+  "no execution environment": 12
+ },
+ "none": {
+  "O1_precision": 0.385,
+  "O2_confirmed_recall": 0.321,
+  "O3_fp_per_clean_change": 0.216
+ },
+ "balanced": {
+  "O1_precision": 0.391,
+  "O2_confirmed_recall": 0.309,
+  "O3_fp_per_clean_change": 0.216
+ },
+ "strict": {
+  "O1_precision": 0.395,
+  "O2_confirmed_recall": 0.281,
+  "O3_fp_per_clean_change": 0.078
+ },
+ "balanced_vs_none": {
+  "precision_difference": 0.006,
+  "precision_ci95": [
+   -0.012,
+   0.024
+  ],
+  "precision_p_one_sided": 0.222,
+  "recall_difference": -0.012,
+  "recall_ci95": [
+   -0.032,
+   0.0
+  ],
+  "recall_noninferiority_p": 0.0005,
+  "mcnemar": {
+   "only_a": 1,
+   "only_b": 0,
+   "p_value": 1.0,
+   "n_pairs": 83
+  }
+ },
+ "strict_vs_none": {
+  "precision_difference": 0.011,
+  "precision_ci95": [
+   -0.027,
+   0.048
+  ],
+  "precision_p_one_sided": 0.2777,
+  "recall_difference": -0.04,
+  "recall_ci95": [
+   -0.08,
+   -0.008
+  ],
+  "recall_noninferiority_p": 0.275,
+  "mcnemar": {
+   "only_a": 3,
+   "only_b": 0,
+   "p_value": 0.25,
+   "n_pairs": 83
+  }
+ },
+ "witness": {
+  "outcome_counts": {
+   "witnessed": 278,
+   "broken": 107,
+   "refuted": 14
+  },
+  "O4_false_witness_rate": {
+   "k": 92,
+   "n": 140,
+   "rate": 0.657,
+   "wilson95": [
+    0.575,
+    0.731
+   ]
+  },
+  "O4b_witness_precision": {
+   "k": 165,
+   "n": 278,
+   "rate": 0.594,
+   "wilson95": [
+    0.535,
+    0.65
+   ]
+  },
+  "O5_witness_validity": {
+   "k": 55,
+   "n": 128,
+   "rate": 0.43,
+   "wilson95": [
+    0.347,
+    0.516
+   ]
+  },
+  "O5_other_sets_descriptive": {
+   "k": 52,
+   "n": 82,
+   "rate": 0.634,
+   "wilson95": [
+    0.526,
+    0.73
+   ]
+  },
+  "O6_judge_execution_kappa": {
+   "kappa": 0.761,
+   "n": 175
+  }
+ },
+ "hypotheses": {
+  "H7_precision_up": {
+   "supported": false,
+   "p_holm": 0.444
+  },
+  "H8_recall_noninferior": {
+   "supported": true,
+   "p_holm": 0.0015
+  },
+  "H9_false_witness_at_most_0.10": {
+   "supported": false
+  },
+  "H10_kappa_at_least_0.6": {
+   "supported": true
+  },
+  "McNemar_p_holm": 1.0
+ },
+ "O7": {
+  "cost_per_review_usd": 0.00179,
+  "median_seconds": 10.2
+ }
+}

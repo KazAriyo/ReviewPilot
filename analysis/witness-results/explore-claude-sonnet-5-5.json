@@ -1,0 +1,165 @@
+{
+ "false_witness_by_kind": {
+  "clean change": {
+   "k": 2,
+   "n": 2,
+   "rate": 1.0,
+   "wilson95": [
+    0.342,
+    1.0
+   ]
+  },
+  "no defect near": {
+   "k": 20,
+   "n": 27,
+   "rate": 0.741,
+   "wilson95": [
+    0.553,
+    0.868
+   ]
+  },
+  "wrong reason": {
+   "k": 15,
+   "n": 20,
+   "rate": 0.75,
+   "wilson95": [
+    0.531,
+    0.888
+   ]
+  }
+ },
+ "false_witness_by_set": {
+  "D1-clean": {
+   "k": 1,
+   "n": 1,
+   "rate": 1.0,
+   "wilson95": [
+    0.207,
+    1.0
+   ]
+  },
+  "D1-test": {
+   "k": 4,
+   "n": 9,
+   "rate": 0.444,
+   "wilson95": [
+    0.189,
+    0.733
+   ]
+  },
+  "D2": {
+   "k": 7,
+   "n": 8,
+   "rate": 0.875,
+   "wilson95": [
+    0.529,
+    0.978
+   ]
+  },
+  "D4": {
+   "k": 2,
+   "n": 3,
+   "rate": 0.667,
+   "wilson95": [
+    0.208,
+    0.939
+   ]
+  },
+  "D4-clean": {
+   "k": 1,
+   "n": 1,
+   "rate": 1.0,
+   "wilson95": [
+    0.207,
+    1.0
+   ]
+  },
+  "D5": {
+   "k": 22,
+   "n": 27,
+   "rate": 0.815,
+   "wilson95": [
+    0.633,
+    0.918
+   ]
+  }
+ },
+ "real_bug_precision_by_witness_outcome": {
+  "witnessed": {
+   "k": 32,
+   "n": 54,
+   "rate": 0.593,
+   "wilson95": [
+    0.46,
+    0.713
+   ]
+  },
+  "broken": {
+   "k": 2,
+   "n": 5,
+   "rate": 0.4,
+   "wilson95": [
+    0.118,
+    0.769
+   ]
+  },
+  "refuted": {
+   "k": 0,
+   "n": 2,
+   "rate": 0.0,
+   "wilson95": [
+    0.0,
+    0.658
+   ]
+  },
+  "timeout": {
+   "k": 0,
+   "n": 0,
+   "rate": null,
+   "wilson95": null
+  },
+  "not behavioural": {
+   "k": 1,
+   "n": 18,
+   "rate": 0.056,
+   "wilson95": [
+    0.01,
+    0.258
+   ]
+  }
+ },
+ "validity_of_witnesses_on_confirmed_findings": {
+  "k": 30,
+  "n": 32,
+  "rate": 0.938,
+  "wilson95": [
+   0.799,
+   0.983
+  ]
+ },
+ "witnesses_on_false_findings_that_pass_on_fix": {
+  "k": 0,
+  "n": 22,
+  "rate": 0.0,
+  "wilson95": [
+   0.0,
+   0.149
+  ]
+ },
+ "counts": {
+  "correct / witnessed": 69,
+  "no defect near / witnessed": 20,
+  "correct / broken": 19,
+  "wrong reason / witnessed": 15,
+  "wrong reason / not behavioural": 12,
+  "correct / not behavioural": 11,
+  "no defect near / not behavioural": 10,
+  "no defect near / broken": 5,
+  "wrong reason / broken": 4,
+  "other / witnessed": 3,
+  "no defect near / refuted": 2,
+  "clean change / witnessed": 2,
+  "other / broken": 1,
+  "wrong reason / refuted": 1
+ }
+}
