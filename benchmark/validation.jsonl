@@ -1,0 +1,237 @@
+{"case": "bip-ansible-15", "status": "no_fail_to_pass", "python": "3.6.9"}
+{"case": "bip-ansible-15-r", "status": "excluded", "reason": "rewritten variant whose code is not in the project history"}
+{"case": "bip-ansible-7", "status": "no_fail_to_pass", "python": "3.6.9"}
+{"case": "bip-ansible-7-r", "status": "excluded", "reason": "rewritten variant whose code is not in the project history"}
+{"case": "bip-black-4", "status": "no_tests_ran", "python": "3.8.3"}
+{"case": "bip-black-4-r", "status": "excluded", "reason": "rewritten variant whose code is not in the project history"}
+{"case": "bip-cookiecutter-1", "status": "no_fail_to_pass", "python": "3.6.9"}
+{"case": "bip-cookiecutter-1-r", "status": "excluded", "reason": "rewritten variant whose code is not in the project history"}
+{"case": "bip-cookiecutter-3", "status": "no_fail_to_pass", "python": "3.6.9"}
+{"case": "bip-cookiecutter-3-r", "status": "excluded", "reason": "rewritten variant whose code is not in the project history"}
+{"case": "bip-fastapi-10", "status": "valid", "fail_to_pass": ["tests.test_skip_defaults::test_return_defaults"], "python": "3.8.3"}
+{"case": "bip-fastapi-10-r", "status": "excluded", "reason": "rewritten variant whose code is not in the project history"}
+{"case": "bip-fastapi-11", "status": "valid", "fail_to_pass": ["tests.test_union_body::test_item_openapi_schema", "tests.test_union_body::test_post_item", "tests.test_union_body::test_post_other_item", "tests.test_union_inherited_body::test_inherited_item_openapi_schema", "tests.test_union_inherited_body::test_post_extended_item", "tests.test_union_inherited_body::test_post_item"], "python": "3.8.3"}
+{"case": "bip-fastapi-11-r", "status": "excluded", "reason": "rewritten variant whose code is not in the project history"}
+{"case": "bip-httpie-3", "status": "valid", "fail_to_pass": ["tests.test_sessions.TestSession::test_download_in_session"], "python": "3.7.3"}
+{"case": "bip-httpie-3-r", "status": "excluded", "reason": "rewritten variant whose code is not in the project history"}
+{"case": "bip-httpie-4", "status": "valid", "fail_to_pass": ["tests.test_regressions::test_Host_header_overwrite"], "python": "3.7.3"}
+{"case": "bip-httpie-4-r", "status": "excluded", "reason": "rewritten variant whose code is not in the project history"}
+{"case": "bip-keras-6", "status": "valid", "fail_to_pass": ["tests.test_loss_masking::test_masking_is_all_zeros"], "python": "3.7.3"}
+{"case": "bip-keras-6-r", "status": "excluded", "reason": "rewritten variant whose code is not in the project history"}
+{"case": "bip-luigi-1", "status": "valid", "fail_to_pass": ["test.server_test.MetricsHandlerTest::test_get"], "python": "3.8.3"}
+{"case": "bip-luigi-1-r", "status": "excluded", "reason": "rewritten variant whose code is not in the project history"}
+{"case": "bip-luigi-3", "status": "valid", "fail_to_pass": ["test.parameter_test.TestSerializeTupleParameter::testSerialize"], "python": "3.8.3"}
+{"case": "bip-luigi-3-r", "status": "excluded", "reason": "rewritten variant whose code is not in the project history"}
+{"case": "bip-matplotlib-10", "status": "no_tests_ran", "python": "3.8.1"}
+{"case": "bip-matplotlib-10-r", "status": "excluded", "reason": "rewritten variant whose code is not in the project history"}
+{"case": "bip-matplotlib-9", "status": "no_tests_ran", "python": "3.8.1"}
+{"case": "bip-matplotlib-9-r", "status": "excluded", "reason": "rewritten variant whose code is not in the project history"}
+{"case": "bip-pandas-155", "status": "no_tests_ran", "python": "3.8.3"}
+{"case": "bip-pandas-155-r", "status": "excluded", "reason": "rewritten variant whose code is not in the project history"}
+{"case": "bip-pandas-63", "status": "no_tests_ran", "python": "3.8.3"}
+{"case": "bip-pandas-63-r", "status": "excluded", "reason": "rewritten variant whose code is not in the project history"}
+{"case": "bip-pysnooper-3", "status": "no_fail_to_pass", "python": "3.8.1"}
+{"case": "bip-pysnooper-3-r", "status": "excluded", "reason": "rewritten variant whose code is not in the project history"}
+{"case": "bip-sanic-1", "status": "valid", "fail_to_pass": ["tests.test_blueprints::test_bp_middleware_order"], "python": "3.8.3"}
+{"case": "bip-sanic-1-r", "status": "excluded", "reason": "rewritten variant whose code is not in the project history"}
+{"case": "bip-sanic-4", "status": "no_tests_ran", "python": "3.8.3"}
+{"case": "bip-sanic-4-r", "status": "excluded", "reason": "rewritten variant whose code is not in the project history"}
+{"case": "bip-scrapy-21", "status": "no_tests_ran", "python": "3.8.3"}
+{"case": "bip-scrapy-21-r", "status": "excluded", "reason": "rewritten variant whose code is not in the project history"}
+{"case": "bip-scrapy-39", "status": "valid", "fail_to_pass": ["tests.test_spider.DeprecationTest::test_make_requests_from_url_deprecated"], "python": "3.8.3"}
+{"case": "bip-scrapy-39-r", "status": "excluded", "reason": "rewritten variant whose code is not in the project history"}
+{"case": "bip-spacy-1", "status": "no_tests_ran", "python": "3.7.7"}
+{"case": "bip-spacy-1-r", "status": "excluded", "reason": "rewritten variant whose code is not in the project history"}
+{"case": "bip-spacy-4", "status": "no_tests_ran", "python": "3.8.3"}
+{"case": "bip-spacy-4-r", "status": "excluded", "reason": "rewritten variant whose code is not in the project history"}
+{"case": "bip-thefuck-32", "status": "no_fail_to_pass", "python": "3.7.0"}
+{"case": "bip-thefuck-32-r", "status": "excluded", "reason": "rewritten variant whose code is not in the project history"}
+{"case": "bip-tornado-2", "status": "valid", "fail_to_pass": ["tornado.test.httpclient_test.HTTPClientCommonTestCase::test_redirect_put_without_body"], "python": "3.7.0"}
+{"case": "bip-tornado-2-r", "status": "excluded", "reason": "rewritten variant whose code is not in the project history"}
+{"case": "bip-tornado-3", "status": "valid", "fail_to_pass": ["tornado.test.httpclient_test.SyncHTTPClientSubprocessTest::test_destructor_log"], "python": "3.7.0"}
+{"case": "bip-tornado-3-r", "status": "excluded", "reason": "rewritten variant whose code is not in the project history"}
+{"case": "bip-tqdm-1", "status": "valid", "fail_to_pass": ["tqdm.tests.tests_contrib::test_enumerate"], "python": "3.6.9"}
+{"case": "bip-tqdm-1-r", "status": "excluded", "reason": "rewritten variant whose code is not in the project history"}
+{"case": "bip-tqdm-6", "status": "valid", "fail_to_pass": ["tqdm.tests.tests_synchronisation::test_imap"], "python": "3.6.9"}
+{"case": "bip-tqdm-6-r", "status": "excluded", "reason": "rewritten variant whose code is not in the project history"}
+{"case": "bip-youtube-dl-11", "status": "valid", "fail_to_pass": ["test.test_utils.TestUtil::test_str_to_int"], "python": "3.7.4"}
+{"case": "bip-youtube-dl-11-r", "status": "excluded", "reason": "rewritten variant whose code is not in the project history"}
+{"case": "bip-youtube-dl-7", "status": "valid", "fail_to_pass": ["test.test_utils.TestUtil::test_js_to_json_realworld"], "python": "3.7.0"}
+{"case": "bip-youtube-dl-7-r", "status": "excluded", "reason": "rewritten variant whose code is not in the project history"}
+{"case": "c-01-cachekey", "status": "prepared"}
+{"case": "c-02-pluralize", "status": "prepared"}
+{"case": "c-03-slash", "status": "prepared"}
+{"case": "c-04-informational", "status": "prepared"}
+{"case": "c-05-clamp", "status": "prepared"}
+{"case": "c-06-lines", "status": "prepared"}
+{"case": "c-07-quarter", "status": "prepared"}
+{"case": "c-08-query", "status": "prepared"}
+{"case": "c-09-exists", "status": "prepared"}
+{"case": "c-10-mime", "status": "prepared"}
+{"case": "k-01-find-hook", "status": "prepared"}
+{"case": "k-02-matched-commands", "status": "prepared"}
+{"case": "k-03-content-disposition", "status": "prepared"}
+{"case": "k-04-arg-to-iter", "status": "prepared"}
+{"case": "k-05-half-open", "status": "prepared"}
+{"case": "k-06-entity-headers", "status": "prepared"}
+{"case": "k-07-get-closest", "status": "prepared"}
+{"case": "rec-aiohttp-13069", "status": "valid", "fail_to_pass": ["tests.test_multipart_helpers.TestParseContentDisposition::test_ows_before_separator"], "python": "3.12"}
+{"case": "rec-aiohttp-13468", "status": "valid", "fail_to_pass": ["tests.test_web_websocket_functional::test_websocket_frames_pipelined_behind_request_burst"], "python": "3.12"}
+{"case": "rec-anyio-1312", "status": "valid", "fail_to_pass": ["tests.test_from_thread.TestRunSyncFromThread::test_get_current_task[asyncio+eager]", "tests.test_from_thread.TestRunSyncFromThread::test_get_current_task[asyncio+uvloop]", "tests.test_from_thread.TestRunSyncFromThread::test_get_current_task[asyncio]"], "python": "3.12"}
+{"case": "rec-attrs-1593", "status": "valid", "fail_to_pass": ["tests.test_annotations::test_is_class_var[annot4]"], "python": "3.12"}
+{"case": "rec-babel-1198", "status": "valid", "fail_to_pass": ["tests.messages.test_checkers::test_python_format_invalid[msgid6-foo]"], "python": "3.12"}
+{"case": "rec-beets-6912", "status": "valid", "fail_to_pass": ["test.plugins.test_discogs.TestDGSearchResponse::test_raises_after_invalid_json_retry", "test.plugins.test_discogs.TestDGSearchResponse::test_retries_invalid_json_response"], "python": "3.12"}
+{"case": "rec-beets-7052", "status": "valid", "fail_to_pass": ["test.plugins.test_titlecase.TestTitlecasePlugin::test_separators_with_length_changing_replace"], "python": "3.12"}
+{"case": "rec-black-5564", "status": "valid", "fail_to_pass": ["tests.test_format::test_simple_format[preview_redundant_generator_parentheses_skip_mtc]"], "python": "3.12"}
+{"case": "rec-black-5625", "status": "valid", "fail_to_pass": ["tests.test_format::test_simple_format[type_ignore_after_other_comment]"], "python": "3.12"}
+{"case": "rec-borg-10072", "status": "valid", "fail_to_pass": ["src.borg.testsuite.archiver.check_cmd_test::test_repair_finish_flushes_pack_writer[archiver]"], "python": "3.12"}
+{"case": "rec-borg-9871", "status": "valid", "fail_to_pass": ["src.borg.testsuite.storelocking_test.TestLock::test_exclusive_lock_timeout_leaves_no_lock"], "python": "3.12"}
+{"case": "rec-build-1294", "status": "valid", "fail_to_pass": ["tests.test_main::test_write_report_honors_umask[False-18-420]"], "python": "3.12"}
+{"case": "rec-celery-10836", "status": "valid", "fail_to_pass": ["t.smoke.tests.test_disabled_backend.test_disabled_backend::test_chain_failure_with_disabled_backend[celery_setup_worker-celery_rabbitmq_broker]", "t.smoke.tests.test_disabled_backend.test_disabled_backend::test_chain_failure_with_disabled_backend[celery_setup_worker-celery_redis_broker]", "t.unit.backends.test_base.test_BaseBackend_dict::test_fail_chain_does_not_call_get_state_for_plain_chain", "t.unit.backends.test_base.test_DisabledBackend::test_fail_chain_with_plain_chain"], "python": "3.12"}
+{"case": "rec-celery-11109", "status": "valid", "fail_to_pass": ["t.unit.tasks.test_canvas.test_Signature::test_init_preserves_kwargs_when_caller_mutates_dict"], "python": "3.12"}
+{"case": "rec-click-3764", "status": "valid", "fail_to_pass": ["tests.test_termui::test_tempfile_pager_closes_file_before_unlink"], "python": "3.12"}
+{"case": "rec-conan-20139", "status": "valid", "fail_to_pass": ["test.integration.graph.test_replace_requires::test_replace_requires_cpp_info_requires_issue[True-True]"], "python": "3.12"}
+{"case": "rec-conan-20150", "status": "valid", "fail_to_pass": ["test.integration.workspace.test_workspace.TestComplete::test_complete_ordering[True]"], "python": "3.12"}
+{"case": "rec-dateutil-950abb6d", "status": "valid", "fail_to_pass": ["tests.test_rrule.RRuleTest::testXNamed"], "python": "3.12"}
+{"case": "rec-django-37242", "status": "excluded", "reason": "the changed tests need GDAL and a spatial database backend"}
+{"case": "rec-django-37520", "status": "valid", "fail_to_pass": ["expressions.tests.NegatedExpressionTests.test_values_null"], "python": "3.12"}
+{"case": "rec-django-rest-framework-10073", "status": "valid", "fail_to_pass": ["tests.test_filters.OrderingFilterTests::test_get_template_context_annotation_label"], "python": "3.12"}
+{"case": "rec-falcon-2673", "status": "valid", "fail_to_pass": ["tests.test_http_method_routing.TestHttpMethodRouting::test_default_on_options_with_on_request[asgi]", "tests.test_http_method_routing.TestHttpMethodRouting::test_default_on_options_with_on_request[wsgi]"], "python": "3.12"}
+{"case": "rec-falcon-2682", "status": "valid", "fail_to_pass": ["tests.test_request_attrs::test_root_path_non_ascii_wsgi"], "python": "3.12"}
+{"case": "rec-fastapi-16011", "status": "valid", "fail_to_pass": ["tests.test_frontend::test_index_fallback_for_navigation_request[/users/jane.doe-text/html]", "tests.test_frontend::test_index_fallback_for_navigation_request[/v/1.2.3-application/xhtml+xml]"], "python": "3.12"}
+{"case": "rec-fastapi-16484", "status": "valid", "fail_to_pass": ["tests.test_router_include_context::test_included_starlette_host_keeps_prefix_runtime_and_url_path_for", "tests.test_router_include_context::test_included_starlette_mount_keeps_prefix_runtime_and_url_path_for", "tests.test_router_include_context::test_iter_route_contexts_returns_included_route_metadata[APIWebSocketRoute-None]", "tests.test_router_include_context::test_iter_route_contexts_returns_included_route_metadata[Route-methods1]", "tests.test_router_include_context::test_iter_route_contexts_returns_included_route_metadata[WebSocketRoute-None]", "tests.test_router_include_context::test_iter_route_contexts_supports_nested_repeated_live_websocket_routes"], "python": "3.12"}
+{"case": "rec-filesystem_spec-2196", "status": "valid", "fail_to_pass": ["fsspec.implementations.tests.test_ftp::test_cat_file_negative_start_empty_or_missing", "fsspec.implementations.tests.test_ftp::test_cat_file_start[-100]", "fsspec.implementations.tests.test_ftp::test_cat_file_start[-10]", "fsspec.implementations.tests.test_ftp::test_cat_file_start[-3]"], "python": "3.12"}
+{"case": "rec-filesystem_spec-2380", "status": "valid", "fail_to_pass": ["fsspec.implementations.tests.test_local::test_discard_closes_file"], "python": "3.12"}
+{"case": "rec-gunicorn-3687", "status": "valid", "fail_to_pass": ["tests.test_dirty_arbiter.TestDirtyArbiterTimeoutConnection::test_late_response_not_given_to_next_request", "tests.test_dirty_arbiter.TestDirtyArbiterTimeoutConnection::test_timeout_closes_worker_connection"], "python": "3.12"}
+{"case": "rec-hatch-2397", "status": "valid", "fail_to_pass": ["tests.env.test_utils::test_get_env_var[hyphenated-both]", "tests.env.test_utils::test_get_env_var[hyphenated-plugin]", "tests.env.test_utils::test_get_env_var[mixed-case-and-hyphens]", "tests.env.test_utils::test_get_env_var[multiple-hyphens]"], "python": "3.12"}
+{"case": "rec-hypothesis-4986", "status": "valid", "fail_to_pass": ["hypothesis.tests.conjecture.test_shrinker::test_lower_integers_together"], "python": "3.12"}
+{"case": "rec-hypothesis-5005", "status": "valid", "fail_to_pass": ["hypothesis.tests.nocover.test_scrutineer::test_symlinked_stdlib_and_site_packages"], "python": "3.12"}
+{"case": "rec-isort-986b53f1", "status": "valid", "fail_to_pass": ["tests.unit.test_regressions::test_long_combined_straight_imports_keep_their_module_names_issue_2723"], "python": "3.12"}
+{"case": "rec-isort-c5b42221", "status": "no_fail_to_pass", "python": "3.12"}
+{"case": "rec-kivy-9393", "status": "valid", "fail_to_pass": ["test_lang.LangTestCase::test_fstring_boolop_names"], "python": "3.12"}
+{"case": "rec-kivy-9493", "status": "excluded", "reason": "the changed tests need the SDL3 text provider, which needs a display"}
+{"case": "rec-loguru-1507", "status": "valid", "fail_to_pass": ["tests.test_datetime::test_formatting_timezone_offset_down_to_the_second[HH-mm-ss zz Z ZZ--12345.06702-01-02-03 ABC -03:25:45.067020 -032545.067020]", "tests.test_datetime::test_formatting_timezone_offset_down_to_the_second[YYYY-MM-DD HH-mm-ss zz Z ZZ--3661-2018-06-09 01-02-03 ABC -01:01:01 -010101]"], "python": "3.12"}
+{"case": "rec-luigi-3491", "status": "valid", "fail_to_pass": ["test.safe_extractor_test.TestSafeExtract::test_safe_extract_with_sibling_directory_sharing_prefix"], "python": "3.12"}
+{"case": "rec-markdown-1621", "status": "valid", "fail_to_pass": ["tests.test_apis.testAtomicString::testInlineProcessorAdvancesSearchIndex"], "python": "3.12"}
+{"case": "rec-markdown-dc26ab5c", "status": "valid", "fail_to_pass": ["tests.test_syntax.extensions.test_toc.TestTOCWithAttrList::testBareIdAttribute", "tests.test_syntax.extensions.test_toc.TestTOCWithAttrList::testBareIdAttributeWithTOCMarker"], "python": "3.12"}
+{"case": "rec-marshmallow-3016", "status": "valid", "fail_to_pass": ["tests.test_validate::test_url_absolute_valid[http://example.org#fragment]", "tests.test_validate::test_url_absolute_valid[http://user@example.com#fragment]", "tests.test_validate::test_url_relative_only_valid[#frag]", "tests.test_validate::test_url_relative_valid[#frag]"], "python": "3.12"}
+{"case": "rec-marshmallow-5761beab", "status": "valid", "fail_to_pass": ["tests.test_fields.TestPluckFiekd::test_pluck_empty_data_key[False]", "tests.test_fields.TestPluckFiekd::test_pluck_empty_data_key[True]"], "python": "3.12"}
+{"case": "rec-matplotlib-32067", "status": "valid", "fail_to_pass": ["lib.matplotlib.tests.test_animation::test_movie_writer_args_not_implemented"], "python": "3.12"}
+{"case": "rec-matplotlib-32349", "status": "valid", "fail_to_pass": ["lib.matplotlib.tests.test_widgets::test_lasso_selector_callback_exception_resets_state", "lib.matplotlib.tests.test_widgets::test_selector_callback_exception_resets_state[RectangleSelector-interactive]", "lib.matplotlib.tests.test_widgets::test_selector_callback_exception_resets_state[RectangleSelector]", "lib.matplotlib.tests.test_widgets::test_selector_callback_exception_resets_state[SpanSelector-interactive]", "lib.matplotlib.tests.test_widgets::test_selector_callback_exception_resets_state[SpanSelector]", "lib.matplotlib.tests.test_widgets::test_span_selector_callback_exception_does_not_leak_to_other_selector"], "python": "3.12"}
+{"case": "rec-mistune-462", "status": "valid", "fail_to_pass": ["tests.test_renderers.TestMarkdownRendererRoundTrip::test_escaped_emphasis_markers"], "python": "3.12"}
+{"case": "rec-mistune-505", "status": "valid", "fail_to_pass": ["tests.test_renderers.TestRendererListLineEndings::test_markdown_list_content", "tests.test_renderers.TestRendererListLineEndings::test_rst_list_content"], "python": "3.12"}
+{"case": "rec-mitmproxy-8537", "status": "valid", "fail_to_pass": ["test.mitmproxy.test_flowfilter.TestMatchingHTTPFlow::test_unary_before_closing_bracket"], "python": "3.12"}
+{"case": "rec-more-itertools-1200", "status": "valid", "fail_to_pass": ["tests.test_more.SlicedTests::test_negative"], "python": "3.12"}
+{"case": "rec-more-itertools-1269", "status": "valid", "fail_to_pass": ["tests.test_more.SeekableTest::test_maxlen_zero_bool_does_not_drop_items", "tests.test_more.SeekableTest::test_maxlen_zero_peek_does_not_drop_items"], "python": "3.12"}
+{"case": "rec-mypy-22283", "status": "valid", "fail_to_pass": ["mypyc.test.test_emit.TestEmitter::test_emit_line_with_indented_braces"], "python": "3.12"}
+{"case": "rec-networkx-8800", "status": "valid", "fail_to_pass": ["networkx.algorithms.isomorphism.tests.test_ismags.TestSubgraphIsomorphism::test_edgeless_subgraph_with_edge_match", "networkx.algorithms.isomorphism.tests.test_ismags.TestSubgraphIsomorphism::test_subgraph_color_with_only_node", "networkx.algorithms.isomorphism.tests.test_ismags.TestSubgraphIsomorphism::test_subgraph_with_graph_only_node_color"], "python": "3.12"}
+{"case": "rec-packaging-1301", "status": "valid", "fail_to_pass": ["tests.test_tags.TestGenericTags::test__generic_abi_cpython_missing_version[.cpython-.so]", "tests.test_tags.TestGenericTags::test__generic_abi_cpython_missing_version[.cpython.so]"], "python": "3.12"}
+{"case": "rec-pandas-66160", "status": "valid", "fail_to_pass": ["pandas.tests.dtypes.test_missing::test_array_equivalent_nonnative_complex_bytes", "pandas.tests.dtypes.test_missing::test_array_equivalent_nonnative_or_float16[>f4-True]", "pandas.tests.dtypes.test_missing::test_array_equivalent_nonnative_or_float16[>f8-True]", "pandas.tests.dtypes.test_missing::test_array_equivalent_nonnative_or_float16[float16-True]"], "python": "3.12"}
+{"case": "rec-parsel-369", "status": "valid", "fail_to_pass": ["tests.test_selector.TestSelector::test_remove_root_element_selector_xml", "tests.test_selector.TestSelectorBytes::test_remove_root_element_selector_xml"], "python": "3.12"}
+{"case": "rec-pdm-3864", "status": "valid", "fail_to_pass": ["tests.test_formats::test_convert_flit_unparseable_module[__version__ = '1.0'\\nprint 'not python 3'\\n]", "tests.test_formats::test_convert_flit_unparseable_module[__version__ = '1.0'\\x00\\n]"], "python": "3.12"}
+{"case": "rec-pdm-3951", "status": "valid", "fail_to_pass": ["tests.models.test_marker::test_split_pyspec[python_version != '3.*'--!=3.*]", "tests.models.test_marker::test_split_pyspec[python_version == '3.*'--==3.*]"], "python": "3.12"}
+{"case": "rec-pillow-10427", "status": "valid", "fail_to_pass": ["Tests.test_imageops::test_pa_color[color1]", "Tests.test_imageops::test_pa_color[color2]", "Tests.test_imageops::test_pa_color[red]"], "python": "3.12"}
+{"case": "rec-pillow-10431", "status": "valid", "fail_to_pass": ["Tests.test_file_gif::test_roundtrip_other_alpha_modes[PA]", "Tests.test_file_gif::test_roundtrip_other_alpha_modes[RGBa]", "Tests.test_file_gif::test_roundtrip_other_rgb_modes[CMYK]", "Tests.test_file_gif::test_roundtrip_other_rgb_modes[HSV]", "Tests.test_file_gif::test_roundtrip_other_rgb_modes[LAB]", "Tests.test_file_gif::test_roundtrip_other_rgb_modes[RGBX]", "Tests.test_file_gif::test_roundtrip_other_rgb_modes[YCbCr]"], "python": "3.12"}
+{"case": "rec-pip-14179", "status": "valid", "fail_to_pass": ["tests.unit.test_network_session.TestSSLContextAdapterMixinProxy::test_https_proxy_uses_same_ssl_context_for_both_legs"], "python": "3.12"}
+{"case": "rec-pip-14418", "status": "no_fail_to_pass", "python": "3.12", "errors": ["E       AssertionError: Missing wheels in /tmp/work/trees/rec-pip-14418/tests/data/common_wheels, expected 1 got '[]'. Are you running the tests via nox? See https://pip.pypa.io/en/latest/development/getting-started/#running-tests", "E       assert 0 == 1"]}
+{"case": "rec-pip-tools-2507", "status": "valid", "fail_to_pass": ["tests.test_sync::test_diff_leave_direct_url_pip_alone", "tests.test_sync::test_diff_leave_direct_url_pip_alone_without_spaces"], "python": "3.12"}
+{"case": "rec-pipenv-6818", "status": "valid", "fail_to_pass": ["tests.unit.test_dependencies::test_translate_markers_groups_or_before_joining_shorthand_keys[entry0]", "tests.unit.test_dependencies::test_translate_markers_groups_or_before_joining_shorthand_keys[entry1]"], "python": "3.12"}
+{"case": "rec-pipenv-6823", "status": "valid", "fail_to_pass": ["tests.unit.test_markers::test_shorthand_marker_keys_group_or_in_markers"], "python": "3.12"}
+{"case": "rec-pluggy-772", "status": "valid", "fail_to_pass": ["testing.test_pluginmanager::test_register"], "python": "3.12"}
+{"case": "rec-pluggy-809", "status": "valid", "fail_to_pass": ["testing.test_pluginmanager::test_load_setuptools_ignores_declined_plugins"], "python": "3.12"}
+{"case": "rec-poetry-11175", "status": "valid", "fail_to_pass": ["tests.console.commands.source.test_add::test_source_add_error_invalid_priority"], "python": "3.12"}
+{"case": "rec-pydantic-13374", "status": "valid", "fail_to_pass": ["tests.test_json_schema::test_warn_on_mixed_compose"], "python": "3.12"}
+{"case": "rec-pydantic-13632", "status": "valid", "fail_to_pass": ["tests.test_json_schema::test_bool_discriminated_union"], "python": "3.12"}
+{"case": "rec-pygithub-3487", "status": "valid", "fail_to_pass": ["tests.GitRelease.GitRelease::testGetLazyLatestRelease"], "python": "3.12"}
+{"case": "rec-pygments-3215", "status": "valid", "fail_to_pass": ["tests.test_raw_token::test_raw_token_error_color"], "python": "3.12"}
+{"case": "rec-pyinstaller-9490", "status": "valid", "fail_to_pass": ["tests.functional.test_gi::test_gi_gst_plugin_path[onedir]", "tests.functional.test_gi::test_gi_gst_plugin_path[onefile]"], "python": "3.12"}
+{"case": "rec-pylint-11780", "status": "valid", "fail_to_pass": ["tests.test_functional::test_functional[cs_consider_using_augmented_assign]"], "python": "3.12"}
+{"case": "rec-pyupgrade-1086", "status": "valid", "fail_to_pass": ["tests.features.type_checking_imports_test::test_noop[not at module scope]"], "python": "3.12"}
+{"case": "rec-pyupgrade-1091", "status": "valid", "fail_to_pass": ["tests.features.identity_equality_test::test_fix_is_compare_to_literal[float equals bool True]", "tests.features.identity_equality_test::test_fix_is_compare_to_literal[int equals bool True]"], "python": "3.12"}
+{"case": "rec-quart-cb4d1b60", "status": "valid", "fail_to_pass": ["tests.test_asgi::test__handle_exception[False-False-False]", "tests.test_asgi::test__handle_exception[True-False-True]"], "python": "3.12"}
+{"case": "rec-rq-2505", "status": "valid", "fail_to_pass": ["tests.test_rate_limit.TestRateLimitEnqueue::test_requeue_waits_for_capacity"], "python": "3.12"}
+{"case": "rec-rq-2506", "status": "valid", "fail_to_pass": ["tests.test_rate_limit.TestRateLimitRetry::test_delayed_retry_releases_slot"], "python": "3.12"}
+{"case": "rec-scikit-learn-35216", "status": "valid", "fail_to_pass": ["sklearn.ensemble._hist_gradient_boosting.tests.test_binning::test_binmapper_weighted_vs_repeated_equivalence[42-all-positive-weight-250]", "sklearn.ensemble._hist_gradient_boosting.tests.test_binning::test_binmapper_weighted_vs_repeated_equivalence[42-all-positive-weight-50]"], "python": "3.12"}
+{"case": "rec-scrapy-8113", "status": "valid", "fail_to_pass": ["tests.test_utils_datatypes.TestLocalCache::test_cache_update_existing_key_does_not_evict"], "python": "3.12"}
+{"case": "rec-scrapy-8386", "status": "valid", "fail_to_pass": ["tests.test_downloadermiddleware_robotstxt.TestRobotsTxtMiddleware::test_robotstxt_multiple_reqs", "tests.test_downloadermiddleware_robotstxt.TestRobotsTxtMiddleware::test_robotstxt_multiple_reqs_asyncio", "tests.test_downloadermiddleware_robotstxt.TestRobotsTxtMiddleware::test_robotstxt_multiple_reqs_cancelled"], "python": "3.12"}
+{"case": "rec-sentry-python-7201", "status": "valid", "fail_to_pass": ["tests.integrations.starlette.test_starlette::test_segment_name_is_route_resolved_name_span_streaming[/sync/thread_ids]", "tests.integrations.starlette.test_starlette::test_transaction_name_is_route_resolved_name_static[/sync/thread_ids]"], "python": "3.12"}
+{"case": "rec-sentry-python-7955", "status": "valid", "fail_to_pass": ["tests.integrations.boto3.test_client::test_client_call_has_common_attributes[apigateway-get_rest_apis-api_params2-APIGateway.GetRestApis-APIGateway-GetRestApis-None-apigateway.eu-north-1.amazonaws.com-443]"], "python": "3.12"}
+{"case": "rec-setuptools-5363", "status": "valid", "fail_to_pass": ["setuptools.tests.test_build_ext::test_abi3_suffix[config16-None]", "setuptools.tests.test_build_ext::test_abi3_suffix[config17-None]"], "python": "3.12"}
+{"case": "rec-sphinx-14416", "status": "valid", "fail_to_pass": ["tests.test_search::test_js_stemmer_class_name[dutch_porter-stemmer.js-DutchPorterStemmer]", "tests.test_search::test_search_index_gen_zh"], "python": "3.12"}
+{"case": "rec-sqlalchemy-a1a59d3a", "status": "valid", "fail_to_pass": ["test.engine.test_parseconnect.URLTest::test_difference_update_query_generator"], "python": "3.12"}
+{"case": "rec-sqlalchemy-b4e04dc2", "status": "valid", "fail_to_pass": ["test.engine.test_logging.LoggingTokenTest::test_logging_token_falsy_engine[empty]", "test.engine.test_logging.LoggingTokenTest::test_logging_token_falsy_engine[none]", "test.engine.test_logging.LoggingTokenTest::test_logging_token_falsy_fresh_connection[empty]", "test.engine.test_logging.LoggingTokenTest::test_logging_token_falsy_fresh_connection[none]", "test.engine.test_logging.LoggingTokenTest::test_logging_token_reset_twice"], "python": "3.12"}
+{"case": "rec-streamlit-15949", "status": "valid", "fail_to_pass": ["tests.streamlit.web.bootstrap_test.BootstrapSignalHandlerTest::test_signal_handler_defers_stop_to_running_event_loop"], "python": "3.12"}
+{"case": "rec-sympy-30955", "status": "valid", "fail_to_pass": ["sympy.combinatorics.tests.test_fp_groups::test_fp_subgroup_to_fp_group"], "python": "3.12"}
+{"case": "rec-tornado-3747", "status": "valid", "fail_to_pass": ["tornado.test.httputil_test.HTTPHeadersTest.test_delitem", "tornado.test.web_test.ClearHeaderTest.test_clear_header"], "python": "3.12"}
+{"case": "rec-tornado-3842", "status": "valid", "fail_to_pass": ["tornado.test.web_test.CookieTest.test_cookie_special_char"], "python": "3.12"}
+{"case": "rec-tox-4142", "status": "valid", "fail_to_pass": ["tests.tox_env.python.test_python_runner::test_dependency_groups_no_pyproject_file"], "python": "3.12"}
+{"case": "rec-tox-4260", "status": "valid", "fail_to_pass": ["tests.config.test_set_env::test_set_env_environment_file_keeps_value_separator[file-separator]", "tests.config.test_set_env::test_set_env_environment_file_keeps_value_separator[form-feed]", "tests.config.test_set_env::test_set_env_environment_file_keeps_value_separator[group-separator]", "tests.config.test_set_env::test_set_env_environment_file_keeps_value_separator[line-separator]", "tests.config.test_set_env::test_set_env_environment_file_keeps_value_separator[next-line]", "tests.config.test_set_env::test_set_env_environment_file_keeps_value_separator[paragraph-separator]", "tests.config.test_set_env::test_set_env_environment_file_keeps_value_separator[record-separator]", "tests.config.test_set_env::test_set_env_environment_file_keeps_value_separator[vertical-tab]"], "python": "3.12"}
+{"case": "rec-tqdm-1714", "status": "valid", "fail_to_pass": ["tests.tests_asyncio::test_async_iterable"], "python": "3.12"}
+{"case": "rec-urllib3-5315", "status": "valid", "fail_to_pass": ["test.test_response.TestResponse::test_decode_gzip_multi_member_with_max_length[read1]", "test.test_response.TestResponse::test_decode_gzip_multi_member_with_max_length[read]"], "python": "3.12"}
+{"case": "rec-w3lib-417", "status": "no_fail_to_pass", "python": "3.12"}
+{"case": "rec-w3lib-431", "status": "valid", "fail_to_pass": ["tests.test_url::test_safe_url_string_url[http://127.0.0%3A.1%C2%AD/-ValueError]", "tests.test_url::test_safe_url_string_url[http://127.0.0.1%23%C2%AD/-ValueError]", "tests.test_url::test_safe_url_string_url[http://evil.example%40good.example%C2%AD/-ValueError]", "tests.test_url::test_safe_url_string_url[http://example.com%3F%E2%80%8B/-ValueError]"], "python": "3.12"}
+{"case": "rec-wagtail-14191", "status": "valid", "fail_to_pass": ["wagtail.tests.test_page_model.TestUpdateAliases.test_update_aliases_sets_last_published_at"], "python": "3.12"}
+{"case": "rec-wagtail-26358ba9", "status": "no_fail_to_pass", "python": "3.12"}
+{"case": "rec-yt-dlp-17311", "status": "valid", "fail_to_pass": ["test.test_traversal.TestTraversalHelpers::test_subs_list_to_dict"], "python": "3.12"}
+{"case": "rec-yt-dlp-17841", "status": "valid", "fail_to_pass": ["test.test_utils.TestUtil::test_xpath_element"], "python": "3.12"}
+{"case": "rec-zulip-411cab73", "status": "excluded", "reason": "not installable as a package; tests need the provisioned Zulip development environment"}
+{"case": "s-l01-chunk", "status": "prepared"}
+{"case": "s-l02-duration", "status": "prepared"}
+{"case": "s-l03-weekend", "status": "prepared"}
+{"case": "s-l04-samedomain", "status": "prepared"}
+{"case": "s-l05-firstword", "status": "prepared"}
+{"case": "s-l06-eta", "status": "prepared"}
+{"case": "s-l07-statusclass", "status": "prepared"}
+{"case": "s-l08-replays", "status": "prepared"}
+{"case": "s-l09-parsebool", "status": "prepared"}
+{"case": "s-l10-merge", "status": "prepared"}
+{"case": "s-l11-monthrange", "status": "prepared"}
+{"case": "s-l12-envint", "status": "prepared"}
+{"case": "s-l13-percent", "status": "prepared"}
+{"case": "s-l14-range", "status": "prepared"}
+{"case": "s-l15-hookname", "status": "prepared"}
+{"case": "s-l16-domainof", "status": "prepared"}
+{"case": "s-q01-collect", "status": "prepared"}
+{"case": "s-q02-tryjson", "status": "prepared"}
+{"case": "s-q03-version", "status": "prepared"}
+{"case": "s-q04-weekstart", "status": "prepared"}
+{"case": "s-q05-normalize", "status": "prepared"}
+{"case": "s-q06-saferead", "status": "prepared"}
+{"case": "s-q07-debug", "status": "prepared"}
+{"case": "s-q08-tempfd", "status": "prepared"}
+{"case": "s-q09-headers", "status": "prepared"}
+{"case": "s-q10-ishttp", "status": "prepared"}
+{"case": "s-q11-generic", "status": "prepared"}
+{"case": "s-q12-sortdates", "status": "prepared"}
+{"case": "s-s01-hookcmd", "status": "prepared"}
+{"case": "s-s02-legacyreplay", "status": "prepared"}
+{"case": "s-s03-static", "status": "prepared"}
+{"case": "s-s04-fetchjson", "status": "prepared"}
+{"case": "s-s05-ruleexpr", "status": "prepared"}
+{"case": "s-s06-signature", "status": "prepared"}
+{"case": "s-s07-notify", "status": "prepared"}
+{"case": "s-s08-token", "status": "prepared"}
+{"case": "s-s09-next", "status": "prepared"}
+{"case": "s-s10-sql", "status": "prepared"}
+{"case": "s-s11-saveas", "status": "prepared"}
+{"case": "s-s12-yamlconf", "status": "prepared"}
+{"case": "x-01-find-hook", "status": "prepared"}
+{"case": "x-02-valid-hook", "status": "prepared"}
+{"case": "x-03-replay-except", "status": "prepared"}
+{"case": "x-04-prompt-delete", "status": "prepared"}
+{"case": "x-05-get-closest", "status": "prepared"}
+{"case": "x-06-replace-argument", "status": "prepared"}
+{"case": "x-07-memoized-list", "status": "prepared"}
+{"case": "x-08-close-matches", "status": "prepared"}
+{"case": "x-09-content-range", "status": "prepared"}
+{"case": "x-10-unique-filename", "status": "prepared"}
+{"case": "x-11-entity-headers", "status": "prepared"}
+{"case": "x-12-import-string", "status": "prepared"}
+{"case": "x-13-load-object", "status": "prepared"}
+{"case": "x-14-extract-regex", "status": "prepared"}
+{"case": "x-15-set-environ", "status": "prepared"}
+{"case": "x-16-md5sum-path", "status": "prepared"}
+{"case": "x-17-domain-string", "status": "prepared"}
+{"case": "x-18-half-open", "status": "prepared"}
+{"case": "x-19-shared-settings", "status": "prepared"}
+{"case": "x-20-replay-name", "status": "prepared"}

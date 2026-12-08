@@ -8,7 +8,7 @@ authors:
     affiliation: London Metropolitan University
 repository-code: "https://github.com/KazAriyo/ReviewPilot"
 license: MIT
-version: 0.5.0
+version: 0.6.0
 keywords:
   - code review
   - large language models
