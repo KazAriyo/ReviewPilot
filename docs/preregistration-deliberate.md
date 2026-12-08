@@ -65,7 +65,19 @@ least 0.6. Other comments go into the review summary. The rule was chosen on tra
 - **Fixed counterparts (D6-fixed):** the same change for each included D6 bug, with the developer's fix applied
   (`benchmark/make_fixed.py`). The lines the fix touched are recorded as the fix region.
 - **Guardrails:** seeded defects (D1-test, D4) and clean changes (D1-clean, D4-clean).
-- **Development only:** D1-dev, D5-dev and D6-dev with their fixed counterparts (`benchmark/c7_dev.txt`).
+- **Development only:** D1-dev, D5-dev and D6-dev with their fixed counterparts (`benchmark/c7_dev.txt`, 91
+  cases).
+- **Test cases (`benchmark/c7_test.txt`, 258 cases):** 83 D5 bugs; 49 D6 bugs and their 49 fixed counterparts;
+  40 D1-test; 20 D4; 10 D1-clean; 7 D4-clean.
+- **D6 validation (8 December):** 85 of 97 bugs validated (`benchmark/d6_validation.jsonl`), 36 in development
+  and 49 in test. The other 12 were left out:
+  - six have no fail-to-pass test;
+  - Zulip twice (needs its provisioned system);
+  - SQLAlchemy twice (its `pyproject.toml` declares an extra twice, which the installer rejects);
+  - pluggy once (no test ran);
+  - celery once (validation timed out; left out unless a repeat validates it before the freeze).
+- **Checkouts:** before any test review, every one of the 401 cases in the planned sets was checked out in full on
+  GitHub's runners, and its review context was built (Check full checkouts, run 48033282986).
 
 ## 4. Runs
 
