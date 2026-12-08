@@ -47,8 +47,11 @@ def _review_case(c: Case, cfg: Config, provider: Provider, condition: str, run: 
             res.usage.add(usage)
             res.wall_time_s += time.perf_counter() - started
             rec = store.make_record(res, case_id=c.id, set=c.set, condition=condition, run=run)
-            rec["witness_isolated"] = all(w.isolated for w in witnesses) if witnesses else None
+            ran = [w for w in witnesses if w.test]
+            rec["witness_isolated"] = all(w.isolated for w in ran) if ran else None
             rec["witness_seconds"] = round(sum(w.seconds for w in witnesses), 2)
+            rec["witnesses"] = [{"index": w.index, "outcome": w.outcome.value, "attempts": w.attempts,
+                                 "seconds": round(w.seconds, 2), "detail": w.detail[-800:]} for w in witnesses]
             if env.get("fixed_root"):
                 rec["oracle"] = _oracle(res.findings, sandbox, Path(env["fixed_root"]), env.get("fixed_files"))
             return rec

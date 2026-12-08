@@ -223,7 +223,8 @@ def test_c6_run_records_witness_outcomes(tmp_path):
     run_llm_condition([case], cfg, provider, "C6", 1, tmp_path / "none.jsonl", progress=lambda m: None)
     rec = next(store.read(out))
     assert rec["condition"] == "C6" and rec["findings"][0]["witness"] == "witnessed"
-    assert rec["witness_seconds"] >= 0
+    assert rec["witness_seconds"] >= 0 and rec["witness_isolated"] in (True, False)
+    assert rec["witnesses"][0]["index"] == 0 and rec["witnesses"][0]["outcome"] == "witnessed"
     assert rec["oracle"] == [{"index": 0, "on_fixed": "refuted"}]
     assert next(store.read(tmp_path / "none.jsonl"))["error"] == "no execution environment"
 
