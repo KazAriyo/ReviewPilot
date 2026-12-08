@@ -13,8 +13,8 @@ from reviewpilot.github_client import format_comment
 from reviewpilot.models import Category, Finding, ReviewResult, WitnessOutcome
 from reviewpilot.providers import MockProvider
 from reviewpilot.validate import parse_findings
-from reviewpilot.witness import (Sandbox, attach, build_witness_prompt, extract_test, gate, module_names,
-                                 witness)
+from reviewpilot.witness import (Sandbox, attach, build_witness_prompt, execute, extract_test, gate,
+                                 module_names, witness)
 
 PAGES = '''def page_count(total, size):
     return total // size
@@ -121,13 +121,50 @@ def test_broken_test_is_repaired_with_the_error(tmp_path):
 
     w = witness(finding(), PAGES, MockProvider(responder), sandbox(root))
     assert w.outcome == WitnessOutcome.WITNESSED and w.attempts == 2
-    assert "did not reach the code under review" in prompts[1] and "shop.missing" in prompts[1]
+    assert "never reached the lines in the finding" in prompts[1] and "shop.missing" in prompts[1]
 
 
 def test_error_confined_to_the_test_stays_broken_after_repairs(tmp_path):
     root = repo(tmp_path, PAGES)
     w = witness(finding(), PAGES, scripted(BROKEN_NAME), sandbox(root), max_repairs=1)
     assert w.outcome == WitnessOutcome.BROKEN and w.attempts == 2
+
+
+UNRELATED = '''```python
+import os
+
+from shop.pages import page_count
+
+
+def test_passes_without_running_the_code():
+    assert os.sep
+
+
+def test_fails_elsewhere():
+    page_count(10, 5)
+    raise KeyError("helper")
+```'''
+
+CRASH_IN_CODE = '''```python
+from shop.pages import page_count
+
+
+def test_zero_size():
+    assert page_count(10, 0) == 0
+```'''
+
+
+def test_classification_follows_the_named_file(tmp_path):
+    root = repo(tmp_path, PAGES)
+    box = sandbox(root)
+    unrelated = extract_test(UNRELATED)
+    passing = unrelated.split("def test_fails")[0]
+    assert execute(passing, box, root / "shop" / "pages.py")[0] == WitnessOutcome.BROKEN
+    outcome, detail, _ = execute(unrelated, box, root / "shop" / "pages.py")
+    assert outcome == WitnessOutcome.BROKEN and "helper" in detail
+    assert execute(extract_test(CRASH_IN_CODE), box, root / "shop" / "pages.py")[0] == WitnessOutcome.WITNESSED
+    never = execute(passing, box, root / "shop" / "__init__.py")
+    assert never[0] == WitnessOutcome.BROKEN and "never ran code in __init__.py" in never[1]
 
 
 def test_untestable_finding_is_left_unverified(tmp_path):
@@ -148,8 +185,11 @@ def test_witness_runs_without_the_callers_secrets(tmp_path, monkeypatch):
     probe = '''```python
 import os
 
+from shop.pages import page_count
+
 
 def test_secret_is_not_visible():
+    page_count(10, 5)
     assert os.environ.get("ANTHROPIC_API_KEY") == "sk-ant-should-not-leak"
 ```'''
     w = witness(finding(), PAGES, scripted(probe), sandbox(root))

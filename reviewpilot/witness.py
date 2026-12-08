@@ -28,7 +28,8 @@ network, no sleeping, and no files outside the tmp_path fixture.
 3. Write at most 60 lines in total. The test must be deterministic.
 4. Take the expected behaviour from evidence in the code: its docstring, names, type hints, error messages, or how \
 the surrounding code uses it. Assert exactly the behaviour the finding describes, through return values, raised \
-exceptions or public attributes, never private ones.
+exceptions or public attributes, never private ones. Never wrap the failure the finding predicts in pytest.raises: \
+if the finding says the code crashes, call it normally so that the crash fails the test.
 5. Reach the code through the entry point the finding names, with real objects made by the project's own \
 constructors, factories or test helpers (the project's tests package is importable when it exists). Use mocks, \
 SimpleNamespace or hand-written stand-ins only for network or other external services.
@@ -42,7 +43,8 @@ or another process), answer exactly NOT_TESTABLE.
 
 Answer with the test module only, inside one ```python block."""
 
-REPAIR_NOTE = """Your previous test did not reach the code under review. Fix the test itself so that it runs. \
+REPAIR_NOTE = """Your previous test did not demonstrate the finding: it never reached the lines in the finding, or \
+it failed for another reason. Fix the test itself so that it reaches the code under review and checks the finding. \
 Do not weaken what it asserts.
 
 Previous test:
@@ -50,10 +52,41 @@ Previous test:
 {test}
 ```
 
-Error:
+Problem:
 ```
 {error}
 ```"""
+
+REACH_PLUGIN = """import os
+import sys
+import threading
+
+import pytest
+
+TARGET = os.path.realpath({target!r})
+MARK = {mark!r}
+SEEN = {{}}
+
+
+def _hook(frame, event, arg):
+    name = frame.f_code.co_filename
+    hit = SEEN.get(name)
+    if hit is None:
+        hit = SEEN[name] = os.path.realpath(name) == TARGET
+    if hit:
+        open(MARK, "w").close()
+        sys.setprofile(None)
+        threading.setprofile(None)
+
+
+@pytest.hookimpl(hookwrapper=True)
+def pytest_runtest_call(item):
+    sys.setprofile(_hook)
+    threading.setprofile(_hook)
+    yield
+    sys.setprofile(None)
+    threading.setprofile(None)
+"""
 
 BEHAVIOURAL = (Category.LOGIC, Category.SECURITY)
 _BLOCK = re.compile(r"```(?:python)?\s*\n(.*?)```", re.S)
@@ -156,6 +189,11 @@ def exception_name(trace: str) -> str:
     return ""
 
 
+def _raised_in(trace: str, path: Path) -> bool:
+    frames = _FRAME.findall(trace)
+    return bool(frames) and Path(frames[-1]).resolve() == path.resolve()
+
+
 def _from_code_under_review(trace: str, root: Path, test_file: Path) -> bool:
     frames = [Path(p) for p in _FRAME.findall(trace)]
     if not frames:
@@ -168,25 +206,44 @@ def _from_code_under_review(trace: str, root: Path, test_file: Path) -> bool:
     return last.resolve() != test_file.resolve()
 
 
-def classify(returncode: int, report: Path, root: Path, test_file: Path, output: str) -> tuple[WitnessOutcome, str]:
+def _demonstrates(kind: str, trace: str, root: Path, test_file: Path, target: Path | None) -> bool:
+    if kind == "Failed" or (kind == "AssertionError" and _raised_in(trace, test_file)):
+        return True
+    if target is None:
+        return kind in _ASSERTION or _from_code_under_review(trace, root, test_file)
+    return _raised_in(trace, target)
+
+
+def classify(returncode: int, report: Path, root: Path, test_file: Path, output: str,
+             target: Path | None = None, reached: bool | None = None) -> tuple[WitnessOutcome, str]:
+    missed = f"the test never ran code in {target.name}" if target is not None else ""
     if returncode == 0:
+        if reached is False:
+            return WitnessOutcome.BROKEN, missed
         return WitnessOutcome.REFUTED, "all assertions held"
     if returncode != 1:
         return WitnessOutcome.BROKEN, output[-1500:]
     failures = _outcomes(report)
-    for tag, kind, trace in failures:
-        if tag == "failure" and (kind in _ASSERTION or _from_code_under_review(trace, root, test_file)):
-            return WitnessOutcome.WITNESSED, trace[-1500:]
+    if reached is not False:
+        for tag, kind, trace in failures:
+            if tag == "failure" and _demonstrates(kind, trace, root, test_file, target):
+                return WitnessOutcome.WITNESSED, trace[-1500:]
     detail = failures[0][2] if failures else output
+    if reached is False:
+        detail = f"{missed}\n{detail}"
     return WitnessOutcome.BROKEN, detail[-1500:]
 
 
-def execute(test: str, sandbox: Sandbox) -> tuple[WitnessOutcome, str, bool]:
+def execute(test: str, sandbox: Sandbox, target: Path | None = None) -> tuple[WitnessOutcome, str, bool]:
     with tempfile.TemporaryDirectory(prefix="witness-") as tmp:
         work = Path(tmp)
         test_file = work / "test_witness.py"
         test_file.write_text(test, encoding="utf-8")
         (work / "pytest.ini").write_text("[pytest]\n", encoding="utf-8")
+        mark = work / "reached"
+        if target is not None:
+            (work / "conftest.py").write_text(REACH_PLUGIN.format(target=str(target), mark=str(mark)),
+                                              encoding="utf-8")
         report = work / "report.xml"
         paths = [str(sandbox.root)] + [str(sandbox.root / p) for p in sandbox.extra_paths]
         if (sandbox.root / "src").is_dir():
@@ -201,8 +258,9 @@ def execute(test: str, sandbox: Sandbox) -> tuple[WitnessOutcome, str, bool]:
         prefix = sandbox.prefix(env)
         if sandbox.run_as:
             work.chmod(0o777)
-            test_file.chmod(0o644)
-            (work / "pytest.ini").chmod(0o644)
+            for name in ("test_witness.py", "pytest.ini", "conftest.py"):
+                if (work / name).exists():
+                    (work / name).chmod(0o644)
         cmd = prefix + [sandbox.python, "-m", "pytest", "-q", "-p", "no:cacheprovider", "--tb=native",
                         "-c", str(work / "pytest.ini"), "--rootdir", str(work), f"--junitxml={report}",
                         str(test_file)]
@@ -211,7 +269,9 @@ def execute(test: str, sandbox: Sandbox) -> tuple[WitnessOutcome, str, bool]:
                                   timeout=sandbox.timeout, check=False)
         except subprocess.TimeoutExpired:
             return WitnessOutcome.TIMEOUT, f"no result after {sandbox.timeout}s", bool(prefix)
-        outcome, detail = classify(proc.returncode, report, sandbox.root, test_file, proc.stdout + proc.stderr)
+        reached = mark.exists() if target is not None else None
+        outcome, detail = classify(proc.returncode, report, sandbox.root, test_file, proc.stdout + proc.stderr,
+                                   target, reached)
         return outcome, detail, bool(prefix)
 
 
@@ -233,7 +293,7 @@ def witness(finding: Finding, source: str, provider: Provider, sandbox: Sandbox,
             result.detail = "not testable"
             break
         result.test = test
-        result.outcome, result.detail, result.isolated = execute(test, sandbox)
+        result.outcome, result.detail, result.isolated = execute(test, sandbox, sandbox.root / finding.file)
         if result.outcome != WitnessOutcome.BROKEN:
             break
         user = prompt.user + "\n\n" + REPAIR_NOTE.format(test=test, error=result.detail[-1200:])

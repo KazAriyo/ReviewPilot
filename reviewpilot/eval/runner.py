@@ -62,16 +62,17 @@ def _review_case(c: Case, cfg: Config, provider: Provider, condition: str, run: 
 
 
 def _oracle(findings: list[Finding], sandbox: Sandbox, fixed_root: Path, files: list[str] | None = None) -> list[dict]:
-    tests = [(i, f.witness_test) for i, f in enumerate(findings)
+    tests = [(i, f.witness_test, f.file) for i, f in enumerate(findings)
              if f.witness == WitnessOutcome.WITNESSED and f.witness_test]
     if not tests:
         return []
     if not files:
         fixed = Sandbox(python=sandbox.python, root=fixed_root, timeout=sandbox.timeout,
                         isolate_network=sandbox.isolate_network, extra_paths=sandbox.extra_paths)
-        return [{"index": i, "on_fixed": execute(test, fixed)[0].value} for i, test in tests]
+        return [{"index": i, "on_fixed": execute(test, fixed, fixed_root / name)[0].value} for i, test, name in tests]
     with _fixed_in_place(sandbox.root, fixed_root, files):
-        return [{"index": i, "on_fixed": execute(test, sandbox)[0].value} for i, test in tests]
+        return [{"index": i, "on_fixed": execute(test, sandbox, sandbox.root / name)[0].value}
+                for i, test, name in tests]
 
 
 @contextmanager

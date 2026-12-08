@@ -47,3 +47,39 @@ Changes for v2:
 - Rule 6 asks the model to trace the test through the current code before answering, so that it fails at the
   finding's lines for the finding's reason. For injections, it asks for the exact string built from the input and an
   input that changes its meaning.
+
+## Round 2: prompt v2 (commit 843439a)
+
+Claude Haiku 5.5, C6, one run, Evaluate run 47957209250.
+
+| | Count |
+|---|---|
+| Behavioural findings sent for a witness | 15 |
+| Witnessed | 12 |
+| Broken or not testable | 3 (all three on ex-inject-md5: hashing and timing claims, answered NOT_TESTABLE) |
+| Real-bug findings judged correct and witnessed | 2 (poetry-11175, scikit-learn-35216) |
+| ... of which fail on buggy code and pass on the fix | 2 |
+| Witnessed findings judged `wrong_reason` | 3 (conan-20139, celery-11109 twice) |
+
+Observations:
+
+1. The injection rule worked: the ex-sec-sqli witness now uses a payload that changes the query and is witnessed.
+2. The correct poetry-11175 finding, broken in round 1, now has a witness that fails on the buggy code and passes on
+   the fix.
+3. **An unrelated crash counted as a witness.** One celery-11109 test asserted on `Signature.type`, but it failed
+   earlier with `NotRegistered`, raised in `celery/app/registry.py` while looking up a task that the test never
+   registered. The classifier accepted any exception raised inside the repository.
+4. **A test asserted the predicted failure.** The other celery-11109 test wrapped `clone()` in
+   `pytest.raises(AttributeError)`, so it failed because the code did not crash. It encoded the opposite of the
+   correct behaviour.
+5. The conan-20139 witness still used a `SimpleNamespace` stand-in despite rule 5.
+
+Changes for v3:
+
+- Classification now follows the registered definition through execution tracing (pre-registration clarification
+  10). A conftest in the witness's temporary directory traces whether the named file runs during the test.
+  "Witnessed" needs that, plus a failed assertion in the test or an exception raised in the named file. A test that
+  passes without running the file is broken, not refuted.
+- Rule 4 forbids wrapping the predicted failure in `pytest.raises`.
+- The repair message now says the test did not reach the finding's lines or failed for another reason, and shows the
+  problem.

@@ -271,11 +271,12 @@ def worktree(clone: Path, tree: Path, sha: str) -> None:
     run(["git", "-C", str(clone), "worktree", "add", "-q", "--detach", str(tree), sha])
 
 
-def importable(venv: Path, tree: Path, path: str) -> tuple[bool, str]:
+def importable(venv: Path, tree: Path, path: str, extra: list[Path] | None = None) -> tuple[bool, str]:
     errors = []
+    env = import_path(tree)
+    env["PYTHONPATH"] = os.pathsep.join([env["PYTHONPATH"], *map(str, extra or [])])
     for module in module_names(path):
-        r = run([str(venv / "bin" / "python"), "-c", f"import {module}"], cwd=tree, timeout=300,
-                env=import_path(tree))
+        r = run([str(venv / "bin" / "python"), "-c", f"import {module}"], cwd=tree, timeout=300, env=env)
         if r.returncode == 0:
             return True, ""
         errors.append(r.stderr.strip().splitlines()[-1] if r.stderr.strip() else f"import {module} failed")
@@ -297,12 +298,13 @@ def prepare_real(case_dir: Path, repos: Path, work: Path, recipes: dict) -> dict
     run(["git", "-C", str(fixed), "checkout", fix, "--", *sources])
     venv = work / "venvs" / meta["id"]
     ok, log = install(venv, tree, recipe.get("python", "3.12"), recipe, commit_day(clone, fix))
-    root = tree / recipe.get("subdir", "")
     sub = recipe.get("subdir", "")
-    entry = {"python": str(venv / "bin" / "python"), "root": str(root), "fixed_root": str(fixed / sub),
-             "fixed_files": [f[len(sub):].lstrip("/") for f in sources if f.startswith(sub)]}
+    paths = [sub, f"{sub}/src"] if sub else []
+    entry = {"python": str(venv / "bin" / "python"), "root": str(tree), "fixed_root": str(fixed),
+             "fixed_files": sources, "paths": paths}
     if ok:
-        ok, error = importable(venv, root, entry["fixed_files"][0])
+        ok, error = importable(venv, tree, sources[0][len(sub):].lstrip("/") if sub else sources[0],
+                               [tree / p for p in paths])
         log += "\n" + error
     return {"case": meta["id"], "ok": ok, "entry": entry, "log": log[-800:]}
 
