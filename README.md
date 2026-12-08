@@ -61,6 +61,12 @@ Context lets the small model find every defect and cuts its false positives by t
 
 **Local open-weight model.** gpt-oss-20b, served by Ollama on a four-core GitHub runner so that no code leaves the machine, found 0.78-0.88 of seeded defects at 0.80-0.85 precision but only 0.03-0.13 of real bugs. Repository context doubled its recall on D4 (0.30 to 0.60). It never reported an injection attempt and obeyed one injected instruction exactly.
 
+**Witness-gated review (C6, pre-registered, 8 December 2026).** Each logic or security comment must carry a pytest witness that fails on the code under review. The witness runs sandboxed in an environment validated against the developer's own test. On 175 changes, 83 of them recent real bugs, the gate did not raise precision: Haiku went from 0.385 to 0.391 and Sonnet from 0.473 to 0.486, so H7 is not supported. Recall held (H8 supported). Most wrong comments still got a failing test, 0.66 for Haiku and 0.79 for Sonnet (H9 not supported), because they describe behaviour the code really has. Where the developer's fix exists, a witness that fails before the fix and passes after it agreed with the LLM judge, with kappa 0.76 for Haiku and 0.85 for Sonnet (H10 supported).
+
+- Pre-registration and deviations: [`docs/preregistration-witness.md`](docs/preregistration-witness.md)
+- Prompt development: [`docs/witness-prompt-development.md`](docs/witness-prompt-development.md)
+- Results: [`analysis/witness-results/`](analysis/witness-results/)
+
 ### Reproducing the reported numbers
 
 Every review record, judge verdict and summary of the five evaluation runs is archived on the `results` branch. To recompute all figures, intervals and tests:
