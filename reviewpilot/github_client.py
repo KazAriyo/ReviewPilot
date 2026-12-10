@@ -82,6 +82,20 @@ class GitHubClient:
                     posted.append((c["path"], m.group(1), int(line)))
         return posted
 
+    def review_comments(self, repo: str, number: int) -> list[dict]:
+        out: list[dict] = []
+        for page in range(1, 11):
+            r = self._request("GET", f"/repos/{repo}/pulls/{number}/comments", params={"per_page": 100, "page": page})
+            if r.status_code != 200 or not r.json():
+                break
+            out += r.json()
+        return out
+
+    def reply_to_comment(self, repo: str, number: int, comment_id: int, body: str) -> None:
+        r = self._request("POST", f"/repos/{repo}/pulls/{number}/comments/{comment_id}/replies", json={"body": body})
+        if r.status_code >= 300:
+            raise GitHubError(f"reply failed: {r.status_code} {r.text[:300]}")
+
     def post_review(self, repo: str, number: int, commit_sha: str, body: str, findings: list[Finding]) -> dict:
         url = f"/repos/{repo}/pulls/{number}/reviews"
         comments = [comment_payload(f) for f in findings]
@@ -110,6 +124,11 @@ def comment_payload(f: Finding) -> dict:
         c["start_line"] = f.line_start
         c["start_side"] = "RIGHT"
     return c
+
+
+def is_reviewpilot_comment(comment: dict) -> bool:
+    body = comment.get("body") or ""
+    return bool(_HEADER_RE.match(body)) and _SIGNATURE in body and (comment.get("user") or {}).get("type") == "Bot"
 
 
 def format_comment(f: Finding) -> str:

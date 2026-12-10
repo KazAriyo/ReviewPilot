@@ -25,6 +25,7 @@ features:
 
 suggest_changes: true       # one-click GitHub suggestions when the fix is a change to the commented lines
 incremental: true           # on new pushes, review only the commits since the last review
+conversation: true          # answer replies to ReviewPilot comments in their thread
 
 min_severity: low
 inline_min_severity: medium

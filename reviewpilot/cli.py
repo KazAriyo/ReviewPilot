@@ -14,7 +14,9 @@ from .diff import parse_unified_diff
 from .eval.benchmark import load_benchmark, make_diff
 from .eval.judge import judge_agreement, run_judge
 from .eval.runner import run_baseline, run_llm_condition, summarise, summary_markdown, unmatched_template
-from .github_client import GitHubClient, GitHubError, already_posted, format_summary, split_tiers
+from .converse import MAX_BOT_REPLIES, TRUSTED_ROLES, Thread, answer_reply
+from .github_client import (GitHubClient, GitHubError, already_posted, format_summary, is_reviewpilot_comment,
+                            split_tiers)
 from .models import WitnessOutcome
 from .pipeline import Reviewer
 from .providers import KEY_ENV, ProviderError, make_provider
@@ -25,9 +27,49 @@ def _log(msg: str) -> None:
     print(f"[reviewpilot] {msg}", file=sys.stderr)
 
 
+def _known_secrets() -> tuple[str, ...]:
+    return tuple(v for k, v in os.environ.items() if k.endswith(("_API_KEY", "_TOKEN")) and v)
+
+
+def cmd_reply(event: dict, cfg, workspace: Path) -> int:
+    comment, pr, repo = event["comment"], event["pull_request"], event["repository"]["full_name"]
+    root_id = comment.get("in_reply_to_id")
+    why = ("conversation is switched off" if not cfg.conversation
+           else "not a new reply" if event.get("action") != "created" or not root_id
+           else "the reply comes from a bot" if (comment.get("user") or {}).get("type") == "Bot"
+           else "only owners, members and collaborators get answers"
+           if comment.get("author_association") not in TRUSTED_ROLES else "")
+    if why:
+        _log(f"skipping: {why}")
+        return 0
+    gh = GitHubClient(os.environ.get("GITHUB_TOKEN", ""), os.environ.get("GITHUB_API_URL", "https://api.github.com"))
+    comments = gh.review_comments(repo, pr["number"])
+    root = next((c for c in comments if c.get("id") == root_id), None)
+    if root is None or not is_reviewpilot_comment(root):
+        _log("skipping: the thread was not started by ReviewPilot")
+        return 0
+    thread = sorted((c for c in comments if c.get("in_reply_to_id") == root_id), key=lambda c: c.get("id", 0))
+    if sum((c.get("user") or {}).get("type") == "Bot" for c in thread) >= MAX_BOT_REPLIES:
+        _log("skipping: this thread already has the most replies ReviewPilot gives")
+        return 0
+    end = root.get("line") or root.get("original_line") or 1
+    start = root.get("start_line") or root.get("original_start_line") or end
+    history = [("ReviewPilot" if (c.get("user") or {}).get("type") == "Bot" else "Developer", c.get("body") or "")
+               for c in thread if c.get("id") != comment.get("id")]
+    provider = make_provider(tune_model(cfg.model, cfg.features))
+    answer = answer_reply(provider, Thread(root["path"], start, end, root["body"], history, comment.get("body") or ""),
+                          workspace, _known_secrets())
+    if answer is None:
+        _log("no usable answer from the model")
+        return 0
+    gh.reply_to_comment(repo, pr["number"], root_id, answer.body)
+    _log(f"replied{' and withdrew the comment' if answer.withdraw else ''}, ${answer.usage.cost_usd:.4f}")
+    return 0
+
+
 def cmd_action(args: argparse.Namespace) -> int:
     event_name = os.environ.get("GITHUB_EVENT_NAME", "")
-    if event_name != "pull_request":
+    if event_name not in ("pull_request", "pull_request_review_comment"):
         _log(f"skipping: event '{event_name}' is not pull_request")
         return 0
     event = json.loads(Path(os.environ["GITHUB_EVENT_PATH"]).read_text(encoding="utf-8"))
@@ -42,13 +84,15 @@ def cmd_action(args: argparse.Namespace) -> int:
         why = "fork pull requests do not receive repository secrets" if is_fork else f"{key_env} is not set"
         _log(f"skipping: {why}")
         return 0
+    if event_name == "pull_request_review_comment":
+        return cmd_reply(event, cfg, workspace)
     if pr.get("draft") and not args.review_drafts:
         _log("skipping: draft pull request")
         return 0
 
     gh = GitHubClient(os.environ.get("GITHUB_TOKEN", ""), os.environ.get("GITHUB_API_URL", "https://api.github.com"))
     diff = gh.get_diff(repo, pr["number"])
-    secrets = tuple(v for k, v in os.environ.items() if k.endswith(("_API_KEY", "_TOKEN")) and v)
+    secrets = _known_secrets()
     cfg.model = tune_model(cfg.model, cfg.features)
     reviewer = Reviewer(cfg, make_provider(cfg.model), repo_root=workspace, known_secrets=secrets)
     head = pr["head"]["sha"]

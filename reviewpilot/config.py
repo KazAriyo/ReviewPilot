@@ -57,6 +57,7 @@ class Config(BaseModel):
     samples: int = Field(default=1, ge=1, le=5)
     suggest_changes: bool = False
     incremental: bool = True
+    conversation: bool = True
     inline_min_support: float = 0.5
     min_confidence: float = 0.3
     max_comments: int = 25

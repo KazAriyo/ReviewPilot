@@ -73,7 +73,19 @@ code, where they do not crowd the pull request. They are worth a glance: some re
 comment it has already made on the same lines. If the history was rewritten (for example after a rebase), it reviews
 the whole pull request again.
 
-When a comment is wrong, resolve it or reply to say why. ReviewPilot does not read replies, but your teammates will.
+## Talking to ReviewPilot
+
+Reply to any ReviewPilot comment and it answers in the same thread, usually within a minute:
+
+- Ask why ("Why is this a problem?") and it explains with reference to the code.
+- Ask for a fix ("Can you fix this?") and, when the fix is a change to the commented lines, it replies with a
+  suggested change you can apply with one click.
+- Explain why it is wrong ("This list is never empty, the caller checks it") and, if you are right, it says so and
+  withdraws the comment.
+
+Only replies from the repository's owners, members and collaborators are answered, at most five per thread, and
+never replies from bots. Turn this off with `conversation: false`. The example workflow already listens for review
+comments (`pull_request_review_comment`).
 
 ## Tuning
 
@@ -88,6 +100,7 @@ When a comment is wrong, resolve it or reply to say why. ReviewPilot does not re
 | `features.pr_pass` | `false` | One more pass over the whole pull request: a walkthrough in the summary, problems that span files, and callers outside the pull request that a changed function may break |
 | `suggest_changes` | `false` | One-click suggested changes in comments |
 | `incremental` | `true` | Review only new commits after a push |
+| `conversation` | `true` | Answer replies to ReviewPilot comments |
 | `features.related_tests` | `false` | Show the model existing tests that call the changed functions |
 | `features.history` | `false` | Show the model the file's last five commits; set `fetch-depth: 50` in the checkout step |
 
