@@ -49,6 +49,25 @@ escalation:
   model: {provider: anthropic, name: claude-sonnet-5-5, max_output_tokens: 2000}
 ```
 
+**A fallback model** keeps reviews coming when the main model fails (an outage, a rate limit or an exhausted
+credit balance) or its key is missing. Failed requests are sent to the fallback, and the summary says how many:
+
+```yaml
+fallback: {provider: ollama, name: gpt-oss:20b}
+```
+
+A local fallback needs Ollama on the runner. Add this step before ReviewPilot in the workflow (a standard
+`ubuntu-latest` runner is enough for gpt-oss-20b, at one to three minutes per review):
+
+```yaml
+      - name: Start a local model
+        run: |
+          curl -fsSL https://ollama.com/install.sh | sh
+          ollama pull gpt-oss:20b
+```
+
+A cloud fallback, such as another provider, needs its own key as a secret.
+
 **Private** runs the model on the runner itself, and no code is sent to a provider. It needs a runner with enough memory
 for the model and takes one to three minutes per review. Local models found planted defects well but few real bugs
 in the evaluation, and one of them followed an instruction hidden in a pull request, so read its comments with more
@@ -113,6 +132,7 @@ To use it, react with a thumbs-down to comments that are wrong or not useful, or
 | `suggest_changes` | `false` | One-click suggested changes in comments |
 | `incremental` | `true` | Review only new commits after a push |
 | `conversation` | `true` | Answer replies to ReviewPilot comments |
+| `fallback` | none | A second model used when the main model fails or its key is missing |
 | `learn_from_feedback` | `true` | Use thumbs-down reactions and withdrawn comments to avoid repeating rejected comments |
 | `features.related_tests` | `false` | Show the model existing tests that call the changed functions |
 | `features.history` | `false` | Show the model the file's last five commits; set `fetch-depth: 50` in the checkout step |

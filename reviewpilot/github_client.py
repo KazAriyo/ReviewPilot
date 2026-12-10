@@ -177,7 +177,8 @@ def split_tiers(findings: list[Finding], minimum: Severity, min_confidence: floa
 
 
 def format_summary(result: ReviewResult, repeated: int = 0, notes: list[Finding] | None = None,
-                   head: str | None = None, since: str | None = None, demoted: int = 0) -> str:
+                   head: str | None = None, since: str | None = None, demoted: int = 0,
+                   fallback: tuple[str, int] | None = None) -> str:
     counts = {c: sum(f.category == c for f in result.findings) for c in Category}
     u = result.usage
     lines = ["### ReviewPilot review", ""]
@@ -185,6 +186,9 @@ def format_summary(result: ReviewResult, repeated: int = 0, notes: list[Finding]
         lines += ["**What this pull request does**", ""] + [f"- {b}" for b in result.walkthrough] + [""]
     if since:
         lines += [f"Reviewed the commits pushed since the last review (`{since[:7]}`).", ""]
+    if fallback and fallback[1]:
+        lines += [f"The main model failed on {fallback[1]} request(s), which were reviewed by the fallback model "
+                  f"`{fallback[0]}` instead.", ""]
     if result.errors:
         lines += [f"{len(result.errors)} part(s) of the change could not be reviewed because the model request "
                   "failed. Push again to retry.", ""]

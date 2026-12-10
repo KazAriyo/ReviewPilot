@@ -48,6 +48,7 @@ class Escalation(BaseModel):
 class Config(BaseModel):
     model: ModelConfig = Field(default_factory=ModelConfig)
     escalation: Escalation = Field(default_factory=Escalation)
+    fallback: ModelConfig | None = None
     features: Features = Field(default_factory=Features)
     ignore_paths: list[str] = Field(default_factory=lambda: ["**/migrations/**", "**/*.lock"])
     include_extensions: list[str] = Field(default_factory=lambda: [".py"])

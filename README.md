@@ -129,6 +129,7 @@ Further options, all in `examples/reviewpilot.yml`:
 - `related_tests` and `history`: add the existing tests that call the changed functions, and the file's recent commits, to the review (section 10).
 - `features.pr_pass`: after the file-by-file review, one more pass over the whole pull request writes a walkthrough and looks for problems that span files, including callers outside the pull request of functions whose signature changed.
 - `suggest_changes`: when a fix is a change to the commented lines, the comment carries a GitHub suggestion that can be applied with one click.
+- `fallback`: a second model, for example a local one through Ollama, that reviews any request the main model fails (an outage, a rate limit or exhausted credit) or every request when its key is missing. The summary says when it was used.
 - `conversation` (on by default): reply to a ReviewPilot comment to ask why, ask for a fix (answered with a one-click suggestion) or say why it is wrong; ReviewPilot answers in the thread and withdraws comments it agrees were wrong. Only owners, members and collaborators get answers.
 - `learn_from_feedback` (on by default): comments the team voted down, or that ReviewPilot withdrew after a reply, are shown to the model as examples of what not to raise, and similar new findings go to the summary instead of the code.
 - `incremental` (on by default): after a new push, only the commits since the last review are reviewed, and comments already made are not repeated.

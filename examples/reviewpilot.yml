@@ -23,6 +23,9 @@ features:
 #   silent_min_lines: 4     no findings on a change of at least this many added code lines
 #   mode: union             or replace
 
+# A second model used when the main one fails or its key is missing (Ollama must run on the runner):
+# fallback: {provider: ollama, name: gpt-oss:20b}
+
 suggest_changes: true       # one-click GitHub suggestions when the fix is a change to the commented lines
 incremental: true           # on new pushes, review only the commits since the last review
 conversation: true          # answer replies to ReviewPilot comments in their thread

@@ -160,6 +160,21 @@ class MockProvider:
         return Completion(text, Usage(input_tokens=len(system + user) // 4, output_tokens=len(text) // 4, calls=1))
 
 
+class FallbackProvider:
+    def __init__(self, primary: Provider, fallback: Provider):
+        self.primary = primary
+        self.fallback = fallback
+        self.name = primary.name
+        self.failures: list[str] = []
+
+    def complete(self, system: str, user: str) -> Completion:
+        try:
+            return self.primary.complete(system, user)
+        except ProviderError as e:
+            self.failures.append(str(e)[:200])
+            return self.fallback.complete(system, user)
+
+
 def make_provider(cfg: ModelConfig) -> Provider:
     if cfg.provider == "anthropic":
         return AnthropicProvider(cfg)

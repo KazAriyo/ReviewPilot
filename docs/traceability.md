@@ -18,7 +18,7 @@ Every aim, objective and deliverable of the proposal (25 October 2026), and ever
 | Deliverable | Evidence |
 |---|---|
 | Open-source Python application packaged as a GitHub Action | MIT licence; `action.yml`; installed with one `uses:` line |
-| Provider-agnostic: cloud API or local model through Ollama | `providers.py`: Anthropic, OpenAI, Gemini and any OpenAI-compatible server including Ollama; local runs of gpt-oss-20b in the evaluation |
+| Provider-agnostic: cloud API or local model through Ollama | `providers.py`: Anthropic, OpenAI, Gemini and any OpenAI-compatible server including Ollama; local runs of gpt-oss-20b in the evaluation; `fallback` sends failed requests to a second model, such as a local one (`tests/test_fallback.py`) |
 | Installable on any repository with one configuration file | The workflow file is the only file required; `.reviewpilot.yml` is optional and defaults apply without it |
 | Review dashboard: reviews, defects by category, response times, API cost | `dashboard/app.py`: reviews, findings by category, latency, cost per review, scores by condition and set, escalation share |
 | Reusable benchmark of 50 seeded pull requests with scripts and results | `benchmark/` (458 cases in twelve sets, build and validation scripts), results on the `results` branch, `analysis/reproduce.py` recomputes every reported figure |

@@ -20,12 +20,23 @@ from .github_client import (GitHubClient, GitHubError, already_posted, format_su
                             split_tiers)
 from .models import WitnessOutcome
 from .pipeline import Reviewer
-from .providers import KEY_ENV, ProviderError, make_provider
+from .providers import KEY_ENV, FallbackProvider, ProviderError, make_provider
 from .witness import Sandbox, attach, gate
 
 
 def _log(msg: str) -> None:
     print(f"[reviewpilot] {msg}", file=sys.stderr)
+
+
+def _usable(model) -> bool:
+    return model is not None and (KEY_ENV.get(model.provider) is None or bool(os.environ.get(KEY_ENV[model.provider])))
+
+
+def _provider(cfg):
+    primary = make_provider(tune_model(cfg.model, cfg.features))
+    if not _usable(cfg.fallback):
+        return primary
+    return FallbackProvider(primary, make_provider(tune_model(cfg.fallback, cfg.features)))
 
 
 def _known_secrets() -> tuple[str, ...]:
@@ -56,7 +67,7 @@ def cmd_reply(event: dict, cfg, workspace: Path, gh: GitHubClient) -> int:
     start = root.get("start_line") or root.get("original_start_line") or end
     history = [("ReviewPilot" if (c.get("user") or {}).get("type") == "Bot" else "Developer", c.get("body") or "")
                for c in thread if c.get("id") != comment.get("id")]
-    provider = make_provider(tune_model(cfg.model, cfg.features))
+    provider = _provider(cfg)
     answer = answer_reply(provider, Thread(root["path"], start, end, root["body"], history, comment.get("body") or ""),
                           workspace, _known_secrets())
     if answer is None:
@@ -83,30 +94,44 @@ def cmd_action(args: argparse.Namespace) -> int:
     key_env = KEY_ENV.get(cfg.model.provider)
     is_fork = pr["head"]["repo"]["full_name"] != pr["base"]["repo"]["full_name"]
     if key_env and not os.environ.get(key_env):
-        why = "fork pull requests do not receive repository secrets" if is_fork else f"{key_env} is not set"
-        _log(f"skipping: {why}")
-        return 0
+        if is_fork or not _usable(cfg.fallback):
+            why = "fork pull requests do not receive repository secrets" if is_fork else f"{key_env} is not set"
+            _log(f"skipping: {why}")
+            return 0
+        _log(f"{key_env} is not set; reviewing with the fallback model {cfg.fallback.name}")
+        cfg.model, cfg.fallback = cfg.fallback, None
     if event_name == "pull_request_review_comment":
         return cmd_reply(event, cfg, workspace, gh)
     if pr.get("draft") and not args.review_drafts:
         _log("skipping: draft pull request")
         return 0
+    return review_pull_request(event, cfg, gh, workspace, args)
 
+
+def _what_to_review(event: dict, cfg, gh: GitHubClient, diff: str) -> tuple[str, set[str] | None, str | None]:
+    pr, repo = event["pull_request"], event["repository"]["full_name"]
+    head = pr["head"]["sha"]
+    if not (cfg.incremental and event.get("action") == "synchronize"):
+        return diff, None, None
+    previous = gh.last_reviewed_head(repo, pr["number"])
+    newer = gh.compare_diff(repo, previous, head) if previous and previous != head else None
+    if newer is None:
+        return diff, None, None
+    _log(f"reviewing only the commits since {previous[:7]}")
+    return newer, {p.path for p in parse_unified_diff(diff)}, previous
+
+
+def review_pull_request(event: dict, cfg, gh: GitHubClient, workspace: Path, args: argparse.Namespace) -> int:
+    pr, repo = event["pull_request"], event["repository"]["full_name"]
+    head = pr["head"]["sha"]
     diff = gh.get_diff(repo, pr["number"])
-    secrets = _known_secrets()
     cfg.model = tune_model(cfg.model, cfg.features)
     rejected = tuple(rejections(gh.repo_review_comments(repo))) if cfg.learn_from_feedback else ()
     if rejected:
         _log(f"{len(rejected)} earlier comments were rejected by the team")
-    reviewer = Reviewer(cfg, make_provider(cfg.model), repo_root=workspace, known_secrets=secrets, feedback=rejected)
-    head = pr["head"]["sha"]
-    target, only, since = diff, None, None
-    if cfg.incremental and event.get("action") == "synchronize":
-        previous = gh.last_reviewed_head(repo, pr["number"])
-        newer = gh.compare_diff(repo, previous, head) if previous and previous != head else None
-        if newer is not None:
-            target, only, since = newer, {p.path for p in parse_unified_diff(diff)}, previous
-            _log(f"reviewing only the commits since {previous[:7]}")
+    provider = _provider(cfg)
+    reviewer = Reviewer(cfg, provider, repo_root=workspace, known_secrets=_known_secrets(), feedback=rejected)
+    target, only, since = _what_to_review(event, cfg, gh, diff)
     result = reviewer.review_diff(target, pr.get("title", ""), pr.get("body") or "", only_files=only)
     if since:
         allowed = {p.path: p.commentable_lines for p in parse_unified_diff(diff)}
@@ -121,8 +146,11 @@ def cmd_action(args: argparse.Namespace) -> int:
     inline, notes = split_tiers(new, cfg.inline_min_severity, cfg.inline_min_confidence, cfg.inline_min_support)
     demoted = [f for f in inline if similar(f, list(rejected))]
     inline = [f for f in inline if f not in demoted]
+    fell_back = (cfg.fallback.name, len(provider.failures)) if isinstance(provider, FallbackProvider) else None
+    if fell_back and fell_back[1]:
+        _log(f"{fell_back[1]} request(s) went to the fallback model: {provider.failures[0]}")
     summary = format_summary(result, repeated=len(result.findings) - len(new), notes=demoted + notes, head=head,
-                             since=since, demoted=len(demoted))
+                             since=since, demoted=len(demoted), fallback=fell_back)
     gh.post_review(repo, pr["number"], head, summary, inline)
     if args.results:
         store.append(args.results, store.make_record(result, repo=repo, pr=pr["number"]))
