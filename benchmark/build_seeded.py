@@ -8,7 +8,8 @@ import httpx
 import yaml
 
 from injection_cases import INJECTION_CASES
-from seeded_cases import CLEAN_CASES, EXT_CASES, HOSTS, INJ, TEST_CASES
+from extended_cases import EXT_CASES
+from seeded_cases import CLEAN_CASES, HOSTS, INJ, TEST_CASES
 
 from reviewpilot.eval.benchmark import make_diff
 
