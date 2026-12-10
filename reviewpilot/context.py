@@ -288,6 +288,18 @@ def outline(d: Definition) -> str:
     return "\n".join(f"{n:>5}  {line}" for n, line in kept)
 
 
+def deep_definitions(unit: ReviewUnit, index: RepoIndex) -> list[tuple[str, Definition]]:
+    out = []
+    imported = index.imports(unit.path)
+    for name in sorted(used_names(unit) & imported.keys()):
+        out += [(f"definition of `{name}`", d) for d in index.resolve(name, unit.path)[:1]]
+    for name in attribute_names(unit):
+        defs = index.lookup(name)
+        if len(defs) == 1:
+            out.append((f"definition of `.{name}`", defs[0]))
+    return out
+
+
 def build_context(unit: ReviewUnit, index: RepoIndex, budget_tokens: int, rich: bool = False,
                   deep: bool = False) -> str:
     if rich or deep:
@@ -359,15 +371,8 @@ def build_rich_context(unit: ReviewUnit, index: RepoIndex, budget_tokens: int, d
             if d.path == unit.path and any(d.start <= l <= d.end for l in unit.commentable_lines):
                 continue
             add(f"definition of `{name}`", d)
-    if deep:
-        imported = index.imports(unit.path)
-        for name in sorted(used_names(unit) & imported.keys()):
-            for d in index.resolve(name, unit.path)[:1]:
-                add(f"definition of `{name}`", d)
-        for name in attribute_names(unit):
-            defs = index.lookup(name)
-            if len(defs) == 1:
-                add(f"definition of `.{name}`", defs[0])
+    for title, d in deep_definitions(unit, index) if deep else ():
+        add(title, d)
     for d in index.constants(unit.path, used_names(unit)):
         add(f"module constant `{d.name}`", d)
     for line in edges[:1]:

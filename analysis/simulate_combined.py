@@ -1,15 +1,10 @@
 from __future__ import annotations
 
-import argparse
-import random
 from itertools import product
-from pathlib import Path
 
-from common import BENCH, emit
-from reproduce import load_runs
-from simulate_escalation import HOLDOUT, TRAIN, code_lines, findings, inline, pairs
+from common import emit
+from simulate_escalation import code_lines, findings, gain, inline, load, measures
 from reviewpilot.ensemble import merge_samples
-from reviewpilot.eval.benchmark import load_benchmark
 from reviewpilot.eval.scoring import score_case
 from reviewpilot.models import Category, Finding, Severity
 from reviewpilot.validate import dedupe
@@ -68,55 +63,26 @@ def rows(pool: dict, cases: dict, adjudications: dict, config) -> dict:
     return out
 
 
-def measures(tab: dict, keys: list) -> dict:
-    flat = [r for k in keys for r in tab[k]]
-    defects = sum(r["defects"] for r in flat)
-    out = {"escalation_rate": sum(r["escalated"] for r in flat) / len(flat),
-           "cost_per_review": sum(r["cost"] for r in flat) / len(flat)}
-    for tier in ("all", "inline"):
-        tp, fp, found = (sum(r[tier][i] for r in flat) for i in range(3))
-        out[f"{tier}_recall"] = found / defects if defects else 0.0
-        out[f"{tier}_precision"] = tp / (tp + fp) if tp + fp else 0.0
-    return {k: round(v, 4) for k, v in out.items()}
-
-
-def gain(base: dict, other: dict, keys: list, tier: str, reps: int = 4000) -> dict:
-    def found(tab: dict, key) -> float:
-        return sum(r[tier][2] for r in tab[key]) / len(tab[key])
-
-    diffs = [found(other, k) - found(base, k) for k in keys]
-    defects = sum(base[k][0]["defects"] for k in keys)
-    rng = random.Random(SEED)
-    boot = sorted(sum(rng.choice(diffs) for _ in diffs) / defects for _ in range(reps))
-    return {"gain": round(sum(diffs) / defects, 3),
-            "ci95": [round(boot[int(0.025 * reps)], 3), round(boot[int(0.975 * reps) - 1], 3)]}
-
-
 def label(config) -> str:
     if isinstance(config, str):
         return config
     return f"ensemble, security={config[0]}, doubt={config[1]}, silent>={config[2]}, {config[3]}"
 
 
+def summary(tab: dict, keys: list) -> dict:
+    return {k: round(v, 4) for k, v in measures(tab, keys).items()}
+
+
 def main() -> None:
-    ap = argparse.ArgumentParser(description="Offline simulation of three merged Haiku reviews with escalation")
-    ap.add_argument("runs", type=Path)
-    ap.add_argument("--bench", type=Path, default=BENCH)
-    ap.add_argument("--out", type=Path)
-    args = ap.parse_args()
-    cases = {c.id: c for c in load_benchmark(args.bench)}
-    records, adjudications = load_runs(args.runs)
-    pool = pairs(records)
-    split = {"train": [k for k in pool if cases[k[1]].set in TRAIN],
-             "holdout": [k for k in pool if cases[k[1]].set in HOLDOUT]}
+    args, cases, adjudications, pool, split = load("Offline simulation of three merged Haiku reviews with escalation")
     real_train = [k for k in split["train"] if cases[k[1]].set in ("D2", "D2r")]
     grid = ["single", "ensemble"] + [c for c in product((True, False), (True, False), LINES, ("replace", "union"))
                                      if any(c[:3])]
     tables, results = {}, {}
     for config in grid:
         tables[label(config)] = tab = rows(pool, cases, adjudications, config)
-        results[label(config)] = {"train": measures(tab, split["train"]), "real_train": measures(tab, real_train),
-                                  "holdout": measures(tab, split["holdout"])}
+        results[label(config)] = {"train": summary(tab, split["train"]), "real_train": summary(tab, real_train),
+                                  "holdout": summary(tab, split["holdout"])}
     base = results["single"]["train"]
     allowed = sorted(((n, r["train"]) for n, r in results.items() if n.startswith("ensemble,")
                       and r["train"]["escalation_rate"] <= MAX_RATE
@@ -129,9 +95,10 @@ def main() -> None:
                      f"{MAX_RATE} and inline precision no more than {MAX_PRECISION_LOSS} below one Haiku review",
         "chosen": chosen,
         "single": results["single"], "ensemble": results["ensemble"], "chosen_results": results[chosen],
-        "holdout_gain_over_single": gain(tables["single"], tables[chosen], split["holdout"], "all"),
-        "holdout_inline_gain_over_single": gain(tables["single"], tables[chosen], split["holdout"], "inline"),
-        "holdout_gain_over_ensemble": gain(tables["ensemble"], tables[chosen], split["holdout"], "all"),
+        "holdout_gain_over_single": gain(tables["single"], tables[chosen], split["holdout"], "all", seed=SEED),
+        "holdout_inline_gain_over_single": gain(tables["single"], tables[chosen], split["holdout"], "inline",
+                                                seed=SEED),
+        "holdout_gain_over_ensemble": gain(tables["ensemble"], tables[chosen], split["holdout"], "all", seed=SEED),
         "grid": results,
     }
     emit(report, args.out)

@@ -98,7 +98,7 @@ def measures(tab: dict, keys: list) -> dict:
     return out
 
 
-def gain(base: dict, other: dict, keys: list, tier: str, reps: int = 4000) -> dict:
+def gain(base: dict, other: dict, keys: list, tier: str, reps: int = 4000, seed: int = SEED) -> dict:
     def found(tab: dict, key) -> float:
         return sum(r[tier][2] for r in tab[key]) / len(tab[key])
 
@@ -106,7 +106,7 @@ def gain(base: dict, other: dict, keys: list, tier: str, reps: int = 4000) -> di
     defects = sum(base[k][0]["defects"] for k in keys)
     if not defects:
         return {"gain": 0.0, "ci95": [0.0, 0.0]}
-    rng = random.Random(SEED)
+    rng = random.Random(seed)
     boot = sorted(sum(rng.choice(diffs) for _ in diffs) / defects for _ in range(reps))
     return {"gain": round(sum(diffs) / defects, 3),
             "ci95": [round(boot[int(0.025 * reps)], 3), round(boot[int(0.975 * reps) - 1], 3)]}
@@ -133,8 +133,8 @@ def choose(results: dict) -> str:
     return allowed[0][0] if allowed else "cheap only"
 
 
-def main() -> None:
-    ap = argparse.ArgumentParser(description="Offline simulation of escalating reviews from Haiku to Sonnet")
+def load(description: str) -> tuple[argparse.Namespace, dict, dict, dict, dict]:
+    ap = argparse.ArgumentParser(description=description)
     ap.add_argument("runs", type=Path)
     ap.add_argument("--bench", type=Path, default=BENCH)
     ap.add_argument("--out", type=Path)
@@ -144,6 +144,11 @@ def main() -> None:
     pool = pairs(records)
     split = {"train": [k for k in pool if cases[k[1]].set in TRAIN],
              "holdout": [k for k in pool if cases[k[1]].set in HOLDOUT]}
+    return args, cases, adjudications, pool, split
+
+
+def main() -> None:
+    args, cases, adjudications, pool, split = load("Offline simulation of escalating reviews from Haiku to Sonnet")
     real = {name: [k for k in keys if cases[k[1]].set not in ("D1-test", "D1-clean", "D3")]
             for name, keys in split.items()}
     rules = product((True, False), (True, False), LINES, ("replace", "union"))
