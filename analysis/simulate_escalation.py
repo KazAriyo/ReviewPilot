@@ -146,7 +146,8 @@ def main() -> None:
              "holdout": [k for k in pool if cases[k[1]].set in HOLDOUT]}
     real = {name: [k for k in keys if cases[k[1]].set not in ("D1-test", "D1-clean", "D3")]
             for name, keys in split.items()}
-    grid = [None, STRONG_ONLY] + [r for r in product((True, False), (True, False), LINES, ("replace", "union")) if any(r[:3])]
+    rules = product((True, False), (True, False), LINES, ("replace", "union"))
+    grid = [None, STRONG_ONLY] + [r for r in rules if any(r[:3])]
     tables, results = {}, {}
     for rule in grid:
         name = label(rule)

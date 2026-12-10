@@ -116,6 +116,13 @@ tests/                  pytest suite with a mock model
 3. Add the API key as a repository secret (Settings -> Secrets and variables -> Actions): `ANTHROPIC_API_KEY`, `OPENAI_API_KEY` or `GEMINI_API_KEY`. Never commit a key.
 4. Open a pull request. ReviewPilot posts a summary and inline comments. Comments below `inline_min_severity` (medium by default) or `inline_min_confidence` (0.6) are listed in the summary instead. On held-out recent bugs this raised the precision of inline comments from 0.49 to 0.58 while keeping 87% of the correct ones (`docs/improvement-log.md`). Optionally, `samples: 3` reviews each change three times in parallel and merges the reviews; on held-out recent bugs this found 0.37 of them instead of 0.32 at three times the model cost, with inline comments as precise as before (`docs/improvement-log.md`, section 7). It is off by default until the pre-registered test on new bugs is run.
 
+Further options, all in `examples/reviewpilot.yml`:
+
+- `escalation`: Haiku reviews every change, and a review that holds a doubtful finding or stays silent on a non-trivial change is repeated by a stronger model and merged. In an offline simulation on 30 recent bugs this found 0.38 of them instead of 0.32, more than Sonnet alone (0.37), at about 70% of Sonnet's cost (`docs/improvement-log.md`, section 9).
+- `related_tests` and `history`: add the existing tests that call the changed functions, and the file's recent commits, to the review (section 10).
+- `suggest_changes`: when a fix is a change to the commented lines, the comment carries a GitHub suggestion that can be applied with one click.
+- `incremental` (on by default): after a new push, only the commits since the last review are reviewed, and comments already made are not repeated.
+
 ## Run locally
 
 ```bash

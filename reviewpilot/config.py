@@ -52,6 +52,8 @@ class Config(BaseModel):
     inline_min_severity: Severity = Severity.MEDIUM
     inline_min_confidence: float = 0.6
     samples: int = Field(default=1, ge=1, le=5)
+    suggest_changes: bool = False
+    incremental: bool = True
     inline_min_support: float = 0.5
     min_confidence: float = 0.3
     max_comments: int = 25

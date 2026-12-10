@@ -43,6 +43,7 @@ class Finding(BaseModel):
     title: str = Field(max_length=200)
     message: str = Field(max_length=2000)
     suggestion: str | None = Field(default=None, max_length=2000)
+    replacement: str | None = Field(default=None, max_length=4000)
     confidence: float = Field(default=0.5, ge=0.0, le=1.0)
     cwe: str | None = None
     source: Source = Source.LLM

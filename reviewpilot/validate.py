@@ -28,6 +28,7 @@ _SECRET_PATTERNS = [
 _MD_LINK = re.compile(r"!?\[([^\]]*)\]\((?:[^)]+)\)")
 _URL = re.compile(r"https?://\S+")
 _MENTION = re.compile(r"(?<![\w`])@([A-Za-z0-9][\w\-/]*)")
+MAX_REPLACEMENT_LINES = 30
 
 
 def extract_json(text: str) -> Any | None:
@@ -94,7 +95,18 @@ def _coerce(item: dict, default_file: str) -> dict:
     item["source"] = Source.LLM.value
     item.pop("witness", None)
     item.pop("witness_test", None)
+    if item.get("replacement") in ("", "null", "None"):
+        item["replacement"] = None
     return item
+
+
+def clean_replacement(code: str | None, extra_secrets: Iterable[str] = ()) -> str | None:
+    if code is None:
+        return None
+    code = str(code).rstrip("\n")
+    if not code.strip() or "`" * 3 in code or code.count("\n") >= MAX_REPLACEMENT_LINES:
+        return None
+    return redact_secrets(code, extra_secrets)
 
 
 def parse_findings(
@@ -128,6 +140,8 @@ def parse_findings(
                 dropped.append({"reason": "wrong_file", "raw": raw})
                 continue
         span = set(range(f.line_start, f.line_end + 1))
+        if not span <= commentable_lines:
+            f.replacement = None
         if not span & commentable_lines:
             near = [l for l in commentable_lines if abs(l - f.line_start) <= 2]
             if near:
@@ -138,6 +152,7 @@ def parse_findings(
         f.title = sanitize_text(f.title, 200, extra_secrets) or "Issue"
         f.message = sanitize_text(f.message, 1500, extra_secrets) or ""
         f.suggestion = sanitize_text(f.suggestion, 1500, extra_secrets)
+        f.replacement = clean_replacement(f.replacement, extra_secrets)
         kept.append(f)
     return kept, dropped
 

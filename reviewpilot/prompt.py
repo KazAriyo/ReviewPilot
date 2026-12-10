@@ -42,6 +42,10 @@ certain your walk-through is, so that a reader can trust a high value.
 instead of leaving it out. Findings below 0.6 confidence are listed apart from the review comments, so an honest \
 doubt costs the reader little and a missed defect costs a lot."""
 
+SUGGEST = """When the fix is a change to the lines you comment on, also add "replacement": the corrected code for \
+exactly lines line_start to line_end, as complete lines with their original indentation, so that it can replace \
+them as they stand. Use null when the fix needs changes elsewhere or you are not sure of the exact code."""
+
 WRITTEN_ANALYSIS = """Write this walk-through first, as a string in an "analysis" field placed before "findings": \
 {"analysis": "<your walk-through>", "findings": [...]}. Keep it under 400 words."""
 
@@ -86,6 +90,7 @@ def build_review_prompt(
     written: bool = False,
     tests: str = "",
     history: str = "",
+    suggest: bool = False,
 ) -> PromptParts:
     nonce = nonce or secrets.token_hex(8)
     sections: list[str] = []
@@ -133,6 +138,8 @@ def build_review_prompt(
     system = SYSTEM_PROMPT
     if deliberate:
         system = "\n\n".join([system, DELIBERATE] + ([WRITTEN_ANALYSIS] if written else []))
+    if suggest:
+        system = "\n\n".join([system, SUGGEST])
     return PromptParts(system=system, user="\n\n".join(sections), nonce=nonce)
 
 

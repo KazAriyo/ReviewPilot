@@ -12,6 +12,18 @@ features:
   # rich_context: true     resolve imports and add constants, class outline and call sites
   # deliberate: true       ask for a step-by-step review before the findings
   # think: medium          model thinking (Claude adaptive effort or OpenAI reasoning effort)
+  # related_tests: true    show existing tests that call the changed functions
+  # history: true          list the last five commits to each file (needs fetch-depth in the checkout step)
+
+# Send doubtful or silent reviews to a stronger model and merge the two reviews:
+# escalation:
+#   model: {provider: anthropic, name: claude-sonnet-5-5, max_output_tokens: 2000}
+#   on_doubt: true          a finding below 0.6 confidence
+#   silent_min_lines: 4     no findings on a change of at least this many added code lines
+#   mode: union             or replace
+
+suggest_changes: true       # one-click GitHub suggestions when the fix is a change to the commented lines
+incremental: true           # on new pushes, review only the commits since the last review
 
 min_severity: low
 inline_min_severity: medium

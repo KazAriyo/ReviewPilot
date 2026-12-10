@@ -11,6 +11,7 @@ from .providers import PRICE_SNAPSHOT_DATE
 API_VERSION = "2022-11-28"
 _SIGNATURE = "<sub>ReviewPilot · "
 _HEADER_RE = re.compile(r"^\*\*.+?\*\* · (logic|security|quality) · ")
+_HEAD_MARK = re.compile(r"<!-- reviewpilot:head=([0-9a-f]{7,40}) -->")
 REPEAT_DISTANCE = 3
 
 
@@ -46,6 +47,26 @@ class GitHubClient:
         if r.status_code != 200:
             raise GitHubError(f"get_diff: HTTP {r.status_code}")
         return r.text
+
+    def last_reviewed_head(self, repo: str, number: int) -> str | None:
+        last = None
+        for page in range(1, 6):
+            r = self._request("GET", f"/repos/{repo}/pulls/{number}/reviews", params={"per_page": 100, "page": page})
+            if r.status_code != 200 or not r.json():
+                break
+            for review in r.json():
+                m = _HEAD_MARK.search(review.get("body") or "")
+                if m:
+                    last = m.group(1)
+        return last
+
+    def compare_diff(self, repo: str, base: str, head: str) -> str | None:
+        url = f"/repos/{repo}/compare/{base}...{head}"
+        r = self._request("GET", url)
+        if r.status_code != 200 or r.json().get("status") != "ahead":
+            return None
+        r = self._request("GET", url, headers={"accept": "application/vnd.github.diff"})
+        return r.text if r.status_code == 200 else None
 
     def posted_findings(self, repo: str, number: int) -> list[tuple[str, str, int]]:
         posted: list[tuple[str, str, int]] = []
@@ -96,6 +117,8 @@ def format_comment(f: Finding) -> str:
     parts = [f"**{f.title}** · {' · '.join(tags)}", "", f.message]
     if f.suggestion:
         parts += ["", f"**Suggested fix:** {f.suggestion}"]
+    if f.replacement:
+        parts += ["", "```suggestion", f.replacement, "```"]
     if f.witness == WitnessOutcome.WITNESSED and f.witness_test:
         test = f.witness_test.replace("`" * 3, "`\u200b``")
         parts += ["", "**Verified:** this test fails on the code in this pull request.", "",
@@ -115,10 +138,13 @@ def split_tiers(findings: list[Finding], minimum: Severity, min_confidence: floa
     return [f for f in findings if shown(f)], [f for f in findings if not shown(f)]
 
 
-def format_summary(result: ReviewResult, repeated: int = 0, notes: list[Finding] | None = None) -> str:
+def format_summary(result: ReviewResult, repeated: int = 0, notes: list[Finding] | None = None,
+                   head: str | None = None, since: str | None = None) -> str:
     counts = {c: sum(f.category == c for f in result.findings) for c in Category}
     u = result.usage
     lines = ["### ReviewPilot review", ""]
+    if since:
+        lines += [f"Reviewed the commits pushed since the last review (`{since[:7]}`).", ""]
     if result.errors:
         lines += [f"{len(result.errors)} part(s) of the change could not be reviewed because the model request "
                   "failed. Push again to retry.", ""]
@@ -139,4 +165,6 @@ def format_summary(result: ReviewResult, repeated: int = 0, notes: list[Finding]
                   ""]
         lines += [f"- `{f.file}:{f.line_start}` **{f.title}** · {f.category.value}: {f.message}" for f in notes]
         lines += ["", "</details>"]
+    if head:
+        lines += ["", f"<!-- reviewpilot:head={head} -->"]
     return "\n".join(lines)

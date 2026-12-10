@@ -10,6 +10,7 @@ import yaml
 
 from . import results as store
 from .config import CONDITIONS, load_config, tune_model
+from .diff import parse_unified_diff
 from .eval.benchmark import load_benchmark, make_diff
 from .eval.judge import judge_agreement, run_judge
 from .eval.runner import run_baseline, run_llm_condition, summarise, summary_markdown, unmatched_template
@@ -50,7 +51,19 @@ def cmd_action(args: argparse.Namespace) -> int:
     secrets = tuple(v for k, v in os.environ.items() if k.endswith(("_API_KEY", "_TOKEN")) and v)
     cfg.model = tune_model(cfg.model, cfg.features)
     reviewer = Reviewer(cfg, make_provider(cfg.model), repo_root=workspace, known_secrets=secrets)
-    result = reviewer.review_diff(diff, pr.get("title", ""), pr.get("body") or "")
+    head = pr["head"]["sha"]
+    target, only, since = diff, None, None
+    if cfg.incremental and event.get("action") == "synchronize":
+        previous = gh.last_reviewed_head(repo, pr["number"])
+        newer = gh.compare_diff(repo, previous, head) if previous and previous != head else None
+        if newer is not None:
+            target, only, since = newer, {p.path for p in parse_unified_diff(diff)}, previous
+            _log(f"reviewing only the commits since {previous[:7]}")
+    result = reviewer.review_diff(target, pr.get("title", ""), pr.get("body") or "", only_files=only)
+    if since:
+        allowed = {p.path: p.commentable_lines for p in parse_unified_diff(diff)}
+        result.findings = [f for f in result.findings
+                           if set(range(f.line_start, f.line_end + 1)) <= allowed.get(f.file, set())]
     if cfg.features.witness:
         result = _witness_live(result, cfg, workspace)
     _log(f"{len(result.findings)} findings, {result.usage.calls} model calls, {result.wall_time_s:.1f}s, "
@@ -58,8 +71,8 @@ def cmd_action(args: argparse.Namespace) -> int:
     posted = gh.posted_findings(repo, pr["number"])
     new = [f for f in result.findings if not already_posted(f, posted)]
     inline, notes = split_tiers(new, cfg.inline_min_severity, cfg.inline_min_confidence, cfg.inline_min_support)
-    summary = format_summary(result, repeated=len(result.findings) - len(new), notes=notes)
-    gh.post_review(repo, pr["number"], pr["head"]["sha"], summary, inline)
+    summary = format_summary(result, repeated=len(result.findings) - len(new), notes=notes, head=head, since=since)
+    gh.post_review(repo, pr["number"], head, summary, inline)
     if args.results:
         store.append(args.results, store.make_record(result, repo=repo, pr=pr["number"]))
     return 0

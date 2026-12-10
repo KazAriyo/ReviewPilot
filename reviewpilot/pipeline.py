@@ -55,10 +55,12 @@ class Reviewer:
             self._index = _INDEXES[key]
         return self._index
 
-    def review_diff(self, diff_text: str, pr_title: str = "", pr_body: str = "") -> ReviewResult:
+    def review_diff(self, diff_text: str, pr_title: str = "", pr_body: str = "",
+                    only_files: set[str] | None = None) -> ReviewResult:
         t0 = time.perf_counter()
         result = ReviewResult(model=getattr(self.provider, "name", ""), condition=self.condition)
-        patches = [p for p in parse_unified_diff(diff_text) if self.cfg.wants_file(p.path)]
+        patches = [p for p in parse_unified_diff(diff_text)
+                   if self.cfg.wants_file(p.path) and (only_files is None or p.path in only_files)]
 
         static: list[Finding] = []
         if self.cfg.features.semgrep and self.root is not None:
@@ -110,7 +112,7 @@ class Reviewer:
         prompt = build_review_prompt(unit, title, body, context, static, self.cfg.custom_rules,
                                      deliberate=self.cfg.features.deliberate,
                                      written=self.cfg.features.deliberate and not self.cfg.model.reasoning_effort,
-                                     tests=tests, history=history)
+                                     tests=tests, history=history, suggest=self.cfg.suggest_changes)
         if self.cfg.samples == 1:
             findings, dropped, u, tool_calls = self._sample(unit, prompt)
             usage.add(u)
