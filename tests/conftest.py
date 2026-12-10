@@ -42,3 +42,14 @@ def cases_dir():
 
 def findings_json(*items):
     return json.dumps({"findings": list(items)})
+
+
+@pytest.fixture
+def github_event(tmp_path, monkeypatch):
+    def write(event: dict, name: str = "pull_request"):
+        path = tmp_path / "event.json"
+        path.write_text(json.dumps(event), encoding="utf-8")
+        for key, value in (("GITHUB_EVENT_NAME", name), ("GITHUB_EVENT_PATH", str(path)),
+                           ("GITHUB_WORKSPACE", str(tmp_path)), ("ANTHROPIC_API_KEY", "k")):
+            monkeypatch.setenv(key, value)
+    return write

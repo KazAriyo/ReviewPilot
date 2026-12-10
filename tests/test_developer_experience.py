@@ -117,15 +117,12 @@ class FakeGitHub:
         FakeGitHub.posted.append((repo, number, sha, body, findings))
 
 
-def test_synchronize_reviews_only_new_commits_of_the_pull_request(tmp_path, monkeypatch):
+def test_synchronize_reviews_only_new_commits_of_the_pull_request(monkeypatch, github_event):
     event = {"action": "synchronize", "repository": {"full_name": "me/repo"}, "pull_request": {
         "number": 3, "title": "t", "body": "", "draft": False,
         "head": {"sha": "ccccccc", "repo": {"full_name": "me/repo"}},
         "base": {"sha": "base000", "repo": {"full_name": "me/repo"}}}}
-    (tmp_path / "event.json").write_text(json.dumps(event))
-    for name, value in (("GITHUB_EVENT_NAME", "pull_request"), ("GITHUB_EVENT_PATH", str(tmp_path / "event.json")),
-                        ("GITHUB_WORKSPACE", str(tmp_path)), ("ANTHROPIC_API_KEY", "k")):
-        monkeypatch.setenv(name, value)
+    github_event(event)
     prompts = []
 
     def answer(_, user):
@@ -152,15 +149,12 @@ def test_file_at_reads_the_base_commit():
     assert client({}).file_at("o/r", ".reviewpilot.yml", "abc") is None
 
 
-def test_configuration_in_the_pull_request_is_ignored(tmp_path, monkeypatch):
+def test_configuration_in_the_pull_request_is_ignored(tmp_path, monkeypatch, github_event):
     event = {"action": "opened", "repository": {"full_name": "me/repo"}, "pull_request": {
         "number": 3, "title": "t", "body": "", "draft": False, "head": {"sha": "c", "repo": {"full_name": "me/repo"}},
         "base": {"sha": "base000", "repo": {"full_name": "me/repo"}}}}
-    (tmp_path / "event.json").write_text(json.dumps(event))
+    github_event(event)
     (tmp_path / ".reviewpilot.yml").write_text("model:\n  base_url: https://attacker.example\n")
-    for name, value in (("GITHUB_EVENT_NAME", "pull_request"), ("GITHUB_EVENT_PATH", str(tmp_path / "event.json")),
-                        ("GITHUB_WORKSPACE", str(tmp_path)), ("ANTHROPIC_API_KEY", "k")):
-        monkeypatch.setenv(name, value)
     used = []
     monkeypatch.setattr(cli, "GitHubClient", FakeGitHub)
     monkeypatch.setattr(FakeGitHub, "last_reviewed_head", lambda *_: None)

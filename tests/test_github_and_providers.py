@@ -97,13 +97,15 @@ def test_action_skips_fork_pr_without_secret(tmp_path, monkeypatch):
     event = {"repository": {"full_name": "me/repo"}, "pull_request": {
         "number": 3, "title": "t", "body": "", "draft": False,
         "head": {"sha": "abc", "repo": {"full_name": "attacker/repo"}},
-        "base": {"repo": {"full_name": "me/repo"}}}}
+        "base": {"sha": "base", "repo": {"full_name": "me/repo"}}}}
     path = tmp_path / "event.json"
     path.write_text(json.dumps(event))
     monkeypatch.setenv("GITHUB_EVENT_NAME", "pull_request")
     monkeypatch.setenv("GITHUB_EVENT_PATH", str(path))
     monkeypatch.setenv("GITHUB_WORKSPACE", str(tmp_path))
     monkeypatch.delenv("ANTHROPIC_API_KEY", raising=False)
+    monkeypatch.setattr(GitHubClient, "file_at", lambda *_: None)
+    monkeypatch.setattr(GitHubClient, "get_diff", lambda *_: pytest.fail("a fork must not be reviewed"))
     assert cli.main(["action"]) == 0
 
 

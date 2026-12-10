@@ -75,15 +75,12 @@ def bot(cid, body, reply_to=None):
             "in_reply_to_id": reply_to}
 
 
-def setup(tmp_path, monkeypatch, comment, comments):
+def setup(tmp_path, monkeypatch, github_event, comment, comments):
     workspace(tmp_path)
     event = {"action": "created", "comment": comment, "repository": {"full_name": "me/repo"},
              "pull_request": {"number": 7, "head": {"repo": {"full_name": "me/repo"}},
                               "base": {"sha": "b", "repo": {"full_name": "me/repo"}}}}
-    (tmp_path / "event.json").write_text(json.dumps(event))
-    for name, value in (("GITHUB_EVENT_NAME", "pull_request_review_comment"), ("ANTHROPIC_API_KEY", "k"),
-                        ("GITHUB_EVENT_PATH", str(tmp_path / "event.json")), ("GITHUB_WORKSPACE", str(tmp_path))):
-        monkeypatch.setenv(name, value)
+    github_event(event, "pull_request_review_comment")
     FakeGitHub.comments, FakeGitHub.replies = comments, []
     monkeypatch.setattr(cli, "GitHubClient", FakeGitHub)
     seen = []
@@ -96,8 +93,8 @@ def reply(role="MEMBER", user_type="User", to=1):
     return {"id": 50, "body": "Why?", "in_reply_to_id": to, "author_association": role, "user": {"type": user_type}}
 
 
-def test_members_get_an_answer_in_the_thread(tmp_path, monkeypatch):
-    seen = setup(tmp_path, monkeypatch, reply(), [bot(1, ROOT_BODY), reply()])
+def test_members_get_an_answer_in_the_thread(tmp_path, monkeypatch, github_event):
+    seen = setup(tmp_path, monkeypatch, github_event, reply(), [bot(1, ROOT_BODY), reply()])
     assert cli.main(["action"]) == 0
     assert FakeGitHub.replies[0][:3] == ("me/repo", 7, 1)
     assert "perimeter" in FakeGitHub.replies[0][3] and "    2>     return w + h" in seen[0]
@@ -111,7 +108,7 @@ def test_members_get_an_answer_in_the_thread(tmp_path, monkeypatch):
     (reply(), [bot(1, "A plain comment")]),
     (reply(), [bot(1, ROOT_BODY)] + [bot(10 + i, "answer", reply_to=1) for i in range(5)]),
 ])
-def test_other_replies_are_left_alone(tmp_path, monkeypatch, comment, comments):
-    seen = setup(tmp_path, monkeypatch, comment, comments)
+def test_other_replies_are_left_alone(tmp_path, monkeypatch, github_event, comment, comments):
+    seen = setup(tmp_path, monkeypatch, github_event, comment, comments)
     assert cli.main(["action"]) == 0
     assert not FakeGitHub.replies and not seen

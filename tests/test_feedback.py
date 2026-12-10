@@ -83,14 +83,12 @@ class FakeGitHub:
         FakeGitHub.posted.append((repo, number, sha, body, findings))
 
 
-def test_similar_findings_move_to_the_summary(tmp_path, monkeypatch):
+def test_similar_findings_move_to_the_summary(monkeypatch, github_event):
     event = {"action": "opened", "repository": {"full_name": "me/repo"}, "pull_request": {
         "number": 2, "title": "t", "body": "", "draft": False,
-        "head": {"sha": "abc1234", "repo": {"full_name": "me/repo"}}, "base": {"sha": "b", "repo": {"full_name": "me/repo"}}}}
-    (tmp_path / "event.json").write_text(json.dumps(event))
-    for name, value in (("GITHUB_EVENT_NAME", "pull_request"), ("GITHUB_EVENT_PATH", str(tmp_path / "event.json")),
-                        ("GITHUB_WORKSPACE", str(tmp_path)), ("ANTHROPIC_API_KEY", "k")):
-        monkeypatch.setenv(name, value)
+        "head": {"sha": "abc1234", "repo": {"full_name": "me/repo"}},
+        "base": {"sha": "b", "repo": {"full_name": "me/repo"}}}}
+    github_event(event)
     prompts = []
     reply = json.dumps({"findings": [
         {"file": "shop/a.py", "line_start": 1, "line_end": 1, "category": "quality", "severity": "medium",
