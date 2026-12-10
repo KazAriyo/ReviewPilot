@@ -91,6 +91,16 @@ class GitHubClient:
             out += r.json()
         return out
 
+    def repo_review_comments(self, repo: str, pages: int = 5) -> list[dict]:
+        out: list[dict] = []
+        for page in range(1, pages + 1):
+            r = self._request("GET", f"/repos/{repo}/pulls/comments",
+                              params={"sort": "created", "direction": "desc", "per_page": 100, "page": page})
+            if r.status_code != 200 or not r.json():
+                break
+            out += r.json()
+        return out
+
     def reply_to_comment(self, repo: str, number: int, comment_id: int, body: str) -> None:
         r = self._request("POST", f"/repos/{repo}/pulls/{number}/comments/{comment_id}/replies", json={"body": body})
         if r.status_code >= 300:
@@ -158,7 +168,7 @@ def split_tiers(findings: list[Finding], minimum: Severity, min_confidence: floa
 
 
 def format_summary(result: ReviewResult, repeated: int = 0, notes: list[Finding] | None = None,
-                   head: str | None = None, since: str | None = None) -> str:
+                   head: str | None = None, since: str | None = None, demoted: int = 0) -> str:
     counts = {c: sum(f.category == c for f in result.findings) for c in Category}
     u = result.usage
     lines = ["### ReviewPilot review", ""]
@@ -177,6 +187,9 @@ def format_summary(result: ReviewResult, repeated: int = 0, notes: list[Finding]
         lines += ["No issues found in the changed lines.", ""]
     if repeated:
         lines += [f"Already reported in an earlier review, not repeated: {repeated}.", ""]
+    if demoted:
+        lines += [f"{demoted} finding(s) resemble comments the team rejected before, so they are listed below "
+                  "instead of on the code.", ""]
     lines += [
         "| Logic | Security | Quality |",
         "| --- | --- | --- |",

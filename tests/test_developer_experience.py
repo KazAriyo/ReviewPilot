@@ -106,6 +106,9 @@ class FakeGitHub:
     def posted_findings(self, *_):
         return []
 
+    def repo_review_comments(self, *_):
+        return []
+
     def post_review(self, repo, number, sha, body, findings):
         FakeGitHub.posted.append((repo, number, sha, body, findings))
 

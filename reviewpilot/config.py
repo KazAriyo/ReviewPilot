@@ -58,6 +58,7 @@ class Config(BaseModel):
     suggest_changes: bool = False
     incremental: bool = True
     conversation: bool = True
+    learn_from_feedback: bool = True
     inline_min_support: float = 0.5
     min_confidence: float = 0.3
     max_comments: int = 25

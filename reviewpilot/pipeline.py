@@ -11,6 +11,7 @@ from .context import RepoIndex, build_context, file_history, related_tests
 from .diff import parse_unified_diff
 from .ensemble import merge_samples
 from .models import Category, Finding, ReviewResult, Usage
+from .feedback import Rejected, feedback_text
 from .pr_review import review_pull_request
 from .prompt import build_review_prompt, build_verify_prompt
 from .providers import AccountError, Provider, ProviderError, make_provider
@@ -34,6 +35,7 @@ class Reviewer:
         known_secrets: tuple[str, ...] = (),
         condition: str = "",
         escalation: Provider | None = None,
+        feedback: tuple[Rejected, ...] = (),
     ):
         self.cfg = config
         self.provider = provider
@@ -41,6 +43,7 @@ class Reviewer:
         if escalation is None and model is not None:
             escalation = make_provider(tune_model(model, config.features))
         self.escalation = escalation
+        self.feedback = feedback
         self.root = Path(repo_root) if repo_root else None
         self.known_secrets = known_secrets
         self.condition = condition
@@ -132,7 +135,8 @@ class Reviewer:
         prompt = build_review_prompt(unit, title, body, context, static, self.cfg.custom_rules,
                                      deliberate=self.cfg.features.deliberate,
                                      written=self.cfg.features.deliberate and not self.cfg.model.reasoning_effort,
-                                     tests=tests, history=history, suggest=self.cfg.suggest_changes)
+                                     tests=tests, history=history, suggest=self.cfg.suggest_changes,
+                                     feedback=feedback_text(list(self.feedback), unit.path) if self.feedback else "")
         if self.cfg.samples == 1:
             findings, dropped, u, tool_calls = self._sample(unit, prompt)
             usage.add(u)

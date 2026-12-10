@@ -87,6 +87,18 @@ Only replies from the repository's owners, members and collaborators are answere
 never replies from bots. Turn this off with `conversation: false`. The example workflow already listens for review
 comments (`pull_request_review_comment`).
 
+## Teaching it what your team does not want
+
+ReviewPilot treats two things as a rejection of one of its comments: more thumbs-down than thumbs-up reactions on
+the comment, or a reply after which it withdrew the comment. Before each review it reads the recent ReviewPilot
+comments in the repository (the last 500 review comments) and collects the rejected ones. The model is shown up
+to ten of them, those on the same file first, and asked not to raise the same kind of issue unless the code
+clearly differs. A new finding of the same category whose wording is close to a rejected one is listed in the
+summary instead of on the code, with a note saying why. Nothing is stored outside GitHub. Turn this off with
+`learn_from_feedback: false`.
+
+To use it, react with a thumbs-down to comments that are wrong or not useful, or reply to say why.
+
 ## Tuning
 
 | Setting | Default | What it changes |
@@ -101,6 +113,7 @@ comments (`pull_request_review_comment`).
 | `suggest_changes` | `false` | One-click suggested changes in comments |
 | `incremental` | `true` | Review only new commits after a push |
 | `conversation` | `true` | Answer replies to ReviewPilot comments |
+| `learn_from_feedback` | `true` | Use thumbs-down reactions and withdrawn comments to avoid repeating rejected comments |
 | `features.related_tests` | `false` | Show the model existing tests that call the changed functions |
 | `features.history` | `false` | Show the model the file's last five commits; set `fetch-depth: 50` in the checkout step |
 

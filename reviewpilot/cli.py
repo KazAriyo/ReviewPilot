@@ -15,6 +15,7 @@ from .eval.benchmark import load_benchmark, make_diff
 from .eval.judge import judge_agreement, run_judge
 from .eval.runner import run_baseline, run_llm_condition, summarise, summary_markdown, unmatched_template
 from .converse import MAX_BOT_REPLIES, TRUSTED_ROLES, Thread, answer_reply
+from .feedback import rejections, similar
 from .github_client import (GitHubClient, GitHubError, already_posted, format_summary, is_reviewpilot_comment,
                             split_tiers)
 from .models import WitnessOutcome
@@ -94,7 +95,10 @@ def cmd_action(args: argparse.Namespace) -> int:
     diff = gh.get_diff(repo, pr["number"])
     secrets = _known_secrets()
     cfg.model = tune_model(cfg.model, cfg.features)
-    reviewer = Reviewer(cfg, make_provider(cfg.model), repo_root=workspace, known_secrets=secrets)
+    rejected = tuple(rejections(gh.repo_review_comments(repo))) if cfg.learn_from_feedback else ()
+    if rejected:
+        _log(f"{len(rejected)} earlier comments were rejected by the team")
+    reviewer = Reviewer(cfg, make_provider(cfg.model), repo_root=workspace, known_secrets=secrets, feedback=rejected)
     head = pr["head"]["sha"]
     target, only, since = diff, None, None
     if cfg.incremental and event.get("action") == "synchronize":
@@ -115,7 +119,10 @@ def cmd_action(args: argparse.Namespace) -> int:
     posted = gh.posted_findings(repo, pr["number"])
     new = [f for f in result.findings if not already_posted(f, posted)]
     inline, notes = split_tiers(new, cfg.inline_min_severity, cfg.inline_min_confidence, cfg.inline_min_support)
-    summary = format_summary(result, repeated=len(result.findings) - len(new), notes=notes, head=head, since=since)
+    demoted = [f for f in inline if similar(f, list(rejected))]
+    inline = [f for f in inline if f not in demoted]
+    summary = format_summary(result, repeated=len(result.findings) - len(new), notes=demoted + notes, head=head,
+                             since=since, demoted=len(demoted))
     gh.post_review(repo, pr["number"], head, summary, inline)
     if args.results:
         store.append(args.results, store.make_record(result, repo=repo, pr=pr["number"]))

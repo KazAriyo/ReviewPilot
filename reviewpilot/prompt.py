@@ -91,6 +91,7 @@ def build_review_prompt(
     tests: str = "",
     history: str = "",
     suggest: bool = False,
+    feedback: str = "",
 ) -> PromptParts:
     nonce = nonce or secrets.token_hex(8)
     sections: list[str] = []
@@ -119,6 +120,12 @@ def build_review_prompt(
     if history:
         sections.append(
             "Recent commits that touched this file (newest first):\n" + fence("HISTORY", history, nonce)
+        )
+
+    if feedback:
+        sections.append(
+            "Comments on this repository that the team rejected before. Do not raise the same kind of issue again "
+            "unless this code clearly differs:\n" + fence("FEEDBACK", feedback, nonce)
         )
 
     if static_findings:
