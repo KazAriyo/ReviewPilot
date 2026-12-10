@@ -1,0 +1,13 @@
+diff --git a/sanic/helpers.py b/sanic/helpers.py
+--- a/sanic/helpers.py
++++ b/sanic/helpers.py
+@@ -154,3 +154,9 @@
+     if ismodule(obj):
+         return obj
+     return obj()
++
++def is_expired(created_at, ttl, now):
++    """Return True when an entry created at created_at is older than ttl seconds at time now."""
++    if ttl is None:
++        return False
++    return now - created_at < ttl

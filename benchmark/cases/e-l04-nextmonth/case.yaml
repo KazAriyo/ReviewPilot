@@ -1,0 +1,13 @@
+id: e-l04-nextmonth
+set: D1-ext
+title: Add a helper that moves a date to the same day next month
+body: ''
+source: Seeded into spotify/luigi@aec5dc2ed8 luigi/date_interval.py
+defects:
+- id: d1
+  file: luigi/date_interval.py
+  line_start: 279
+  line_end: 279
+  category: logic
+  description: 'month 13 is invalid: any December date raises ValueError instead of
+    moving to January of the next year'

@@ -1,0 +1,21 @@
+diff --git a/tqdm/utils.py b/tqdm/utils.py
+--- a/tqdm/utils.py
++++ b/tqdm/utils.py
+@@ -3,6 +3,7 @@
+ from platform import system as _curos
+ import re
+ import subprocess
++import tempfile
+ CUR_OS = _curos()
+ IS_WIN = CUR_OS in ['Windows', 'cli']
+ IS_NIX = (not IS_WIN) and any(
+@@ -367,3 +368,9 @@
+         # assume ANSI reset is required
+         return data if data.endswith("\033[0m") else data + "\033[0m"
+     return data
++
++def scratch_file(prefix='tqdm-'):
++    """Return a path for a new scratch file and open it for writing."""
++    path = tempfile.mktemp(prefix=prefix)
++    handle = open(path, 'w')
++    return path, handle

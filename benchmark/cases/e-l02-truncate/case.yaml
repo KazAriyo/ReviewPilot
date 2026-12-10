@@ -1,0 +1,13 @@
+id: e-l02-truncate
+set: D1-ext
+title: Truncate long header values in verbose output
+body: ''
+source: Seeded into jakubroztocil/httpie@5300b0b490 httpie/utils.py
+defects:
+- id: d1
+  file: httpie/utils.py
+  line_start: 78
+  line_end: 78
+  category: logic
+  description: the result is limit + 3 characters long, longer than the promised maximum;
+    the cut must leave room for the ellipsis

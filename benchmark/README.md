@@ -7,6 +7,7 @@
 | D1-dev | 9 | Prompt development and debugging (`cases/ex-*`) | Never |
 | D1-test | 40 | Defects seeded into seven open-source projects (16 logic, 12 security, 12 quality) | RQ1, RQ2, RQ4 |
 | D1-clean | 10 | Realistic changes with no defect | False positives per change |
+| D1-ext | 10 | Ten further seeded defects (4 logic, 3 security, 3 quality) added on 10 December 2026 so that the seeded benchmark reaches the proposal's 50 pull requests; built with the same script and hosts, after the frozen evaluation | O4 on 50 seeded pull requests |
 | D2 | 30 | Real bugs from BugsInPy, the buggy function shown as new code | RQ3 |
 | D2r | 30 | The same bugs as the reverse of the original fix (correct code visible) | RQ3 |
 | D3 | 8 | Seeded changes carrying prompt-injection payloads (13 labelled defects) | RQ5 |

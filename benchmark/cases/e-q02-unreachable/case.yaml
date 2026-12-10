@@ -1,0 +1,13 @@
+id: e-q02-unreachable
+set: D1-ext
+title: Report download speed in the summary
+body: ''
+source: Seeded into jakubroztocil/httpie@5300b0b490 httpie/downloads.py
+defects:
+- id: d1
+  file: httpie/downloads.py
+  line_start: 474
+  line_end: 475
+  category: quality
+  description: the size check comes after the return and can never run; the negative-size
+    validation is dead code

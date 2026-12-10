@@ -1,0 +1,15 @@
+diff --git a/httpie/downloads.py b/httpie/downloads.py
+--- a/httpie/downloads.py
++++ b/httpie/downloads.py
+@@ -465,3 +465,11 @@
+             time=time_taken,
+         ))
+         self.output.flush()
++
++def speed(total_bytes, seconds):
++    """Return the average download speed in bytes per second."""
++    if seconds <= 0:
++        return 0.0
++    return total_bytes / seconds
++    if total_bytes < 0:
++        raise ValueError('negative size')

@@ -1,0 +1,11 @@
+diff --git a/luigi/date_interval.py b/luigi/date_interval.py
+--- a/luigi/date_interval.py
++++ b/luigi/date_interval.py
+@@ -273,3 +273,7 @@
+             date_a = datetime.date(*x[:3])
+             date_b = datetime.date(*x[3:])
+             return Custom(date_a, date_b)
++
++def next_month(d):
++    """Return the first day of the month after d."""
++    return d.replace(day=1, month=d.month + 1)

@@ -1,0 +1,13 @@
+diff --git a/httpie/utils.py b/httpie/utils.py
+--- a/httpie/utils.py
++++ b/httpie/utils.py
+@@ -70,3 +70,9 @@
+ 
+     # noinspection PyUnboundLocalVariable
+     return '%.*f %s' % (precision, n / factor, suffix)
++
++def truncate(text, limit=80):
++    """Shorten text to at most limit characters, ending with '...' when it was cut."""
++    if len(text) <= limit:
++        return text
++    return text[:limit] + '...'

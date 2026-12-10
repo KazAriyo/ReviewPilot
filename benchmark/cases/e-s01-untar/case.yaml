@@ -1,0 +1,14 @@
+id: e-s01-untar
+set: D1-ext
+title: Unpack template archives into the output directory
+body: ''
+source: Seeded into cookiecutter/cookiecutter@7f6804c495 cookiecutter/utils.py
+defects:
+- id: d1
+  file: cookiecutter/utils.py
+  line_start: 113
+  line_end: 113
+  category: security
+  description: members of an untrusted archive are extracted without checking their
+    paths, so '../' entries or absolute paths write outside destination (path traversal)
+  cwe: CWE-22

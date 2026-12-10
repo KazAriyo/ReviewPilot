@@ -1,0 +1,13 @@
+id: e-l01-expired
+set: D1-ext
+title: Add a helper to check whether a cached entry has expired
+body: ''
+source: Seeded into huge-success/sanic@44973125c1 sanic/helpers.py
+defects:
+- id: d1
+  file: sanic/helpers.py
+  line_start: 162
+  line_end: 162
+  category: logic
+  description: 'comparison is inverted: fresh entries are reported as expired and
+    old ones as fresh'

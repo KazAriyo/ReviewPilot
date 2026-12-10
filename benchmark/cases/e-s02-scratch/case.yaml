@@ -1,0 +1,14 @@
+id: e-s02-scratch
+set: D1-ext
+title: Write progress snapshots to a scratch file
+body: ''
+source: Seeded into tqdm/tqdm@c0dcf39b04 tqdm/utils.py
+defects:
+- id: d1
+  file: tqdm/utils.py
+  line_start: 374
+  line_end: 374
+  category: security
+  description: mktemp only returns a name; another process can create or link that
+    path before it is opened (insecure temporary file race)
+  cwe: CWE-377

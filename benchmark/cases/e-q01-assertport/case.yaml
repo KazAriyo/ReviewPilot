@@ -1,0 +1,13 @@
+id: e-q01-assertport
+set: D1-ext
+title: Validate the port given on the command line
+body: ''
+source: Seeded into jakubroztocil/httpie@5300b0b490 httpie/utils.py
+defects:
+- id: d1
+  file: httpie/utils.py
+  line_start: 77
+  line_end: 77
+  category: quality
+  description: assert is removed when Python runs with -O, so the range check silently
+    disappears; raise ValueError instead

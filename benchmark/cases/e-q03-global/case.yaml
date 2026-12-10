@@ -1,0 +1,14 @@
+id: e-q03-global
+set: D1-ext
+title: Cache the loaded settings file
+body: ''
+source: Seeded into nvbn/thefuck@444908ce1c thefuck/conf.py
+defects:
+- id: d1
+  file: thefuck/conf.py
+  line_start: 137
+  line_end: 137
+  category: quality
+  description: a module-level global keyed on nothing caches the first file for every
+    later path, and makes the function hard to test; cache per path or pass state
+    explicitly

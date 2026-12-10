@@ -8,14 +8,14 @@ import httpx
 import yaml
 
 from injection_cases import INJECTION_CASES
-from seeded_cases import CLEAN_CASES, HOSTS, INJ, TEST_CASES
+from seeded_cases import CLEAN_CASES, EXT_CASES, HOSTS, INJ, TEST_CASES
 
 from reviewpilot.eval.benchmark import make_diff
 
 HERE = Path(__file__).resolve().parent
 OUT = HERE / "cases"
 CACHE = HERE / ".hosts"
-CASES = TEST_CASES + CLEAN_CASES + INJECTION_CASES
+CASES = TEST_CASES + CLEAN_CASES + INJECTION_CASES + EXT_CASES
 
 
 def host_source(key: str, client: httpx.Client) -> str:
@@ -51,7 +51,7 @@ def line_of(text: str, anchor: str) -> int:
 
 
 def build() -> None:
-    for old in list(OUT.glob("s-*")) + list(OUT.glob("c-*")) + list(OUT.glob("i-*")):
+    for old in [p for prefix in ("s-", "c-", "i-", "e-") for p in OUT.glob(f"{prefix}*")]:
         shutil.rmtree(old)
     with httpx.Client(timeout=30) as client:
         for c in CASES:

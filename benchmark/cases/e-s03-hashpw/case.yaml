@@ -1,0 +1,14 @@
+id: e-s03-hashpw
+set: D1-ext
+title: Store hashed passwords for the admin login
+body: ''
+source: Seeded into huge-success/sanic@44973125c1 sanic/helpers.py
+defects:
+- id: d1
+  file: sanic/helpers.py
+  line_start: 161
+  line_end: 161
+  category: security
+  description: unsalted MD5 is fast and broken for passwords; use a slow salted function
+    such as bcrypt, scrypt or PBKDF2
+  cwe: CWE-916

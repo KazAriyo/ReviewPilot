@@ -1,0 +1,13 @@
+id: e-l03-dropnone
+set: D1-ext
+title: Drop unset query parameters before building a request
+body: ''
+source: Seeded into scrapy/scrapy@9d9dea0d69 scrapy/utils/misc.py
+defects:
+- id: d1
+  file: scrapy/utils/misc.py
+  line_start: 215
+  line_end: 215
+  category: logic
+  description: deleting from a dict while iterating over it raises RuntimeError as
+    soon as one key is removed

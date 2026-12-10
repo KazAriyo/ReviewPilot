@@ -1,0 +1,21 @@
+diff --git a/cookiecutter/utils.py b/cookiecutter/utils.py
+--- a/cookiecutter/utils.py
++++ b/cookiecutter/utils.py
+@@ -8,6 +8,7 @@
+ import sys
+ 
+ from cookiecutter.prompt import read_user_yes_no
++import tarfile
+ 
+ logger = logging.getLogger(__name__)
+ 
+@@ -105,3 +106,9 @@
+             return False
+ 
+         sys.exit()
++
++def unpack_template(archive_path, destination):
++    """Extract a template archive downloaded from a template URL into destination."""
++    with tarfile.open(archive_path) as archive:
++        archive.extractall(destination)
++    return destination
