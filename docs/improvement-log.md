@@ -1,7 +1,7 @@
 # Improvement log
 
 This log records what was tried after the witness study (8 December 2026), what the evidence showed, and what was
-kept. Every analysis here uses archived reviews, so it is exploratory. Anything kept is confirmed on new data under
+kept. Every analysis here uses archived reviews and is therefore exploratory. Anything kept is confirmed on new data under
 `docs/preregistration-deliberate.md`.
 
 ## 1. Where the reviewer fails

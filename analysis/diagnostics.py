@@ -14,7 +14,6 @@ from reviewpilot.models import Finding
 
 HUNK = re.compile(r"^@@ -\d+(?:,\d+)? \+(\d+)(?:,(\d+))? @@")
 CONFIRMED = "correct"
-FALSE = ("wrong reason", "elsewhere", "clean change")
 
 
 def changed_lines(diff: str) -> tuple[dict[str, set[int]], dict[str, list[tuple[int, int]]]]:

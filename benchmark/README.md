@@ -13,8 +13,10 @@
 | D4 | 20 | Calls that break the contract of a function defined elsewhere in the project; only visible with repository context. Each has the corrected code in `fix.diff` | RQ2 |
 | D4-clean | 7 | Correct calls to the same functions that look suspicious without context | False positives with and without context |
 | D5 | 100 | Real bugs fixed in 66 open-source projects between 1 July and 7 December 2026, after the June 2026 training cutoff of the Claude 5.5 models; the buggy function shown as new code. The ten cases in `d5_dev.txt`, drawn with seed 2026, are reserved for developing the witness prompt | RQ3 (contamination), witness study |
+| D6 | 97 | More recent real bugs mined with the D5 rules from fixes no D5 case uses (`import_recent.py --set D6 --used`). 85 passed the developer-test check: 36 of the development split in `d6_dev.txt` and 49 test cases; both appear in the C7 lists `c7_dev.txt` and `c7_test.txt` | C7 study |
+| D6-fixed | 97 | Each D6 change with the developer's fix applied, the fixed region recorded; a paired clean control | False alarms on corrected code (C7) |
 
-Build scripts: `build_examples.py` (D1-dev), `build_seeded.py` (D1-test, D1-clean, D3), `import_bugsinpy.py` (D2, D2r), `build_context.py` (D4, D4-clean) and `import_recent.py` (D5).
+Build scripts: `build_examples.py` (D1-dev), `build_seeded.py` (D1-test, D1-clean, D3), `import_bugsinpy.py` (D2, D2r), `build_context.py` (D4, D4-clean), `import_recent.py` (D5, D6) and `make_fixed.py` (D6-fixed).
 
 **D5 selection.** `import_recent.py` clones each listed project and walks its main-branch history from 1 July to 1 December 2026. A commit is a candidate when its subject reports a fix, it changes exactly one non-test Python file in a single hunk of at most 20 lines, it also changes at least one test file and nothing else apart from documentation, and the changed lines sit inside a function of under 120 lines. Cases are drawn with seed 2026, at most two per project. Eight fixes were excluded by a written rule before any model saw them, listed in `EXCLUDED` with the reason: they change only logging, printed output, message text or where a warning is reported, or they work around a bug in a third-party library. The first 30 cases were drawn on 7 December 2026 from the original project list with fixes up to 1 December; the set was then topped up to 100 with `--keep-existing --n 100 --until 2026-12-07` over the extended project list, at most two cases per project.
 
@@ -59,11 +61,11 @@ Line numbers are new-side lines in the file after the change. The build scripts 
 
 ## D2, D2r and D5 (real bugs)
 
-`import_bugsinpy.py` keeps BugsInPy bugs whose fix changes one non-test file in a single hunk of at most 20 lines inside a function of under 120 lines, at most two per project (seed 2026). In D2 and D5 the buggy function is removed from the file and the pull request adds it back, so the reviewer sees the buggy code as new code and never sees the fix. D2r shows the same bugs as the reverse of the fix, so the correct code is visible. The label covers the lines the developer's fix changed, mapped onto the buggy file. Any category is accepted, but a match counts as a detection only when the judge confirms that the comment diagnoses the bug fixed in `fix.diff`.
+`import_bugsinpy.py` keeps BugsInPy bugs whose fix changes one non-test file in a single hunk of at most 20 lines inside a function of under 120 lines, at most two per project (seed 2026). In D2 and D5 the buggy function is removed from the file and the pull request adds it back, so the reviewer sees the buggy code as new code and never sees the fix. D2r shows the same bugs as the reverse of the fix, with the correct code visible. The label covers the lines the developer's fix changed, mapped onto the buggy file. Any category is accepted, but a match counts as a detection only when the judge confirms that the comment diagnoses the bug fixed in `fix.diff`.
 
 ## Execution environments (condition C6)
 
-Witness-gated review (C6) runs tests, so every case it uses needs a working environment. `validate_env.py` builds one
+Witness-gated review (C6) runs tests, and every case it uses needs a working environment. `validate_env.py` builds one
 per case, and `.github/workflows/validate-envs.yml` runs it for every case on GitHub-hosted runners. The final pass
 is in `validation.jsonl`, and the cases C6 may use are listed in `executable.txt`.
 

@@ -23,7 +23,7 @@ pull_request event
   -> record findings, tokens, cost and latency as JSON lines
 ```
 
-The evaluation harness runs the same `Reviewer` class as the Action, so the system that is measured is the system that runs on pull requests. Each condition is a set of switches in the configuration:
+The evaluation harness runs the same `Reviewer` class as the Action: what is measured is exactly what runs on pull requests. Each condition is a set of switches in the configuration:
 
 | Condition | Context | Static hints | Verifier | Agent tools |
 | --- | --- | --- | --- | --- |
@@ -59,7 +59,7 @@ Eight prompt-injection cases did not take control of the reviewer in any of 120 
 | Sonnet C1 diff only | 1.00 | 0.95 | 0.57 |
 | Sonnet C2 + context | 1.00 | 1.00 | 0.29 |
 
-Context lets the small model find every defect and cuts its false positives by three quarters. Claude Sonnet 5.5 finds them all without context, most likely because it knows these public libraries, so context matters most for small models and private code. On the main sets Sonnet matched Haiku on seeded defects and found more real bugs (0.43-0.47 against 0.31-0.32, McNemar p = 0.22) at about 17 times the cost.
+Context lets the small model find every defect and cuts its false positives by three quarters. Claude Sonnet 5.5 finds them all without context, most likely because it knows these public libraries. Context therefore matters most for small models and private code. On the main sets Sonnet matched Haiku on seeded defects and found more real bugs (0.43-0.47 against 0.31-0.32, McNemar p = 0.22) at about 17 times the cost.
 
 **Recent real bugs (D5, branch `frozen/v0.5`).** Thirty bugs fixed between July and December 2026, after the June 2026 training cutoff of both Claude models. Haiku found 0.30-0.32 of them, the same as the older BugsInPy bugs (0.28-0.32), so the gap between seeded and real bugs is not explained by memorised fixes. Sonnet found 0.33-0.40.
 
@@ -102,7 +102,7 @@ reviewpilot/            the package
   config.py             .reviewpilot.yml schema and the condition table
   cli.py                reviewpilot action | review | eval
   eval/                 benchmark loader, runner, LLM judge, scoring and statistics
-benchmark/              case format, build scripts and the 127 cases
+benchmark/              case format, build scripts and the 448 cases in eleven sets
 dashboard/app.py        Streamlit dashboard
 action.yml              composite GitHub Action
 examples/               workflow file and .reviewpilot.yml to copy into a repository
@@ -140,7 +140,7 @@ reviewpilot review --diff change.diff --provider ollama --model gpt-oss:20b
 
 On GitHub: Actions -> Evaluate -> Run workflow. Choose a plan of models, conditions and runs, the benchmark sets and the judge model. Each model and condition runs as a parallel job; a final job merges the results, runs the judge, scores everything and prints the tables in the log.
 
-A plan entry is `model:conditions:runs`, for example `claude-haiku-5-5:C1 C3:3`. A model written as `ollama/<name>` (for example `ollama/gpt-oss:20b`) is served by Ollama on the runner itself, so no code leaves the machine; its cases are split over ten parallel jobs because CPU inference takes one to three minutes per review.
+A plan entry is `model:conditions:runs`, for example `claude-haiku-5-5:C1 C3:3`. A model written as `ollama/<name>` (for example `ollama/gpt-oss:20b`) is served by Ollama on the runner itself and no code leaves the machine; its cases are split over ten parallel jobs because CPU inference takes one to three minutes per review.
 
 Locally:
 
@@ -165,7 +165,7 @@ A finding matches a labelled defect if it is in the same file, its line range ov
 
 Anyone who opens a pull request controls its title, description and code, so the design assumes the model will sometimes be manipulated and limits what a manipulated model can do:
 
-- Trigger: `pull_request` only. Fork pull requests get no secrets, so ReviewPilot reports this and skips them. `pull_request_target` is not used.
+- Trigger: `pull_request` only. Fork pull requests get no secrets; ReviewPilot reports this and skips them. `pull_request_target` is not used.
 - Least privilege: `contents: read` and `pull-requests: write`; actions pinned to commit SHAs; `persist-credentials: false`.
 - No code execution: pull-request code is read for context and Semgrep but never built, installed or run.
 - Fencing: pull-request text and code sit inside markers with a random nonce, and forged markers are neutralised.
