@@ -104,6 +104,7 @@ def test_action_skips_fork_pr_without_secret(tmp_path, monkeypatch):
     monkeypatch.setenv("GITHUB_EVENT_PATH", str(path))
     monkeypatch.setenv("GITHUB_WORKSPACE", str(tmp_path))
     monkeypatch.delenv("ANTHROPIC_API_KEY", raising=False)
+    monkeypatch.setenv("GITHUB_TOKEN", "t")
     monkeypatch.setattr(GitHubClient, "file_at", lambda *_: None)
     monkeypatch.setattr(GitHubClient, "get_diff", lambda *_: pytest.fail("a fork must not be reviewed"))
     assert cli.main(["action"]) == 0
