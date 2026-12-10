@@ -20,6 +20,7 @@ class Features(BaseModel):
     rich_context: bool = False
     related_tests: bool = False
     history: bool = False
+    escalate: bool = False
 
 
 class ModelConfig(BaseModel):
@@ -89,7 +90,11 @@ CONDITIONS: dict[str, Features] = {
     "C7c": Features(context=True, semgrep=True, verify=False, agent=False, rich_context=True),
     "C7": Features(context=True, semgrep=True, verify=False, agent=False, deliberate=True, think="medium",
                    rich_context=True),
+    "C8": Features(context=True, semgrep=True, verify=False, agent=False, deliberate=True, think="medium",
+                   rich_context=True, related_tests=True, history=True),
+    "C3e": Features(context=True, semgrep=True, verify=False, agent=False, escalate=True),
 }
+ESCALATION_MODEL = ModelConfig(name="claude-sonnet-5-5")
 
 
 def tune_model(model: ModelConfig, features: Features) -> ModelConfig:

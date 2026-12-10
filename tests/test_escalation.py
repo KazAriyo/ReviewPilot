@@ -1,6 +1,6 @@
 import json
 
-from reviewpilot.config import Config, ModelConfig
+from reviewpilot.config import CONDITIONS, Config, ModelConfig
 from reviewpilot.pipeline import Reviewer
 from reviewpilot.providers import MockProvider
 from reviewpilot.results import make_record
@@ -70,3 +70,10 @@ def test_escalation_cost_is_added_and_switched_off_without_a_model():
     assert Reviewer(cfg, MockProvider()).escalation is None
     cfg.escalation.model = ModelConfig(provider="mock", name="claude-sonnet-5-5")
     assert Reviewer(cfg, MockProvider()).escalation.name == "claude-sonnet-5-5"
+
+
+def test_escalating_conditions_use_sonnet_unless_configured():
+    cfg = config()
+    cfg.features = CONDITIONS["C3e"].model_copy()
+    assert Reviewer(cfg, MockProvider()).escalation.name == "claude-sonnet-5-5"
+    assert CONDITIONS["C8"].related_tests and CONDITIONS["C8"].history and CONDITIONS["C8"].rich_context

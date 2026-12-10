@@ -6,7 +6,7 @@ from pathlib import Path
 
 from .agent import ToolBox, run_agent
 from .chunker import ReviewUnit, make_units
-from .config import Config, tune_model
+from .config import ESCALATION_MODEL, Config, tune_model
 from .context import RepoIndex, build_context, file_history, related_tests
 from .diff import parse_unified_diff
 from .ensemble import merge_samples
@@ -36,8 +36,9 @@ class Reviewer:
     ):
         self.cfg = config
         self.provider = provider
-        if escalation is None and config.escalation.model is not None:
-            escalation = make_provider(tune_model(config.escalation.model, config.features))
+        model = config.escalation.model or (ESCALATION_MODEL if config.features.escalate else None)
+        if escalation is None and model is not None:
+            escalation = make_provider(tune_model(model, config.features))
         self.escalation = escalation
         self.root = Path(repo_root) if repo_root else None
         self.known_secrets = known_secrets
