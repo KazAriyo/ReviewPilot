@@ -96,13 +96,18 @@ reviewpilot/            the package
   providers.py          Anthropic, OpenAI-compatible (OpenAI, Gemini, Ollama) and a mock provider
   agent.py              bounded read-only tool loop (read_file, search_symbol, run_semgrep)
   validate.py           parsing, sanitisation, secret redaction, de-duplication
-  pipeline.py           Reviewer (C1-C5) and the static baseline (C0)
+  ensemble.py           merging several reviews by location and wording
+  pr_review.py          whole-pull-request pass: walkthrough, cross-file findings, callers outside the change
+  converse.py           answers to replies in ReviewPilot comment threads
+  feedback.py           comments the team rejected, used to avoid repeating them
+  witness.py            sandboxed test witnesses (off by default)
+  pipeline.py           Reviewer (all conditions) and the static baseline (C0)
   github_client.py      reads the pull request and posts a COMMENT review
   results.py            JSON-lines results store
   config.py             .reviewpilot.yml schema and the condition table
   cli.py                reviewpilot action | review | eval
   eval/                 benchmark loader, runner, LLM judge, scoring and statistics
-benchmark/              case format, build scripts and the 448 cases in eleven sets
+benchmark/              case format, build scripts and the 458 cases in twelve sets
 dashboard/app.py        Streamlit dashboard
 action.yml              composite GitHub Action
 examples/               workflow file and .reviewpilot.yml to copy into a repository
@@ -111,10 +116,10 @@ tests/                  pytest suite with a mock model
 
 ## Use it on a repository
 
-The [user guide](docs/user-guide.md) covers configurations, reading reviews, costs and troubleshooting.
+The [user guide](docs/user-guide.md) covers configurations, reading reviews, costs and troubleshooting. The [technical documentation](docs/architecture.md) explains the design for developers, and [traceability](docs/traceability.md) maps every objective and requirement to its evidence.
 
 1. Copy `examples/workflow/reviewpilot.yml` to `.github/workflows/reviewpilot.yml`.
-2. Copy `examples/reviewpilot.yml` to `.reviewpilot.yml` and choose the provider and model.
+2. Optionally, copy `examples/reviewpilot.yml` to `.reviewpilot.yml` and choose the provider, model and features; without it the defaults apply. It is read from the base branch, so changes take effect once merged.
 3. Add the API key as a repository secret (Settings -> Secrets and variables -> Actions): `ANTHROPIC_API_KEY`, `OPENAI_API_KEY` or `GEMINI_API_KEY`. Never commit a key.
 4. Open a pull request. ReviewPilot posts a summary and inline comments. Comments below `inline_min_severity` (medium by default) or `inline_min_confidence` (0.6) are listed in the summary instead. On held-out recent bugs this raised the precision of inline comments from 0.49 to 0.58 while keeping 87% of the correct ones (`docs/improvement-log.md`). Optionally, `samples: 3` reviews each change three times in parallel and merges the reviews; on held-out recent bugs this found 0.37 of them instead of 0.32 at three times the model cost, with inline comments as precise as before (`docs/improvement-log.md`, section 7). It is off by default until the pre-registered test on new bugs is run.
 
