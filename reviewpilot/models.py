@@ -88,5 +88,7 @@ class ReviewResult(BaseModel):
     condition: str = ""
     units_reviewed: int = 0
     units_escalated: int = 0
+    walkthrough: list[str] = Field(default_factory=list)
+    impacts: list[Finding] = Field(default_factory=list)
     tool_calls: int = 0
     errors: list[str] = Field(default_factory=list)

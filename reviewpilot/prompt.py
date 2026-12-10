@@ -73,7 +73,7 @@ def fence(label: str, body: str, nonce: str) -> str:
     return f"<<<UNTRUSTED {label} {nonce}>>>\n{body}\n<<<END UNTRUSTED {label} {nonce}>>>"
 
 
-def _truncate(text: str | None, limit: int) -> str:
+def truncate(text: str | None, limit: int) -> str:
     text = text or ""
     return text if len(text) <= limit else text[:limit] + "\n[...truncated]"
 
@@ -101,7 +101,7 @@ def build_review_prompt(
 
     sections.append(
         "Pull request title and description:\n"
-        + fence("PR_DESCRIPTION", f"Title: {_truncate(pr_title, 300)}\n\n{_truncate(pr_body, 3000)}", nonce)
+        + fence("PR_DESCRIPTION", f"Title: {truncate(pr_title, 300)}\n\n{truncate(pr_body, 3000)}", nonce)
     )
 
     if context:

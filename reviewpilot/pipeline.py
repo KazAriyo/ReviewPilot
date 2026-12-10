@@ -11,6 +11,7 @@ from .context import RepoIndex, build_context, file_history, related_tests
 from .diff import parse_unified_diff
 from .ensemble import merge_samples
 from .models import Category, Finding, ReviewResult, Usage
+from .pr_review import review_pull_request
 from .prompt import build_review_prompt, build_verify_prompt
 from .providers import AccountError, Provider, ProviderError, make_provider
 from .static import run_pylint, run_semgrep
@@ -88,6 +89,8 @@ class Reviewer:
 
         if units and len(result.errors) == len(units):
             raise ProviderError(f"every review unit failed; first error: {result.errors[0]}")
+        if self.cfg.features.pr_pass and patches:
+            found += self._pr_pass(patches, pr_title, pr_body, result)
         kept = [f for f in found if self.cfg.passes_threshold(f.severity, f.confidence)]
         if self.cfg.samples == 1:
             kept = dedupe(kept)
@@ -95,6 +98,21 @@ class Reviewer:
         result.findings = sorted(kept[: self.cfg.max_comments], key=lambda f: (f.file, f.line_start))
         result.wall_time_s = time.perf_counter() - t0
         return result
+
+    def _pr_pass(self, patches, title: str, body: str, result: ReviewResult) -> list[Finding]:
+        try:
+            review = review_pull_request(self.provider, patches, self.index, title, body, self.cfg.pr_tokens,
+                                         self.known_secrets)
+        except AccountError:
+            raise
+        except ProviderError as e:
+            result.errors.append(f"whole pull request: {str(e)[:200]}")
+            return []
+        result.usage.add(review.usage)
+        result.dropped += review.dropped
+        result.walkthrough = review.walkthrough
+        result.impacts = review.impacts
+        return review.findings
 
     def _review_unit(
         self, unit: ReviewUnit, title: str, body: str, static: list[Finding]

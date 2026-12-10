@@ -143,11 +143,17 @@ def format_summary(result: ReviewResult, repeated: int = 0, notes: list[Finding]
     counts = {c: sum(f.category == c for f in result.findings) for c in Category}
     u = result.usage
     lines = ["### ReviewPilot review", ""]
+    if result.walkthrough:
+        lines += ["**What this pull request does**", ""] + [f"- {b}" for b in result.walkthrough] + [""]
     if since:
         lines += [f"Reviewed the commits pushed since the last review (`{since[:7]}`).", ""]
     if result.errors:
         lines += [f"{len(result.errors)} part(s) of the change could not be reviewed because the model request "
                   "failed. Push again to retry.", ""]
+    if result.impacts:
+        lines += ["**Code outside this pull request that may break**", ""]
+        lines += [f"- `{f.file}:{f.line_start}` {f.message}" for f in result.impacts]
+        lines += [""]
     if not result.findings and not result.errors:
         lines += ["No issues found in the changed lines.", ""]
     if repeated:

@@ -12,6 +12,7 @@ features:
   # rich_context: true     resolve imports and add constants, class outline and call sites
   # deliberate: true       ask for a step-by-step review before the findings
   # think: medium          model thinking (Claude adaptive effort or OpenAI reasoning effort)
+  # pr_pass: true          one more pass over the whole pull request: cross-file problems and a walkthrough
   # related_tests: true    show existing tests that call the changed functions
   # history: true          list the last five commits to each file (needs fetch-depth in the checkout step)
 

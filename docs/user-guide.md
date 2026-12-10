@@ -63,7 +63,9 @@ with a short title and its category and severity, then explains what is wrong an
 gives the model's confidence. Some comments carry a **suggested change** that you can apply with one click; check
 it as you would any code you did not write.
 
-**The summary.** One summary comment counts the findings by category and shows the time and cost of the review.
+**The summary.** With `features.pr_pass` on, the summary opens with a short walkthrough of what the pull request
+does, and lists code outside the pull request that may break, such as a caller of a function whose arguments
+changed. The summary also counts the findings by category and shows the time and cost of the review.
 Findings that are low in severity or confidence are listed in a collapsed section of the summary instead of on the
 code, where they do not crowd the pull request. They are worth a glance: some real bugs first appear there as doubts.
 
@@ -83,6 +85,7 @@ When a comment is wrong, resolve it or reply to say why. ReviewPilot does not re
 | `max_comments` | `25` | Most findings kept per review |
 | `ignore_paths` | migrations, lock files | Paths never reviewed, as glob patterns |
 | `custom_rules` | none | Your team's own rules, in plain sentences, given to the model as trusted instructions |
+| `features.pr_pass` | `false` | One more pass over the whole pull request: a walkthrough in the summary, problems that span files, and callers outside the pull request that a changed function may break |
 | `suggest_changes` | `false` | One-click suggested changes in comments |
 | `incremental` | `true` | Review only new commits after a push |
 | `features.related_tests` | `false` | Show the model existing tests that call the changed functions |

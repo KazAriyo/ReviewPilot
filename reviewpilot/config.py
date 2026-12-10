@@ -22,6 +22,7 @@ class Features(BaseModel):
     related_tests: bool = False
     history: bool = False
     escalate: bool = False
+    pr_pass: bool = False
 
 
 class ModelConfig(BaseModel):
@@ -62,6 +63,7 @@ class Config(BaseModel):
     max_unit_tokens: int = 6000
     context_tokens: int = 2500
     tests_tokens: int = 1200
+    pr_tokens: int = 8000
     agent_max_steps: int = 5
     witness_python: str | None = None
     witness_user: str | None = None
