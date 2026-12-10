@@ -4,21 +4,31 @@
   "cases_needing_outside_code": 28,
   "case_folder": {
    "symbol_coverage": 0.178,
+   "visible_in_context_or_diff": 0.222,
    "cases_fully_covered": 4,
    "mean_tokens": 866,
    "cases_with_callers": 0
   },
   "full_repo": {
    "symbol_coverage": 0.311,
+   "visible_in_context_or_diff": 0.356,
    "cases_fully_covered": 7,
    "mean_tokens": 1253,
    "cases_with_callers": 0
   },
   "full_repo_rich": {
    "symbol_coverage": 0.378,
+   "visible_in_context_or_diff": 0.4,
    "cases_fully_covered": 9,
    "mean_tokens": 1347,
    "cases_with_callers": 37
+  },
+  "full_repo_deep": {
+   "symbol_coverage": 0.489,
+   "visible_in_context_or_diff": 0.511,
+   "cases_fully_covered": 11,
+   "mean_tokens": 1437,
+   "cases_with_callers": 36
   }
  },
  "cases": [
@@ -27,19 +37,29 @@
    "needed": [
     "kwargs"
    ],
+   "in_diff": [],
    "case_folder": {
     "tokens": 263,
     "covered": 1,
+    "visible": 1,
     "callers": 0
    },
    "full_repo": {
     "tokens": 263,
     "covered": 1,
+    "visible": 1,
     "callers": 0
    },
    "full_repo_rich": {
     "tokens": 741,
     "covered": 0,
+    "visible": 0,
+    "callers": 2
+   },
+   "full_repo_deep": {
+    "tokens": 185,
+    "covered": 0,
+    "visible": 0,
     "callers": 2
    }
   },
@@ -48,20 +68,30 @@
    "needed": [
     "direct"
    ],
+   "in_diff": [],
    "case_folder": {
     "tokens": 1407,
     "covered": 0,
+    "visible": 0,
     "callers": 0
    },
    "full_repo": {
     "tokens": 1335,
     "covered": 0,
+    "visible": 0,
     "callers": 0
    },
    "full_repo_rich": {
     "tokens": 2489,
     "covered": 0,
+    "visible": 0,
     "callers": 0
+   },
+   "full_repo_deep": {
+    "tokens": 2314,
+    "covered": 0,
+    "visible": 0,
+    "callers": 1
    }
   },
   {
@@ -70,38 +100,58 @@
     "AppEnvVars",
     "plugin_name"
    ],
+   "in_diff": [],
    "case_folder": {
     "tokens": 59,
     "covered": 0,
+    "visible": 0,
     "callers": 0
    },
    "full_repo": {
     "tokens": 59,
     "covered": 0,
+    "visible": 0,
     "callers": 0
    },
    "full_repo_rich": {
     "tokens": 228,
     "covered": 0,
+    "visible": 0,
+    "callers": 2
+   },
+   "full_repo_deep": {
+    "tokens": 367,
+    "covered": 1,
+    "visible": 1,
     "callers": 2
    }
   },
   {
    "case": "rec-marshmallow-5761beab",
    "needed": [],
+   "in_diff": [],
    "case_folder": {
     "tokens": 669,
     "covered": 0,
+    "visible": 0,
     "callers": 0
    },
    "full_repo": {
     "tokens": 669,
     "covered": 0,
+    "visible": 0,
     "callers": 0
    },
    "full_repo_rich": {
     "tokens": 451,
     "covered": 0,
+    "visible": 0,
+    "callers": 0
+   },
+   "full_repo_deep": {
+    "tokens": 451,
+    "covered": 0,
+    "visible": 0,
     "callers": 0
    }
   },
@@ -110,95 +160,145 @@
    "needed": [
     "Priority"
    ],
+   "in_diff": [],
    "case_folder": {
     "tokens": 664,
     "covered": 0,
+    "visible": 0,
     "callers": 0
    },
    "full_repo": {
     "tokens": 2149,
     "covered": 0,
+    "visible": 0,
     "callers": 0
    },
    "full_repo_rich": {
     "tokens": 2417,
     "covered": 0,
+    "visible": 0,
     "callers": 1
+   },
+   "full_repo_deep": {
+    "tokens": 2496,
+    "covered": 1,
+    "visible": 1,
+    "callers": 0
    }
   },
   {
    "case": "rec-pydantic-13374",
    "needed": [],
+   "in_diff": [],
    "case_folder": {
     "tokens": 2076,
     "covered": 0,
+    "visible": 0,
     "callers": 0
    },
    "full_repo": {
     "tokens": 2076,
     "covered": 0,
+    "visible": 0,
     "callers": 0
    },
    "full_repo_rich": {
     "tokens": 2497,
     "covered": 0,
+    "visible": 0,
+    "callers": 0
+   },
+   "full_repo_deep": {
+    "tokens": 2497,
+    "covered": 0,
+    "visible": 0,
     "callers": 0
    }
   },
   {
    "case": "rec-pyupgrade-1086",
    "needed": [],
+   "in_diff": [],
    "case_folder": {
     "tokens": 262,
     "covered": 0,
+    "visible": 0,
     "callers": 0
    },
    "full_repo": {
     "tokens": 549,
     "covered": 0,
+    "visible": 0,
     "callers": 0
    },
    "full_repo_rich": {
     "tokens": 549,
     "covered": 0,
+    "visible": 0,
+    "callers": 0
+   },
+   "full_repo_deep": {
+    "tokens": 600,
+    "covered": 0,
+    "visible": 0,
     "callers": 0
    }
   },
   {
    "case": "rec-scikit-learn-35216",
    "needed": [],
+   "in_diff": [],
    "case_folder": {
     "tokens": 1067,
     "covered": 0,
+    "visible": 0,
     "callers": 0
    },
    "full_repo": {
     "tokens": 2452,
     "covered": 0,
+    "visible": 0,
     "callers": 0
    },
    "full_repo_rich": {
     "tokens": 2500,
     "covered": 0,
+    "visible": 0,
+    "callers": 0
+   },
+   "full_repo_deep": {
+    "tokens": 2500,
+    "covered": 0,
+    "visible": 0,
     "callers": 0
    }
   },
   {
    "case": "rec-sentry-python-7201",
    "needed": [],
+   "in_diff": [],
    "case_folder": {
     "tokens": 2026,
     "covered": 0,
+    "visible": 0,
     "callers": 0
    },
    "full_repo": {
     "tokens": 2486,
     "covered": 0,
+    "visible": 0,
     "callers": 0
    },
    "full_repo_rich": {
     "tokens": 2464,
     "covered": 0,
+    "visible": 0,
+    "callers": 0
+   },
+   "full_repo_deep": {
+    "tokens": 2451,
+    "covered": 0,
+    "visible": 0,
     "callers": 0
    }
   },
@@ -208,19 +308,29 @@
     "language_name",
     "replace"
    ],
+   "in_diff": [],
    "case_folder": {
     "tokens": 181,
     "covered": 0,
+    "visible": 0,
     "callers": 0
    },
    "full_repo": {
     "tokens": 303,
     "covered": 0,
+    "visible": 0,
     "callers": 0
    },
    "full_repo_rich": {
     "tokens": 1024,
     "covered": 0,
+    "visible": 0,
+    "callers": 1
+   },
+   "full_repo_deep": {
+    "tokens": 1215,
+    "covered": 1,
+    "visible": 1,
     "callers": 1
    }
   },
@@ -230,19 +340,29 @@
     "ClientConnectionResetError",
     "is_closing"
    ],
+   "in_diff": [],
    "case_folder": {
     "tokens": 1827,
     "covered": 0,
+    "visible": 0,
     "callers": 0
    },
    "full_repo": {
     "tokens": 2310,
     "covered": 0,
+    "visible": 0,
     "callers": 0
    },
    "full_repo_rich": {
     "tokens": 1672,
     "covered": 0,
+    "visible": 0,
+    "callers": 2
+   },
+   "full_repo_deep": {
+    "tokens": 1887,
+    "covered": 0,
+    "visible": 0,
     "callers": 2
    }
   },
@@ -252,38 +372,60 @@
     "is_parent_function_or_class",
     "prev_sibling"
    ],
+   "in_diff": [
+    "is_parent_function_or_class"
+   ],
    "case_folder": {
     "tokens": 208,
     "covered": 0,
+    "visible": 1,
     "callers": 0
    },
    "full_repo": {
     "tokens": 208,
     "covered": 0,
+    "visible": 1,
     "callers": 0
    },
    "full_repo_rich": {
     "tokens": 227,
     "covered": 0,
+    "visible": 1,
+    "callers": 2
+   },
+   "full_repo_deep": {
+    "tokens": 490,
+    "covered": 0,
+    "visible": 1,
     "callers": 2
    }
   },
   {
    "case": "new-black-5710",
    "needed": [],
+   "in_diff": [],
    "case_folder": {
     "tokens": 2393,
     "covered": 0,
+    "visible": 0,
     "callers": 0
    },
    "full_repo": {
     "tokens": 2438,
     "covered": 0,
+    "visible": 0,
     "callers": 0
    },
    "full_repo_rich": {
     "tokens": 2449,
     "covered": 0,
+    "visible": 0,
+    "callers": 0
+   },
+   "full_repo_deep": {
+    "tokens": 2449,
+    "covered": 0,
+    "visible": 0,
     "callers": 0
    }
   },
@@ -292,38 +434,58 @@
    "needed": [
     "join_base_dir"
    ],
+   "in_diff": [],
    "case_folder": {
     "tokens": 486,
     "covered": 1,
+    "visible": 1,
     "callers": 0
    },
    "full_repo": {
     "tokens": 680,
     "covered": 1,
+    "visible": 1,
     "callers": 0
    },
    "full_repo_rich": {
     "tokens": 954,
     "covered": 1,
+    "visible": 1,
+    "callers": 2
+   },
+   "full_repo_deep": {
+    "tokens": 1006,
+    "covered": 1,
+    "visible": 1,
     "callers": 2
    }
   },
   {
    "case": "new-celery-10643",
    "needed": [],
+   "in_diff": [],
    "case_folder": {
     "tokens": 668,
     "covered": 0,
+    "visible": 0,
     "callers": 0
    },
    "full_repo": {
     "tokens": 914,
     "covered": 0,
+    "visible": 0,
     "callers": 0
    },
    "full_repo_rich": {
     "tokens": 982,
     "covered": 0,
+    "visible": 0,
+    "callers": 2
+   },
+   "full_repo_deep": {
+    "tokens": 1023,
+    "covered": 0,
+    "visible": 0,
     "callers": 2
    }
   },
@@ -333,19 +495,29 @@
     "name",
     "pk"
    ],
+   "in_diff": [],
    "case_folder": {
     "tokens": 375,
     "covered": 0,
+    "visible": 0,
     "callers": 0
    },
    "full_repo": {
     "tokens": 375,
     "covered": 0,
+    "visible": 0,
     "callers": 0
    },
    "full_repo_rich": {
     "tokens": 257,
     "covered": 0,
+    "visible": 0,
+    "callers": 2
+   },
+   "full_repo_deep": {
+    "tokens": 304,
+    "covered": 0,
+    "visible": 0,
     "callers": 2
    }
   },
@@ -356,19 +528,29 @@
     "alias",
     "get_validation_alias"
    ],
+   "in_diff": [],
    "case_folder": {
     "tokens": 1102,
     "covered": 1,
+    "visible": 1,
     "callers": 0
    },
    "full_repo": {
     "tokens": 1294,
     "covered": 1,
+    "visible": 1,
     "callers": 0
    },
    "full_repo_rich": {
     "tokens": 894,
     "covered": 1,
+    "visible": 1,
+    "callers": 1
+   },
+   "full_repo_deep": {
+    "tokens": 1155,
+    "covered": 2,
+    "visible": 2,
     "callers": 1
    }
   },
@@ -378,19 +560,29 @@
     "UploadFile",
     "read"
    ],
+   "in_diff": [],
    "case_folder": {
     "tokens": 796,
     "covered": 0,
+    "visible": 0,
     "callers": 0
    },
    "full_repo": {
     "tokens": 1574,
     "covered": 1,
+    "visible": 1,
     "callers": 0
    },
    "full_repo_rich": {
     "tokens": 1317,
     "covered": 1,
+    "visible": 1,
+    "callers": 1
+   },
+   "full_repo_deep": {
+    "tokens": 1707,
+    "covered": 2,
+    "visible": 2,
     "callers": 1
    }
   },
@@ -399,95 +591,145 @@
    "needed": [
     "_get_qualname"
    ],
+   "in_diff": [],
    "case_folder": {
     "tokens": 786,
     "covered": 0,
+    "visible": 0,
     "callers": 0
    },
    "full_repo": {
     "tokens": 786,
     "covered": 0,
+    "visible": 0,
     "callers": 0
    },
    "full_repo_rich": {
     "tokens": 2496,
     "covered": 0,
+    "visible": 0,
+    "callers": 0
+   },
+   "full_repo_deep": {
+    "tokens": 2496,
+    "covered": 0,
+    "visible": 0,
     "callers": 0
    }
   },
   {
    "case": "new-hypothesis-4965",
    "needed": [],
+   "in_diff": [],
    "case_folder": {
     "tokens": 184,
     "covered": 0,
+    "visible": 0,
     "callers": 0
    },
    "full_repo": {
     "tokens": 184,
     "covered": 0,
+    "visible": 0,
     "callers": 0
    },
    "full_repo_rich": {
     "tokens": 457,
     "covered": 0,
+    "visible": 0,
+    "callers": 2
+   },
+   "full_repo_deep": {
+    "tokens": 621,
+    "covered": 0,
+    "visible": 0,
     "callers": 2
    }
   },
   {
    "case": "new-kivy-9395",
    "needed": [],
+   "in_diff": [],
    "case_folder": {
     "tokens": 85,
     "covered": 0,
+    "visible": 0,
     "callers": 0
    },
    "full_repo": {
     "tokens": 159,
     "covered": 0,
+    "visible": 0,
     "callers": 0
    },
    "full_repo_rich": {
     "tokens": 345,
     "covered": 0,
+    "visible": 0,
+    "callers": 2
+   },
+   "full_repo_deep": {
+    "tokens": 345,
+    "covered": 0,
+    "visible": 0,
     "callers": 2
    }
   },
   {
    "case": "new-loguru-1560",
    "needed": [],
+   "in_diff": [],
    "case_folder": {
     "tokens": 2088,
     "covered": 0,
+    "visible": 0,
     "callers": 0
    },
    "full_repo": {
     "tokens": 2088,
     "covered": 0,
+    "visible": 0,
     "callers": 0
    },
    "full_repo_rich": {
     "tokens": 2448,
     "covered": 0,
+    "visible": 0,
+    "callers": 0
+   },
+   "full_repo_deep": {
+    "tokens": 2492,
+    "covered": 0,
+    "visible": 0,
     "callers": 0
    }
   },
   {
    "case": "new-luigi-3492",
    "needed": [],
+   "in_diff": [],
    "case_folder": {
     "tokens": 1110,
     "covered": 0,
+    "visible": 0,
     "callers": 0
    },
    "full_repo": {
     "tokens": 1412,
     "covered": 0,
+    "visible": 0,
     "callers": 0
    },
    "full_repo_rich": {
     "tokens": 1212,
     "covered": 0,
+    "visible": 0,
+    "callers": 4
+   },
+   "full_repo_deep": {
+    "tokens": 1331,
+    "covered": 0,
+    "visible": 0,
     "callers": 4
    }
   },
@@ -496,19 +738,29 @@
    "needed": [
     "shape"
    ],
+   "in_diff": [],
    "case_folder": {
     "tokens": 1841,
     "covered": 0,
+    "visible": 0,
     "callers": 0
    },
    "full_repo": {
     "tokens": 2385,
     "covered": 0,
+    "visible": 0,
     "callers": 0
    },
    "full_repo_rich": {
     "tokens": 1954,
     "covered": 0,
+    "visible": 0,
+    "callers": 2
+   },
+   "full_repo_deep": {
+    "tokens": 2471,
+    "covered": 0,
+    "visible": 0,
     "callers": 2
    }
   },
@@ -518,57 +770,87 @@
     "text",
     "url"
    ],
+   "in_diff": [],
    "case_folder": {
     "tokens": 425,
     "covered": 2,
+    "visible": 2,
     "callers": 0
    },
    "full_repo": {
     "tokens": 491,
     "covered": 2,
+    "visible": 2,
     "callers": 0
    },
    "full_repo_rich": {
     "tokens": 271,
     "covered": 0,
+    "visible": 0,
+    "callers": 1
+   },
+   "full_repo_deep": {
+    "tokens": 483,
+    "covered": 0,
+    "visible": 0,
     "callers": 1
    }
   },
   {
    "case": "new-mitmproxy-8495",
    "needed": [],
+   "in_diff": [],
    "case_folder": {
     "tokens": 934,
     "covered": 0,
+    "visible": 0,
     "callers": 0
    },
    "full_repo": {
     "tokens": 2395,
     "covered": 0,
+    "visible": 0,
     "callers": 0
    },
    "full_repo_rich": {
     "tokens": 1541,
     "covered": 0,
+    "visible": 0,
+    "callers": 1
+   },
+   "full_repo_deep": {
+    "tokens": 1113,
+    "covered": 0,
+    "visible": 0,
     "callers": 1
    }
   },
   {
    "case": "new-more-itertools-73b4b905",
    "needed": [],
+   "in_diff": [],
    "case_folder": {
     "tokens": 202,
     "covered": 0,
+    "visible": 0,
     "callers": 0
    },
    "full_repo": {
     "tokens": 202,
     "covered": 0,
+    "visible": 0,
     "callers": 0
    },
    "full_repo_rich": {
     "tokens": 340,
     "covered": 0,
+    "visible": 0,
+    "callers": 2
+   },
+   "full_repo_deep": {
+    "tokens": 340,
+    "covered": 0,
+    "visible": 0,
     "callers": 2
    }
   },
@@ -578,19 +860,29 @@
     "constraint",
     "values"
    ],
+   "in_diff": [],
    "case_folder": {
     "tokens": 1883,
     "covered": 0,
+    "visible": 0,
     "callers": 0
    },
    "full_repo": {
     "tokens": 1957,
     "covered": 1,
+    "visible": 1,
     "callers": 0
    },
    "full_repo_rich": {
     "tokens": 2405,
     "covered": 1,
+    "visible": 1,
+    "callers": 1
+   },
+   "full_repo_deep": {
+    "tokens": 2431,
+    "covered": 1,
+    "visible": 1,
     "callers": 1
    }
   },
@@ -599,38 +891,58 @@
    "needed": [
     "subgraph"
    ],
+   "in_diff": [],
    "case_folder": {
     "tokens": 806,
     "covered": 0,
+    "visible": 0,
     "callers": 0
    },
    "full_repo": {
     "tokens": 693,
     "covered": 0,
+    "visible": 0,
     "callers": 0
    },
    "full_repo_rich": {
     "tokens": 2493,
     "covered": 1,
+    "visible": 1,
+    "callers": 0
+   },
+   "full_repo_deep": {
+    "tokens": 2504,
+    "covered": 1,
+    "visible": 1,
     "callers": 0
    }
   },
   {
    "case": "new-packaging-1446",
    "needed": [],
+   "in_diff": [],
    "case_folder": {
     "tokens": 72,
     "covered": 0,
+    "visible": 0,
     "callers": 0
    },
    "full_repo": {
     "tokens": 72,
     "covered": 0,
+    "visible": 0,
     "callers": 0
    },
    "full_repo_rich": {
     "tokens": 88,
     "covered": 0,
+    "visible": 0,
+    "callers": 1
+   },
+   "full_repo_deep": {
+    "tokens": 88,
+    "covered": 0,
+    "visible": 0,
     "callers": 1
    }
   },
@@ -639,19 +951,29 @@
    "needed": [
     "from_arrays"
    ],
+   "in_diff": [],
    "case_folder": {
     "tokens": 513,
     "covered": 0,
+    "visible": 0,
     "callers": 0
    },
    "full_repo": {
     "tokens": 2415,
     "covered": 1,
+    "visible": 1,
     "callers": 0
    },
    "full_repo_rich": {
     "tokens": 2042,
     "covered": 1,
+    "visible": 1,
+    "callers": 1
+   },
+   "full_repo_deep": {
+    "tokens": 2042,
+    "covered": 1,
+    "visible": 1,
     "callers": 1
    }
   },
@@ -660,19 +982,29 @@
    "needed": [
     "make_array"
    ],
+   "in_diff": [],
    "case_folder": {
     "tokens": 2103,
     "covered": 0,
+    "visible": 0,
     "callers": 0
    },
    "full_repo": {
     "tokens": 2439,
     "covered": 0,
+    "visible": 0,
     "callers": 0
    },
    "full_repo_rich": {
     "tokens": 1644,
     "covered": 1,
+    "visible": 1,
+    "callers": 0
+   },
+   "full_repo_deep": {
+    "tokens": 1644,
+    "covered": 1,
+    "visible": 1,
     "callers": 0
    }
   },
@@ -683,38 +1015,58 @@
     "items",
     "package"
    ],
+   "in_diff": [],
    "case_folder": {
     "tokens": 1224,
     "covered": 1,
+    "visible": 1,
     "callers": 0
    },
    "full_repo": {
     "tokens": 1991,
     "covered": 1,
+    "visible": 1,
     "callers": 0
    },
    "full_repo_rich": {
     "tokens": 1659,
     "covered": 2,
+    "visible": 2,
+    "callers": 1
+   },
+   "full_repo_deep": {
+    "tokens": 2464,
+    "covered": 2,
+    "visible": 2,
     "callers": 1
    }
   },
   {
    "case": "new-pip-14293",
    "needed": [],
+   "in_diff": [],
    "case_folder": {
     "tokens": 334,
     "covered": 0,
+    "visible": 0,
     "callers": 0
    },
    "full_repo": {
     "tokens": 334,
     "covered": 0,
+    "visible": 0,
     "callers": 0
    },
    "full_repo_rich": {
     "tokens": 154,
     "covered": 0,
+    "visible": 0,
+    "callers": 2
+   },
+   "full_repo_deep": {
+    "tokens": 283,
+    "covered": 0,
+    "visible": 0,
     "callers": 2
    }
   },
@@ -725,38 +1077,58 @@
     "hashes",
     "req"
    ],
+   "in_diff": [],
    "case_folder": {
     "tokens": 470,
     "covered": 0,
+    "visible": 0,
     "callers": 0
    },
    "full_repo": {
     "tokens": 1430,
     "covered": 1,
+    "visible": 1,
     "callers": 0
    },
    "full_repo_rich": {
     "tokens": 2036,
     "covered": 1,
+    "visible": 1,
+    "callers": 2
+   },
+   "full_repo_deep": {
+    "tokens": 2293,
+    "covered": 2,
+    "visible": 2,
     "callers": 2
    }
   },
   {
    "case": "new-poetry-11037",
    "needed": [],
+   "in_diff": [],
    "case_folder": {
     "tokens": 1511,
     "covered": 0,
+    "visible": 0,
     "callers": 0
    },
    "full_repo": {
     "tokens": 1511,
     "covered": 0,
+    "visible": 0,
     "callers": 0
    },
    "full_repo_rich": {
     "tokens": 193,
     "covered": 0,
+    "visible": 0,
+    "callers": 1
+   },
+   "full_repo_deep": {
+    "tokens": 285,
+    "covered": 0,
+    "visible": 0,
     "callers": 1
    }
   },
@@ -765,19 +1137,29 @@
    "needed": [
     "get_origin"
    ],
+   "in_diff": [],
    "case_folder": {
     "tokens": 2443,
     "covered": 0,
+    "visible": 0,
     "callers": 0
    },
    "full_repo": {
     "tokens": 2413,
     "covered": 1,
+    "visible": 1,
     "callers": 0
    },
    "full_repo_rich": {
     "tokens": 2497,
     "covered": 1,
+    "visible": 1,
+    "callers": 0
+   },
+   "full_repo_deep": {
+    "tokens": 2497,
+    "covered": 1,
+    "visible": 1,
     "callers": 0
    }
   },
@@ -786,19 +1168,31 @@
    "needed": [
     "MockValSer"
    ],
+   "in_diff": [
+    "MockValSer"
+   ],
    "case_folder": {
     "tokens": 141,
     "covered": 0,
+    "visible": 1,
     "callers": 0
    },
    "full_repo": {
     "tokens": 192,
     "covered": 0,
+    "visible": 1,
     "callers": 0
    },
    "full_repo_rich": {
     "tokens": 429,
     "covered": 1,
+    "visible": 1,
+    "callers": 2
+   },
+   "full_repo_deep": {
+    "tokens": 429,
+    "covered": 1,
+    "visible": 1,
     "callers": 2
    }
   },
@@ -807,19 +1201,29 @@
    "needed": [
     "pop"
    ],
+   "in_diff": [],
    "case_folder": {
     "tokens": 660,
     "covered": 0,
+    "visible": 0,
     "callers": 0
    },
    "full_repo": {
     "tokens": 2038,
     "covered": 0,
+    "visible": 0,
     "callers": 0
    },
    "full_repo_rich": {
     "tokens": 1821,
     "covered": 0,
+    "visible": 0,
+    "callers": 2
+   },
+   "full_repo_deep": {
+    "tokens": 2196,
+    "covered": 0,
+    "visible": 0,
     "callers": 2
    }
   },
@@ -828,19 +1232,29 @@
    "needed": [
     "read"
    ],
+   "in_diff": [],
    "case_folder": {
     "tokens": 1051,
     "covered": 0,
+    "visible": 0,
     "callers": 0
    },
    "full_repo": {
     "tokens": 1051,
     "covered": 0,
+    "visible": 0,
     "callers": 0
    },
    "full_repo_rich": {
     "tokens": 1773,
     "covered": 1,
+    "visible": 1,
+    "callers": 2
+   },
+   "full_repo_deep": {
+    "tokens": 2285,
+    "covered": 1,
+    "visible": 1,
     "callers": 2
    }
   },
@@ -850,38 +1264,58 @@
     "SegmentNameSource",
     "get_attributes"
    ],
+   "in_diff": [],
    "case_folder": {
     "tokens": 330,
     "covered": 0,
+    "visible": 0,
     "callers": 0
    },
    "full_repo": {
     "tokens": 1274,
     "covered": 0,
+    "visible": 0,
     "callers": 0
    },
    "full_repo_rich": {
     "tokens": 1774,
     "covered": 0,
+    "visible": 0,
+    "callers": 1
+   },
+   "full_repo_deep": {
+    "tokens": 1864,
+    "covered": 0,
+    "visible": 0,
     "callers": 1
    }
   },
   {
    "case": "new-sentry-python-7224",
    "needed": [],
+   "in_diff": [],
    "case_folder": {
     "tokens": 413,
     "covered": 0,
+    "visible": 0,
     "callers": 0
    },
    "full_repo": {
     "tokens": 882,
     "covered": 0,
+    "visible": 0,
     "callers": 0
    },
    "full_repo_rich": {
     "tokens": 803,
     "covered": 0,
+    "visible": 0,
+    "callers": 2
+   },
+   "full_repo_deep": {
+    "tokens": 803,
+    "covered": 0,
+    "visible": 0,
     "callers": 2
    }
   },
@@ -890,19 +1324,29 @@
    "needed": [
     "not_like"
    ],
+   "in_diff": [],
    "case_folder": {
     "tokens": 113,
     "covered": 0,
+    "visible": 0,
     "callers": 0
    },
    "full_repo": {
     "tokens": 2213,
     "covered": 1,
+    "visible": 1,
     "callers": 0
    },
    "full_repo_rich": {
     "tokens": 2460,
     "covered": 1,
+    "visible": 1,
+    "callers": 1
+   },
+   "full_repo_deep": {
+    "tokens": 2460,
+    "covered": 1,
+    "visible": 1,
     "callers": 1
    }
   },
@@ -912,38 +1356,58 @@
     "_create_file_change_message",
     "_enqueue_forward_msg"
    ],
+   "in_diff": [],
    "case_folder": {
     "tokens": 1669,
     "covered": 2,
+    "visible": 2,
     "callers": 0
    },
    "full_repo": {
     "tokens": 2156,
     "covered": 2,
+    "visible": 2,
     "callers": 0
    },
    "full_repo_rich": {
     "tokens": 2116,
     "covered": 2,
+    "visible": 2,
+    "callers": 2
+   },
+   "full_repo_deep": {
+    "tokens": 2116,
+    "covered": 2,
+    "visible": 2,
     "callers": 2
    }
   },
   {
    "case": "new-tornado-3763",
    "needed": [],
+   "in_diff": [],
    "case_folder": {
     "tokens": 2069,
     "covered": 0,
+    "visible": 0,
     "callers": 0
    },
    "full_repo": {
     "tokens": 2069,
     "covered": 0,
+    "visible": 0,
     "callers": 0
    },
    "full_repo_rich": {
     "tokens": 1771,
     "covered": 0,
+    "visible": 0,
+    "callers": 2
+   },
+   "full_repo_deep": {
+    "tokens": 1923,
+    "covered": 0,
+    "visible": 0,
     "callers": 2
    }
   },
@@ -953,95 +1417,145 @@
     "base_python",
     "env_python"
    ],
+   "in_diff": [],
    "case_folder": {
     "tokens": 146,
     "covered": 0,
+    "visible": 0,
     "callers": 0
    },
    "full_repo": {
     "tokens": 1850,
     "covered": 0,
+    "visible": 0,
     "callers": 0
    },
    "full_repo_rich": {
     "tokens": 2081,
     "covered": 1,
+    "visible": 1,
     "callers": 1
+   },
+   "full_repo_deep": {
+    "tokens": 2501,
+    "covered": 0,
+    "visible": 0,
+    "callers": 0
    }
   },
   {
    "case": "new-tox-4473",
    "needed": [],
+   "in_diff": [],
    "case_folder": {
     "tokens": 183,
     "covered": 0,
+    "visible": 0,
     "callers": 0
    },
    "full_repo": {
     "tokens": 294,
     "covered": 0,
+    "visible": 0,
     "callers": 0
    },
    "full_repo_rich": {
     "tokens": 499,
     "covered": 0,
+    "visible": 0,
+    "callers": 2
+   },
+   "full_repo_deep": {
+    "tokens": 499,
+    "covered": 0,
+    "visible": 0,
     "callers": 2
    }
   },
   {
    "case": "new-urllib3-5255",
    "needed": [],
+   "in_diff": [],
    "case_folder": {
     "tokens": 430,
     "covered": 0,
+    "visible": 0,
     "callers": 0
    },
    "full_repo": {
     "tokens": 596,
     "covered": 0,
+    "visible": 0,
     "callers": 0
    },
    "full_repo_rich": {
     "tokens": 1161,
     "covered": 0,
+    "visible": 0,
+    "callers": 2
+   },
+   "full_repo_deep": {
+    "tokens": 1161,
+    "covered": 0,
+    "visible": 0,
     "callers": 2
    }
   },
   {
    "case": "new-w3lib-307",
    "needed": [],
+   "in_diff": [],
    "case_folder": {
     "tokens": 193,
     "covered": 0,
+    "visible": 0,
     "callers": 0
    },
    "full_repo": {
     "tokens": 193,
     "covered": 0,
+    "visible": 0,
     "callers": 0
    },
    "full_repo_rich": {
     "tokens": 280,
     "covered": 0,
+    "visible": 0,
+    "callers": 1
+   },
+   "full_repo_deep": {
+    "tokens": 280,
+    "covered": 0,
+    "visible": 0,
     "callers": 1
    }
   },
   {
    "case": "new-w3lib-321",
    "needed": [],
+   "in_diff": [],
    "case_folder": {
     "tokens": 362,
     "covered": 0,
+    "visible": 0,
     "callers": 0
    },
    "full_repo": {
     "tokens": 362,
     "covered": 0,
+    "visible": 0,
     "callers": 0
    },
    "full_repo_rich": {
     "tokens": 1,
     "covered": 0,
+    "visible": 0,
+    "callers": 0
+   },
+   "full_repo_deep": {
+    "tokens": 1,
+    "covered": 0,
+    "visible": 0,
     "callers": 0
    }
   }

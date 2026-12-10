@@ -20,6 +20,9 @@ _NOT_USER_CODE = set(dir(builtins)) | set(keyword.kwlist)
 _DEF_NODES = (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)
 MAX_ENCLOSING_LINES = 300
 MAX_TEST_LINES = 60
+OUTLINE_OVER = 40
+_ATTR_RE = re.compile(r"\.([A-Za-z_][A-Za-z0-9_]*)\b(?!\s*\()")
+_MEMBER_RE = re.compile(r"^(?:@|(?:async\s+)?def\s|class\s|[A-Za-z_]\w*\s*(?::[^=]+)?=)")
 _TEST_PATH = re.compile(r"(^|/)(tests?|testing)/|(^|/)test_[^/]*\.py$|_test\.py$")
 
 
@@ -262,9 +265,33 @@ def used_names(unit: ReviewUnit) -> set[str]:
     return {n for h in unit.hunks for l in h.lines if l.kind == "+" for n in re.findall(r"\b[A-Za-z_]\w*\b", l.text)}
 
 
-def build_context(unit: ReviewUnit, index: RepoIndex, budget_tokens: int, rich: bool = False) -> str:
-    if rich:
-        return build_rich_context(unit, index, budget_tokens)
+def attribute_names(unit: ReviewUnit) -> list[str]:
+    names: list[str] = []
+    for text in (l.text for h in unit.hunks for l in h.lines if l.kind == "+"):
+        for m in _ATTR_RE.finditer(text):
+            n = m.group(1)
+            if len(n) > 3 and n not in _NOT_USER_CODE and n not in names:
+                names.append(n)
+    return names
+
+
+def is_class(d: Definition) -> bool:
+    return next((l.lstrip() for l in d.source.splitlines() if not l.lstrip().startswith("@")), "").startswith(
+        "class ")
+
+
+def outline(d: Definition) -> str:
+    lines = d.source.splitlines()
+    indent = len(lines[0]) - len(lines[0].lstrip()) if lines else 0
+    kept = [(d.start + i, line) for i, line in enumerate(lines) if i == 0 or (
+        len(line) - len(line.lstrip()) == indent + 4 and _MEMBER_RE.match(line.lstrip()))]
+    return "\n".join(f"{n:>5}  {line}" for n, line in kept)
+
+
+def build_context(unit: ReviewUnit, index: RepoIndex, budget_tokens: int, rich: bool = False,
+                  deep: bool = False) -> str:
+    if rich or deep:
+        return build_rich_context(unit, index, budget_tokens, deep)
     parts: list[str] = []
     used = 0
     seen: set[tuple[str, int]] = set()
@@ -297,7 +324,7 @@ def build_context(unit: ReviewUnit, index: RepoIndex, budget_tokens: int, rich: 
     return "\n\n".join(parts)
 
 
-def build_rich_context(unit: ReviewUnit, index: RepoIndex, budget_tokens: int) -> str:
+def build_rich_context(unit: ReviewUnit, index: RepoIndex, budget_tokens: int, deep: bool = False) -> str:
     parts: list[str] = []
     used = 0
     seen: set[tuple[str, int]] = set()
@@ -309,7 +336,11 @@ def build_rich_context(unit: ReviewUnit, index: RepoIndex, budget_tokens: int) -
             return True
         if d.path == unit.path and own and d.start <= min(own) and d.end >= max(own) and title.startswith("def"):
             return True
-        block = f"# {title}: {d.path} lines {d.start}-{d.end}\n{_numbered(d.source, d.start)}"
+        if deep and is_class(d) and d.end - d.start >= OUTLINE_OVER:
+            body, title = outline(d), f"{title} (outline)"
+        else:
+            body = _numbered(d.source, d.start)
+        block = f"# {title}: {d.path} lines {d.start}-{d.end}\n{body}"
         t = estimate_tokens(block)
         if used + t > budget_tokens:
             return False
@@ -328,6 +359,15 @@ def build_rich_context(unit: ReviewUnit, index: RepoIndex, budget_tokens: int) -
             if d.path == unit.path and any(d.start <= l <= d.end for l in unit.commentable_lines):
                 continue
             add(f"definition of `{name}`", d)
+    if deep:
+        imported = index.imports(unit.path)
+        for name in sorted(used_names(unit) & imported.keys()):
+            for d in index.resolve(name, unit.path)[:1]:
+                add(f"definition of `{name}`", d)
+        for name in attribute_names(unit):
+            defs = index.lookup(name)
+            if len(defs) == 1:
+                add(f"definition of `.{name}`", defs[0])
     for d in index.constants(unit.path, used_names(unit)):
         add(f"module constant `{d.name}`", d)
     for line in edges[:1]:

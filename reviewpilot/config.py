@@ -18,6 +18,7 @@ class Features(BaseModel):
     deliberate: bool = False
     think: str | None = None
     rich_context: bool = False
+    deep_context: bool = False
     related_tests: bool = False
     history: bool = False
     escalate: bool = False
@@ -91,7 +92,7 @@ CONDITIONS: dict[str, Features] = {
     "C7": Features(context=True, semgrep=True, verify=False, agent=False, deliberate=True, think="medium",
                    rich_context=True),
     "C8": Features(context=True, semgrep=True, verify=False, agent=False, deliberate=True, think="medium",
-                   rich_context=True, related_tests=True, history=True),
+                   rich_context=True, deep_context=True, related_tests=True, history=True),
     "C3e": Features(context=True, semgrep=True, verify=False, agent=False, escalate=True),
 }
 ESCALATION_MODEL = ModelConfig(name="claude-sonnet-5-5")

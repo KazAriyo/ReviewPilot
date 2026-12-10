@@ -237,3 +237,29 @@ itself when it is short, at most two per function, within `tests_tokens`). With 
 commits that touched the file. Both are fenced as untrusted text. In the benchmark the full checkout is at the
 commit before the fix, so neither can show the developer's fix or its new test. Neither has been measured yet; both
 are candidates for the development rounds.
+
+## 11. Deeper retrieval: names the change uses, attributes and class outlines
+
+The context audit (section 5) was repeated on the same 50 development cases to find what rich context still
+misses. Three kinds of name stood out: project names the change uses without calling them (an enum member such as
+`Priority.HIGH`, a constants class), attributes and properties read on an object (`account.display_label`), and
+large classes whose full source did not fit the budget. With `deep_context` on, rich context also adds the
+definition of every imported project name the change uses, the definition of each attribute it reads when the
+project defines that name exactly once, and an outline (header, class attributes and method signatures) in place
+of the full source for classes of 40 lines or more.
+
+The audit now also reports names whose definition is already visible in the diff, which the earlier figure counted
+as missing.
+
+| 50 development cases, 2,500-token budget | Coverage of names the fix needed | Including names visible in the diff | Mean tokens |
+|---|---|---|---|
+| Case folder | 0.178 | 0.222 | 866 |
+| Full project | 0.311 | 0.356 | 1,253 |
+| Full project, rich context | 0.378 | 0.400 | 1,347 |
+| Full project, deep context | 0.489 | 0.511 | 1,437 |
+
+A 3,500-token budget raised deep coverage only to 0.511, so the budget stays at 2,500. Most names still missed
+appear only in the developer's fix, not in the reviewed change, so no retrieval keyed on the change can find them;
+others are common words (`text`, `url`, `kwargs`) that match an unrelated definition. Coverage is a proxy:
+whether it raises recall is measured in the development round, where `deep_context` is part of C8.
+

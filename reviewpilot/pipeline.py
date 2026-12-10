@@ -102,7 +102,8 @@ class Reviewer:
         usage = Usage()
         context = ""
         if self.cfg.features.context and self.index is not None:
-            context = build_context(unit, self.index, self.cfg.context_tokens, rich=self.cfg.features.rich_context)
+            context = build_context(unit, self.index, self.cfg.context_tokens, rich=self.cfg.features.rich_context,
+                                    deep=self.cfg.features.deep_context)
 
         tests = history = ""
         if self.cfg.features.related_tests and self.index is not None:

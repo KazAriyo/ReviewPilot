@@ -145,8 +145,10 @@ Written before any test run of this study. No test-set review by any condition b
 
 **Two more arms.** Both run with Claude Haiku 5.5, three times, on the same sets and with `full_repo: true`:
 
-- **C8:** C7 with `related_tests` and `history` on: the review also shows existing tests that call the changed
-  functions and the last five commits to the file (improvement log, section 10).
+- **C8:** C7 with `related_tests`, `history` and `deep_context` on: the review also shows existing tests that
+  call the changed functions, the last five commits to the file, and the definitions of project names and
+  attributes the change uses, with large classes outlined (improvement log, sections 10 and 11). `deep_context`
+  was added to C8 later on 10 December, still before any test run.
 - **C3e:** C3 with escalation to Claude Sonnet 5.5. The rule was fixed on training data in improvement log
   section 9 and is not changed: escalate a review that holds a finding below 0.6 confidence, or that has no
   findings on a change with at least 4 added code lines, and merge the two reviews.

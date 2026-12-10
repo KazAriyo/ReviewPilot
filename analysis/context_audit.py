@@ -56,16 +56,27 @@ def tree_for(case, clones: Path, trees: Path) -> Path | None:
     return target
 
 
+def in_diff(name: str, units: list, index: RepoIndex) -> bool:
+    return any(d.path == u.path and any(d.start <= l <= d.end for l in u.commentable_lines)
+               for u in units for d in index.lookup(name))
+
+
+LABELS = (("case_folder", False, False, False), ("full_repo", True, False, False),
+          ("full_repo_rich", True, True, False), ("full_repo_deep", True, True, True))
+
+
 def audit(case, tree: Path, budget: int) -> dict:
     units = make_units(parse_unified_diff(case.diff), 6000)
     small, full = RepoIndex(case.repo), RepoIndex(tree)
     need = needed(case, full)
-    out: dict = {"case": case.id, "needed": sorted(need)}
-    for label, index, rich in (("case_folder", small, False), ("full_repo", full, False),
-                               ("full_repo_rich", full, True)):
-        context = "\n\n".join(build_context(u, index, budget, rich=rich) for u in units)
-        out[label] = {"tokens": estimate_tokens(context), "covered": sum(present(n, context) for n in need),
-                      "callers": context.count("# call site of")}
+    shown = {n for n in need if in_diff(n, units, full)}
+    out: dict = {"case": case.id, "needed": sorted(need), "in_diff": sorted(shown)}
+    for label, whole, rich, deep in LABELS:
+        index = full if whole else small
+        context = "\n\n".join(build_context(u, index, budget, rich=rich, deep=deep) for u in units)
+        covered = {n for n in need if present(n, context)}
+        out[label] = {"tokens": estimate_tokens(context), "covered": len(covered),
+                      "visible": len(covered | shown), "callers": context.count("# call site of")}
     return out
 
 
@@ -87,10 +98,11 @@ def main() -> None:
             rows.append(audit(case, tree, args.budget))
     with_need = [r for r in rows if r["needed"]]
     summary = {"cases": len(rows), "cases_needing_outside_code": len(with_need)}
-    for label in ("case_folder", "full_repo", "full_repo_rich"):
+    total = max(sum(len(r["needed"]) for r in with_need), 1)
+    for label, *_ in LABELS:
         summary[label] = {
-            "symbol_coverage": round(sum(r[label]["covered"] for r in with_need)
-                                     / max(sum(len(r["needed"]) for r in with_need), 1), 3),
+            "symbol_coverage": round(sum(r[label]["covered"] for r in with_need) / total, 3),
+            "visible_in_context_or_diff": round(sum(r[label]["visible"] for r in with_need) / total, 3),
             "cases_fully_covered": sum(r[label]["covered"] == len(r["needed"]) for r in with_need),
             "mean_tokens": round(mean(r[label]["tokens"] for r in rows)) if rows else 0,
             "cases_with_callers": sum(r[label]["callers"] > 0 for r in rows)}
