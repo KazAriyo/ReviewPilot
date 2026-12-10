@@ -263,3 +263,24 @@ appear only in the developer's fix, not in the reviewed change, so no retrieval 
 others are common words (`text`, `url`, `kwargs`) that match an unrelated definition. Coverage is a proxy:
 whether it raises recall is measured in the development round, where `deep_context` is part of C8.
 
+## 12. Three reviews and escalation together do not add up
+
+Merging three reviews (section 7) and escalating to a stronger model (section 9) each raised recall, so
+`analysis/simulate_combined.py` tests them together: Haiku reviews three times, the reviews are merged, and the
+merged review goes to Sonnet when it holds a comment with support below 0.5, or says nothing about a change of a set
+size. Pairs, training sets, holdout and selection rule are those of section 9, with the rule written into the
+script before the holdout was read. Chosen: escalate on any comment with support below 0.5, and merge.
+
+| D5 holdout, real bugs | One Haiku review | Three merged | Three merged, then escalation | Escalation alone (section 9) |
+|---|---|---|---|---|
+| Recall, all comments | 0.317 | 0.333 | 0.367 | 0.383 |
+| Inline precision | 0.649 | 0.667 | 0.692 | 0.655 |
+| Reviews escalated | 0 | 0 | 45% | 68% |
+| Cost per review | $0.0008 | $0.0023 | $0.0101 | $0.0097 |
+
+The combination found more than one review (gain 0.050, 95% CI 0.017 to 0.100) but less than escalation alone, at
+the same cost. Three reviews make Haiku less often silent and less often doubtful, so fewer reviews reach Sonnet,
+and Sonnet is where most of the gain comes from. On these 30 bugs three merged reviews gained less (0.017) than on
+the 83 bugs of section 7 (0.052). Escalation alone is therefore the recommended setting for finding the most bugs,
+and `samples` stays an option for teams that cannot use a second model.
+
