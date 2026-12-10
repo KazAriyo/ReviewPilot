@@ -1,0 +1,204 @@
+{
+  "conditions": {
+    "C0|semgrep+pylint|run1": {
+      "errors": 0,
+      "n_reviews": 97,
+      "D6": {
+        "overall": {
+          "precision": 0.3519,
+          "recall": 0.1959,
+          "f1": 0.2517,
+          "confirmed_recall": 0.0,
+          "tp": 19,
+          "fp": 35,
+          "detected": 19,
+          "confirmed": 0,
+          "defects": 97
+        },
+        "by_category": {
+          "logic": {
+            "precision": 0.2917,
+            "recall": 0.1959,
+            "f1": 0.2344,
+            "confirmed_recall": 0.0,
+            "tp": 7,
+            "fp": 17,
+            "detected": 19,
+            "confirmed": 0,
+            "defects": 97
+          },
+          "quality": {
+            "precision": 0.4,
+            "recall": 0.0,
+            "f1": 0.0,
+            "confirmed_recall": 0.0,
+            "tp": 12,
+            "fp": 18,
+            "detected": 0,
+            "confirmed": 0,
+            "defects": 0
+          }
+        },
+        "f1_ci95": [
+          0.1618,
+          0.3356
+        ],
+        "fp_per_pr": 0.361,
+        "duplicates": 9,
+        "unadjudicated_fp": 35,
+        "unconfirmed": 28
+      },
+      "latency_median_s": null,
+      "latency_p90_s": null,
+      "cost_per_review_usd": 0.0,
+      "cost_per_tp_usd": null
+    },
+    "C3|gpt-oss:20b|run1": {
+      "errors": 0,
+      "n_reviews": 40,
+      "D6": {
+        "overall": {
+          "precision": 0.6111,
+          "recall": 0.275,
+          "f1": 0.3793,
+          "confirmed_recall": 0.0,
+          "tp": 11,
+          "fp": 7,
+          "detected": 11,
+          "confirmed": 0,
+          "defects": 40
+        },
+        "by_category": {
+          "logic": {
+            "precision": 0.5714,
+            "recall": 0.275,
+            "f1": 0.3713,
+            "confirmed_recall": 0.0,
+            "tp": 8,
+            "fp": 6,
+            "detected": 11,
+            "confirmed": 0,
+            "defects": 40
+          },
+          "quality": {
+            "precision": 0.6667,
+            "recall": 0.0,
+            "f1": 0.0,
+            "confirmed_recall": 0.0,
+            "tp": 2,
+            "fp": 1,
+            "detected": 0,
+            "confirmed": 0,
+            "defects": 0
+          },
+          "security": {
+            "precision": 1.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "confirmed_recall": 0.0,
+            "tp": 1,
+            "fp": 0,
+            "detected": 0,
+            "confirmed": 0,
+            "defects": 0
+          }
+        },
+        "f1_ci95": [
+          0.2264,
+          0.5231
+        ],
+        "fp_per_pr": 0.175,
+        "duplicates": 4,
+        "unadjudicated_fp": 7,
+        "unconfirmed": 15
+      },
+      "latency_median_s": 191.76,
+      "latency_p90_s": 322.65,
+      "cost_per_review_usd": 0.0,
+      "cost_per_tp_usd": 0.0
+    },
+    "C8|gpt-oss:20b|run1": {
+      "errors": 0,
+      "n_reviews": 40,
+      "D6": {
+        "overall": {
+          "precision": 0.55,
+          "recall": 0.275,
+          "f1": 0.3667,
+          "confirmed_recall": 0.0,
+          "tp": 11,
+          "fp": 9,
+          "detected": 11,
+          "confirmed": 0,
+          "defects": 40
+        },
+        "by_category": {
+          "logic": {
+            "precision": 0.5882,
+            "recall": 0.275,
+            "f1": 0.3748,
+            "confirmed_recall": 0.0,
+            "tp": 10,
+            "fp": 7,
+            "detected": 11,
+            "confirmed": 0,
+            "defects": 40
+          },
+          "quality": {
+            "precision": 0.3333,
+            "recall": 0.0,
+            "f1": 0.0,
+            "confirmed_recall": 0.0,
+            "tp": 1,
+            "fp": 2,
+            "detected": 0,
+            "confirmed": 0,
+            "defects": 0
+          }
+        },
+        "f1_ci95": [
+          0.2034,
+          0.5172
+        ],
+        "fp_per_pr": 0.225,
+        "duplicates": 2,
+        "unadjudicated_fp": 9,
+        "unconfirmed": 13
+      },
+      "latency_median_s": 215.63,
+      "latency_p90_s": 460.89,
+      "cost_per_review_usd": 0.0,
+      "cost_per_tp_usd": 0.0
+    }
+  },
+  "tolerance": 5,
+  "strict_category": true,
+  "stability": {
+    "C0|semgrep+pylint": null,
+    "C3|gpt-oss:20b": null,
+    "C8|gpt-oss:20b": null
+  },
+  "mcnemar": {
+    "C0|semgrep+pylint vs C3|gpt-oss:20b": {
+      "only_a": 3,
+      "only_b": 6,
+      "p_value": 0.5078125,
+      "n_pairs": 40,
+      "p_holm": 1.0
+    },
+    "C0|semgrep+pylint vs C8|gpt-oss:20b": {
+      "only_a": 4,
+      "only_b": 7,
+      "p_value": 0.548828125,
+      "n_pairs": 40,
+      "p_holm": 1.0
+    },
+    "C3|gpt-oss:20b vs C8|gpt-oss:20b": {
+      "only_a": 5,
+      "only_b": 5,
+      "p_value": 1.0,
+      "n_pairs": 40,
+      "p_holm": 1.0
+    }
+  }
+}

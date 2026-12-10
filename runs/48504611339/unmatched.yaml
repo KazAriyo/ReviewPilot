@@ -1,0 +1,149 @@
+new-aiohttp-14519:
+  aiohttp/http_writer.py:338:logic:Missing EOF marker on final compressed c: fp
+  aiohttp/http_writer.py:365:logic:not-callable: fp
+new-babel-1291:
+  babel/dates.py:417:quality:redefined-outer-name: fp
+  babel/dates.py:467:logic:consider-using-in: check
+new-beets-7031:
+  beetsplug/mbsubmit.py:56:quality:unused-argument: check
+  beetsplug/mbsubmit.py:65:quality:unused-argument: fp
+new-celery-10643:
+  celery/apps/multi.py:312:logic:Incorrect unpacking of _get_ranges resul: check
+new-celery-10906:
+  celery/backends/base.py:470:quality:protected-access: fp
+  celery/backends/base.py:477:quality:protected-access: fp
+  celery/backends/base.py:483:logic:import-error: fp
+  celery/backends/base.py:503:quality:protected-access: fp
+new-django-37407:
+  django/db/models/lookups.py:789:logic:import-error: check
+new-django-rest-framework-10071:
+  rest_framework/filters.py:112:logic:Potential incorrect distinct determinati: check
+  rest_framework/filters.py:117:quality:protected-access: fp
+  rest_framework/filters.py:118:logic:IndexError risk with empty search_field: check
+new-filesystem_spec-2296:
+  fsspec/implementations/cached.py:769:quality:broad-exception-caught: check
+new-hatch-2369:
+  src/hatch/cli/application.py:58:quality:broad-exception-caught: fp
+new-hatch-2390:
+  src/hatch/cli/application.py:166:logic:import-error: check
+  src/hatch/cli/application.py:168:logic:import-error: check
+  src/hatch/cli/application.py:169:logic:import-error: check
+  src/hatch/cli/application.py:172:logic:import-error: check
+new-hypothesis-4965:
+  hypothesis/src/hypothesis/internal/scrutineer.py:143:logic:no-member: check
+  hypothesis/src/hypothesis/internal/scrutineer.py:145:logic:no-member: check
+new-kivy-9395:
+  kivy/utils.py:495:logic:Invalid attribute access in __getattr__: check
+  kivy/utils.py:499:quality:raise-missing-from: check
+  kivy/utils.py:500:logic:Syntax error in AttributeError message: check
+new-kivy-9434:
+  kivy/geometry.py:10:logic:import-error: fp
+new-loguru-1560:
+  loguru/_colorizer.py:432:logic:Incorrect comparison of auto_arg_index t: check
+  loguru/_colorizer.py:463:logic:Mismatched return value for recursive an: fp
+new-luigi-3492:
+  luigi/contrib/hadoop.py:118:quality:Tarfile not closed on error: fp
+  luigi/contrib/hadoop.py:118:quality:consider-using-with: fp
+  luigi/contrib/hadoop.py:147:logic:Improper exception handling for unsuppor: check
+  luigi/contrib/hadoop.py:147:logic:Improper raise statement: check
+  luigi/contrib/hadoop.py:148:logic:raising-bad-type: check
+new-matplotlib-32306:
+  lib/mpl_toolkits/mplot3d/art3d.py:369:quality:protected-access: fp
+new-mitmproxy-8469:
+  mitmproxy/addons/proxyauth.py:175:quality:raise-missing-from: check
+new-mitmproxy-8495:
+  mitmproxy/contrib/wbxml/ASWBXML.py:825:quality:bare-except: fp
+  mitmproxy/contrib/wbxml/ASWBXML.py:860:logic:Incorrect code page range check: fp
+  mitmproxy/contrib/wbxml/ASWBXML.py:861:logic:Incorrect code page ID used in error mes: fp
+  mitmproxy/contrib/wbxml/ASWBXML.py:869:logic:Unreachable break after raise: fp
+  mitmproxy/contrib/wbxml/ASWBXML.py:870:logic:unreachable: fp
+  'mitmproxy/contrib/wbxml/ASWBXML.py:891:logic:Incorrect string formatting for unknown ': check
+  mitmproxy/contrib/wbxml/ASWBXML.py:892:logic:Incorrect tag formatting: check
+  mitmproxy/contrib/wbxml/ASWBXML.py:892:quality:Unclear variable name: check
+new-more-itertools-73b4b905:
+  more_itertools/recipes.py:588:logic:Missing import for choice: check
+  more_itertools/recipes.py:588:quality:redefined-outer-name: fp
+new-networkx-9037:
+  networkx/algorithms/chordal.py:175:quality:protected-access: fp
+  networkx/algorithms/chordal.py:234:logic:Incorrect adjacency used for cardinality: check
+  networkx/algorithms/chordal.py:234:logic:cell-var-from-loop: check
+  networkx/algorithms/chordal.py:234:quality:protected-access: check
+  networkx/algorithms/chordal.py:237:quality:Redundant conversion to set: check
+  'networkx/algorithms/chordal.py:239:logic:Potential missing completeness check on ': check
+  networkx/algorithms/chordal.py:249:quality:protected-access: fp
+new-pandas-69450:
+  pandas/core/sorting.py:540:quality:Missing import for cast: fp
+  pandas/core/sorting.py:577:quality:protected-access: fp
+  pandas/core/sorting.py:583:quality:protected-access: fp
+  pandas/core/sorting.py:585:quality:protected-access: check
+new-pdm-3908:
+  src/pdm/formats/flit.py:104:logic:Missing key error for 'module': fp
+new-pdm-3956:
+  src/pdm/models/repositories/lock.py:164:logic:import-error: fp
+new-pip-14356:
+  src/pip/_internal/operations/prepare.py:445:logic:Missing hash fallback never used: check
+  src/pip/_internal/operations/prepare.py:475:logic:Unused MissingHashes due to always truth: fp
+new-poetry-10982:
+  src/poetry/console/commands/show.py:645:logic:import-error: fp
+  src/poetry/console/commands/show.py:647:logic:import-error: fp
+  src/poetry/console/commands/show.py:648:logic:import-error: fp
+  src/poetry/console/commands/show.py:672:logic:import-error: check
+new-poetry-11037:
+  src/poetry/utils/helpers.py:317:logic:Incorrect attribute access in path strip: fp
+new-pydantic-14115:
+  pydantic/_internal/_mock_val_ser.py:96:logic:Incorrect attribute access handling: check
+  pydantic/_internal/_mock_val_ser.py:96:logic:__getattr__ does not raise AttributeErro: check
+  pydantic/_internal/_mock_val_ser.py:96:quality:Wrong return type annotation: check
+  pydantic/_internal/_mock_val_ser.py:97:quality:unused-variable: check
+new-pylint-11732:
+  pylint/checkers/classes/class_checker.py:1543:quality:unknown-option-value: check
+new-rq-2527:
+  rq/worker/worker_classes.py:217:security:Untrusted pickle deserialization: check
+  rq/worker/worker_classes.py:270:logic:Missing import of time in child source: fp
+  rq/worker/worker_classes.py:272:logic:Missing import for time: fp
+  'rq/worker/worker_classes.py:274:quality:Potential dead code: unreferenced setpgr': fp
+new-scikit-learn-35093:
+  sklearn/utils/_repr_html/estimator.py:503:logic:import-error: fp
+  sklearn/utils/_repr_html/estimator.py:504:logic:import-error: fp
+  sklearn/utils/_repr_html/estimator.py:565:quality:unspecified-encoding: check
+new-scikit-learn-35531:
+  sklearn/covariance/_robust_covariance.py:123:quality:unused-variable: fp
+  sklearn/covariance/_robust_covariance.py:210:logic:possibly-used-before-assignment: fp
+new-sentry-python-6791:
+  sentry_sdk/traces.py:573:quality:Missing import of sys: check
+  sentry_sdk/traces.py:577:logic:Assumes client exists and has options: check
+  sentry_sdk/traces.py:577:logic:Potential AttributeError on client.optio: check
+  sentry_sdk/traces.py:579:quality:Missing import for sys: check
+new-sentry-python-7224:
+  sentry_sdk/integrations/mcp.py:155:logic:AttributeError when accessing ctx.reques: fp
+  sentry_sdk/integrations/mcp.py:156:logic:AttributeError on missing ctx.request_id: fp
+new-sqlalchemy-bef5d9a8:
+  lib/sqlalchemy/dialects/postgresql/base.py:4065:logic:Missing schema_translate_map handling in: check
+  lib/sqlalchemy/dialects/postgresql/base.py:4066:quality:unused-argument: check
+  lib/sqlalchemy/dialects/postgresql/base.py:4074:quality:redefined-outer-name: check
+new-streamlit-17551:
+  lib/streamlit/runtime/app_session.py:677:logic:Attempt to clear immutable script cache: fp
+new-sympy-31312:
+  sympy/matrices/expressions/diagonal.py:192:logic:import-error: fp
+  sympy/matrices/expressions/diagonal.py:195:quality:unused-argument: fp
+  sympy/matrices/expressions/diagonal.py:196:logic:import-error: fp
+  sympy/matrices/expressions/diagonal.py:197:logic:import-error: check
+  sympy/matrices/expressions/diagonal.py:198:logic:import-error: check
+  sympy/matrices/expressions/diagonal.py:199:logic:import-error: check
+  sympy/matrices/expressions/diagonal.py:200:logic:import-error: check
+new-tornado-3763:
+  tornado/web.py:712:quality:attribute-defined-outside-init: fp
+new-tornado-3880:
+  tornado/http1connection.py:961:quality:broad-exception-caught: check
+new-tox-4473:
+  src/tox/config/loader/api.py:56:logic:Empty key in override not validated: check
+new-w3lib-321:
+  w3lib/html.py:127:logic:Undefined variable 'remove_illegal': check
+new-wagtail-14778:
+  wagtail/utils/sendfile.py:68:logic:import-error: fp
+  wagtail/utils/sendfile.py:87:logic:import-error: fp
+  wagtail/utils/sendfile.py:89:logic:import-error: fp
+new-yt-dlp-17845:
+  yt_dlp/utils/_utils.py:2768:quality:dangerous-default-value: check
+new-zulip-45f98143:
+  zerver/lib/users.py:40:logic:import-error: fp
