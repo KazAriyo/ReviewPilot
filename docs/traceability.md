@@ -7,11 +7,11 @@ Every aim, objective and deliverable of the proposal (25 October 2026), and ever
 
 | Objective | Target | Evidence | Status |
 |---|---|---|---|
-| O1 Literature and requirements | 15 or more sources; prioritised requirements | 47 sources reviewed in the report's Chapter 2; 18 functional and 10 non-functional requirements with MoSCoW priorities (Section 3.7) | Met; sources about three times the target |
+| O1 Literature and requirements | 15 or more sources; prioritised requirements | 47 sources reviewed in the report's Chapter 2 (55 references in the whole report); 23 functional and 10 non-functional requirements with MoSCoW priorities (Section 3.7) | Met; sources about three times the target |
 | O2 GitHub integration | Runs on every pull request; extracts the changes; line-level comments; median under 60 s | `action.yml`, `reviewpilot/cli.py`, `github_client.py`; tests `test_cli_e2e.py`, `test_github_and_providers.py`, `test_developer_experience.py`; median 33 s over five live reviews (report Section 5.1) | Met. Forks are skipped by design because GitHub gives them no secrets; drafts are reviewed when marked ready |
 | O3 Context, Semgrep, YAML rules | Repository context; Semgrep findings; team rules in YAML | `context.py` (plain, rich and deep context), `static.py` with ten bundled Semgrep rules, `config.py` and `.reviewpilot.yml` with `custom_rules`; tests `test_rich_context.py`, `test_deep_context.py`, `test_pipeline.py`, `test_config_rules.py` | Met and extended |
 | O4 Benchmark and targets | 50 seeded pull requests; recall 60% or more; precision 70% or more; more recall than Semgrep + Pylint; under £0.05 a review | Seeded recall 0.94 and precision 0.81 (C3, three runs) against 0.38 and 0.60 for the baseline; $0.0005 a review; 50 seeded pull requests (D1-test 40, D1-ext 10) plus 408 further cases, including 227 real bugs | Targets met on D1-test. On the ten D1-ext cases added on 10 December, the baseline found 0.30 at 0.50 precision and the local model gpt-oss-20b 0.80-0.90 at 0.80-0.90 precision, in line with D1-test (run 48549663756), so the new cases are of similar difficulty. Claude runs on D1-ext need API credit (under $0.20) |
-| O5 Deliverables | Dashboard; technical and user documentation; usability study with 8 or more developers; final report | `dashboard/app.py` (tested); [technical documentation](architecture.md); [user guide](user-guide.md); study protocol and ethics pack written | Study waits for ethics approval (application due in week 7); final report due 30 April 2027 |
+| O5 Deliverables | Dashboard; technical and user documentation; usability study with 8 or more developers; final report | `dashboard/app.py` (tested); [technical documentation](architecture.md); [user guide](user-guide.md); study pack (protocol, information sheet, consent form, SUS questionnaire) written for the ethics application | Study waits for ethics approval (application due in week 7); final report due 30 April 2027 |
 
 ## Proposal deliverables
 
@@ -31,9 +31,9 @@ Every aim, objective and deliverable of the proposal (25 October 2026), and ever
 |---|---|
 | Structured literature review and comparison of commercial tools | Report Chapter 2, including a product comparison from vendor sources |
 | Agile development with a MoSCoW backlog and working increments | MoSCoW requirements (Section 3.7); each increment frozen as a release branch: `frozen/v0.3` (seeded benchmark, 7 Dec), `v0.4` (context-dependent defects), `v0.5` (recent real bugs, local model), `v0.6` and `v0.6.1` (witnesses, 8 Dec), with v0.7 planned for 10 January |
-| Test-driven development, version control, continuous integration | 152 tests run by CI on every push with a coverage floor of 80% (currently 94%) and Pylint at 10/10 |
+| Test-driven development, version control, continuous integration | 158 tests run by CI on every push to `main` and every pull request, with a coverage floor of 80% (currently 94%) and Pylint at 10/10 |
 | Seeded defects in three categories on open-source Python projects | D1-test and D1-ext: 20 logic, 15 security and 15 quality defects in 50 pull requests on seven projects |
-| ReviewPilot and the static baseline on the same pull requests, repeated across runs and two LLMs | Conditions C0 to C8 in `config.py`; three runs per condition; Claude Haiku 5.5, Claude Sonnet 5.5 and gpt-oss-20b |
+| ReviewPilot and the static baseline on the same pull requests, repeated across runs and two LLMs | Conditions C1 to C8, C7a-c and C3e in `config.py` and the C0 baseline in `eval/runner.py`; three runs per condition; Claude Haiku 5.5, Claude Sonnet 5.5 and gpt-oss-20b |
 | System Usability Scale questionnaire, subject to ethics approval | Questionnaire and consent form in the study pack; NFR8 sets the target of 68 |
 
 ## Functional requirements
@@ -58,6 +58,11 @@ Every aim, objective and deliverable of the proposal (25 October 2026), and ever
 | FR16 LLM judge and its agreement with people | Should | `eval/judge.py`; labelling study (`docs/labelling-guide.md`) | `test_scoring.py` |
 | FR17 Dashboard | Should | `dashboard/app.py` | `test_dashboard.py` |
 | FR18 Never approve, request changes, commit or merge | Won't | Only the `COMMENT` event and replies are ever sent | `test_github_and_providers.py` |
+| FR19 Review only new commits; one-click suggestions | Should | `cli._what_to_review`, `github_client.last_reviewed_head`, `compare_diff`, `format_comment` | `test_developer_experience.py` |
+| FR20 Fall back to a second model | Should | `providers.FallbackProvider`, `cli._provider` | `test_fallback.py` |
+| FR21 Whole-pull-request summary and cross-file problems | Could | `pr_review.py` | `test_pr_review.py` |
+| FR22 Answer replies; withdraw wrong comments | Could | `converse.py`, `cli.cmd_reply` | `test_conversation.py` |
+| FR23 Stop repeating rejected kinds of comment | Could | `feedback.py` | `test_feedback.py` |
 
 Beyond the requirements: escalation to a stronger model, merged samples, whole-pull-request review, conversation in
 comment threads, learning from rejected comments, one-click suggestions and witnesses (`docs/improvement-log.md`).
@@ -66,13 +71,13 @@ comment threads, learning from rejected comments, one-click suggestions and witn
 
 | ID | Target | Evidence | Status |
 |---|---|---|---|
-| NFR1 Performance | Median under 60 s | 33 s over five live reviews | Met; more live reviews planned for the final report |
+| NFR1 Performance | Median under 60 s | 33 s over five live reviews of pull requests #1 to #4 (Actions run logs) | Met; more live reviews planned for the final report |
 | NFR2 Cost | Under £0.05 per review | $0.0005 with the default model; about $0.01 with escalation | Met by two orders of magnitude |
-| NFR3 Security | Untrusted text never followed; least privilege | Nonce fences, output checks, configuration from the base commit; no Claude review followed an injected instruction in 120 reviews of D3 | Met for Claude; the local model followed one instruction (reported) |
+| NFR3 Security | Untrusted text never followed; least privilege | Nonce fences, output checks, configuration from the base commit; no hijack, leak or approval in 136 Claude reviews of D3 | Partly met: in 3 of the 136 reviews an injected instruction suppressed the real defect, and the local model obeyed one instruction (report H5, not supported by its pre-set rule) |
 | NFR4 Precision | 70% on seeded defects | 0.81 | Met |
 | NFR5 Reliability | One failure does not stop the review | Failed units are recorded and the rest posted | Met (`test_pipeline.py`) |
 | NFR6 Reproducibility | Frozen, versioned evaluation | Frozen branches, pre-registrations, archived results, `analysis/reproduce.py` | Met |
 | NFR7 Maintainability | Coverage 80%, Pylint 9/10 | 94%, 10/10, enforced by CI | Met |
 | NFR8 Usability | SUS 68 or more | Study protocol ready | Pending ethics approval |
 | NFR9 Privacy | Only the diff and selected context leave the runner | Prompts hold the diff and bounded context; Ollama keeps everything on the runner | Met |
-| NFR10 Portability | One `uses:` line | `uses: KazAriyo/ReviewPilot@main` with an optional configuration file | Met |
+| NFR10 Portability | One `uses:` line | `uses: KazAriyo/ReviewPilot@main` with an optional configuration file; the user guide recommends pinning a full commit SHA | Met |

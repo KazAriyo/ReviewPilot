@@ -145,8 +145,10 @@ Fewer, surer comments: raise `inline_min_confidence` to 0.7. More bugs caught at
 Anyone who opens a pull request controls its title, description and code. ReviewPilot is built on the assumption
 that this text may try to manipulate the model:
 
-- The workflow uses the `pull_request` trigger only. Pull requests from forks get no secrets; ReviewPilot skips
-  them and says why in the log.
+- The workflow uses the `pull_request` and `pull_request_review_comment` triggers, never `pull_request_target`.
+  Pull requests from forks get no secrets; ReviewPilot skips them and says why in the log.
+- The example workflow pins `actions/checkout` to a full commit SHA. Pin ReviewPilot the same way
+  (`KazAriyo/ReviewPilot@<commit SHA>`) on any repository that matters; `@main` follows the latest code.
 - The workflow token can read the code and write review comments, nothing else. ReviewPilot never approves,
   requests changes or merges.
 - The configuration is read from the pull request's base branch, never from the pull request itself, so a pull

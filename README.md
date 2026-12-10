@@ -75,7 +75,7 @@ Witnesses are off by default. A witness imports and runs the pull request's code
 
 ### Reproducing the reported numbers
 
-Every review record, judge verdict and summary of the five evaluation runs is archived on the `results` branch. To recompute all figures, intervals and tests:
+Every review record, judge verdict and summary is archived on the `results` branch, one folder per run. The main evaluation is the five runs listed in `analysis/main-runs.txt`; `reproduce.py` reads only those and recomputes every figure, interval and test of the main evaluation. The later studies have their own scripts: `analysis/witness_analysis.py`, `analysis/deliberate_analysis.py` and the `analysis/simulate_*.py` simulations.
 
 ```bash
 git fetch origin results

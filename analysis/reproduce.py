@@ -26,9 +26,10 @@ PAIRS = [
 ]
 
 
-def load_runs(runs: Path) -> tuple[list[dict], dict]:
+def load_runs(runs: Path, only: set[str] | None = None) -> tuple[list[dict], dict]:
     records, adjudications, seen = [], {}, set()
-    for run in sorted(p for p in runs.iterdir() if p.is_dir()):
+    folders = (p for p in runs.iterdir() if p.is_dir() and (p / "eval.jsonl").exists())
+    for run in sorted(p for p in folders if only is None or p.name in only):
         for line in (run / "eval.jsonl").read_text(encoding="utf-8").splitlines():
             rec = json.loads(line)
             if rec.get("condition") == "C0":
@@ -107,10 +108,13 @@ def main() -> None:
     ap.add_argument("runs", type=Path, help="directory holding one folder per archived run (results branch)")
     ap.add_argument("--bench", type=Path, default=Path(__file__).resolve().parents[1] / "benchmark" / "cases")
     ap.add_argument("--out", type=Path, help="write the full results as JSON here")
+    ap.add_argument("--manifest", type=Path, default=Path(__file__).resolve().parent / "main-runs.txt",
+                    help="run ids of the main evaluation, one per line; 'none' reads every run")
     args = ap.parse_args()
 
     cases = {c.id: c for c in load_benchmark(args.bench)}
-    records, adjudications = load_runs(args.runs)
+    only = None if str(args.manifest) == "none" else set(args.manifest.read_text(encoding="utf-8").split())
+    records, adjudications = load_runs(args.runs, only)
     cells = per_case(records, cases, adjudications)
     rng = random.Random(SEED)
     table = {}
