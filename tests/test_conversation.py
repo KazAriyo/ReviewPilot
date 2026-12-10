@@ -63,6 +63,9 @@ class FakeGitHub:
     def review_comments(self, *_):
         return FakeGitHub.comments
 
+    def file_at(self, *_):
+        return None
+
     def reply_to_comment(self, repo, number, comment_id, body):
         FakeGitHub.replies.append((repo, number, comment_id, body))
 
@@ -76,7 +79,7 @@ def setup(tmp_path, monkeypatch, comment, comments):
     workspace(tmp_path)
     event = {"action": "created", "comment": comment, "repository": {"full_name": "me/repo"},
              "pull_request": {"number": 7, "head": {"repo": {"full_name": "me/repo"}},
-                              "base": {"repo": {"full_name": "me/repo"}}}}
+                              "base": {"sha": "b", "repo": {"full_name": "me/repo"}}}}
     (tmp_path / "event.json").write_text(json.dumps(event))
     for name, value in (("GITHUB_EVENT_NAME", "pull_request_review_comment"), ("ANTHROPIC_API_KEY", "k"),
                         ("GITHUB_EVENT_PATH", str(tmp_path / "event.json")), ("GITHUB_WORKSPACE", str(tmp_path))):

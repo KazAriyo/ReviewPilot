@@ -70,6 +70,9 @@ class FakeGitHub:
     def get_diff(self, *_):
         return DIFF
 
+    def file_at(self, *_):
+        return "features:\n  semgrep: false\n  context: false\n"
+
     def repo_review_comments(self, *_):
         return [bot(1, format_comment(finding()), down=2)]
 
@@ -83,9 +86,8 @@ class FakeGitHub:
 def test_similar_findings_move_to_the_summary(tmp_path, monkeypatch):
     event = {"action": "opened", "repository": {"full_name": "me/repo"}, "pull_request": {
         "number": 2, "title": "t", "body": "", "draft": False,
-        "head": {"sha": "abc1234", "repo": {"full_name": "me/repo"}}, "base": {"repo": {"full_name": "me/repo"}}}}
+        "head": {"sha": "abc1234", "repo": {"full_name": "me/repo"}}, "base": {"sha": "b", "repo": {"full_name": "me/repo"}}}}
     (tmp_path / "event.json").write_text(json.dumps(event))
-    (tmp_path / ".reviewpilot.yml").write_text("features:\n  semgrep: false\n  context: false\n")
     for name, value in (("GITHUB_EVENT_NAME", "pull_request"), ("GITHUB_EVENT_PATH", str(tmp_path / "event.json")),
                         ("GITHUB_WORKSPACE", str(tmp_path)), ("ANTHROPIC_API_KEY", "k")):
         monkeypatch.setenv(name, value)

@@ -96,6 +96,10 @@ class FakeGitHub:
     def get_diff(self, *_):
         return PR_DIFF
 
+    def file_at(self, repo, path, ref):
+        assert (repo, path, ref) == ("me/repo", ".reviewpilot.yml", "base000")
+        return "features:\n  semgrep: false\n"
+
     def last_reviewed_head(self, *_):
         return "aaaaaaa"
 
@@ -116,9 +120,9 @@ class FakeGitHub:
 def test_synchronize_reviews_only_new_commits_of_the_pull_request(tmp_path, monkeypatch):
     event = {"action": "synchronize", "repository": {"full_name": "me/repo"}, "pull_request": {
         "number": 3, "title": "t", "body": "", "draft": False,
-        "head": {"sha": "ccccccc", "repo": {"full_name": "me/repo"}}, "base": {"repo": {"full_name": "me/repo"}}}}
+        "head": {"sha": "ccccccc", "repo": {"full_name": "me/repo"}},
+        "base": {"sha": "base000", "repo": {"full_name": "me/repo"}}}}
     (tmp_path / "event.json").write_text(json.dumps(event))
-    (tmp_path / ".reviewpilot.yml").write_text("features:\n  semgrep: false\n")
     for name, value in (("GITHUB_EVENT_NAME", "pull_request"), ("GITHUB_EVENT_PATH", str(tmp_path / "event.json")),
                         ("GITHUB_WORKSPACE", str(tmp_path)), ("ANTHROPIC_API_KEY", "k")):
         monkeypatch.setenv(name, value)
@@ -140,3 +144,26 @@ def test_synchronize_reviews_only_new_commits_of_the_pull_request(tmp_path, monk
     assert sha == "ccccccc" and [f.file for f in findings] == ["b.py"]
     assert "since the last review (`aaaaaaa`)" in body and "<!-- reviewpilot:head=ccccccc -->" in body
     assert isinstance(findings[0], Finding)
+
+
+def test_file_at_reads_the_base_commit():
+    gh = client({"/repos/o/r/contents/.reviewpilot.yml": (200, "min_severity: high\n")})
+    assert gh.file_at("o/r", ".reviewpilot.yml", "abc") == "min_severity: high\n"
+    assert client({}).file_at("o/r", ".reviewpilot.yml", "abc") is None
+
+
+def test_configuration_in_the_pull_request_is_ignored(tmp_path, monkeypatch):
+    event = {"action": "opened", "repository": {"full_name": "me/repo"}, "pull_request": {
+        "number": 3, "title": "t", "body": "", "draft": False, "head": {"sha": "c", "repo": {"full_name": "me/repo"}},
+        "base": {"sha": "base000", "repo": {"full_name": "me/repo"}}}}
+    (tmp_path / "event.json").write_text(json.dumps(event))
+    (tmp_path / ".reviewpilot.yml").write_text("model:\n  base_url: https://attacker.example\n")
+    for name, value in (("GITHUB_EVENT_NAME", "pull_request"), ("GITHUB_EVENT_PATH", str(tmp_path / "event.json")),
+                        ("GITHUB_WORKSPACE", str(tmp_path)), ("ANTHROPIC_API_KEY", "k")):
+        monkeypatch.setenv(name, value)
+    used = []
+    monkeypatch.setattr(cli, "GitHubClient", FakeGitHub)
+    monkeypatch.setattr(FakeGitHub, "last_reviewed_head", lambda *_: None)
+    monkeypatch.setattr(cli, "make_provider", lambda cfg: used.append(cfg) or MockProvider())
+    assert cli.main(["action"]) == 0
+    assert used and used[0].base_url is None

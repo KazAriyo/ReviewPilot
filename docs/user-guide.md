@@ -129,6 +129,9 @@ that this text may try to manipulate the model:
   them and says why in the log.
 - The workflow token can read the code and write review comments, nothing else. ReviewPilot never approves,
   requests changes or merges.
+- The configuration is read from the pull request's base branch, never from the pull request itself, so a pull
+  request cannot change its own review rules, model or endpoint. Changes to `.reviewpilot.yml` take effect once
+  merged.
 - Pull-request code is read but never run, unless you turn on witnesses (below).
 - Text from the pull request is marked as untrusted in every prompt, and the model is told never to follow it.
   Attempts to give it instructions are reported as security findings.

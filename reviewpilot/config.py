@@ -114,7 +114,11 @@ def tune_model(model: ModelConfig, features: Features) -> ModelConfig:
     return model
 
 
+def parse_config(text: str | None) -> Config:
+    return Config.model_validate(yaml.safe_load(text or "") or {})
+
+
 def load_config(path: str | Path | None) -> Config:
     if path is None or not Path(path).exists():
         return Config()
-    return Config.model_validate(yaml.safe_load(Path(path).read_text(encoding="utf-8")) or {})
+    return parse_config(Path(path).read_text(encoding="utf-8"))

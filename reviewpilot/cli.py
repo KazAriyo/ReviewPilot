@@ -9,7 +9,7 @@ from pathlib import Path
 import yaml
 
 from . import results as store
-from .config import CONDITIONS, load_config, tune_model
+from .config import CONDITIONS, load_config, parse_config, tune_model
 from .diff import parse_unified_diff
 from .eval.benchmark import load_benchmark, make_diff
 from .eval.judge import judge_agreement, run_judge
@@ -32,7 +32,7 @@ def _known_secrets() -> tuple[str, ...]:
     return tuple(v for k, v in os.environ.items() if k.endswith(("_API_KEY", "_TOKEN")) and v)
 
 
-def cmd_reply(event: dict, cfg, workspace: Path) -> int:
+def cmd_reply(event: dict, cfg, workspace: Path, gh: GitHubClient) -> int:
     comment, pr, repo = event["comment"], event["pull_request"], event["repository"]["full_name"]
     root_id = comment.get("in_reply_to_id")
     why = ("conversation is switched off" if not cfg.conversation
@@ -43,7 +43,6 @@ def cmd_reply(event: dict, cfg, workspace: Path) -> int:
     if why:
         _log(f"skipping: {why}")
         return 0
-    gh = GitHubClient(os.environ.get("GITHUB_TOKEN", ""), os.environ.get("GITHUB_API_URL", "https://api.github.com"))
     comments = gh.review_comments(repo, pr["number"])
     root = next((c for c in comments if c.get("id") == root_id), None)
     if root is None or not is_reviewpilot_comment(root):
@@ -77,7 +76,9 @@ def cmd_action(args: argparse.Namespace) -> int:
     pr = event["pull_request"]
     repo = event["repository"]["full_name"]
     workspace = Path(os.environ.get("GITHUB_WORKSPACE", "."))
-    cfg = load_config(args.config or workspace / ".reviewpilot.yml")
+    gh = GitHubClient(os.environ.get("GITHUB_TOKEN", ""), os.environ.get("GITHUB_API_URL", "https://api.github.com"))
+    config_path = str(args.config or ".reviewpilot.yml")
+    cfg = parse_config(gh.file_at(repo, config_path, pr["base"]["sha"]))
 
     key_env = KEY_ENV.get(cfg.model.provider)
     is_fork = pr["head"]["repo"]["full_name"] != pr["base"]["repo"]["full_name"]
@@ -86,12 +87,11 @@ def cmd_action(args: argparse.Namespace) -> int:
         _log(f"skipping: {why}")
         return 0
     if event_name == "pull_request_review_comment":
-        return cmd_reply(event, cfg, workspace)
+        return cmd_reply(event, cfg, workspace, gh)
     if pr.get("draft") and not args.review_drafts:
         _log("skipping: draft pull request")
         return 0
 
-    gh = GitHubClient(os.environ.get("GITHUB_TOKEN", ""), os.environ.get("GITHUB_API_URL", "https://api.github.com"))
     diff = gh.get_diff(repo, pr["number"])
     secrets = _known_secrets()
     cfg.model = tune_model(cfg.model, cfg.features)

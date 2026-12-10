@@ -82,6 +82,15 @@ class GitHubClient:
                     posted.append((c["path"], m.group(1), int(line)))
         return posted
 
+    def file_at(self, repo: str, path: str, ref: str) -> str | None:
+        r = self._request("GET", f"/repos/{repo}/contents/{path}", params={"ref": ref},
+                          headers={"accept": "application/vnd.github.raw"})
+        if r.status_code == 404:
+            return None
+        if r.status_code != 200:
+            raise GitHubError(f"could not read {path} at {ref[:7]}: {r.status_code}")
+        return r.text
+
     def review_comments(self, repo: str, number: int) -> list[dict]:
         out: list[dict] = []
         for page in range(1, 11):
