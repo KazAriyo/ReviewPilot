@@ -138,3 +138,35 @@ smaller (0.013 to 0.051), so the power may be lower.
 ## 7. Deviations
 
 None yet.
+
+## 8. Amendment 1 (10 December 2026)
+
+Written before any test run of this study. No test-set review by any condition below exists.
+
+**Two more arms.** Both run with Claude Haiku 5.5, three times, on the same sets and with `full_repo: true`:
+
+- **C8:** C7 with `related_tests` and `history` on: the review also shows existing tests that call the changed
+  functions and the last five commits to the file (improvement log, section 10).
+- **C3e:** C3 with escalation to Claude Sonnet 5.5. The rule was fixed on training data in improvement log
+  section 9 and is not changed: escalate a review that holds a finding below 0.6 confidence, or that has no
+  findings on a change with at least 4 added code lines, and merge the two reviews.
+
+**Development gate for C8.** C8 enters the test only if, on the 36 D6 development bugs with Haiku, its O1 is no
+more than 0.02 below C7's. Otherwise it is dropped and reported as a deviation. C3e has no gate: its rule is
+already fixed.
+
+**Escalation hypotheses (C3e against C3, Claude Haiku 5.5).** The 30 D5 bugs used as the holdout in section 9 of
+the improvement log are listed in `benchmark/escalation_seen.txt` and left out. The test set is the other 58 D5
+test bugs and the 49 D6 test bugs (107):
+
+- **H16:** O1 is higher (one-sided).
+- **H17:** O2 is non-inferior, with a margin of 0.05.
+
+H16 and H17 form a third family with their own Holm correction (bootstrap seed 2053). Resampling the per-case gains
+of the section 9 holdout to 107 bugs gave a power of about 0.96 for H16 at α = 0.05; the gain on new bugs may be
+smaller. O6 is reported for C3e with the share of reviews escalated.
+
+**C8 analysis.** If C8 passes the gate, C8 against C7 on O1 to O3 is a secondary analysis, not a confirmatory test.
+
+**Budget.** The two arms add about $10-20 to the estimate for the runs in section 4.
+

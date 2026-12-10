@@ -166,6 +166,25 @@ def ensemble_hypotheses(block: dict) -> dict:
                       "H15_inline_precision_noninferior": block.get("precision_inline", {}).get("p_noninferior")})
 
 
+def escalation_hypotheses(block: dict) -> dict:
+    return corrected({"H16_recall_up": block.get("recall", {}).get("p_superior"),
+                      "H17_inline_precision_noninferior": block.get("precision_inline", {}).get("p_noninferior")})
+
+
+def escalation(records: list[dict], cells: dict, cases: dict, groups: dict, seen: set[str], baseline: str) -> dict:
+    arm = f"{baseline}e"
+    base = {i: v for i, v in cells[baseline].items() if i not in seen}
+    other = {i: v for i, v in cells[arm].items() if i not in seen}
+    block = compare(base, other, cases, groups, random.Random(2053))
+    runs = [r for r in records if r["condition"] == arm and r["case_id"] not in seen]
+    units = sum(r.get("units_reviewed", 0) for r in runs)
+    return {"left_out": len(seen), "cases": len(other), "versus_" + baseline: block,
+            "summary": summary(other, cases, groups), "baseline_summary": summary(base, cases, groups),
+            "units_escalated_share": round(sum(r.get("units_escalated", 0) for r in runs) / units, 3)
+            if units else None,
+            "hypotheses": escalation_hypotheses(block)}
+
+
 def corrected(tests: dict) -> dict:
     adjusted = holm({k: v for k, v in tests.items() if v is not None})
     return {k: {"p": p, "p_holm": adjusted.get(k), "supported": adjusted.get(k, 1) < 0.05} for k, p in tests.items()}
@@ -182,6 +201,9 @@ def main() -> None:
                            ("clean", "D1-clean,D4-clean")):
         ap.add_argument(f"--{group}", default=default)
     ap.add_argument("--ensemble-real", default="D6", help="real-bug sets for H14 and H15")
+    ap.add_argument("--escalation-seen", type=Path,
+                    default=Path(__file__).resolve().parents[1] / "benchmark" / "escalation_seen.txt",
+                    help="cases left out of H16 and H17")
     ap.add_argument("--only", type=Path, help="restrict to the case ids in this file")
     ap.add_argument("--exclude", type=Path, help="drop the case ids in this file, and their fixed counterparts")
     ap.add_argument("--out", type=Path)
@@ -211,6 +233,9 @@ def main() -> None:
                               "summary": summary(cells[ensemble], cases, narrow),
                               "baseline_summary": summary(cells[args.baseline], cases, narrow),
                               "hypotheses": ensemble_hypotheses(block)}
+    if f"{args.baseline}e" in cells and args.baseline in cells:
+        seen = set(args.escalation_seen.read_text(encoding="utf-8").split())
+        result["escalation"] = escalation(records, cells, cases, groups, seen, args.baseline)
     emit(result, args.out)
 
 
