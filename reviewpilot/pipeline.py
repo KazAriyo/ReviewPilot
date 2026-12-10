@@ -6,13 +6,13 @@ from pathlib import Path
 
 from .agent import ToolBox, run_agent
 from .chunker import ReviewUnit, make_units
-from .config import Config
-from .context import RepoIndex, build_context
+from .config import Config, tune_model
+from .context import RepoIndex, build_context, file_history, related_tests
 from .diff import parse_unified_diff
 from .ensemble import merge_samples
-from .models import Finding, ReviewResult, Usage
+from .models import Category, Finding, ReviewResult, Usage
 from .prompt import build_review_prompt, build_verify_prompt
-from .providers import AccountError, Provider, ProviderError
+from .providers import AccountError, Provider, ProviderError, make_provider
 from .static import run_pylint, run_semgrep
 from .validate import dedupe, extract_json, parse_findings
 
@@ -32,9 +32,13 @@ class Reviewer:
         repo_root: str | Path | None = None,
         known_secrets: tuple[str, ...] = (),
         condition: str = "",
+        escalation: Provider | None = None,
     ):
         self.cfg = config
         self.provider = provider
+        if escalation is None and config.escalation.model is not None:
+            escalation = make_provider(tune_model(config.escalation.model, config.features))
+        self.escalation = escalation
         self.root = Path(repo_root) if repo_root else None
         self.known_secrets = known_secrets
         self.condition = condition
@@ -65,7 +69,8 @@ class Reviewer:
         for unit in units:
             unit_static = [f for f in static if f.file == unit.path and _touches(f, unit.commentable_lines)]
             try:
-                findings, dropped, usage, tool_calls = self._review_unit(unit, pr_title, pr_body, unit_static)
+                findings, dropped, usage, tool_calls, escalated = self._review_unit(unit, pr_title, pr_body,
+                                                                                    unit_static)
             except AccountError:
                 raise
             except ProviderError as e:
@@ -76,6 +81,7 @@ class Reviewer:
             result.usage.add(usage)
             result.tool_calls += tool_calls
             result.units_reviewed += 1
+            result.units_escalated += escalated
 
         if units and len(result.errors) == len(units):
             raise ProviderError(f"every review unit failed; first error: {result.errors[0]}")
@@ -89,23 +95,46 @@ class Reviewer:
 
     def _review_unit(
         self, unit: ReviewUnit, title: str, body: str, static: list[Finding]
-    ) -> tuple[list[Finding], list[dict], Usage, int]:
+    ) -> tuple[list[Finding], list[dict], Usage, int, bool]:
         usage = Usage()
         context = ""
         if self.cfg.features.context and self.index is not None:
             context = build_context(unit, self.index, self.cfg.context_tokens, rich=self.cfg.features.rich_context)
 
+        tests = history = ""
+        if self.cfg.features.related_tests and self.index is not None:
+            tests = related_tests(unit, self.index, self.cfg.tests_tokens)
+        if self.cfg.features.history and self.root is not None:
+            history = file_history(self.root, unit.path)
+
         prompt = build_review_prompt(unit, title, body, context, static, self.cfg.custom_rules,
                                      deliberate=self.cfg.features.deliberate,
-                                     written=self.cfg.features.deliberate and not self.cfg.model.reasoning_effort)
+                                     written=self.cfg.features.deliberate and not self.cfg.model.reasoning_effort,
+                                     tests=tests, history=history)
         if self.cfg.samples == 1:
             findings, dropped, u, tool_calls = self._sample(unit, prompt)
             usage.add(u)
         else:
             findings, dropped, tool_calls = self._ensemble(unit, prompt, usage)
+        escalated = self.escalation is not None and self.should_escalate(unit, findings)
+        if escalated:
+            strong, rejected, u, calls = self._sample(unit, prompt, self.escalation)
+            usage.add(u)
+            dropped += rejected
+            tool_calls += calls
+            findings = strong if self.cfg.escalation.mode == "replace" else dedupe(findings + strong)
         for d in dropped:
             d.setdefault("file", unit.path)
-        return findings, dropped, usage, tool_calls
+        return findings, dropped, usage, tool_calls, escalated
+
+    def should_escalate(self, unit: ReviewUnit, findings: list[Finding]) -> bool:
+        rule = self.cfg.escalation
+        if rule.on_security and any(f.category == Category.SECURITY for f in findings):
+            return True
+        if rule.on_doubt and any(f.confidence < self.cfg.inline_min_confidence for f in findings):
+            return True
+        code = sum(len(h.added_code_lines) for h in unit.hunks)
+        return bool(rule.silent_min_lines) and not findings and code >= rule.silent_min_lines
 
     def _ensemble(self, unit: ReviewUnit, prompt, usage: Usage) -> tuple[list[Finding], list[dict], int]:
         with ThreadPoolExecutor(max_workers=self.cfg.samples) as pool:
@@ -130,27 +159,30 @@ class Reviewer:
                   for a in merge_samples(samples)]
         return merged, dropped, tool_calls
 
-    def _sample(self, unit: ReviewUnit, prompt) -> tuple[list[Finding], list[dict], Usage, int]:
+    def _sample(self, unit: ReviewUnit, prompt, provider: Provider | None = None
+                ) -> tuple[list[Finding], list[dict], Usage, int]:
+        provider = provider or self.provider
         usage = Usage()
         tool_calls = 0
         if self.cfg.features.agent and self.root is not None:
             toolbox = ToolBox(self.root, self.index, self.cfg.semgrep_config)
-            text, u, tool_calls = run_agent(self.provider, prompt.system, prompt.user, toolbox,
+            text, u, tool_calls = run_agent(provider, prompt.system, prompt.user, toolbox,
                                             self.cfg.agent_max_steps, prompt.nonce)
         else:
-            c = self.provider.complete(prompt.system, prompt.user)
+            c = provider.complete(prompt.system, prompt.user)
             text, u = c.text, c.usage
         usage.add(u)
         findings, dropped = parse_findings(text, unit.path, unit.commentable_lines, self.known_secrets)
         if findings and self.cfg.features.verify:
-            findings, rejected, u = self._verify(unit, findings)
+            findings, rejected, u = self._verify(unit, findings, provider)
             dropped += rejected
             usage.add(u)
         return findings, dropped, usage, tool_calls
 
-    def _verify(self, unit: ReviewUnit, findings: list[Finding]) -> tuple[list[Finding], list[dict], Usage]:
+    def _verify(self, unit: ReviewUnit, findings: list[Finding], provider: Provider
+                ) -> tuple[list[Finding], list[dict], Usage]:
         prompt = build_verify_prompt(unit, findings)
-        c = self.provider.complete(prompt.system, prompt.user)
+        c = provider.complete(prompt.system, prompt.user)
         data = extract_json(c.text)
         if not isinstance(data, dict) or not isinstance(data.get("verdicts"), list):
             return findings, [], c.usage

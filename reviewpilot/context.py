@@ -5,6 +5,7 @@ import builtins
 import fnmatch
 import keyword
 import re
+import subprocess
 import warnings
 from collections import OrderedDict
 from dataclasses import dataclass
@@ -18,6 +19,8 @@ _DEF_RE = re.compile(r"^\s*(?:async\s+)?(?:def|class)\s+([A-Za-z_][A-Za-z0-9_]*)
 _NOT_USER_CODE = set(dir(builtins)) | set(keyword.kwlist)
 _DEF_NODES = (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)
 MAX_ENCLOSING_LINES = 300
+MAX_TEST_LINES = 60
+_TEST_PATH = re.compile(r"(^|/)(tests?|testing)/|(^|/)test_[^/]*\.py$|_test\.py$")
 
 
 @dataclass
@@ -336,3 +339,63 @@ def build_rich_context(unit: ReviewUnit, index: RepoIndex, budget_tokens: int) -
         for rel, line in sites[:2]:
             add(f"call site of `{name}`", index.window(rel, line, 6))
     return "\n\n".join(parts)
+
+
+def is_test_path(rel: str) -> bool:
+    return bool(_TEST_PATH.search(rel))
+
+
+def changed_functions(unit: ReviewUnit, index: RepoIndex) -> list[str]:
+    names: list[str] = []
+    for line in (l for h in unit.hunks for l in h.added_code_lines):
+        enc = index.enclosing(unit.path, line)
+        if enc and enc.name not in names:
+            names.append(enc.name)
+    for name in defined_names(unit):
+        if name not in names:
+            names.append(name)
+    return names
+
+
+def _test_sites(name: str, stem: str, index: RepoIndex) -> list[tuple[str, int]]:
+    sites = [(rel, line) for rel, line in index.callers(name) if is_test_path(rel)]
+    sites = [(rel, line) for rel, line in sites if stem in (index.source(rel) or "")]
+    sites.sort(key=lambda s: (stem not in Path(s[0]).name, s[0], s[1]))
+    return sites
+
+
+def related_tests(unit: ReviewUnit, index: RepoIndex, budget_tokens: int) -> str:
+    stem = Path(unit.path).stem
+    parts: list[str] = []
+    used = 0
+    seen: set[tuple[str, int]] = set()
+    for name in changed_functions(unit, index):
+        if name.startswith("_") and name.endswith("_"):
+            continue
+        for rel, line in _test_sites(name, stem, index)[:2]:
+            enc = index.enclosing(rel, line)
+            d = enc if enc and enc.end - enc.start < MAX_TEST_LINES else index.window(rel, line, 8)
+            if d is None or (d.path, d.start) in seen:
+                continue
+            head = f"# existing test that calls `{name}`: {d.path} lines {d.start}-{d.end}"
+            block = f"{head}\n{_numbered(d.source, d.start)}"
+            t = estimate_tokens(block)
+            if used + t > budget_tokens:
+                return "\n\n".join(parts)
+            parts.append(block)
+            used += t
+            seen.add((d.path, d.start))
+    return "\n\n".join(parts)
+
+
+def file_history(root: Path, rel: str, limit: int = 5) -> str:
+    if not (root / ".git").exists():
+        return ""
+    try:
+        out = subprocess.run(["git", "-C", str(root), "log", f"-n{limit}", "--format=%h %cs %s", "--", rel],
+                             capture_output=True, text=True, timeout=10, check=False)
+    except (OSError, subprocess.SubprocessError):
+        return ""
+    if out.returncode != 0:
+        return ""
+    return "\n".join(line[:140] for line in out.stdout.splitlines()[:limit])

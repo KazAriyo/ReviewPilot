@@ -84,6 +84,8 @@ def build_review_prompt(
     nonce: str | None = None,
     deliberate: bool = False,
     written: bool = False,
+    tests: str = "",
+    history: str = "",
 ) -> PromptParts:
     nonce = nonce or secrets.token_hex(8)
     sections: list[str] = []
@@ -101,6 +103,17 @@ def build_review_prompt(
         sections.append(
             "Related code from the repository at the base commit (for understanding only; "
             "do not report issues in it):\n" + fence("CONTEXT", context, nonce)
+        )
+
+    if tests:
+        sections.append(
+            "Existing tests in the repository that call the changed code. They show what callers expect; "
+            "a change that breaks one of these expectations is a defect:\n" + fence("TESTS", tests, nonce)
+        )
+
+    if history:
+        sections.append(
+            "Recent commits that touched this file (newest first):\n" + fence("HISTORY", history, nonce)
         )
 
     if static_findings:

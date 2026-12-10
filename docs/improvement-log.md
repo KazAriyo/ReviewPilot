@@ -194,3 +194,46 @@ needs no extra spending, because the planned C3 test runs already produce three 
 - **Judge failures:** when the judge could not run (the credit was exhausted), the scoring step and the upload of the
   merged results were skipped, so a run's reviews could only be recovered part by part. The judge step may now fail
   with a warning; scoring then runs on the verdicts available, and the merged results are always uploaded.
+
+## 9. Escalating hard reviews to a stronger model
+
+Sonnet found more real bugs than Haiku at about 17 times the cost (Section 1). Most of Haiku's misses were silent
+reviews, so a cascade could send only the reviews Haiku is unsure about, or quiet on, to Sonnet. `reviewpilot` now
+supports this as `escalation` in the configuration: Haiku reviews every unit, and a unit goes to the escalation model
+when Haiku raised a security finding, raised a finding below 0.6 confidence, or said nothing about a change with at
+least a set number of added code lines. Sonnet's review either replaces Haiku's or is merged with it.
+
+`analysis/simulate_escalation.py` tests the rules offline. Every change reviewed by Haiku three times and by Sonnet
+once under the same condition (C1 or C3) forms a pair, and each Haiku run is escalated or not by the rule. Training
+pairs come from D1-test, D1-clean, D2, D2r and D3 (236); the holdout is the 30 D5 bugs both models reviewed (60
+pairs). The selection rule was written into the script before the holdout was read: the highest training recall
+among rules that escalate at most 40% of reviews and keep inline precision within 0.02 of Haiku alone.
+
+Chosen: escalate on a doubt (any finding below 0.6) or a silent review of at least 4 added code lines, and merge
+both reviews. Security findings were not worth escalating once doubts were.
+
+| D5 holdout, real bugs | Haiku only | Escalation | Sonnet only |
+|---|---|---|---|
+| Recall, all comments | 0.317 | 0.383 (gain 0.067, 95% CI 0.017 to 0.133) | 0.367 |
+| Inline recall | 0.267 | 0.306 (gain 0.039, 0.011 to 0.078) | 0.217 |
+| Inline precision | 0.649 | 0.655 | 0.722 |
+| Reviews escalated | 0 | 68% | 100% |
+| Cost per review | $0.0008 | $0.0097 | $0.0135 |
+
+The cascade found more of these bugs than Sonnet alone because merging keeps Haiku's correct comments that Sonnet
+missed. It escalated far more real-bug reviews than the 36% seen in training, since real-bug changes are larger and
+Haiku is more often silent on them; the cost is about 70% of Sonnet's. A silent threshold of 12 lines reached the
+same holdout recall with 47% escalated, but it was not the rule's choice and was noticed only on the holdout, so it
+is not adopted on this evidence.
+
+These D5 bugs informed earlier sections, so this is not an independent test. The C7 amendment registers the
+cascade for the D6 test set.
+
+## 10. Existing tests and file history as context
+
+Real bugs often break an expectation written down only in a test. With `related_tests` on, the review prompt also
+shows existing tests that call the changed functions (test files that mention the changed module, the test function
+itself when it is short, at most two per function, within `tests_tokens`). With `history` on, it lists the last five
+commits that touched the file. Both are fenced as untrusted text. In the benchmark the full checkout is at the
+commit before the fix, so neither can show the developer's fix or its new test. Neither has been measured yet; both
+are candidates for the development rounds.

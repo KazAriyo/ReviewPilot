@@ -28,6 +28,8 @@ def make_record(result: ReviewResult | None, findings: list[Finding] | None = No
             "wall_time_s": round(result.wall_time_s, 3),
             "units_reviewed": result.units_reviewed,
         })
+        if result.units_escalated:
+            rec["units_escalated"] = result.units_escalated
         if result.errors:
             rec["error"] = "; ".join(result.errors)[:300]
     else:

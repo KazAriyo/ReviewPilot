@@ -86,5 +86,6 @@ class ReviewResult(BaseModel):
     model: str = ""
     condition: str = ""
     units_reviewed: int = 0
+    units_escalated: int = 0
     tool_calls: int = 0
     errors: list[str] = Field(default_factory=list)

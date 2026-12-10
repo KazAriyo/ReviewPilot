@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import fnmatch
 from pathlib import Path
+from typing import Literal
 
 import yaml
 from pydantic import BaseModel, Field
@@ -17,6 +18,8 @@ class Features(BaseModel):
     deliberate: bool = False
     think: str | None = None
     rich_context: bool = False
+    related_tests: bool = False
+    history: bool = False
 
 
 class ModelConfig(BaseModel):
@@ -31,8 +34,17 @@ class ModelConfig(BaseModel):
     reasoning_effort: str | None = None
 
 
+class Escalation(BaseModel):
+    model: ModelConfig | None = None
+    on_security: bool = False
+    on_doubt: bool = True
+    silent_min_lines: int = Field(default=4, ge=0)
+    mode: Literal["replace", "union"] = "union"
+
+
 class Config(BaseModel):
     model: ModelConfig = Field(default_factory=ModelConfig)
+    escalation: Escalation = Field(default_factory=Escalation)
     features: Features = Field(default_factory=Features)
     ignore_paths: list[str] = Field(default_factory=lambda: ["**/migrations/**", "**/*.lock"])
     include_extensions: list[str] = Field(default_factory=lambda: [".py"])
@@ -45,6 +57,7 @@ class Config(BaseModel):
     max_comments: int = 25
     max_unit_tokens: int = 6000
     context_tokens: int = 2500
+    tests_tokens: int = 1200
     agent_max_steps: int = 5
     witness_python: str | None = None
     witness_user: str | None = None
