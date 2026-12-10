@@ -38,7 +38,8 @@ for r in records:
         "findings": len(r.get("findings", [])), "logic": cats.get("logic", 0),
         "security": cats.get("security", 0), "quality": cats.get("quality", 0),
         "latency_s": r.get("wall_time_s"), "cost_usd": usage.get("cost_usd", 0.0),
-        "tokens": usage.get("input_tokens", 0) + usage.get("output_tokens", 0), "error": r.get("error", ""),
+        "tokens": usage.get("input_tokens", 0) + usage.get("output_tokens", 0),
+        "escalated": r.get("units_escalated", 0) > 0, "error": r.get("error", ""),
     })
 df = pd.DataFrame(rows)
 
@@ -53,6 +54,8 @@ lat = df["latency_s"].dropna()
 c3.metric("Median latency", f"{lat.median():.1f} s" if len(lat) else "-")
 llm = df[df["tokens"] > 0]
 c4.metric("Mean cost / review", f"${llm['cost_usd'].mean():.4f}" if len(llm) else "-")
+if df["escalated"].any():
+    st.caption(f"{df['escalated'].mean():.0%} of reviews were escalated to the stronger model.")
 
 left, right = st.columns(2)
 with left:

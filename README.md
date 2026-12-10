@@ -111,6 +111,8 @@ tests/                  pytest suite with a mock model
 
 ## Use it on a repository
 
+The [user guide](docs/user-guide.md) covers configurations, reading reviews, costs and troubleshooting.
+
 1. Copy `examples/workflow/reviewpilot.yml` to `.github/workflows/reviewpilot.yml`.
 2. Copy `examples/reviewpilot.yml` to `.reviewpilot.yml` and choose the provider and model.
 3. Add the API key as a repository secret (Settings -> Secrets and variables -> Actions): `ANTHROPIC_API_KEY`, `OPENAI_API_KEY` or `GEMINI_API_KEY`. Never commit a key.
