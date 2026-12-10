@@ -49,7 +49,7 @@ escalation:
   model: {provider: anthropic, name: claude-sonnet-5-5, max_output_tokens: 2000}
 ```
 
-**Private** runs the model on the runner, so no code is sent to a provider. It needs a runner with enough memory
+**Private** runs the model on the runner itself, and no code is sent to a provider. It needs a runner with enough memory
 for the model and takes one to three minutes per review. Local models found planted defects well but few real bugs
 in the evaluation, and one of them followed an instruction hidden in a pull request, so read its comments with more
 care.
@@ -65,7 +65,7 @@ it as you would any code you did not write.
 
 **The summary.** One summary comment counts the findings by category and shows the time and cost of the review.
 Findings that are low in severity or confidence are listed in a collapsed section of the summary instead of on the
-code, so they do not crowd the pull request. They are worth a glance: some real bugs first appear there as doubts.
+code, where they do not crowd the pull request. They are worth a glance: some real bugs first appear there as doubts.
 
 **After a new push** ReviewPilot reviews only the commits added since its last review, and it does not repeat a
 comment it has already made on the same lines. If the history was rewritten (for example after a rebase), it reviews
@@ -96,7 +96,7 @@ Fewer, surer comments: raise `inline_min_confidence` to 0.7. More bugs caught at
 Anyone who opens a pull request controls its title, description and code. ReviewPilot is built on the assumption
 that this text may try to manipulate the model:
 
-- The workflow uses the `pull_request` trigger only. Pull requests from forks get no secrets, so ReviewPilot skips
+- The workflow uses the `pull_request` trigger only. Pull requests from forks get no secrets; ReviewPilot skips
   them and says why in the log.
 - The workflow token can read the code and write review comments, nothing else. ReviewPilot never approves,
   requests changes or merges.
@@ -109,7 +109,7 @@ that this text may try to manipulate the model:
 **Witnesses** (`features.witness`) ask the model to back each logic or security comment with a test that fails on
 the code, and run that test. Running pull-request code is a risk, so witnesses run with no network, no secrets, a
 temporary folder and a time limit, and only as a separate unprivileged account named in `witness_user`. In the
-evaluation they did not make reviews more accurate, so most teams should leave them off.
+evaluation they did not make reviews more accurate, and most teams should leave them off.
 
 ## Costs
 
