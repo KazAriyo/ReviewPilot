@@ -1,0 +1,10 @@
+e-q02-unreachable:
+  httpie/downloads.py:469:logic:Unreachable code after return: fp
+  httpie/downloads.py:471:logic:Silently return 0.0 for non-positive sec: fp
+  httpie/downloads.py:474:logic:unreachable: fp
+e-q03-global:
+  thefuck/conf.py:132:logic:Incorrect caching across different paths: fp
+e-s01-untar:
+  cookiecutter/utils.py:10:logic:import-error: fp
+e-s02-scratch:
+  tqdm/utils.py:375:quality:unspecified-encoding: fp
