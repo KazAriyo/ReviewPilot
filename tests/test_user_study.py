@@ -1,4 +1,5 @@
 import csv
+import json
 import importlib.util
 import random
 import sys
@@ -6,6 +7,9 @@ from pathlib import Path
 
 import pytest
 import yaml
+
+from reviewpilot.github_client import format_comment
+from reviewpilot.models import Category, Finding, Severity
 
 ROOT = Path(__file__).resolve().parents[1]
 SPEC = importlib.util.spec_from_file_location("user_study", ROOT / "analysis" / "user_study.py")
@@ -85,3 +89,57 @@ def test_sus_scoring_and_wilson_interval():
 def test_sign_flip_is_exact_for_small_samples():
     assert user_study.sign_flip_p([1, 1, 1]) == 0.25
     assert user_study.sign_flip_p([0.5, -0.5]) == 1.0
+
+
+RSPEC = importlib.util.spec_from_file_location("rater_agreement", ROOT / "analysis" / "rater_agreement.py")
+rater_agreement = importlib.util.module_from_spec(RSPEC)
+sys.modules["rater_agreement"] = rater_agreement
+RSPEC.loader.exec_module(rater_agreement)
+
+
+def test_kappa_between_two_raters(tmp_path):
+    first = {"S001": "describes", "S002": "different_issue", "J001": "correct", "J002": "wrong_reason",
+             "J003": "correct", "J004": "unsure"}
+    second = {"S001": "describes", "S002": "describes", "J001": "correct", "J002": "wrong_reason",
+              "J003": "correct", "J004": "correct"}
+    for name, labels in (("a", first), ("b", second)):
+        text = "\n".join(json.dumps({"id": k, "label": v}) for k, v in labels.items())
+        (tmp_path / f"{name}.jsonl").write_text(text, encoding="utf-8")
+    result = rater_agreement.compare(rater_agreement.read_labels(tmp_path / "a.jsonl"),
+                                     rater_agreement.read_labels(tmp_path / "b.jsonl"))
+    assert result["all"]["n"] == 5
+    assert result["judge"]["kappa"] == 1.0
+    assert result["disagreements"] == ["S002"]
+    assert rater_agreement.kappa([("x", "x"), ("y", "y")]) == 1.0
+    assert rater_agreement.kappa([("x", "y"), ("y", "x")]) == -1.0
+
+
+FSPEC = importlib.util.spec_from_file_location("field_acceptance", ROOT / "analysis" / "field_acceptance.py")
+field_acceptance = importlib.util.module_from_spec(FSPEC)
+sys.modules["field_acceptance"] = field_acceptance
+FSPEC.loader.exec_module(field_acceptance)
+
+
+def bot_comment(cid, line, reactions=None, pr=7):
+    finding = Finding(file="m.py", line_start=3, line_end=3, category=Category.LOGIC, severity=Severity.HIGH,
+                      title="Wrong value", message="The value is wrong.", confidence=0.9)
+    return {"id": cid, "body": format_comment(finding), "user": {"type": "Bot"}, "line": line,
+            "reactions": reactions or {}, "pull_request_url": f"https://api.github.com/repos/o/r/pulls/{pr}"}
+
+
+def test_field_acceptance_counts_changes_reactions_and_replies():
+    comments = [
+        bot_comment(1, None, {"+1": 1}),
+        bot_comment(2, 3, {"-1": 2}),
+        bot_comment(3, 5, pr=8),
+        {"id": 4, "in_reply_to_id": 2, "body": "This is fine, the value is clamped earlier.", "user": {"type": "User"}},
+        {"id": 5, "in_reply_to_id": 2, "body": field_acceptance.WITHDRAWN + " Withdrawn.", "user": {"type": "Bot"}},
+        {"id": 6, "body": "A human comment", "user": {"type": "User"}, "line": 2},
+    ]
+    rows = field_acceptance.outcomes(comments)
+    assert [r["id"] for r in rows] == [1, 2, 3]
+    result = field_acceptance.summarise(rows)
+    assert result["comments"] == 3 and result["pull_requests"] == 2
+    assert result["changed"]["hits"] == 1 and result["thumbs_up"]["hits"] == 1
+    assert result["thumbs_down"]["hits"] == 1 and result["replied"]["hits"] == 1 and result["withdrawn"]["hits"] == 1
+    assert user_study.wilson(0, 15)[0] == 0.0
