@@ -187,6 +187,10 @@ that this text may try to manipulate the model:
   Attempts to give it instructions are reported as security findings.
 - Comments are checked before posting: links are removed, @-mentions are neutralised and anything that looks like
   a key or token is redacted.
+- Only ReviewPilot's own account counts when it checks what it reviewed before, what it already reported and which
+  comments the team rejected. With the default `GITHUB_TOKEN` that account is `github-actions[bot]`; if you run the
+  action with a GitHub App token instead, set `REVIEWPILOT_BOT_LOGIN` to the app's bot name (for example
+  `my-app[bot]`) under `env:`.
 
 **Witnesses** (`features.witness`) ask the model to back each logic or security comment with a test that fails on
 the code, and run that test. Running pull-request code is a risk, so witnesses run with no network, no secrets, a
