@@ -1,51 +1,60 @@
+# ReviewPilot configuration. Optional: without this file the defaults below apply.
+# It is read from the pull request's base branch, so changes take effect once merged.
+# Unknown keys are refused with an error, so a typo cannot be silently ignored.
+
 model:
-  provider: anthropic
-  name: claude-haiku-5-5
+  provider: anthropic          # anthropic | openai | gemini | ollama | demo (no key, shows the format)
+  name: claude-haiku-5-5       # openai: gpt-5-mini; gemini: a Gemini model name; ollama: gpt-oss:20b
   max_output_tokens: 2000
+  timeout_s: 90                # raise to 900 for a local model on a CPU runner
+  # base_url: http://my-ollama-host:11434/v1   only when the model server is elsewhere
 
 features:
   context: true
   semgrep: true
   verify: false
   agent: false
+  pr_pass: false               # one more pass over the whole pull request: walkthrough and cross-file problems
+  related_tests: false         # show existing tests that call the changed functions
+  history: false               # list the last five commits to each file (needs fetch-depth in the checkout step)
+  deep_context: false          # add definitions of classes and attributes the change uses
+  witness: false               # runs pull-request code; enable only with witness_user (see the user guide)
   # Experimental, under evaluation (docs/preregistration-deliberate.md):
-  # rich_context: true     resolve imports and add constants, class outline and call sites
-  # deliberate: true       ask for a step-by-step review before the findings
-  # think: medium          model thinking (Claude adaptive effort or OpenAI reasoning effort)
-  # pr_pass: true          one more pass over the whole pull request: cross-file problems and a walkthrough
-  # related_tests: true    show existing tests that call the changed functions
-  # history: true          list the last five commits to each file (needs fetch-depth in the checkout step)
+  # rich_context: true
+  # deliberate: true
+  # think: medium
 
 # Send doubtful or silent reviews to a stronger model and merge the two reviews:
 # escalation:
 #   model: {provider: anthropic, name: claude-sonnet-5-5, max_output_tokens: 2000}
-#   on_doubt: true          a finding below 0.6 confidence
-#   silent_min_lines: 4     no findings on a change of at least this many added code lines
-#   mode: union             or replace
+#   on_doubt: true             a finding below 0.6 confidence
+#   silent_min_lines: 4        no findings on a change of at least this many added code lines
+#   mode: union                or replace
 
 # A second model used when the main one fails or its key is missing (Ollama must run on the runner):
-# fallback: {provider: ollama, name: gpt-oss:20b}
+# fallback: {provider: ollama, name: "gpt-oss:20b", timeout_s: 900}
 
-suggest_changes: true       # one-click GitHub suggestions when the fix is a change to the commented lines
-incremental: true           # on new pushes, review only the commits since the last review
-conversation: true          # answer replies to ReviewPilot comments in their thread
-learn_from_feedback: true   # avoid repeating comments the team voted down or that were withdrawn
+suggest_changes: true          # one-click GitHub suggestions when the fix is a change to the commented lines
+incremental: true              # on new pushes, review only the commits since the last review
+conversation: true             # answer replies to ReviewPilot comments in their thread
+learn_from_feedback: true      # avoid repeating comments the team voted down or that were withdrawn
 
-min_severity: low
-inline_min_severity: medium
+min_severity: low              # low | medium | high
+inline_min_severity: medium    # findings below this go to the summary instead of the code
 inline_min_confidence: 0.6
-# samples: 3               review three times in parallel and merge; inline needs support >= inline_min_support
+# samples: 3                   review three times in parallel and merge; inline needs support >= inline_min_support
 # inline_min_support: 0.5
 min_confidence: 0.3
 max_comments: 25
 ignore_paths:
+  - "migrations/**"
   - "**/migrations/**"
   - "tests/fixtures/**"
 include_extensions: [".py"]
 
-custom_rules:
-  - Database access must go through the repository layer in app/db.py, not raw cursors.
-  - Never log personal data such as emails or passwords.
-# Witness tests run pull-request code; enable only with a separate unprivileged account:
-# features: {witness: true}
-# witness_user: nobody
+# Team rules the model checks, in plain words. These two are examples; replace them with your own.
+custom_rules: []
+#  - Database access must go through the repository layer in app/db.py, not raw cursors.
+#  - Never log personal data such as emails or passwords.
+
+# witness_user: nobody         the unprivileged account witness tests run as

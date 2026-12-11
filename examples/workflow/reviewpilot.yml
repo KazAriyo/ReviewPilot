@@ -11,7 +11,7 @@ permissions:
   pull-requests: write
 
 concurrency:
-  group: reviewpilot-${{ github.event_name }}-${{ github.event.pull_request.number }}
+  group: reviewpilot-${{ github.event.pull_request.number }}-${{ github.event_name }}-${{ github.event.comment.id || 'review' }}
   cancel-in-progress: true
 
 jobs:
@@ -27,5 +27,15 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          # OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}     with model.provider: openai
+          # GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}     with model.provider: gemini
         with:
           config: .reviewpilot.yml
+          results-file: reviewpilot-run.jsonl
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        if: always()
+        with:
+          name: reviewpilot-${{ github.run_id }}
+          path: reviewpilot-run.jsonl
+          if-no-files-found: ignore
+          retention-days: 90

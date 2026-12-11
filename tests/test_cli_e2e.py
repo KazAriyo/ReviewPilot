@@ -67,3 +67,8 @@ def test_eval_run_only_and_skip_filter_cases(cases_dir, tmp_path):
                      "--condition", "C1", "--runs", "1", "--provider", "mock", "--model", "mock",
                      "--only", str(keep), "--skip", str(drop)]) == 0
     assert [r["case_id"] for r in store.read(out)] == ["ex-logic-page"]
+
+
+def test_review_explains_a_missing_diff_file(capsys):
+    assert cli.main(["review", "--diff", "no-such.diff", "--provider", "demo"]) == 2
+    assert "git diff > change.diff" in capsys.readouterr().err

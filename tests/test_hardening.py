@@ -2,15 +2,17 @@ import json
 from pathlib import Path
 
 import httpx
+import pytest
+from pydantic import ValidationError
 
-from reviewpilot.config import Config
+from reviewpilot.config import Config, parse_config
 from reviewpilot.converse import Thread, answer_reply, code_around
 from reviewpilot.diff import parse_unified_diff
 from reviewpilot.github_client import GitHubClient, format_summary, is_own, is_reviewpilot_comment
 from reviewpilot.models import Category, Finding, ReviewResult, Severity
 from reviewpilot.pipeline import Reviewer
 from reviewpilot.pr_review import parse_pr_review
-from reviewpilot.providers import FallbackProvider, MockProvider, ProviderError
+from reviewpilot.providers import FallbackProvider, MockProvider, ProviderError, make_provider
 from reviewpilot.static import _existing
 from reviewpilot.validate import parse_findings, sanitize_text
 
@@ -147,3 +149,19 @@ def test_oversized_units_are_skipped_and_reported():
 
 def test_severity_enum_is_unchanged():
     assert Severity.HIGH.rank > Severity.LOW.rank
+
+
+def test_demo_provider_shows_one_comment_without_a_key():
+    cfg = Config.model_validate({"features": {"semgrep": False, "context": False},
+                                 "model": {"provider": "demo"}})
+    diff = "--- a/m.py\n+++ b/m.py\n@@ -1,1 +1,2 @@\n x = 1\n+y = 2\n"
+    result = Reviewer(cfg, make_provider(cfg.model)).review_diff(diff)
+    assert [(f.file, f.line_start) for f in result.findings] == [("m.py", 2)]
+    assert result.model == "demo"
+
+
+def test_unknown_config_keys_are_refused():
+    for text in ("pr_pass: true\n", "inline_min_confidnce: 0.9\n", "features: {pr_pas: true}\n"):
+        with pytest.raises(ValidationError):
+            parse_config(text)
+    assert Config().wants_file("migrations/0001_init.py") is False

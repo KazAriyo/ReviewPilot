@@ -5,11 +5,16 @@ from pathlib import Path
 from typing import Literal
 
 import yaml
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, ConfigDict, Field
 
 from .models import Severity
 
-class Features(BaseModel):
+
+class Strict(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+
+class Features(Strict):
     context: bool = True
     semgrep: bool = True
     verify: bool = False
@@ -25,7 +30,7 @@ class Features(BaseModel):
     pr_pass: bool = False
 
 
-class ModelConfig(BaseModel):
+class ModelConfig(Strict):
     provider: str = "anthropic"
     name: str = "claude-haiku-5-5"
     base_url: str | None = None
@@ -37,7 +42,7 @@ class ModelConfig(BaseModel):
     reasoning_effort: str | None = None
 
 
-class Escalation(BaseModel):
+class Escalation(Strict):
     model: ModelConfig | None = None
     on_security: bool = False
     on_doubt: bool = True
@@ -45,12 +50,13 @@ class Escalation(BaseModel):
     mode: Literal["replace", "union"] = "union"
 
 
-class Config(BaseModel):
+class Config(Strict):
     model: ModelConfig = Field(default_factory=ModelConfig)
     escalation: Escalation = Field(default_factory=Escalation)
     fallback: ModelConfig | None = None
     features: Features = Field(default_factory=Features)
-    ignore_paths: list[str] = Field(default_factory=lambda: ["**/migrations/**", "**/*.lock"])
+    ignore_paths: list[str] = Field(default_factory=lambda: ["migrations/**", "**/migrations/**", "*.lock",
+                                                             "**/*.lock"])
     include_extensions: list[str] = Field(default_factory=lambda: [".py"])
     min_severity: Severity = Severity.LOW
     inline_min_severity: Severity = Severity.MEDIUM

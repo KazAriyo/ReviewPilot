@@ -184,7 +184,10 @@ def _witness_live(result, cfg, workspace: Path):
 
 
 def cmd_review(args: argparse.Namespace) -> int:
-    cfg = load_config(args.config)
+    if not Path(args.diff).is_file():
+        _log(f"error: no diff file at {args.diff}; create one with: git diff > change.diff")
+        return 2
+    cfg = load_config(args.config or (".reviewpilot.yml" if Path(".reviewpilot.yml").is_file() else None))
     if args.condition:
         cfg.features = CONDITIONS[args.condition].model_copy()
     if args.provider:
@@ -301,21 +304,24 @@ def build_parser() -> argparse.ArgumentParser:
     sub = p.add_subparsers(dest="cmd", required=True)
 
     a = sub.add_parser("action", help="run inside GitHub Actions")
-    a.add_argument("--config")
+    a.add_argument("--config", help="configuration file, read from the base commit (default .reviewpilot.yml)")
     a.add_argument("--results", help="append a JSON-lines record here")
-    a.add_argument("--review-drafts", action="store_true")
+    a.add_argument("--review-drafts", action="store_true", help="also review draft pull requests")
     a.set_defaults(func=cmd_action)
 
-    r = sub.add_parser("review", help="review a local diff")
-    r.add_argument("--diff", required=True)
-    r.add_argument("--repo", help="repository snapshot after the change (for context/Semgrep)")
-    r.add_argument("--title")
-    r.add_argument("--body")
-    r.add_argument("--config")
-    r.add_argument("--condition", choices=sorted(CONDITIONS))
-    r.add_argument("--provider")
-    r.add_argument("--model")
-    r.add_argument("--results")
+    r = sub.add_parser("review", help="review a local diff",
+                       epilog="Try it without an API key: git diff > change.diff && "
+                              "reviewpilot review --diff change.diff --repo . --provider demo")
+    r.add_argument("--diff", required=True, help="unified diff file, e.g. from: git diff > change.diff")
+    r.add_argument("--repo", help="the repository after the change, for context and Semgrep (usually .)")
+    r.add_argument("--title", help="pull request title to show the model")
+    r.add_argument("--body", help="pull request description to show the model")
+    r.add_argument("--config", help="configuration file (default: .reviewpilot.yml if present)")
+    r.add_argument("--condition", choices=sorted(CONDITIONS), help="an evaluation condition's switches")
+    r.add_argument("--provider", choices=["anthropic", "openai", "gemini", "ollama", "demo", "mock"],
+                   help="model provider; demo needs no key and shows the comment format")
+    r.add_argument("--model", help="model name, e.g. claude-haiku-5-5, gpt-5-mini, gpt-oss:20b")
+    r.add_argument("--results", help="append a JSON-lines record of the review here")
     r.set_defaults(func=cmd_review)
 
     _add_eval_parser(sub)

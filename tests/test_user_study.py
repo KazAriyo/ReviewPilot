@@ -13,6 +13,7 @@ from reviewpilot.models import Category, Finding, Severity
 
 OWN = {"type": "Bot", "login": "github-actions[bot]"}
 
+pytest.importorskip("scipy")
 ROOT = Path(__file__).resolve().parents[1]
 SPEC = importlib.util.spec_from_file_location("user_study", ROOT / "analysis" / "user_study.py")
 user_study = importlib.util.module_from_spec(SPEC)

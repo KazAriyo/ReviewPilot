@@ -18,14 +18,24 @@ It reviews Python files only (`.py`). Other files in a pull request are left alo
 
 ## Setting it up
 
-You need a GitHub repository where you can add workflows and secrets, and an API key for a model provider.
+You need a GitHub repository where you can add workflows and secrets, and an API key for a model provider (or a
+local model, see Private below).
 
 1. Copy `examples/workflow/reviewpilot.yml` into your repository as `.github/workflows/reviewpilot.yml`.
-2. Copy `examples/reviewpilot.yml` into the root of your repository as `.reviewpilot.yml`.
+2. Optionally, copy `examples/reviewpilot.yml` into the root of your repository as `.reviewpilot.yml` and edit it.
+   Without it the defaults apply. Its two example `custom_rules` are switched off; write your own if you want them.
 3. Add your API key as a repository secret: Settings, then Secrets and variables, then Actions, then New repository
-   secret. Name it `ANTHROPIC_API_KEY` (or `OPENAI_API_KEY` or `GEMINI_API_KEY` if you change the provider).
-   Never put a key in a file in the repository.
+   secret. Name it `ANTHROPIC_API_KEY`. Never put a key in a file in the repository.
 4. Open a pull request that changes a Python file. The review appears on the pull request within about a minute.
+
+**OpenAI or Gemini instead.** Add the secret `OPENAI_API_KEY` or `GEMINI_API_KEY`, uncomment the matching line under
+`env:` in the workflow, and set the model in `.reviewpilot.yml`, for example
+`model: {provider: openai, name: gpt-5-mini}`. Without the `env:` line the key never reaches ReviewPilot and the run
+skips with "OPENAI_API_KEY is not set". Prices of models missing from the built-in table can be set with
+`model.input_price_per_mtok` and `model.output_price_per_mtok`; otherwise their cost shows as $0.
+
+Settings are checked when the configuration is read: a misspelt or misplaced key (for example `pr_pass` outside
+`features:`) stops the run with a clear error instead of being ignored.
 
 Draft pull requests are skipped. They are reviewed when they are marked ready for review.
 
@@ -53,7 +63,7 @@ escalation:
 credit balance) or its key is missing. Failed requests are sent to the fallback, and the summary says how many:
 
 ```yaml
-fallback: {provider: ollama, name: gpt-oss:20b}
+fallback: {provider: ollama, name: "gpt-oss:20b", timeout_s: 900}
 ```
 
 A local fallback needs Ollama on the runner. Add this step before ReviewPilot in the workflow (a standard
@@ -63,13 +73,24 @@ A local fallback needs Ollama on the runner. Add this step before ReviewPilot in
       - name: Start a local model
         run: |
           curl -fsSL https://ollama.com/install.sh | sh
+          (OLLAMA_CONTEXT_LENGTH=16384 OLLAMA_KEEP_ALIVE=-1 nohup ollama serve > /tmp/ollama.log 2>&1 &)
+          sleep 5
           ollama pull gpt-oss:20b
 ```
 
+Raise the job's `timeout-minutes` to 60: downloading the model takes a few minutes and each review one to three.
+
 A cloud fallback, such as another provider, needs its own key as a secret.
 
-**Private** runs the model on the runner itself, and no code is sent to a provider. It needs a runner with enough memory
-for the model and takes one to three minutes per review. Local models found planted defects well but few real bugs
+**Private** runs the model on the runner itself, and no code is sent to a provider. Add the "Start a local model" step
+above, remove `ANTHROPIC_API_KEY` from the workflow, and use:
+
+```yaml
+model: {provider: ollama, name: "gpt-oss:20b", timeout_s: 900}
+```
+
+It needs a runner with about 16 GB of memory (a standard `ubuntu-latest` runner) and takes one to three minutes per
+review. `model.base_url` points to a model server elsewhere, such as `http://my-host:11434/v1`. Local models found planted defects well but few real bugs
 in the evaluation, and one of them followed an instruction hidden in a pull request, so read its comments with more
 care.
 
@@ -126,6 +147,7 @@ To use it, react with a thumbs-down to comments that are wrong or not useful, or
 | `inline_min_confidence` | `0.6` | Lowest confidence posted on the code |
 | `min_confidence` | `0.3` | Findings below this are dropped entirely |
 | `max_comments` | `25` | Most findings kept per review |
+| `min_severity` | `low` | Findings below this are dropped; values are `low`, `medium` and `high` |
 | `ignore_paths` | migrations, lock files | Paths never reviewed, as glob patterns |
 | `custom_rules` | none | Your team's own rules, in plain sentences, given to the model as trusted instructions |
 | `features.pr_pass` | `false` | One more pass over the whole pull request: a walkthrough in the summary, problems that span files, and callers outside the pull request that a changed function may break |
@@ -136,6 +158,12 @@ To use it, react with a thumbs-down to comments that are wrong or not useful, or
 | `learn_from_feedback` | `true` | Use thumbs-down reactions and withdrawn comments to avoid repeating rejected comments |
 | `features.related_tests` | `false` | Show the model existing tests that call the changed functions |
 | `features.history` | `false` | Show the model the file's last five commits; set `fetch-depth: 50` in the checkout step |
+| `features.deep_context` | `false` | Add definitions of the classes and attributes the change uses |
+| `samples` | `1` | Review each change this many times (up to 5) and merge; inline comments then need `inline_min_support` (0.5) |
+| `model.timeout_s` | `90` | Seconds to wait for one model answer; 900 for a local model on a CPU |
+
+Settings added in 0.7 (`escalation`, `fallback`, `pr_pass`, `suggest_changes`, `incremental`, `conversation`,
+`learn_from_feedback`, `samples`, `deep_context`) are on `main`; a pinned older commit refuses them as unknown.
 
 Fewer, surer comments: raise `inline_min_confidence` to 0.7. More bugs caught at the cost of more noise: lower it to
 0.5, or use the Thorough configuration.
@@ -167,14 +195,15 @@ evaluation they did not make reviews more accurate, and most teams should leave 
 
 ## Costs
 
-Every review records its token count and cost, shown in the summary comment. To see costs over time, add
-`results-file: reviewpilot-results.jsonl` to the action's inputs, keep the file as a workflow artifact, and open it
-with the dashboard:
+Every review records its token count and cost, shown in the summary comment. The example workflow also writes a
+record of each run to `reviewpilot-run.jsonl` and keeps it as an artifact for 90 days. To see costs over time,
+download the artifacts from the Actions tab, join them into one file (`cat */reviewpilot-run.jsonl > all.jsonl`) and
+open it with the dashboard:
 
 ```bash
 git clone https://github.com/KazAriyo/ReviewPilot && cd ReviewPilot
 pip install -e ".[dashboard]"
-streamlit run dashboard/app.py -- --results reviewpilot-results.jsonl
+streamlit run dashboard/app.py -- --results all.jsonl
 ```
 
 The dashboard shows reviews, findings by category, latency, cost per review and, when escalation is on, the share of
@@ -185,7 +214,9 @@ reviews sent to the stronger model. Prices are in `reviewpilot/providers.py` and
 
 | What you see in the workflow log | Cause | Fix |
 |---|---|---|
-| `skipping: ANTHROPIC_API_KEY is not set` | The secret is missing or misnamed | Add the secret with exactly that name |
+| `skipping: ANTHROPIC_API_KEY is not set` (or `OPENAI_API_KEY`, `GEMINI_API_KEY`) | The secret is missing, misnamed or not passed to the action | Add the secret with exactly that name and map it under `env:` in the workflow |
+| `error: .reviewpilot.yml on the base branch is not valid` | A misspelt or misplaced setting | Fix the key named in the message and merge the fix |
+| `part(s) of the change were too large to review` in the summary | A generated or very large file | Add it to `ignore_paths` |
 | `skipping: fork pull requests do not receive repository secrets` | The pull request comes from a fork | Expected; review it by hand or push the branch to the repository |
 | `skipping: draft pull request` | The pull request is a draft | Mark it ready for review |
 | `part(s) of the change could not be reviewed` in the summary | The model request failed | Push again to retry; check the provider's status page |

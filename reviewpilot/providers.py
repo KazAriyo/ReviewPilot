@@ -1,6 +1,8 @@
 from __future__ import annotations
 
+import json
 import os
+import re
 import time
 from dataclasses import dataclass
 from typing import Callable, Protocol
@@ -85,7 +87,9 @@ class _HttpProvider:
             except httpx.TransportError as e:
                 last = e
                 time.sleep(2 ** attempt)
-        raise ProviderError(f"request failed after retries: {last}")
+        hint = (" (is the model server running? For Ollama, start it with `ollama serve`)"
+                if isinstance(last, httpx.ConnectError) else "")
+        raise ProviderError(f"request failed after retries: {last}{hint}")
 
 
 class AnthropicProvider(_HttpProvider):
@@ -160,6 +164,25 @@ class MockProvider:
         return Completion(text, Usage(input_tokens=len(system + user) // 4, output_tokens=len(text) // 4, calls=1))
 
 
+_ADDED_LINE = re.compile(r"^\s*(\d+) \+\s*\S", re.M)
+_REVIEWED_FILE = re.compile(r'<<<UNTRUSTED PATH [0-9a-f]+>>>\n"([^"\n]+)"')
+
+
+def demo_review(_system: str, user: str) -> str:
+    line = _ADDED_LINE.search(user)
+    path = _REVIEWED_FILE.search(user)
+    if not line or not path:
+        return '{"findings": []}'
+    return json.dumps({"findings": [{
+        "file": path.group(1), "line_start": int(line.group(1)), "line_end": int(line.group(1)),
+        "category": "quality", "severity": "medium", "confidence": 0.9,
+        "title": "Demo comment: this is where a real finding would appear",
+        "message": "The demo provider makes no model call and always comments on the first added line, so you can "
+                   "see the format of a review before adding an API key. Use provider anthropic, openai, gemini "
+                   "or ollama for a real review.",
+    }]})
+
+
 class FallbackProvider:
     def __init__(self, primary: Provider, fallback: Provider):
         self.primary = primary
@@ -183,4 +206,6 @@ def make_provider(cfg: ModelConfig) -> Provider:
         return OpenAICompatibleProvider(cfg)
     if cfg.provider == "mock":
         return MockProvider(name=cfg.name)
+    if cfg.provider == "demo":
+        return MockProvider(demo_review, name="demo")
     raise ProviderError(f"unknown provider: {cfg.provider}")

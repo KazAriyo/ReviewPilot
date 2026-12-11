@@ -20,6 +20,23 @@ evaluation that uses it.
 ### Security
 - The configuration is read from the pull request's base commit, so a pull request cannot change its own model
   endpoint and capture the API key.
+- Only ReviewPilot's own bot account can mark what was reviewed or already reported; a pull-request author can no
+  longer skip commits or silence findings with look-alike comments or markers.
+- The diff parser follows each hunk's line counts, so content lines that look like file headers cannot hide code.
+- File names cannot become command-line options for Semgrep or Pylint, and replies read code only inside the
+  workspace.
+- File names and verifier candidates are fenced as untrusted in prompts; HTML, hidden markers, `www.` links and
+  every form of @-mention are neutralised in posted text.
+- Team feedback counts only votes from collaborators and is limited to the same folder.
+
+### Fixed
+- Findings partly outside the diff are narrowed to the changed lines instead of making GitHub refuse the review.
+- Malformed model answers, a failed escalation and API rate limits no longer stop a review.
+- A review with failed parts no longer records its commit, so the next push retries them.
+- Very large generated files are skipped and reported instead of sent whole to the model.
+
+### Changed
+- Unknown configuration keys are refused with an error. The `demo` provider shows the review format without a key.
 
 ## 0.6.1 (8 December 2026)
 - Real-bug validation logs the import check instead of blocking; four cases repeated under deviation 11 of the
