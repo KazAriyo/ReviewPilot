@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import os
 import re
 import time
 
@@ -7,12 +8,34 @@ import httpx
 
 from .models import Category, Finding, ReviewResult, Severity, WitnessOutcome
 from .providers import PRICE_SNAPSHOT_DATE
+from .validate import one_line, safe_path
 
 API_VERSION = "2022-11-28"
 _SIGNATURE = "<sub>ReviewPilot · "
 _HEADER_RE = re.compile(r"^\*\*.+?\*\* · (logic|security|quality) · ")
-_HEAD_MARK = re.compile(r"<!-- reviewpilot:head=([0-9a-f]{7,40}) -->")
+_HEAD_MARK = re.compile(r"\n<!-- reviewpilot:head=([0-9a-f]{7,40}) -->\s*\Z")
 REPEAT_DISTANCE = 3
+RETRY_STATUSES = (429, 500, 502, 503, 504)
+MAX_WAIT_S = 60
+
+
+def bot_login() -> str:
+    return os.environ.get("REVIEWPILOT_BOT_LOGIN", "github-actions[bot]")
+
+
+def is_own(item: dict) -> bool:
+    user = item.get("user") or {}
+    return user.get("type") == "Bot" and user.get("login") == bot_login()
+
+
+def _wait(r: httpx.Response, attempt: int) -> float:
+    retry_after = r.headers.get("retry-after")
+    if retry_after and retry_after.isdigit():
+        return min(MAX_WAIT_S, int(retry_after))
+    reset = r.headers.get("x-ratelimit-reset")
+    if reset and reset.isdigit() and r.headers.get("x-ratelimit-remaining") == "0":
+        return min(MAX_WAIT_S, max(1, int(reset) - int(time.time())))
+    return 2 ** attempt * 2
 
 
 class GitHubError(RuntimeError):
@@ -24,6 +47,7 @@ class GitHubClient:
         if not token:
             raise GitHubError("GITHUB_TOKEN is missing")
         self.api = api_url.rstrip("/")
+        self._team_checked: dict[str, bool] = {}
         self.client = client or httpx.Client(timeout=30)
         self.headers = {
             "authorization": f"Bearer {token}",
@@ -34,12 +58,12 @@ class GitHubClient:
 
     def _request(self, method: str, url: str, **kw) -> httpx.Response:
         headers = {**self.headers, **kw.pop("headers", {})}
-        for attempt in range(3):
+        for attempt in range(4):
             r = self.client.request(method, self.api + url, headers=headers, **kw)
             rate_limited = r.status_code == 403 and "rate limit" in r.text.lower()
-            if r.status_code not in (502, 503, 504) and not rate_limited:
+            if r.status_code not in RETRY_STATUSES and not rate_limited or attempt == 3:
                 break
-            time.sleep(2 ** attempt * 2)
+            time.sleep(_wait(r, attempt))
         return r
 
     def get_diff(self, repo: str, number: int) -> str:
@@ -55,7 +79,7 @@ class GitHubClient:
             if r.status_code != 200 or not r.json():
                 break
             for review in r.json():
-                m = _HEAD_MARK.search(review.get("body") or "")
+                m = _HEAD_MARK.search(review.get("body") or "") if is_own(review) else None
                 if m:
                     last = m.group(1)
         return last
@@ -78,7 +102,7 @@ class GitHubClient:
                 body = c.get("body") or ""
                 m = _HEADER_RE.match(body)
                 line = c.get("line") or c.get("original_line")
-                if _SIGNATURE in body and m and line:
+                if is_own(c) and _SIGNATURE in body and m and line:
                     posted.append((c["path"], m.group(1), int(line)))
         return posted
 
@@ -110,6 +134,20 @@ class GitHubClient:
             out += r.json()
         return out
 
+    def team_voted_down(self, repo: str, comment: dict) -> bool:
+        r = self._request("GET", f"/repos/{repo}/pulls/comments/{comment['id']}/reactions",
+                          params={"content": "-1", "per_page": 100})
+        if r.status_code != 200:
+            return False
+        for reaction in r.json():
+            login = (reaction.get("user") or {}).get("login")
+            if login and login not in self._team_checked:
+                check = self._request("GET", f"/repos/{repo}/collaborators/{login}")
+                self._team_checked[login] = check.status_code == 204
+            if login and self._team_checked.get(login):
+                return True
+        return False
+
     def reply_to_comment(self, repo: str, number: int, comment_id: int, body: str) -> None:
         r = self._request("POST", f"/repos/{repo}/pulls/{number}/comments/{comment_id}/replies", json={"body": body})
         if r.status_code >= 300:
@@ -121,7 +159,7 @@ class GitHubClient:
         r = self._request("POST", url, json={"commit_id": commit_sha, "body": body, "event": "COMMENT",
                                              "comments": comments})
         if r.status_code == 422 and comments:
-            listed = "\n".join(f"- `{f.file}:{f.line_start}` {format_comment(f)}" for f in findings)
+            listed = "\n".join(f"- `{safe_path(f.file)}:{f.line_start}` {format_comment(f)}" for f in findings)
             r = self._request("POST", url, json={"commit_id": commit_sha, "body": f"{body}\n\n{listed}"[:65000],
                                                  "event": "COMMENT"})
         if r.status_code not in (200, 201):
@@ -147,7 +185,7 @@ def comment_payload(f: Finding) -> dict:
 
 def is_reviewpilot_comment(comment: dict) -> bool:
     body = comment.get("body") or ""
-    return bool(_HEADER_RE.match(body)) and _SIGNATURE in body and (comment.get("user") or {}).get("type") == "Bot"
+    return bool(_HEADER_RE.match(body)) and _SIGNATURE in body and is_own(comment)
 
 
 def format_comment(f: Finding) -> str:
@@ -183,7 +221,7 @@ def format_summary(result: ReviewResult, repeated: int = 0, notes: list[Finding]
     u = result.usage
     lines = ["### ReviewPilot review", ""]
     if result.walkthrough:
-        lines += ["**What this pull request does**", ""] + [f"- {b}" for b in result.walkthrough] + [""]
+        lines += ["**What this pull request does**", ""] + [f"- {one_line(b)}" for b in result.walkthrough] + [""]
     if since:
         lines += [f"Reviewed the commits pushed since the last review (`{since[:7]}`).", ""]
     if fallback and fallback[1]:
@@ -192,9 +230,11 @@ def format_summary(result: ReviewResult, repeated: int = 0, notes: list[Finding]
     if result.errors:
         lines += [f"{len(result.errors)} part(s) of the change could not be reviewed because the model request "
                   "failed. Push again to retry.", ""]
+    if result.skipped:
+        lines += [f"{len(result.skipped)} part(s) of the change were too large to review and were skipped.", ""]
     if result.impacts:
         lines += ["**Code outside this pull request that may break**", ""]
-        lines += [f"- `{f.file}:{f.line_start}` {f.message}" for f in result.impacts]
+        lines += [f"- `{safe_path(f.file)}:{f.line_start}` {one_line(f.message)}" for f in result.impacts]
         lines += [""]
     if not result.findings and not result.errors:
         lines += ["No issues found in the changed lines.", ""]
@@ -214,7 +254,8 @@ def format_summary(result: ReviewResult, repeated: int = 0, notes: list[Finding]
     if notes:
         lines += ["", f"<details><summary>{len(notes)} lower-severity note(s), not posted on the code</summary>",
                   ""]
-        lines += [f"- `{f.file}:{f.line_start}` **{f.title}** · {f.category.value}: {f.message}" for f in notes]
+        lines += [f"- `{safe_path(f.file)}:{f.line_start}` **{one_line(f.title, 200)}** · {f.category.value}: "
+                  f"{one_line(f.message)}" for f in notes]
         lines += ["", "</details>"]
     if head:
         lines += ["", f"<!-- reviewpilot:head={head} -->"]

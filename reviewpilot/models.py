@@ -92,3 +92,4 @@ class ReviewResult(BaseModel):
     impacts: list[Finding] = Field(default_factory=list)
     tool_calls: int = 0
     errors: list[str] = Field(default_factory=list)
+    skipped: list[str] = Field(default_factory=list)

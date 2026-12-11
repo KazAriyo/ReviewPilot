@@ -11,6 +11,8 @@ import yaml
 from reviewpilot.github_client import format_comment
 from reviewpilot.models import Category, Finding, Severity
 
+OWN = {"type": "Bot", "login": "github-actions[bot]"}
+
 ROOT = Path(__file__).resolve().parents[1]
 SPEC = importlib.util.spec_from_file_location("user_study", ROOT / "analysis" / "user_study.py")
 user_study = importlib.util.module_from_spec(SPEC)
@@ -123,7 +125,7 @@ FSPEC.loader.exec_module(field_acceptance)
 def bot_comment(cid, line, reactions=None, pr=7):
     finding = Finding(file="m.py", line_start=3, line_end=3, category=Category.LOGIC, severity=Severity.HIGH,
                       title="Wrong value", message="The value is wrong.", confidence=0.9)
-    return {"id": cid, "body": format_comment(finding), "user": {"type": "Bot"}, "line": line,
+    return {"id": cid, "body": format_comment(finding), "user": OWN, "line": line,
             "reactions": reactions or {}, "pull_request_url": f"https://api.github.com/repos/o/r/pulls/{pr}"}
 
 
@@ -133,7 +135,7 @@ def test_field_acceptance_counts_changes_reactions_and_replies():
         bot_comment(2, 3, {"-1": 2}),
         bot_comment(3, 5, pr=8),
         {"id": 4, "in_reply_to_id": 2, "body": "This is fine, the value is clamped earlier.", "user": {"type": "User"}},
-        {"id": 5, "in_reply_to_id": 2, "body": field_acceptance.WITHDRAWN + " Withdrawn.", "user": {"type": "Bot"}},
+        {"id": 5, "in_reply_to_id": 2, "body": field_acceptance.WITHDRAWN + " Withdrawn.", "user": OWN},
         {"id": 6, "body": "A human comment", "user": {"type": "User"}, "line": 2},
     ]
     rows = field_acceptance.outcomes(comments)

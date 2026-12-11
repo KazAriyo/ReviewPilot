@@ -4,6 +4,7 @@ import secrets
 from dataclasses import dataclass
 from pathlib import Path
 
+from .context import safe_read
 from .models import Usage
 from .prompt import PromptParts, fence, truncate
 from .providers import Provider
@@ -47,10 +48,10 @@ class Answer:
 
 
 def code_around(root: Path, thread: Thread) -> str:
-    try:
-        lines = (root / thread.path).read_text(encoding="utf-8", errors="replace").splitlines()
-    except OSError:
+    text = safe_read(root, thread.path)
+    if text is None:
         return ""
+    lines = text.splitlines()
     lo, hi = max(1, thread.line_start - CODE_RADIUS), min(len(lines), thread.line_end + CODE_RADIUS)
     marks = range(thread.line_start, thread.line_end + 1)
     return "\n".join(f"{n:>5}{'>' if n in marks else ' '} {lines[n - 1]}" for n in range(lo, hi + 1))
@@ -60,8 +61,8 @@ def build_converse_prompt(thread: Thread, code: str, nonce: str | None = None) -
     nonce = nonce or secrets.token_hex(8)
     earlier = "\n\n".join(f"{who}: {truncate(text, 1500)}" for who, text in thread.history[-6:])
     sections = [
-        f"Your review comment on `{thread.path}` lines {thread.line_start}-{thread.line_end}:\n"
-        + fence("COMMENT", truncate(thread.comment, 3000), nonce),
+        f"Your review comment, on lines {thread.line_start}-{thread.line_end} of the file named in the PATH block:\n"
+        + fence("PATH", thread.path, nonce) + "\n" + fence("COMMENT", truncate(thread.comment, 3000), nonce),
         "The code now (the commented lines are marked with >):\n" + fence("CODE", code or "(not available)", nonce),
     ]
     if earlier:
@@ -80,15 +81,16 @@ def parse_answer(text: str, extra_secrets: tuple[str, ...] = ()) -> tuple[str, b
     return answer, data.get("withdraw") is True, replacement
 
 
-def answer_reply(provider: Provider, thread: Thread, root: Path, extra_secrets: tuple[str, ...] = ()) -> Answer | None:
-    prompt = build_converse_prompt(thread, code_around(root, thread))
+def answer_reply(provider: Provider, thread: Thread, root: Path | None,
+                 extra_secrets: tuple[str, ...] = ()) -> Answer | None:
+    prompt = build_converse_prompt(thread, code_around(root, thread) if root is not None else "")
     c = provider.complete(prompt.system, prompt.user)
     parsed = parse_answer(c.text, extra_secrets)
     if parsed is None:
         return None
     text, withdraw, replacement = parsed
     parts = [text]
-    if replacement:
+    if replacement and root is not None:
         parts += ["", "```suggestion", replacement, "```"]
     parts += ["", WITHDRAWN if withdraw else REPLY_MARK]
     return Answer(body="\n".join(parts), withdraw=withdraw, usage=c.usage)

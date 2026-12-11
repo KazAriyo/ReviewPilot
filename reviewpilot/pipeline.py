@@ -5,7 +5,7 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 from .agent import ToolBox, run_agent
-from .chunker import ReviewUnit, make_units
+from .chunker import ReviewUnit, estimate_tokens, make_units
 from .config import ESCALATION_MODEL, Config, tune_model
 from .context import RepoIndex, build_context, file_history, related_tests
 from .diff import parse_unified_diff
@@ -24,6 +24,8 @@ def _touches(f: Finding, lines: set[int]) -> bool:
 
 
 _INDEXES: dict[tuple[str, tuple[str, ...]], RepoIndex] = {}
+OVERSIZED = 4
+MAX_UNITS = 60
 
 
 class Reviewer:
@@ -73,6 +75,10 @@ class Reviewer:
 
         found: list[Finding] = []
         units = make_units(patches, self.cfg.max_unit_tokens)
+        oversized = [u for u in units if estimate_tokens(u.render()) > OVERSIZED * self.cfg.max_unit_tokens]
+        kept_units = [u for u in units if u not in oversized]
+        result.skipped = [u.path for u in oversized + kept_units[MAX_UNITS:]]
+        units = kept_units[:MAX_UNITS]
         for unit in units:
             unit_static = [f for f in static if f.file == unit.path and _touches(f, unit.commentable_lines)]
             try:
@@ -82,6 +88,9 @@ class Reviewer:
                 raise
             except ProviderError as e:
                 result.errors.append(f"{unit.path}: {str(e)[:200]}")
+                continue
+            except Exception as e:
+                result.errors.append(f"{unit.path}: the model's answer could not be used ({type(e).__name__})")
                 continue
             found += findings
             result.dropped += dropped
@@ -110,6 +119,9 @@ class Reviewer:
             raise
         except ProviderError as e:
             result.errors.append(f"whole pull request: {str(e)[:200]}")
+            return []
+        except Exception as e:
+            result.dropped.append({"reason": "pr_pass_failed", "error": type(e).__name__})
             return []
         result.usage.add(review.usage)
         result.dropped += review.dropped
@@ -144,11 +156,16 @@ class Reviewer:
             findings, dropped, tool_calls = self._ensemble(unit, prompt, usage)
         escalated = self.escalation is not None and self.should_escalate(unit, findings)
         if escalated:
-            strong, rejected, u, calls = self._sample(unit, prompt, self.escalation)
-            usage.add(u)
-            dropped += rejected
-            tool_calls += calls
-            findings = strong if self.cfg.escalation.mode == "replace" else dedupe(findings + strong)
+            try:
+                strong, rejected, u, calls = self._sample(unit, prompt, self.escalation)
+            except ProviderError as e:
+                dropped.append({"reason": "escalation_failed", "error": str(e)[:200]})
+                escalated = False
+            else:
+                usage.add(u)
+                dropped += rejected
+                tool_calls += calls
+                findings = strong if self.cfg.escalation.mode == "replace" else dedupe(findings + strong)
         for d in dropped:
             d.setdefault("file", unit.path)
         return findings, dropped, usage, tool_calls, escalated

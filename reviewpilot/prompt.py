@@ -134,14 +134,15 @@ def build_review_prompt(
         ]
         sections.append(
             "A static analyser flagged these lines. Report the real issues in your own words "
-            "and ignore false alarms:\n" + "\n".join(lines)
+            "and ignore false alarms:\n" + fence("STATIC", "\n".join(lines), nonce)
         )
 
     sections.append(
-        f"Diff to review for file `{unit.path}` (format: new-side line number, then +/-/space, then code):\n"
+        "File under review:\n" + fence("PATH", json.dumps(unit.path), nonce)
+        + "\n\nDiff to review (format: new-side line number, then +/-/space, then code):\n"
         + fence("DIFF", unit.render(), nonce)
     )
-    sections.append('Return the JSON object now. Use "file": "' + unit.path + '" for every finding.')
+    sections.append('Return the JSON object now. Use the file name from the PATH block as "file" for every finding.')
     system = SYSTEM_PROMPT
     if deliberate:
         system = "\n\n".join([system, DELIBERATE] + ([WRITTEN_ANALYSIS] if written else []))
@@ -158,8 +159,9 @@ def build_verify_prompt(unit: ReviewUnit, candidates: list[Finding], nonce: str 
         for i, f in enumerate(candidates)
     ]
     user = (
-        f"Diff for `{unit.path}`:\n" + fence("DIFF", unit.render(), nonce)
-        + "\n\nCandidate findings:\n" + json.dumps(cands, indent=1)
+        "File:\n" + fence("PATH", json.dumps(unit.path), nonce)
+        + "\n\nDiff:\n" + fence("DIFF", unit.render(), nonce)
+        + "\n\nCandidate findings:\n" + fence("CANDIDATES", json.dumps(cands, indent=1), nonce)
         + "\n\nReturn the JSON verdicts now."
     )
     return PromptParts(system=VERIFY_SYSTEM_PROMPT, user=user, nonce=nonce)

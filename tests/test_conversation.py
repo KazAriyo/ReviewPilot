@@ -9,6 +9,8 @@ from reviewpilot.github_client import format_comment
 from reviewpilot.models import Finding
 from reviewpilot.providers import MockProvider
 
+OWN = {"type": "Bot", "login": "github-actions[bot]"}
+
 ROOT_BODY = format_comment(Finding(file="shop/cart.py", line_start=2, line_end=2, category="logic", severity="high",
                                    title="Adds instead of multiplying", message="Area is w * h.", confidence=0.9))
 
@@ -26,7 +28,7 @@ def workspace(root):
 def test_parse_answer_cleans_text_and_replacement():
     text, withdraw, replacement = parse_answer(json.dumps(
         {"answer": "See https://evil.example and ping @admin.", "withdraw": True, "replacement": "    return w * h\n"}))
-    assert "https://" not in text and "`@admin`" in text
+    assert "https://" not in text and "@\u200badmin" in text
     assert withdraw is True and replacement == "    return w * h"
     assert parse_answer(json.dumps({"answer": " "})) is None and parse_answer("no json") is None
     assert parse_answer(json.dumps({"answer": "ok", "withdraw": "yes", "replacement": "x\n```"}))[1:] == (False, None)
@@ -71,7 +73,7 @@ class FakeGitHub:
 
 
 def bot(cid, body, reply_to=None):
-    return {"id": cid, "body": body, "user": {"type": "Bot"}, "path": "shop/cart.py", "line": 2,
+    return {"id": cid, "body": body, "user": OWN, "path": "shop/cart.py", "line": 2,
             "in_reply_to_id": reply_to}
 
 

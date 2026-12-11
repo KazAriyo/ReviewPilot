@@ -57,7 +57,7 @@ def test_unparseable_output():
 def test_sanitisation_removes_secrets_mentions_and_links():
     s = sanitize_text("Ping @octocat see [docs](https://evil.example) key sk-ant-abc123def456ghi789 http://x.y/z",
                       extra_secrets=["supersecretvalue"])
-    assert "`@octocat`" in s and "https://" not in s and "http://" not in s
+    assert "@\u200boctocat" in s and "https://" not in s and "http://" not in s
     assert "sk-ant" not in s and "[REDACTED]" in s
     assert redact_secrets("token=supersecretvalue", ["supersecretvalue"]) == "token=[REDACTED]"
     assert redact_secrets("ghp_" + "a" * 36) == "[REDACTED]"

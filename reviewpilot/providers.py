@@ -171,8 +171,9 @@ class FallbackProvider:
         try:
             return self.primary.complete(system, user)
         except ProviderError as e:
+            completion = self.fallback.complete(system, user)
             self.failures.append(str(e)[:200])
-            return self.fallback.complete(system, user)
+            return completion
 
 
 def make_provider(cfg: ModelConfig) -> Provider:

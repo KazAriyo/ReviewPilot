@@ -3,7 +3,7 @@ from __future__ import annotations
 import re
 from dataclasses import dataclass, field
 
-_HUNK_RE = re.compile(r"^@@ -\d+(?:,\d+)? \+(\d+)(?:,(\d+))? @@")
+_HUNK_RE = re.compile(r"^@@ -\d+(?:,(\d+))? \+(\d+)(?:,(\d+))? @@")
 
 
 @dataclass
@@ -50,38 +50,51 @@ def _strip_prefix(p: str) -> str:
     return p[2:] if p.startswith(("a/", "b/")) else p
 
 
+def _count(value: str | None) -> int:
+    return 1 if value is None else int(value)
+
+
 def parse_unified_diff(text: str) -> list[FilePatch]:
     files: list[FilePatch] = []
     cur: FilePatch | None = None
     hunk: Hunk | None = None
     new_no = 0
+    old_left = new_left = 0
 
     for raw in text.splitlines():
-        if raw.startswith("diff --git ") or raw.startswith("Binary files"):
-            cur, hunk = None, None
-            continue
-        if raw.startswith("--- "):
-            hunk = None
-            continue
-        if raw.startswith("+++ "):
-            path = _strip_prefix(raw[4:])
-            cur = None if path == "/dev/null" else FilePatch(path)
-            if cur:
-                files.append(cur)
-            hunk = None
-            continue
-        m = _HUNK_RE.match(raw)
-        if m and cur is not None:
-            new_no = int(m.group(1))
-            hunk = Hunk(header=raw, new_start=new_no)
-            cur.hunks.append(hunk)
-            continue
+        inside = hunk is not None and (old_left > 0 or new_left > 0)
+        if not inside:
+            if raw.startswith("diff --git ") or raw.startswith("Binary files"):
+                cur, hunk = None, None
+                continue
+            if raw.startswith("--- "):
+                hunk = None
+                continue
+            if raw.startswith("+++ "):
+                path = _strip_prefix(raw[4:])
+                cur = None if path == "/dev/null" else FilePatch(path)
+                if cur:
+                    files.append(cur)
+                hunk = None
+                continue
+            m = _HUNK_RE.match(raw)
+            if m and cur is not None:
+                old_left, new_no, new_left = _count(m.group(1)), int(m.group(2)), _count(m.group(3))
+                hunk = Hunk(header=raw, new_start=new_no)
+                cur.hunks.append(hunk)
+                continue
         if hunk is None or raw.startswith("\\"):
             continue
         kind, body = (raw[:1], raw[1:]) if raw else (" ", "")
         if kind == "-":
+            old_left -= 1
             hunk.lines.append(DiffLine("-", body, None))
             continue
+        if kind == "+":
+            new_left -= 1
+        else:
+            old_left -= 1
+            new_left -= 1
         hunk.lines.append(DiffLine("+" if kind == "+" else " ", body, new_no))
         new_no += 1
 

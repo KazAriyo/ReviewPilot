@@ -10,6 +10,8 @@ from reviewpilot.models import Category, Finding, ReviewResult
 from reviewpilot.prompt import build_review_prompt
 from reviewpilot.providers import MockProvider
 
+OWN = {"type": "Bot", "login": "github-actions[bot]"}
+
 
 def finding(title="Mutable default argument", message="The list default is shared between calls.",
             category="quality", path="shop/a.py"):
@@ -18,7 +20,7 @@ def finding(title="Mutable default argument", message="The list default is share
 
 
 def bot(cid, body, path="shop/a.py", reply_to=None, down=0, up=0):
-    return {"id": cid, "body": body, "path": path, "in_reply_to_id": reply_to, "user": {"type": "Bot"},
+    return {"id": cid, "body": body, "path": path, "in_reply_to_id": reply_to, "user": OWN,
             "reactions": {"-1": down, "+1": up}}
 
 
@@ -30,16 +32,19 @@ def test_rejections_come_from_down_votes_and_withdrawn_comments():
                 bot(4, format_comment(finding("Off by one", "The loop skips the last item.", "logic")), down=1, up=1),
                 {**bot(5, format_comment(finding())), "user": {"type": "User"}, "reactions": {"-1": 9}},
                 bot(6, "### ReviewPilot review", down=3)]
-    found = rejections(comments)
+    found = rejections(comments, lambda c: True)
     assert [(r.title, r.category, r.reason) for r in found] == [
-        ("Mutable default argument", Category.QUALITY, "voted down"),
+        ("Mutable default argument", Category.QUALITY, "voted down by the team"),
         ("SQL built from input", Category.SECURITY, "withdrawn after a reply")]
+    assert [r.title for r in rejections(comments, lambda c: False)] == ["SQL built from input"]
+    assert [r.title for r in rejections(comments)] == ["SQL built from input"]
     assert found[0].message == "The list default is shared between calls."
 
 
 def test_similarity_needs_the_same_category_and_shared_words():
-    rejected = rejections([bot(1, format_comment(finding()), down=1)])
+    rejected = rejections([bot(1, format_comment(finding()), down=1)], lambda c: True)
     assert similar(finding("Mutable default list argument"), rejected) == rejected[0]
+    assert similar(finding("Mutable default list argument", path="other/a.py"), rejected) is None
     assert similar(finding(category="logic"), rejected) is None
     assert similar(finding("Unclosed file", "The file handle is never closed."), rejected) is None
 
@@ -75,6 +80,9 @@ class FakeGitHub:
 
     def repo_review_comments(self, *_):
         return [bot(1, format_comment(finding()), down=2)]
+
+    def team_voted_down(self, *_):
+        return True
 
     def posted_findings(self, *_):
         return []

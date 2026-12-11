@@ -2,9 +2,12 @@ from __future__ import annotations
 
 import re
 from dataclasses import dataclass
+from pathlib import PurePosixPath
+from typing import Callable
 
 from .converse import WITHDRAWN
 from .ensemble import similarity, terms
+from .github_client import is_own
 from .models import Category, Finding
 
 _COMMENT = re.compile(r"^\*\*(?P<title>.+?)\*\* · (?P<category>logic|security|quality) · [^\n]*\n\n(?P<message>[^\n]*)")
@@ -26,19 +29,19 @@ class Rejected:
                              message=self.message))
 
 
-def rejections(comments: list[dict]) -> list[Rejected]:
-    withdrawn = {c.get("in_reply_to_id") for c in comments
-                 if (c.get("user") or {}).get("type") == "Bot" and WITHDRAWN in (c.get("body") or "")}
+def rejections(comments: list[dict], team_voted_down: Callable[[dict], bool] | None = None) -> list[Rejected]:
+    withdrawn = {c.get("in_reply_to_id") for c in comments if is_own(c) and WITHDRAWN in (c.get("body") or "")}
     out: list[Rejected] = []
     for c in comments:
-        if (c.get("user") or {}).get("type") != "Bot" or c.get("in_reply_to_id"):
+        if not is_own(c) or c.get("in_reply_to_id"):
             continue
         m = _COMMENT.match(c.get("body") or "")
         if not m:
             continue
         reactions = c.get("reactions") or {}
         down, up = int(reactions.get("-1", 0)), int(reactions.get("+1", 0))
-        reason = "withdrawn after a reply" if c.get("id") in withdrawn else "voted down" if down > up else ""
+        voted = down > up and team_voted_down is not None and team_voted_down(c)
+        reason = "withdrawn after a reply" if c.get("id") in withdrawn else "voted down by the team" if voted else ""
         if reason:
             out.append(Rejected(c.get("path", ""), Category(m["category"]), m["title"], m["message"][:400], reason))
     return out
@@ -46,7 +49,8 @@ def rejections(comments: list[dict]) -> list[Rejected]:
 
 def similar(finding: Finding, rejected: list[Rejected]) -> Rejected | None:
     words = terms(finding)
-    return next((r for r in rejected if r.category == finding.category
+    folder = PurePosixPath(finding.file).parent
+    return next((r for r in rejected if r.category == finding.category and PurePosixPath(r.path).parent == folder
                  and similarity(words, r.words) >= MIN_SIMILARITY), None)
 
 

@@ -26,8 +26,12 @@ _SECRET_PATTERNS = [
     re.compile(r"AIza[0-9A-Za-z_\-]{30,}"),
 ]
 _MD_LINK = re.compile(r"!?\[([^\]]*)\]\((?:[^)]+)\)")
-_URL = re.compile(r"https?://\S+")
-_MENTION = re.compile(r"(?<![\w`])@([A-Za-z0-9][\w\-/]*)")
+_URL = re.compile(r"https?://\S+|(?<![\w)\]])//[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)+\S*|\bwww\.\S+")
+_MENTION = re.compile(r"(?<![\w])@(?=[A-Za-z0-9])")
+_HTML_COMMENT = re.compile(r"<!--.*?(?:-->|$)", re.S)
+_TAG_OPEN = re.compile(r"<(?=[A-Za-z/!?])")
+_AT_ENTITY = re.compile(r"&(?:#0*64|#[xX]0*40|commat);")
+ZWSP = "\u200b"
 MAX_REPLACEMENT_LINES = 30
 
 
@@ -62,10 +66,22 @@ def sanitize_text(text: str | None, limit: int = 1500, extra_secrets: Iterable[s
     if text is None:
         return None
     text = redact_secrets(str(text), extra_secrets)
+    text = _AT_ENTITY.sub("@", text)
+    text = _HTML_COMMENT.sub("", text)
     text = _MD_LINK.sub(r"\1", text)
     text = _URL.sub("[link removed]", text)
-    text = _MENTION.sub(r"`@\1`", text)
+    text = _TAG_OPEN.sub("<" + ZWSP, text)
+    text = _MENTION.sub("@" + ZWSP, text)
     return text[:limit]
+
+
+def one_line(text: str | None, limit: int = 400) -> str:
+    return " ".join(str(text or "").split())[:limit]
+
+
+def safe_path(path: str) -> str:
+    cleaned = "".join(ch for ch in str(path) if ch not in "`<>\n\r")
+    return cleaned.replace("@", "@" + ZWSP)
 
 
 def _coerce(item: dict, default_file: str) -> dict:
@@ -90,7 +106,7 @@ def _coerce(item: dict, default_file: str) -> dict:
     item["confidence"] = min(1.0, max(0.0, item["confidence"]))
     if item.get("cwe") in ("", "null", "None"):
         item["cwe"] = None
-    item.setdefault("title", (item.get("message") or "Issue")[:80])
+    item.setdefault("title", str(item.get("message") or "Issue")[:80])
     item.setdefault("message", item.get("title", ""))
     item["source"] = Source.LLM.value
     item.pop("witness", None)
@@ -107,6 +123,16 @@ def clean_replacement(code: str | None, extra_secrets: Iterable[str] = ()) -> st
     if not code.strip() or "`" * 3 in code or code.count("\n") >= MAX_REPLACEMENT_LINES:
         return None
     return redact_secrets(code, extra_secrets)
+
+
+def _clamp(f: Finding, span: set[int], commentable_lines: set[int]) -> None:
+    f.replacement = None
+    inside = sorted(span & commentable_lines)
+    if inside:
+        end = start = inside[-1]
+        while start - 1 in commentable_lines and start - 1 >= f.line_start:
+            start -= 1
+        f.line_start, f.line_end = start, end
 
 
 def parse_findings(
@@ -141,7 +167,7 @@ def parse_findings(
                 continue
         span = set(range(f.line_start, f.line_end + 1))
         if not span <= commentable_lines:
-            f.replacement = None
+            _clamp(f, span, commentable_lines)
         if not span & commentable_lines:
             near = [l for l in commentable_lines if abs(l - f.line_start) <= 2]
             if near:

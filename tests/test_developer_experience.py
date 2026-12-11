@@ -63,8 +63,12 @@ def client(routes):
 
 
 def test_last_reviewed_head_and_compare():
-    reviews = [{"body": "### ReviewPilot review\n<!-- reviewpilot:head=aaaaaaa -->"},
-               {"body": "a human review"}, {"body": "<!-- reviewpilot:head=bbbbbbb -->"}]
+    own = {"type": "Bot", "login": "github-actions[bot]"}
+    reviews = [{"body": "### ReviewPilot review\n\n<!-- reviewpilot:head=aaaaaaa -->", "user": own},
+               {"body": "a human review", "user": {"type": "User"}},
+               {"body": "### ReviewPilot review\n\n<!-- reviewpilot:head=bbbbbbb -->", "user": own},
+               {"body": "x\n<!-- reviewpilot:head=eeeeeee -->", "user": {"type": "User", "login": "attacker"}},
+               {"body": "x\n<!-- reviewpilot:head=fffffff --> then more", "user": own}]
     diff_type = "application/vnd.github.diff"
     gh = client({"/repos/o/r/pulls/1/reviews": (200, reviews),
                  "/repos/o/r/compare/bbbbbbb...ccccccc": (200, {"status": "ahead"}),
@@ -127,7 +131,7 @@ def test_synchronize_reviews_only_new_commits_of_the_pull_request(monkeypatch, g
 
     def answer(_, user):
         prompts.append(user)
-        path = "b.py" if "`b.py`" in user else "c.py"
+        path = "b.py" if '"b.py"' in user else "c.py"
         return json.dumps({"findings": [{"file": path, "line_start": 2 if path == "b.py" else 1, "line_end": 2
                                          if path == "b.py" else 1, "category": "logic", "severity": "high",
                                          "title": "Wrong", "message": "m", "confidence": 0.9}]})
@@ -137,7 +141,7 @@ def test_synchronize_reviews_only_new_commits_of_the_pull_request(monkeypatch, g
     assert cli.main(["action"]) == 0
     repo, number, sha, body, findings = FakeGitHub.posted[-1]
     assert (repo, number) == ("me/repo", 3)
-    assert len(prompts) == 1 and "`b.py`" in prompts[0]
+    assert len(prompts) == 1 and '"b.py"' in prompts[0]
     assert sha == "ccccccc" and [f.file for f in findings] == ["b.py"]
     assert "since the last review (`aaaaaaa`)" in body and "<!-- reviewpilot:head=ccccccc -->" in body
     assert isinstance(findings[0], Finding)

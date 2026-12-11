@@ -100,7 +100,7 @@ def build_pr_prompt(patches: list[FilePatch], changes: list[SignatureChange], ti
     sections = ["Pull request title and description:\n" + fence("PR_DESCRIPTION", described, nonce),
                 "The whole change, line numbers on the left:\n" + fence("DIFF", "\n\n".join(shown), nonce)]
     if left_out:
-        sections.append("Files left out to fit the budget: " + ", ".join(left_out))
+        sections.append("Files left out to fit the budget:\n" + fence("LEFT_OUT", "\n".join(left_out), nonce))
     if changes:
         lines = []
         for c in changes:
@@ -111,6 +111,11 @@ def build_pr_prompt(patches: list[FilePatch], changes: list[SignatureChange], ti
     return PromptParts(system=PR_SYSTEM, user="\n\n".join(sections), nonce=nonce)
 
 
+def _items(data: dict, key: str) -> list:
+    value = data.get(key)
+    return value if isinstance(value, list) else []
+
+
 def parse_pr_review(text: str, patches: list[FilePatch], changes: list[SignatureChange],
                     extra_secrets: tuple[str, ...] = ()) -> PullRequestReview:
     out = PullRequestReview()
@@ -118,9 +123,9 @@ def parse_pr_review(text: str, patches: list[FilePatch], changes: list[Signature
     if not isinstance(data, dict):
         out.dropped.append({"reason": "unparseable_pr_review", "raw": (text or "")[:500]})
         return out
-    out.walkthrough = [sanitize_text(str(b), 300, extra_secrets) for b in data.get("walkthrough") or []
+    out.walkthrough = [sanitize_text(str(b), 300, extra_secrets) for b in _items(data, "walkthrough")
                        if str(b).strip()][:MAX_WALKTHROUGH]
-    items = [f for f in data.get("findings") or [] if isinstance(f, dict)]
+    items = [f for f in _items(data, "findings") if isinstance(f, dict)]
     for patch in patches:
         mine = [f for f in items if f.get("file") == patch.path]
         if mine:
@@ -131,7 +136,7 @@ def parse_pr_review(text: str, patches: list[FilePatch], changes: list[Signature
     out.dropped += [{"reason": "file_not_in_diff", "file": f.get("file")} for f in items
                     if f.get("file") not in {p.path for p in patches}]
     listed = {(rel, line): c.name for c in changes for rel, line, _ in c.callers}
-    for item in (i for i in data.get("impacts") or [] if isinstance(i, dict)):
+    for item in (i for i in _items(data, "impacts") if isinstance(i, dict)):
         key = (str(item.get("file")), item.get("line"))
         if key not in listed:
             out.dropped.append({"reason": "impact_not_listed", "file": key[0], "line": key[1]})

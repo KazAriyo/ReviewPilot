@@ -41,7 +41,7 @@ def _run_json(cmd: list[str], root: Path, timeout: int):
 
 
 def _existing(paths: list[str], root: Path) -> list[str]:
-    return [p for p in paths if (root / p).is_file()]
+    return [p for p in paths if not p.startswith("-") and (root / p).is_file()]
 
 
 def _cwe(meta: dict) -> str | None:
@@ -57,7 +57,7 @@ def run_semgrep(paths: list[str], root: str | Path, config: str | None = None, t
     if not files or shutil.which("semgrep") is None:
         return []
     cmd = ["semgrep", "scan", "--config", config or bundled_rules_path(), "--json", "--metrics=off",
-           "--quiet", "--disable-version-check", *files]
+           "--quiet", "--disable-version-check", "--", *files]
     data = _run_json(cmd, root, timeout) or {}
     findings = []
     for r in data.get("results", []):
@@ -88,7 +88,7 @@ def run_pylint(paths: list[str], root: str | Path, timeout: int = 180) -> list[F
         return []
     enable = ",".join(_PYLINT_CATEGORY)
     cmd = ["pylint", "--output-format=json", "--disable=all", f"--enable={enable}", "--score=n",
-           "--persistent=n", *files]
+           "--persistent=n", "--", *files]
     findings = []
     for m in _run_json(cmd, root, timeout) or []:
         symbol, msg_id = m.get("symbol", ""), m.get("message-id", "")

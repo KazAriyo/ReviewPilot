@@ -7,6 +7,7 @@ import sys
 from pathlib import Path
 
 import yaml
+from pydantic import ValidationError
 
 from . import results as store
 from .config import CONDITIONS, load_config, parse_config, tune_model
@@ -16,7 +17,7 @@ from .eval.judge import judge_agreement, run_judge
 from .eval.runner import run_baseline, run_llm_condition, summarise, summary_markdown, unmatched_template
 from .converse import MAX_BOT_REPLIES, TRUSTED_ROLES, Thread, answer_reply
 from .feedback import rejections, similar
-from .github_client import (GitHubClient, GitHubError, already_posted, format_summary, is_reviewpilot_comment,
+from .github_client import (GitHubClient, GitHubError, already_posted, format_summary, is_own, is_reviewpilot_comment,
                             split_tiers)
 from .models import WitnessOutcome
 from .pipeline import Reviewer
@@ -60,16 +61,18 @@ def cmd_reply(event: dict, cfg, workspace: Path, gh: GitHubClient) -> int:
         _log("skipping: the thread was not started by ReviewPilot")
         return 0
     thread = sorted((c for c in comments if c.get("in_reply_to_id") == root_id), key=lambda c: c.get("id", 0))
-    if sum((c.get("user") or {}).get("type") == "Bot" for c in thread) >= MAX_BOT_REPLIES:
+    if sum(is_own(c) for c in thread) >= MAX_BOT_REPLIES:
         _log("skipping: this thread already has the most replies ReviewPilot gives")
         return 0
     end = root.get("line") or root.get("original_line") or 1
     start = root.get("start_line") or root.get("original_start_line") or end
-    history = [("ReviewPilot" if (c.get("user") or {}).get("type") == "Bot" else "Developer", c.get("body") or "")
-               for c in thread if c.get("id") != comment.get("id")]
+    history = [("ReviewPilot" if is_own(c) else "Developer", c.get("body") or "")
+               for c in thread if c.get("id") != comment.get("id")
+               and (is_own(c) or c.get("author_association") in TRUSTED_ROLES)]
     provider = _provider(cfg)
+    current = workspace if root.get("line") else None
     answer = answer_reply(provider, Thread(root["path"], start, end, root["body"], history, comment.get("body") or ""),
-                          workspace, _known_secrets())
+                          current, _known_secrets())
     if answer is None:
         _log("no usable answer from the model")
         return 0
@@ -89,10 +92,14 @@ def cmd_action(args: argparse.Namespace) -> int:
     workspace = Path(os.environ.get("GITHUB_WORKSPACE", "."))
     gh = GitHubClient(os.environ.get("GITHUB_TOKEN", ""), os.environ.get("GITHUB_API_URL", "https://api.github.com"))
     config_path = str(args.config or ".reviewpilot.yml")
-    cfg = parse_config(gh.file_at(repo, config_path, pr["base"]["sha"]))
+    try:
+        cfg = parse_config(gh.file_at(repo, config_path, pr["base"]["sha"]))
+    except (yaml.YAMLError, ValidationError) as e:
+        _log(f"error: {config_path} on the base branch is not valid: {str(e)[:300]}")
+        return 1
 
     key_env = KEY_ENV.get(cfg.model.provider)
-    is_fork = pr["head"]["repo"]["full_name"] != pr["base"]["repo"]["full_name"]
+    is_fork = (pr["head"].get("repo") or {}).get("full_name") != pr["base"]["repo"]["full_name"]
     if key_env and not os.environ.get(key_env):
         if is_fork or not _usable(cfg.fallback):
             why = "fork pull requests do not receive repository secrets" if is_fork else f"{key_env} is not set"
@@ -100,6 +107,7 @@ def cmd_action(args: argparse.Namespace) -> int:
             return 0
         _log(f"{key_env} is not set; reviewing with the fallback model {cfg.fallback.name}")
         cfg.model, cfg.fallback = cfg.fallback, None
+        cfg.features.escalate, cfg.escalation.model = False, None
     if event_name == "pull_request_review_comment":
         return cmd_reply(event, cfg, workspace, gh)
     if pr.get("draft") and not args.review_drafts:
@@ -126,7 +134,8 @@ def review_pull_request(event: dict, cfg, gh: GitHubClient, workspace: Path, arg
     head = pr["head"]["sha"]
     diff = gh.get_diff(repo, pr["number"])
     cfg.model = tune_model(cfg.model, cfg.features)
-    rejected = tuple(rejections(gh.repo_review_comments(repo))) if cfg.learn_from_feedback else ()
+    rejected = (tuple(rejections(gh.repo_review_comments(repo), lambda c: gh.team_voted_down(repo, c)))
+                if cfg.learn_from_feedback else ())
     if rejected:
         _log(f"{len(rejected)} earlier comments were rejected by the team")
     provider = _provider(cfg)
@@ -149,8 +158,9 @@ def review_pull_request(event: dict, cfg, gh: GitHubClient, workspace: Path, arg
     fell_back = (cfg.fallback.name, len(provider.failures)) if isinstance(provider, FallbackProvider) else None
     if fell_back and fell_back[1]:
         _log(f"{fell_back[1]} request(s) went to the fallback model: {provider.failures[0]}")
-    summary = format_summary(result, repeated=len(result.findings) - len(new), notes=demoted + notes, head=head,
-                             since=since, demoted=len(demoted), fallback=fell_back)
+    summary = format_summary(result, repeated=len(result.findings) - len(new), notes=demoted + notes,
+                             head=since if result.errors else head, since=since, demoted=len(demoted),
+                             fallback=fell_back)
     gh.post_review(repo, pr["number"], head, summary, inline)
     if args.results:
         store.append(args.results, store.make_record(result, repo=repo, pr=pr["number"]))

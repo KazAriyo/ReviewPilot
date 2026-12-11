@@ -130,8 +130,10 @@ def test_temperature_sent_only_when_configured(monkeypatch):
 
 def test_posted_findings_are_not_repeated():
     existing = [
-        {"path": "a.py", "line": 5, "body": format_comment(_finding())},
+        {"path": "a.py", "line": 5, "body": format_comment(_finding()),
+         "user": {"type": "Bot", "login": "github-actions[bot]"}},
         {"path": "a.py", "line": 9, "body": "a human comment"},
+        {"path": "a.py", "line": 20, "body": format_comment(_finding()), "user": {"type": "User", "login": "author"}},
     ]
 
     def handler(req):
