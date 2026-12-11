@@ -1,0 +1,60 @@
+P1:
+  source: demo/checkout-bugs (pull request 2)
+  defects:
+    - id: P1-1
+      file: demo_app/checkout.py
+      line: 17
+      category: logic
+      summary: basket total in pence compared with a free-shipping threshold in pounds
+      tool_found: null
+    - id: P1-2
+      file: demo_app/checkout.py
+      line: 23
+      category: security
+      summary: caller-supplied filename joined onto the receipts directory allows path traversal (CWE-22)
+      tool_found: null
+    - id: P1-3
+      file: demo_app/checkout.py
+      line: 8
+      category: security
+      summary: SMTP password hard-coded in the source (CWE-798)
+      tool_found: null
+    - id: P1-4
+      file: demo_app/checkout.py
+      line: 34
+      category: quality
+      summary: every exception caught and turned into False, hiding failures
+      tool_found: null
+P2:
+  source: demo/seeded-bugs (pull request 1)
+  defects:
+    - id: P2-1
+      file: demo_shop/store.py
+      line: 11
+      category: security
+      summary: search term formatted into SQL allows injection (CWE-89)
+      tool_found: null
+    - id: P2-2
+      file: demo_shop/store.py
+      line: 18
+      category: logic
+      summary: unknown coupon code gives None and crashes instead of leaving the total unchanged
+      tool_found: null
+    - id: P2-3
+      file: demo_shop/store.py
+      line: 23
+      category: logic
+      summary: pages start at 1, so the first page is skipped
+      tool_found: null
+    - id: P2-4
+      file: demo_shop/store.py
+      line: 27
+      category: quality
+      summary: mutable default list shared between calls
+      tool_found: null
+P3:
+  source: to be chosen from the development cases after the v0.7 comments exist (one bug the tool finds)
+  defects: []
+P4:
+  source: to be chosen from the development cases after the v0.7 comments exist (one bug the tool misses)
+  defects: []
