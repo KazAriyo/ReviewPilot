@@ -1,0 +1,34 @@
+# Sprint log
+
+The proposal planned four two- to three-week sprints in weeks 10-18. The minimal end-to-end reviewer worked early,
+so development was brought forward to weeks 5-6 and run as shorter iterations, each ending in a working increment
+and, before any evaluation that used it, a frozen release branch. This log is reconstructed from the commit history;
+dates are 2026. The product backlog is in [`backlog.md`](backlog.md).
+
+## Where each planned sprint was delivered
+
+| Planned sprint (proposal) | Planned weeks | Delivered | Release |
+| --- | --- | --- | --- |
+| 1. GitHub integration: Action on pull requests, diffs, comments | 10-12 | Week 5 (4 Dec) | 0.1.0 |
+| 2. AI review engine: prompts, structured output, inline comments | 13-14 | Week 5 (4 Dec) | 0.1.0 |
+| 3. Context and security checks: repository context, Semgrep merged into reviews | 13-15 | Week 5 (4 Dec) | 0.1.0 |
+| 4. Configuration rules and dashboard: YAML team rules, Streamlit dashboard | 17-18 | Week 5 (4 Dec) | 0.1.0 |
+| 4. Local-model fallback | 17-18 | Ollama provider in week 5 (4 Dec); evaluation runner 7 Dec; automatic fallback 10 Dec | 0.1.0; 0.5.0; 0.7.0 |
+
+## Iterations
+
+| Dates | Goal | Increment | Release | Review: what was learned |
+| --- | --- | --- | --- | --- |
+| Weeks 1-4 | Requirements and design (activities 1-4) | Literature review, MoSCoW requirements, architecture; first code written before the public repository | - | The repository was published at 0.1.0, so earlier work shows as one commit |
+| 4 Dec (week 5) | A reviewer that works end to end on a live pull request | Action, diff parser, review units, context, Semgrep and Pylint hints, fenced prompts, providers, validation, COMMENT reviews, results store, dashboard, evaluation workflow; repeats suppressed | 0.1.0 | First live reviews showed repeated comments and a context leak; both fixed the same day |
+| 7 Dec (week 6) | Measure it honestly | Seeded, real-bug and injection benchmarks; parallel evaluation; judge adjudications in the dashboard; a failed unit no longer stops a review | 0.3.0 (main evaluation) | Location-only scoring and regression diffs flattered the reviewer; scoring and the real-bug set were changed before the test runs |
+| 7 Dec (week 6) | Test context and contamination | Context-dependent defects (D4); recent bugs fixed after the training cutoff (D5); Holm correction; local-model runner | 0.4.0, 0.5.0 | Context lets a small model find what a larger one knows; the seeded-real gap is not memorisation |
+| 7-8 Dec (week 6) | Pre-registered witness study | Per-finding executable witnesses, sandboxed execution, validated environments, four prompt rounds on development cases | 0.6.0, 0.6.1 | Witnesses did not raise precision (H7 not supported); the reason was written up |
+| 8 Dec (week 6) | Diagnose misses and prepare the next study | Severity tiers, careful-reasoning switches (C7), D6 with fixed counterparts, merged reviews, index memory fix, labelling study | unreleased | The reviewer is silent on 37% of real bugs; this set the next goal |
+| 10 Dec (week 6) | Find more real bugs; developer experience | Escalation, deep context, related tests and history, one-click suggestions, incremental reviews, whole-PR pass, replies, learning from feedback, fallback model, D1-ext; configuration read from the base commit | unreleased (0.7.0) | Writing the technical documentation exposed the configuration hole, fixed the same day |
+| 11-12 Dec (week 6) | Prove usefulness and harden | User-study, field-pilot and second-rater tooling; independent security audit fixed with regression tests; newcomer install fixes and keyless demo; reviews of fork pull requests | unreleased (0.7.0) | An outside audit and a first-time install found problems the author's own tests had missed |
+
+## Next
+
+0.7.0 is frozen on 10 January after a development round on development cases only, then the pre-registered test
+runs. Work from here is tracked as GitHub issues under milestones M2 to M6.

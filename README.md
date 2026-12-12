@@ -139,7 +139,7 @@ tests/                  pytest suite with a mock model
 
 ## Use it on a repository
 
-The [user guide](docs/user-guide.md) covers configurations, reading reviews, costs and troubleshooting. The [technical documentation](docs/architecture.md) explains the design for developers, and [traceability](docs/traceability.md) maps every objective and requirement to its evidence.
+The [user guide](docs/user-guide.md) covers configurations, reading reviews, costs and troubleshooting. The [technical documentation](docs/architecture.md) explains the design for developers, [traceability](docs/traceability.md) maps every objective and requirement to its evidence, and the [backlog](docs/backlog.md) and [sprint log](docs/sprints.md) record how it was built.
 
 1. Copy `examples/workflow/reviewpilot.yml` to `.github/workflows/reviewpilot.yml`.
 2. Optionally, copy `examples/reviewpilot.yml` to `.reviewpilot.yml` and choose the provider, model and features; without it the defaults apply. It is read from the base branch, so changes take effect once merged.

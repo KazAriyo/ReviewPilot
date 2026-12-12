@@ -31,7 +31,7 @@ Every aim, objective and deliverable of the proposal (25 October 2026), and ever
 |---|---|
 | Structured literature review and comparison of commercial tools | Report Chapter 2, including a product comparison from vendor sources |
 | Agile development with a MoSCoW backlog and working increments | MoSCoW requirements (Section 3.7); each increment frozen as a release branch: `frozen/v0.3` (seeded benchmark, 7 Dec), `v0.4` (context-dependent defects), `v0.5` (recent real bugs, local model), `v0.6` and `v0.6.1` (witnesses, 8 Dec), with v0.7 planned for 10 January |
-| Test-driven development, version control, continuous integration | 180 tests run by CI on every push to `main` and every pull request, with a coverage floor of 80% (currently 93%) and Pylint at 10/10 |
+| Test-driven development, version control, continuous integration | 187 tests run by CI on every push to `main` and every pull request, with a coverage floor of 80% (currently 93%) and Pylint at 10/10 |
 | Seeded defects in three categories on open-source Python projects | D1-test and D1-ext: 20 logic, 15 security and 15 quality defects in 50 pull requests on seven projects |
 | ReviewPilot and the static baseline on the same pull requests, repeated across runs and two LLMs | Conditions C1 to C8, C7a-c and C3e in `config.py` and the C0 baseline in `eval/runner.py`; three runs per condition; Claude Haiku 5.5, Claude Sonnet 5.5 and gpt-oss-20b |
 | System Usability Scale questionnaire, subject to ethics approval | Questionnaire and consent form in the study pack; NFR8 sets the target of 68 |
@@ -40,7 +40,7 @@ Every aim, objective and deliverable of the proposal (25 October 2026), and ever
 
 | ID | Priority | Implementation | Tests |
 |---|---|---|---|
-| FR1 Run on pull-request events | Must | `cli.cmd_action`; `examples/workflow/reviewpilot.yml` | `test_developer_experience.py`, `test_feedback.py` |
+| FR1 Run on pull-request events, including from forks | Must | `cli.cmd_action`, `cli.cmd_fork`; `examples/workflow/` (main and fork workflows) | `test_developer_experience.py`, `test_feedback.py`, `test_fork_mode.py` |
 | FR2 Review only added or changed lines of included types | Must | `diff.py`, `chunker.py`, `Config.wants_file` | `test_diff_and_chunk.py`, `test_config_rules.py` |
 | FR3 Three categories with file, lines, severity, confidence, explanation, fix, CWE | Must | `models.Finding`, `prompt.py` | `test_validate_and_prompt.py` |
 | FR4 Inline comments and one summary, COMMENT event only | Must | `github_client.post_review`, `format_summary` | `test_github_and_providers.py` |
@@ -77,7 +77,7 @@ comment threads, learning from rejected comments, one-click suggestions and witn
 | NFR4 Precision | 70% on seeded defects | 0.81 | Met |
 | NFR5 Reliability | One failure does not stop the review | Failed units are recorded and the rest posted | Met (`test_pipeline.py`) |
 | NFR6 Reproducibility | Frozen, versioned evaluation | Frozen branches, pre-registrations, archived results, `analysis/reproduce.py` | Met |
-| NFR7 Maintainability | Coverage 80%, Pylint 9/10 | 94%, 10/10, enforced by CI | Met |
+| NFR7 Maintainability | Coverage 80%, Pylint 9/10 | 93%, 10/10, enforced by CI | Met |
 | NFR8 Usability | SUS 68 or more | Study protocol ready | Pending ethics approval |
 | NFR9 Privacy | Only the diff and selected context leave the runner | Prompts hold the diff and bounded context; Ollama keeps everything on the runner | Met |
 | NFR10 Portability | One `uses:` line | `uses: KazAriyo/ReviewPilot@main` with an optional configuration file; the user guide recommends pinning a full commit SHA | Met |
