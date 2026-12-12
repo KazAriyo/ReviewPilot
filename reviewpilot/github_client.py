@@ -66,6 +66,12 @@ class GitHubClient:
             time.sleep(_wait(r, attempt))
         return r
 
+    def get_pull(self, repo: str, number: int) -> dict:
+        r = self._request("GET", f"/repos/{repo}/pulls/{number}")
+        if r.status_code != 200:
+            raise GitHubError(f"get_pull: HTTP {r.status_code}")
+        return r.json()
+
     def get_diff(self, repo: str, number: int) -> str:
         r = self._request("GET", f"/repos/{repo}/pulls/{number}", headers={"accept": "application/vnd.github.diff"})
         if r.status_code != 200:

@@ -51,7 +51,7 @@ class FakeGitHub:
 
 def setup(tmp_path, monkeypatch, request=None, run_head=HEAD, run_event="pull_request"):
     workspace = tmp_path / "work"
-    (workspace / "pkg").mkdir(parents=True)
+    (workspace / "pkg").mkdir(parents=True, exist_ok=True)
     (workspace / "pkg" / "m.py").write_text("def f(x):\n", encoding="utf-8")
     event = {"workflow_run": {"head_sha": run_head, "event": run_event, "conclusion": "success"},
              "repository": {"full_name": "me/repo"}}

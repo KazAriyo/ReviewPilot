@@ -39,6 +39,21 @@ Settings are checked when the configuration is read: a misspelt or misplaced key
 
 Draft pull requests are skipped. They are reviewed when they are marked ready for review.
 
+## Pull requests from forks
+
+GitHub gives no secrets to workflows started by a pull request from a fork, so the main workflow skips those pull
+requests. To review them too, copy two more files into `.github/workflows/`:
+
+1. `examples/workflow/reviewpilot-fork-request.yml` runs on every fork pull request with no secrets and no access.
+   It only records the pull request number and commit.
+2. `examples/workflow/reviewpilot-fork-review.yml` starts when that run finishes. It runs the workflow and code
+   from your default branch, with the secret, checks that the recorded commit is the one that run was for and is
+   still the pull request's latest, copies in the changed Python files as text through the API, and reviews them.
+
+The fork's code is never run: Pylint ignores any configuration in the reviewed code, witnesses are switched off, and
+only `.py` files inside the repository are copied. GitHub may ask a maintainer to approve the first run for a new
+contributor; approve the "fork request" run as usual.
+
 ## Choosing a configuration
 
 All settings live in `.reviewpilot.yml`. Three starting points cover most teams. Costs are per review of a typical
@@ -221,7 +236,7 @@ reviews sent to the stronger model. Prices are in `reviewpilot/providers.py` and
 | `skipping: ANTHROPIC_API_KEY is not set` (or `OPENAI_API_KEY`, `GEMINI_API_KEY`) | The secret is missing, misnamed or not passed to the action | Add the secret with exactly that name and map it under `env:` in the workflow |
 | `error: .reviewpilot.yml on the base branch is not valid` | A misspelt or misplaced setting | Fix the key named in the message and merge the fix |
 | `part(s) of the change were too large to review` in the summary | A generated or very large file | Add it to `ignore_paths` |
-| `skipping: fork pull requests do not receive repository secrets` | The pull request comes from a fork | Expected; review it by hand or push the branch to the repository |
+| `skipping: fork pull requests do not receive repository secrets` | The pull request comes from a fork | Add the two fork workflows (see "Pull requests from forks") |
 | `skipping: draft pull request` | The pull request is a draft | Mark it ready for review |
 | `part(s) of the change could not be reviewed` in the summary | The model request failed | Push again to retry; check the provider's status page |
 | Comments listed in the summary instead of on the code | GitHub refused a comment position | Nothing to fix; the findings are all still there |

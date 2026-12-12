@@ -14,6 +14,7 @@ evaluation that uses it.
 - Learning from rejected comments: similar new findings move to the summary (`learn_from_feedback`).
 - Incremental reviews of new commits and one-click GitHub suggestions (`incremental`, `suggest_changes`).
 - Fallback to a second model when the first fails (`fallback`).
+- Reviews of pull requests from forks through two optional workflows, without exposing secrets to fork code.
 - Merged reviews from several samples (`samples`, condition C3x3), and the careful-reasoning switches of C7.
 - User-study, field-pilot and second-rater analysis scripts.
 

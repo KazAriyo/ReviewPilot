@@ -3,14 +3,15 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import re
 import sys
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 
 import yaml
 from pydantic import ValidationError
 
 from . import results as store
-from .config import CONDITIONS, load_config, parse_config, tune_model
+from .config import CONDITIONS, Config, load_config, parse_config, tune_model
 from .diff import parse_unified_diff
 from .eval.benchmark import load_benchmark, make_diff
 from .eval.judge import judge_agreement, run_judge
@@ -24,6 +25,9 @@ from .pipeline import Reviewer
 from .providers import KEY_ENV, FallbackProvider, ProviderError, make_provider
 from .witness import Sandbox, attach, gate
 
+
+_SHA = re.compile(r"[0-9a-f]{40}")
+FORK_ACTIONS = ("opened", "synchronize", "reopened", "ready_for_review")
 
 def _log(msg: str) -> None:
     print(f"[reviewpilot] {msg}", file=sys.stderr)
@@ -81,8 +85,34 @@ def cmd_reply(event: dict, cfg, workspace: Path, gh: GitHubClient) -> int:
     return 0
 
 
+def _client() -> GitHubClient:
+    return GitHubClient(os.environ.get("GITHUB_TOKEN", ""), os.environ.get("GITHUB_API_URL", "https://api.github.com"))
+
+
+def _settings(gh: GitHubClient, repo: str, pr: dict, args: argparse.Namespace, is_fork: bool) -> Config | int:
+    config_path = str(args.config or ".reviewpilot.yml")
+    try:
+        cfg = parse_config(gh.file_at(repo, config_path, pr["base"]["sha"]))
+    except (yaml.YAMLError, ValidationError) as e:
+        _log(f"error: {config_path} on the base branch is not valid: {str(e)[:300]}")
+        return 1
+    key_env = KEY_ENV.get(cfg.model.provider)
+    if key_env and not os.environ.get(key_env):
+        if is_fork or not _usable(cfg.fallback):
+            why = ("fork pull requests do not receive repository secrets; see the user guide for the fork workflow"
+                   if is_fork else f"{key_env} is not set")
+            _log(f"skipping: {why}")
+            return 0
+        _log(f"{key_env} is not set; reviewing with the fallback model {cfg.fallback.name}")
+        cfg.model, cfg.fallback = cfg.fallback, None
+        cfg.features.escalate, cfg.escalation.model = False, None
+    return cfg
+
+
 def cmd_action(args: argparse.Namespace) -> int:
     event_name = os.environ.get("GITHUB_EVENT_NAME", "")
+    if args.fork_request:
+        return cmd_fork(args)
     if event_name not in ("pull_request", "pull_request_review_comment"):
         _log(f"skipping: event '{event_name}' is not pull_request")
         return 0
@@ -90,29 +120,92 @@ def cmd_action(args: argparse.Namespace) -> int:
     pr = event["pull_request"]
     repo = event["repository"]["full_name"]
     workspace = Path(os.environ.get("GITHUB_WORKSPACE", "."))
-    gh = GitHubClient(os.environ.get("GITHUB_TOKEN", ""), os.environ.get("GITHUB_API_URL", "https://api.github.com"))
-    config_path = str(args.config or ".reviewpilot.yml")
-    try:
-        cfg = parse_config(gh.file_at(repo, config_path, pr["base"]["sha"]))
-    except (yaml.YAMLError, ValidationError) as e:
-        _log(f"error: {config_path} on the base branch is not valid: {str(e)[:300]}")
-        return 1
-
-    key_env = KEY_ENV.get(cfg.model.provider)
+    gh = _client()
     is_fork = (pr["head"].get("repo") or {}).get("full_name") != pr["base"]["repo"]["full_name"]
-    if key_env and not os.environ.get(key_env):
-        if is_fork or not _usable(cfg.fallback):
-            why = "fork pull requests do not receive repository secrets" if is_fork else f"{key_env} is not set"
-            _log(f"skipping: {why}")
-            return 0
-        _log(f"{key_env} is not set; reviewing with the fallback model {cfg.fallback.name}")
-        cfg.model, cfg.fallback = cfg.fallback, None
-        cfg.features.escalate, cfg.escalation.model = False, None
+    cfg = _settings(gh, repo, pr, args, is_fork)
+    if isinstance(cfg, int):
+        return cfg
     if event_name == "pull_request_review_comment":
         return cmd_reply(event, cfg, workspace, gh)
     if pr.get("draft") and not args.review_drafts:
         _log("skipping: draft pull request")
         return 0
+    return review_pull_request(event, cfg, gh, workspace, args)
+
+
+def _fork_request(path: str) -> dict | None:
+    try:
+        req = json.loads(Path(path).read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return None
+    if not isinstance(req, dict):
+        return None
+    number, head, action = req.get("number"), req.get("head_sha"), req.get("action", "opened")
+    if not isinstance(number, int) or isinstance(number, bool) or number < 1:
+        return None
+    if not isinstance(head, str) or not _SHA.fullmatch(head) or action not in FORK_ACTIONS:
+        return None
+    return {"number": number, "head_sha": head, "action": action}
+
+
+def _overlay(gh: GitHubClient, repo: str, pr: dict, workspace: Path, cfg: Config) -> int:
+    root = workspace.resolve()
+    written = 0
+    for patch in parse_unified_diff(gh.get_diff(repo, pr["number"])):
+        rel = PurePosixPath(patch.path)
+        if rel.is_absolute() or ".." in rel.parts or rel.suffix != ".py" or not cfg.wants_file(patch.path):
+            continue
+        target = root.joinpath(*rel.parts)
+        if not target.parent.resolve().is_relative_to(root):
+            continue
+        text = gh.file_at(repo, patch.path, pr["head"]["sha"])
+        if text is None:
+            continue
+        if target.is_symlink():
+            target.unlink()
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_text(text, encoding="utf-8")
+        written += 1
+    return written
+
+
+def _fork_pull(event: dict, args: argparse.Namespace, gh: GitHubClient) -> tuple[dict | None, str, int]:
+    run = event.get("workflow_run") or {}
+    if os.environ.get("GITHUB_EVENT_NAME") != "workflow_run" or run.get("event") != "pull_request":
+        return None, "skipping: not a workflow run for a pull request", 0
+    req = _fork_request(args.fork_request)
+    if req is None:
+        return None, "error: the fork request file is malformed", 1
+    if req["head_sha"] != run.get("head_sha"):
+        return None, "error: the fork request does not name the commit this run was for", 1
+    repo = event["repository"]["full_name"]
+    pr = gh.get_pull(repo, req["number"])
+    if pr["head"]["sha"] != req["head_sha"]:
+        return None, "skipping: the pull request has newer commits; the run for them reviews them", 0
+    if (pr["head"].get("repo") or {}).get("full_name") == repo:
+        return None, "skipping: not a fork pull request; the main workflow reviews it", 0
+    return {**pr, "_action": req["action"]}, "", 0
+
+
+def cmd_fork(args: argparse.Namespace) -> int:
+    event = json.loads(Path(os.environ["GITHUB_EVENT_PATH"]).read_text(encoding="utf-8"))
+    gh = _client()
+    pr, why, code = _fork_pull(event, args, gh)
+    if pr is None:
+        _log(why)
+        return code
+    repo = event["repository"]["full_name"]
+    action = pr.pop("_action")
+    cfg = _settings(gh, repo, pr, args, is_fork=False)
+    if isinstance(cfg, int):
+        return cfg
+    if pr.get("draft") and not args.review_drafts:
+        _log("skipping: draft pull request")
+        return 0
+    cfg.features.witness = False
+    workspace = Path(os.environ.get("GITHUB_WORKSPACE", "."))
+    _log(f"fork pull request #{pr['number']}: {_overlay(gh, repo, pr, workspace, cfg)} file(s) taken from its head")
+    event = {"action": action, "repository": {"full_name": repo}, "pull_request": pr}
     return review_pull_request(event, cfg, gh, workspace, args)
 
 
@@ -307,6 +400,7 @@ def build_parser() -> argparse.ArgumentParser:
     a.add_argument("--config", help="configuration file, read from the base commit (default .reviewpilot.yml)")
     a.add_argument("--results", help="append a JSON-lines record here")
     a.add_argument("--review-drafts", action="store_true", help="also review draft pull requests")
+    a.add_argument("--fork-request", help="pull request reference written by the fork workflow (workflow_run only)")
     a.set_defaults(func=cmd_action)
 
     r = sub.add_parser("review", help="review a local diff",

@@ -17,7 +17,7 @@ ReviewPilot reviews GitHub pull requests with a large language model and posts i
 2. Add a repository secret named `ANTHROPIC_API_KEY` (Settings -> Secrets and variables -> Actions).
 3. Open a pull request that changes a Python file. ReviewPilot posts a summary and inline comments within a minute.
 
-Other providers and every option are in [Use it on a repository](#use-it-on-a-repository) and the [user guide](docs/user-guide.md).
+Other providers and every option are in [Use it on a repository](#use-it-on-a-repository) and the [user guide](docs/user-guide.md). Pull requests from forks need two more workflow files, described in the user guide under [Pull requests from forks](docs/user-guide.md#pull-requests-from-forks).
 
 **Try it without a key.** The `demo` provider makes no model call and always comments on the first added line, so you can see the format of a review:
 
@@ -220,7 +220,7 @@ A finding matches a labelled defect if it is in the same file, its line range ov
 
 Anyone who opens a pull request controls its title, description and code, so the design assumes the model will sometimes be manipulated and limits what a manipulated model can do:
 
-- Triggers: `pull_request` and `pull_request_review_comment` only. Fork pull requests get no secrets; ReviewPilot reports this and skips them. `pull_request_target` is not used.
+- Triggers: `pull_request` and `pull_request_review_comment`. Fork pull requests get no secrets, so the main workflow skips them; the optional fork workflows review them from a `workflow_run` that uses only the default branch's workflow and code, verifies the commit and copies the fork's Python files in as text, never running them. `pull_request_target` is not used.
 - Configuration from the base branch: a pull request cannot change its own model, endpoint or rules.
 - Least privilege: `contents: read` and `pull-requests: write`; third-party actions pinned to commit SHAs; `persist-credentials: false`. Pin ReviewPilot itself to a commit SHA on repositories that matter (the example uses `@main`).
 - Trust: only ReviewPilot's own bot account can mark what was reviewed or already reported, and only owners, members and collaborators get answers or count as team feedback.

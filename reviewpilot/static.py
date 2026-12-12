@@ -3,6 +3,7 @@ from __future__ import annotations
 import json
 import shutil
 import subprocess
+import tempfile
 from importlib import resources
 from pathlib import Path
 
@@ -81,14 +82,21 @@ def run_semgrep(paths: list[str], root: str | Path, config: str | None = None, t
     return findings
 
 
+def _empty_rcfile() -> Path:
+    path = Path(tempfile.gettempdir()) / "reviewpilot-empty-pylintrc"
+    if not path.is_file():
+        path.write_text("", encoding="utf-8")
+    return path
+
+
 def run_pylint(paths: list[str], root: str | Path, timeout: int = 180) -> list[Finding]:
     root = Path(root)
     files = _existing(paths, root)
     if not files or shutil.which("pylint") is None:
         return []
     enable = ",".join(_PYLINT_CATEGORY)
-    cmd = ["pylint", "--output-format=json", "--disable=all", f"--enable={enable}", "--score=n",
-           "--persistent=n", "--", *files]
+    cmd = ["pylint", f"--rcfile={_empty_rcfile()}", "--output-format=json", "--disable=all", f"--enable={enable}",
+           "--score=n", "--persistent=n", "--", *files]
     findings = []
     for m in _run_json(cmd, root, timeout) or []:
         symbol, msg_id = m.get("symbol", ""), m.get("message-id", "")

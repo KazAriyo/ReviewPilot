@@ -1,0 +1,27 @@
+name: ReviewPilot fork request
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+
+permissions: {}
+
+jobs:
+  record:
+    if: github.event.pull_request.head.repo.full_name != github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Record which pull request and commit to review
+        env:
+          NUMBER: ${{ github.event.pull_request.number }}
+          HEAD: ${{ github.event.pull_request.head.sha }}
+          ACTION: ${{ github.event.action }}
+        run: |
+          jq -n --argjson number "$NUMBER" --arg head_sha "$HEAD" --arg action "$ACTION" \
+            '{number: $number, head_sha: $head_sha, action: $action}' > reviewpilot-pr.json
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        with:
+          name: reviewpilot-pr
+          path: reviewpilot-pr.json
+          retention-days: 1
