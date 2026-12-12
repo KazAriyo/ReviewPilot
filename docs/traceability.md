@@ -31,7 +31,7 @@ Every aim, objective and deliverable of the proposal (25 October 2026), and ever
 |---|---|
 | Structured literature review and comparison of commercial tools | Report Chapter 2, including a product comparison from vendor sources |
 | Agile development with a MoSCoW backlog and working increments | MoSCoW requirements (Section 3.7); each increment frozen as a release branch: `frozen/v0.3` (seeded benchmark, 7 Dec), `v0.4` (context-dependent defects), `v0.5` (recent real bugs, local model), `v0.6` and `v0.6.1` (witnesses, 8 Dec), with v0.7 planned for 10 January |
-| Test-driven development, version control, continuous integration | 187 tests run by CI on every push to `main` and every pull request, with a coverage floor of 80% (currently 93%) and Pylint at 10/10 |
+| Test-driven development, version control, continuous integration | Tests committed before the code from 12 December (fork reviews: c1fdf0f, then 5d90135); 187 tests run by CI on every push to `main` and every pull request, with a coverage floor of 80% (currently 93%) and Pylint at 10/10 |
 | Seeded defects in three categories on open-source Python projects | D1-test and D1-ext: 20 logic, 15 security and 15 quality defects in 50 pull requests on seven projects |
 | ReviewPilot and the static baseline on the same pull requests, repeated across runs and two LLMs | Conditions C1 to C8, C7a-c and C3e in `config.py` and the C0 baseline in `eval/runner.py`; three runs per condition; Claude Haiku 5.5, Claude Sonnet 5.5 and gpt-oss-20b |
 | System Usability Scale questionnaire, subject to ethics approval | Questionnaire and consent form in the study pack; NFR8 sets the target of 68 |
