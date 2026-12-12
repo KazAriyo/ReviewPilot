@@ -15,6 +15,7 @@ evaluation that uses it.
 - Incremental reviews of new commits and one-click GitHub suggestions (`incremental`, `suggest_changes`).
 - Fallback to a second model when the first fails (`fallback`).
 - Reviews of pull requests from forks through two optional workflows, without exposing secrets to fork code.
+- Product backlog (`docs/backlog.md`) and sprint log (`docs/sprints.md`) mapping each requirement to the release that delivered it.
 - Merged reviews from several samples (`samples`, condition C3x3), and the careful-reasoning switches of C7.
 - User-study, field-pilot and second-rater analysis scripts.
 
