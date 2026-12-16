@@ -36,16 +36,3 @@ def test_configured_team_rules_reach_every_review():
 def item(line, title):
     return {"file": "m.py", "line_start": line, "line_end": line, "category": "logic", "severity": "high",
             "title": title, "message": "m", "confidence": 0.9}
-
-
-def test_verifier_removes_findings_it_rejects():
-    answers = iter([json.dumps({"findings": [item(3, "Division by zero"), item(2, "Unused variable")]}),
-                    json.dumps({"verdicts": [{"index": 0, "keep": True},
-                                             {"index": 1, "keep": False, "reason": "y is harmless"}]})])
-    cfg = parse_config("features: {semgrep: false, verify: true}\n")
-    result = Reviewer(cfg, MockProvider(lambda s, u: next(answers))).review_diff(DIFF)
-    assert [f.title for f in result.findings] == ["Division by zero"]
-    assert result.dropped[0]["reason"] == "verifier_rejected" and result.usage.calls == 2
-    unclear = iter([json.dumps({"findings": [item(3, "Division by zero")]}), "no verdicts"])
-    kept = Reviewer(cfg, MockProvider(lambda s, u: next(unclear))).review_diff(DIFF)
-    assert [f.title for f in kept.findings] == ["Division by zero"]

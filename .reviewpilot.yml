@@ -6,8 +6,6 @@ model:
 features:
   context: true
   semgrep: true
-  verify: false
-  agent: false
 
 min_severity: low
 inline_min_severity: medium

@@ -6,12 +6,11 @@ import pytest
 from pydantic import ValidationError
 
 from reviewpilot.config import Config, parse_config
-from reviewpilot.converse import Thread, answer_reply, code_around
+from reviewpilot.context import safe_read
 from reviewpilot.diff import parse_unified_diff
 from reviewpilot.github_client import GitHubClient, format_summary, is_own, is_reviewpilot_comment
 from reviewpilot.models import Category, Finding, ReviewResult, Severity
 from reviewpilot.pipeline import Reviewer
-from reviewpilot.pr_review import parse_pr_review
 from reviewpilot.providers import FallbackProvider, MockProvider, ProviderError, make_provider
 from reviewpilot.static import _existing
 from reviewpilot.validate import parse_findings, sanitize_text
@@ -49,10 +48,9 @@ def test_markers_and_markup_from_the_model_are_neutralised():
     assert "<!--" not in text and "reviewpilot:head" not in text and "www." not in text
     assert "<a" not in text and "@octocat" not in text and "n//2 stays" in text
     assert "@admin" not in text and "&#64;" not in text and "@team" not in text
-    result = ReviewResult(walkthrough=["line one\n- injected bullet"],
-                          impacts=[Finding(file="pkg/x` @org/team `.py", line_start=1, line_end=1,
-                                           category=Category.LOGIC, title="t", message="m\n\n## heading")])
-    summary = format_summary(result)
+    note = Finding(file="pkg/x` @org/team `.py", line_start=1, line_end=1, category=Category.LOGIC,
+                   title="line one\n- injected bullet", message="m\n\n## heading")
+    summary = format_summary(ReviewResult(), notes=[note])
     assert "\n- injected" not in summary and "@org" not in summary and "\n## heading" not in summary
 
 
@@ -67,8 +65,6 @@ def test_malformed_model_output_does_not_crash():
     kept, dropped = parse_findings(json.dumps({"findings": [{"message": 3, "line_start": 1, "category": "logic"}]}),
                                    "a.py", {1})
     assert len(kept) + len(dropped) == 1
-    review = parse_pr_review(json.dumps({"walkthrough": 3, "findings": "x", "impacts": {"a": 1}}), [], [])
-    assert not review.walkthrough and not review.findings and not review.impacts
     cfg = Config.model_validate({"features": {"semgrep": False, "context": False}})
     diff = "--- a/a.py\n+++ b/a.py\n@@ -0,0 +1,1 @@\n+x = 1\n"
     result = Reviewer(cfg, MockProvider(lambda s, u: json.dumps({"findings": [{"title": {"a": 1}}]}))).review_diff(diff)
@@ -98,18 +94,16 @@ def test_fallback_counts_a_failure_only_when_the_fallback_answered():
     assert len(one.failures) == 1
 
 
-def test_reply_code_stays_inside_the_workspace(tmp_path):
+def test_context_never_reads_outside_the_repository_or_secret_files(tmp_path):
     outside = tmp_path / "secret.txt"
     outside.write_text("DB_PASSWORD=hunter2\n", encoding="utf-8")
     work = tmp_path / "work"
     work.mkdir()
     (work / "leak.py").symlink_to(outside)
-    thread = Thread("leak.py", 1, 1, "comment", [], "why?")
-    assert code_around(work, thread) == ""
-    seen = []
-    answer = answer_reply(MockProvider(lambda s, u: seen.append(u) or json.dumps(
-        {"answer": "ok", "withdraw": False, "replacement": "x = 2"})), thread, None)
-    assert "hunter2" not in seen[0] and "```suggestion" not in answer.body
+    (work / ".env").write_text("SECRET=1", encoding="utf-8")
+    assert safe_read(work, "leak.py") is None
+    assert safe_read(work, ".env") is None
+    assert safe_read(work, "../secret.txt") is None
 
 
 def test_file_names_cannot_become_tool_options(tmp_path):

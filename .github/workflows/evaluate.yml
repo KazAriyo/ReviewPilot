@@ -5,7 +5,7 @@ on:
     inputs:
       plan:
         description: "model:conditions:runs, separated by ';' (none: only score reuse_run)"
-        default: "claude-haiku-5-5:C1 C2 C3 C4 C5:3;claude-sonnet-5-5:C1 C3:1"
+        default: "claude-haiku-5-5:C3 C3e:3"
       sets:
         description: Benchmark sets (comma-separated)
         default: D1-test,D1-clean,D2,D2r,D3
@@ -45,8 +45,7 @@ jobs:
           plan = '' if os.environ['PLAN'].strip().lower() == 'none' else os.environ['PLAN']
           for part in filter(None, (p.strip() for p in plan.split(';'))):
               model, conditions, runs = (x.strip() for x in part.rsplit(':', 2))
-              local, witness = model.startswith('ollama/'), 'C6' in conditions.split()
-              shards = 20 if local and witness else 10 if local or witness else 1
+              shards = 10 if model.startswith('ollama/') else 1
               safe = re.sub(r'[^A-Za-z0-9.-]', '_', model)
               for c in conditions.split():
                   for k in range(1, shards + 1):
@@ -83,18 +82,6 @@ jobs:
           ollama pull "${MODEL#ollama/}"
           ollama --version
           ollama show "${MODEL#ollama/}" --modelfile | grep -m1 "^FROM"
-      - uses: astral-sh/setup-uv@c771a70e6277c0a99b617c7a806ffedaca235ff9
-        if: matrix.condition == 'C6'
-      - name: Install micromamba for BugsInPy interpreters
-        if: matrix.condition == 'C6' && contains(inputs.sets, 'D2')
-        run: |
-          mkdir -p "$HOME/.local/bin"
-          curl -fsSL --retry 6 --retry-all-errors --retry-delay 10 -o /tmp/micromamba.tar.bz2 \
-            https://micro.mamba.pm/api/micromamba/linux-64/latest
-          tar -xjf /tmp/micromamba.tar.bz2 -C "$HOME/.local" bin/micromamba
-          "$HOME/.local/bin/micromamba" --version
-          echo "MAMBA_EXE=$HOME/.local/bin/micromamba" >> "$GITHUB_ENV"
-          echo "MAMBA_ROOT_PREFIX=$HOME/micromamba" >> "$GITHUB_ENV"
       - name: Check out full repositories
         if: inputs.full_repo == 'true' && matrix.condition != 'C0'
         env:
@@ -122,34 +109,6 @@ jobs:
           xargs -a /tmp/tree-cases.txt python benchmark/validate_env.py --trees --repos /tmp/repos \
             --work /tmp/envwork --repo-map /tmp/repo-map.json
           python3 -c "import json; print(len(json.load(open('/tmp/repo-map.json'))), 'full checkouts')"
-      - name: Prepare execution environments
-        if: matrix.condition == 'C6'
-        env:
-          SETS: ${{ inputs.sets }}
-          SHARD: ${{ matrix.shard }}
-          ONLY: ${{ inputs.only }}
-          SKIP: ${{ inputs.skip }}
-        run: |
-          pip install --quiet pytest
-          sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0 || true
-          if unshare -rn true; then echo "network isolation available"; else echo "network isolation unavailable"; fi
-          python3 -c "
-          import os, pathlib
-          from reviewpilot.eval.benchmark import load_benchmark
-          cases = load_benchmark(pathlib.Path('benchmark/cases'), os.environ['SETS'].split(','))
-          only, skip = os.environ.get('ONLY'), os.environ.get('SKIP')
-          if only:
-              keep = set(open(only).read().split())
-              cases = [c for c in cases if c.id in keep]
-          if skip:
-              drop = set(open(skip).read().split())
-              cases = [c for c in cases if c.id not in drop]
-          k, n = (int(x) for x in os.environ['SHARD'].split('/'))
-          print('\n'.join(str(c.path) for c in cases[k - 1::n]))
-          " > /tmp/shard-cases.txt
-          xargs -a /tmp/shard-cases.txt python benchmark/validate_env.py --prepare --repos /tmp/repos \
-            --work /tmp/envwork --exec-map /tmp/exec-map.json
-          python3 -c "import json; print(len(json.load(open('/tmp/exec-map.json'))), 'environments ready')"
       - name: Run ${{ matrix.condition }} on ${{ matrix.model }} ${{ matrix.shard }}
         env:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
@@ -174,7 +133,6 @@ jobs:
               args+=(--model "$MODEL")
             fi
             if [ -n "$SHARD" ]; then args+=(--shard "$SHARD"); fi
-            if [ "$CONDITION" = "C6" ]; then args+=(--exec-map /tmp/exec-map.json); fi
             if [ -f /tmp/repo-map.json ]; then args+=(--repo-map /tmp/repo-map.json); fi
             if [ -n "$ONLY" ]; then args+=(--only "$ONLY"); fi
             if [ -n "$SKIP" ]; then args+=(--skip "$SKIP"); fi

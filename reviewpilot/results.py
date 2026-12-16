@@ -21,7 +21,6 @@ def make_record(result: ReviewResult | None, findings: list[Finding] | None = No
         rec.update({
             "model": result.model,
             "condition": result.condition or meta.get("condition", ""),
-            "tool_calls": result.tool_calls,
             "findings": [f.model_dump(mode="json") for f in result.findings],
             "dropped": len(result.dropped),
             "usage": result.usage.model_dump(),

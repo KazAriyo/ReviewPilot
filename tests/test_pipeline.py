@@ -1,8 +1,5 @@
-import json
-
 import pytest
 
-from reviewpilot.agent import ToolBox
 from reviewpilot.chunker import make_units
 from reviewpilot.config import CONDITIONS, Config
 from reviewpilot.context import RepoIndex, build_context, called_names
@@ -50,20 +47,6 @@ def test_threshold_and_max_comments(simple_diff):
     assert len(res.findings) == 1 and res.findings[0].category.value == "security"
 
 
-def test_verification_pass_drops_rejected(simple_diff):
-    def responder(system, user):
-        if "strict second reviewer" in system:
-            return json.dumps({"verdicts": [{"index": 0, "keep": False, "reason": "speculative"}]})
-        if "app/calc.py" in user:
-            return findings_json({"file": "app/calc.py", "line_start": 5, "category": "logic", "title": "x",
-                                  "message": "m"})
-        return '{"findings": []}'
-
-    res = Reviewer(_cfg("C4"), MockProvider(responder)).review_diff(simple_diff)
-    assert res.findings == []
-    assert any(d["reason"] == "verifier_rejected" for d in res.dropped)
-
-
 def test_context_includes_callee_definition(cases_dir):
     case = load_case(cases_dir / "ex-sec-sqli")
     seen = {}
@@ -83,56 +66,6 @@ def test_semgrep_hints_reach_the_prompt(cases_dir):
     Reviewer(_cfg("C3"), MockProvider(lambda s, u: seen.setdefault("u", u) and '{"findings": []}'),
              repo_root=case.repo).review_diff(case.diff)
     assert "sql-injection-string-built-query" in seen["u"]
-
-
-def test_agent_loop_uses_tools_then_answers(cases_dir):
-    case = load_case(cases_dir / "ex-logic-none")
-    steps = []
-
-    def responder(system, user):
-        if "read-only tools" not in system:
-            raise AssertionError("agent addendum missing")
-        if "TOOL_RESULT" not in user:
-            steps.append("tool")
-            args = {"path": "shopapp/orders.py", "start_line": 1, "end_line": 5}
-            return json.dumps({"tool": "read_file", "args": args})
-        steps.append("answer")
-        assert "COUPONS" in user
-        return findings_json({"file": "shopapp/orders.py", "line_start": 23, "category": "logic",
-                              "title": "Missing None check", "message": "unknown coupon", "confidence": 0.9})
-
-    res = Reviewer(_cfg("C5"), MockProvider(responder), repo_root=case.repo).review_diff(case.diff)
-    assert steps == ["tool", "answer"]
-    assert len(res.findings) == 1 and res.tool_calls == 1
-
-
-def test_agent_tools_cannot_escape_repo(cases_dir):
-    case = load_case(cases_dir / "ex-logic-none")
-    (case.repo / ".env").write_text("SECRET=1")
-    try:
-        tb = ToolBox(case.repo, None)
-        assert tb.call("read_file", {"path": "../../../../etc/passwd"}).startswith("error")
-        assert tb.call("read_file", {"path": ".env"}).startswith("error")
-        assert tb.call("delete_file", {"path": "x"}).startswith("error: unknown tool")
-    finally:
-        (case.repo / ".env").unlink()
-
-
-def test_agent_step_budget_is_enforced(cases_dir):
-    case = load_case(cases_dir / "ex-logic-none")
-    calls = []
-
-    def responder(_system, user):
-        calls.append(1)
-        if "Tool budget exhausted" in user:
-            return '{"findings": []}'
-        return json.dumps({"tool": "search_symbol", "args": {"name": "apply_coupon"}})
-
-    cfg = _cfg("C5")
-    cfg.agent_max_steps = 3
-    res = Reviewer(cfg, MockProvider(responder), repo_root=case.repo).review_diff(case.diff)
-    assert len(calls) == 5
-    assert res.tool_calls == 3
 
 
 def test_context_skips_names_defined_in_the_diff_and_ignored_paths(tmp_path):

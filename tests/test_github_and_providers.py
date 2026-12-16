@@ -4,11 +4,13 @@ import httpx
 import pytest
 
 from reviewpilot import cli
-from reviewpilot.config import ModelConfig
+from reviewpilot.config import Config, ModelConfig
+from reviewpilot.eval.benchmark import Case
+from reviewpilot.eval.runner import run_llm_condition
 from reviewpilot.github_client import (GitHubClient, already_posted, comment_payload, format_comment, format_summary,
                                        split_tiers)
 from reviewpilot.models import Finding, ReviewResult, Severity
-from reviewpilot.providers import AnthropicProvider, OpenAICompatibleProvider, ProviderError
+from reviewpilot.providers import AccountError, AnthropicProvider, OpenAICompatibleProvider, ProviderError
 
 
 def _finding(**kw):
@@ -158,3 +160,30 @@ def test_low_severity_notes_go_to_the_summary_only():
     assert "lower-severity" not in format_summary(ReviewResult(findings=[high], model="m"))
     unsure = _finding(severity="high", confidence=0.4, title="Unsure")
     assert split_tiers([unsure, high], Severity.MEDIUM, 0.6) == ([high], [unsure])
+
+
+def test_account_problems_stop_the_run(monkeypatch, tmp_path):
+    monkeypatch.setenv("ANTHROPIC_API_KEY", "k")
+    credit = {"type": "error", "error": {"type": "invalid_request_error",
+                                         "message": "Your credit balance is too low to access the Anthropic API."}}
+    client = httpx.Client(transport=httpx.MockTransport(lambda req: httpx.Response(400, json=credit)))
+    provider = AnthropicProvider(ModelConfig(name="claude-haiku-5-5"), client=client)
+    with pytest.raises(AccountError):
+        provider.complete("s", "u")
+    bad = httpx.Client(transport=httpx.MockTransport(lambda req: httpx.Response(400, json={"error": "bad field"})))
+    with pytest.raises(ProviderError) as other:
+        AnthropicProvider(ModelConfig(name="m"), client=bad).complete("s", "u")
+    assert not isinstance(other.value, AccountError)
+
+    case_dir = tmp_path / "case"
+    (case_dir / "repo").mkdir(parents=True)
+    (case_dir / "repo" / "a.py").write_text("def f():\n    return 1\n", encoding="utf-8")
+    (case_dir / "change.diff").write_text("diff --git a/a.py b/a.py\n--- /dev/null\n+++ b/a.py\n@@ -0,0 +1,2 @@\n"
+                                          "+def f():\n+    return 1\n", encoding="utf-8")
+    cfg = Config()
+    cfg.features.semgrep = False
+    out = tmp_path / "res.jsonl"
+    with pytest.raises(AccountError):
+        run_llm_condition([Case(id="a1", set="D6", path=case_dir)], cfg, provider, "C3", 1, out,
+                          progress=lambda m: None)
+    assert not out.exists()

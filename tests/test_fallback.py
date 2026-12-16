@@ -50,9 +50,6 @@ class FakeGitHub:
     def get_diff(self, *_):
         return DIFF
 
-    def repo_review_comments(self, *_):
-        return []
-
     def posted_findings(self, *_):
         return []
 

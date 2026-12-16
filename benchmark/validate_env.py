@@ -14,7 +14,6 @@ from pathlib import Path
 
 import yaml
 
-from reviewpilot.witness import module_names
 
 TEST = re.compile(r"(^|/)(tests?|testing)(/|_)|(^|/)test_[^/]*\.py$|_test\.py$|conftest\.py$")
 EXTRAS = ("test", "tests", "testing", "dev")
@@ -33,6 +32,20 @@ MOVED = {"jakubroztocil/httpie": "httpie/cli", "huge-success/sanic": "sanic-org/
 ERROR_LINE = re.compile(r"^(E |ERROR|INTERNALERROR> \w+(Error|Exception|Warning)|\w+(Error|Exception):)")
 UNITTEST = re.compile(r"^(?P<name>\w+) \((?P<where>[\w.]+)\)")
 VERDICT = re.compile(r"\.\.\. (?P<verdict>ok|FAIL|ERROR|skipped|expected failure|unexpected success)")
+
+
+def module_names(path: str) -> list[str]:
+    parts = Path(path).with_suffix("").parts
+    names = []
+    for start, part in enumerate(parts):
+        if part in ("src", "lib"):
+            continue
+        tail = parts[start:]
+        if tail[-1] == "__init__":
+            tail = tail[:-1]
+        if tail:
+            names.append(".".join(tail))
+    return names[:2]
 
 
 def run(cmd: list[str] | str, cwd: Path | None = None, timeout: int = 1800,

@@ -109,8 +109,6 @@ def _coerce(item: dict, default_file: str) -> dict:
     item.setdefault("title", str(item.get("message") or "Issue")[:80])
     item.setdefault("message", item.get("title", ""))
     item["source"] = Source.LLM.value
-    item.pop("witness", None)
-    item.pop("witness_test", None)
     if item.get("replacement") in ("", "null", "None"):
         item["replacement"] = None
     return item

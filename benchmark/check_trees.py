@@ -28,12 +28,10 @@ def main() -> None:
         index = RepoIndex(Path(tree))
         built = time.perf_counter() - started
         units = make_units(parse_unified_diff(case.diff), 6000)
-        plain = "\n\n".join(build_context(u, index, args.budget) for u in units)
-        rich = "\n\n".join(build_context(u, index, args.budget, rich=True) for u in units)
+        context = "\n\n".join(build_context(u, index, args.budget) for u in units)
         print(json.dumps({"case": case.id, "tree": True, "files": index.files, "index_s": round(built, 1),
-                          "seconds": round(time.perf_counter() - started, 1), "plain_tokens": estimate_tokens(plain),
-                          "rich_tokens": estimate_tokens(rich), "call_sites": rich.count("# call site of")}),
-              flush=True)
+                          "seconds": round(time.perf_counter() - started, 1),
+                          "context_tokens": estimate_tokens(context)}), flush=True)
 
 
 if __name__ == "__main__":
