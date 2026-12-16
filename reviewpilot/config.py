@@ -67,8 +67,25 @@ CONDITIONS: dict[str, Features] = {
 }
 
 
-def parse_config(text: str | None) -> Config:
-    return Config.model_validate(yaml.safe_load(text or "") or {})
+RETIRED_FEATURES = ("verify", "agent", "witness", "deliberate", "think", "rich_context", "deep_context",
+                    "related_tests", "history", "pr_pass")
+RETIRED = ("escalation", "samples", "inline_min_support", "conversation", "learn_from_feedback", "tests_tokens",
+           "pr_tokens", "agent_max_steps", "witness_python", "witness_user", "witness_same_user", "witness_timeout")
+
+
+def parse_config(text: str | None, retired: list[str] | None = None) -> Config:
+    data = yaml.safe_load(text or "") or {}
+    if isinstance(data, dict):
+        escalation = data.get("escalation")
+        if isinstance(escalation, dict) and escalation.get("model"):
+            data.setdefault("escalation_model", escalation["model"])
+        dropped = [k for k in RETIRED if data.pop(k, None) is not None]
+        features = data.get("features")
+        if isinstance(features, dict):
+            dropped += [f"features.{k}" for k in RETIRED_FEATURES if features.pop(k, None) is not None]
+        if retired is not None:
+            retired += dropped
+    return Config.model_validate(data)
 
 
 def load_config(path: str | Path | None) -> Config:

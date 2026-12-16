@@ -159,3 +159,13 @@ def test_unknown_config_keys_are_refused():
         with pytest.raises(ValidationError):
             parse_config(text)
     assert Config().wants_file("migrations/0001_init.py") is False
+
+
+def test_retired_settings_are_ignored_but_typos_are_refused():
+    retired = []
+    cfg = parse_config("features: {verify: false, agent: false, context: false}\nconversation: true\n"
+                       "escalation: {model: {provider: mock, name: big}, on_doubt: true}\n", retired)
+    assert not cfg.features.context and cfg.escalation_model.name == "big"
+    assert retired == ["escalation", "conversation", "features.verify", "features.agent"]
+    with pytest.raises(ValidationError):
+        parse_config("features: {contxt: true}\n")

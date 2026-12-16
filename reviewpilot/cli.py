@@ -45,11 +45,14 @@ def _client() -> GitHubClient:
 
 def _settings(gh: GitHubClient, repo: str, pr: dict, args: argparse.Namespace) -> Config | int:
     config_path = str(args.config or ".reviewpilot.yml")
+    retired: list[str] = []
     try:
-        cfg = parse_config(gh.file_at(repo, config_path, pr["base"]["sha"]))
+        cfg = parse_config(gh.file_at(repo, config_path, pr["base"]["sha"]), retired)
     except (yaml.YAMLError, ValidationError) as e:
         _log(f"error: {config_path} on the base branch is not valid: {str(e)[:300]}")
         return 1
+    if retired:
+        _log(f"ignoring settings this version no longer has: {', '.join(retired)}")
     key_env = KEY_ENV.get(cfg.model.provider)
     if key_env and not os.environ.get(key_env):
         if not _usable(cfg.fallback):
