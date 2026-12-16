@@ -27,8 +27,8 @@ dates are 2026. The product backlog is in [`backlog.md`](backlog.md).
 | 8 Dec (week 6) | Diagnose misses and prepare the next study | Severity tiers, careful-reasoning switches (C7), D6 with fixed counterparts, merged reviews, index memory fix, labelling study | unreleased | The reviewer is silent on 37% of real bugs; this set the next goal |
 | 10 Dec (week 6) | Find more real bugs; developer experience | Escalation, deep context, related tests and history, one-click suggestions, incremental reviews, whole-PR pass, replies, learning from feedback, fallback model, D1-ext; configuration read from the base commit | unreleased (0.7.0) | Writing the technical documentation exposed the configuration hole, fixed the same day |
 | 11-12 Dec (week 6) | Prove usefulness and harden | User-study, field-pilot and second-rater tooling; independent security audit fixed with regression tests; newcomer install fixes and keyless demo; reviews of fork pull requests | unreleased (0.7.0) | An outside audit and a first-time install found problems the author's own tests had missed |
+| 16 Dec (week 7) | Keep only what is proven | Every feature checked against its evidence; the verifier, agent tools, witnesses, merged samples, the C7 and C8 additions, the whole-PR pass, replies, feedback learning and fork workflows removed (package 3,919 to 2,342 lines, settings 44 to 19); C7 study withdrawn; main evaluation recomputed identically; live dry run against pull request #1 | unreleased (0.7.0) | Features built faster than they could be measured had become the project's biggest risk; a dry run found that a configuration from an older version would have stopped reviews |
 
 ## Next
 
-0.7.0 is frozen on 10 January after a development round on development cases only, then the pre-registered test
-runs. Work from here is tracked as GitHub issues under milestones M2 to M6.
+0.7.0 is frozen on 10 January, then the pre-registered escalation test runs. Work from here is tracked as GitHub issues under milestones M2 to M6.

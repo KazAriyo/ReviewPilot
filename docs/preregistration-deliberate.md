@@ -172,3 +172,19 @@ smaller. O6 is reported for C3e with the share of reviews escalated.
 
 **Budget.** The two arms add about $10-20 to the estimate for the runs in section 4.
 
+## 9. Amendment 2 (16 December 2026)
+
+Written before any test-set review in any condition of this study.
+
+**Withdrawn:** C7a, C7b, C7c, C7, C8 and the merged condition C3x3, with hypotheses H11 to H15 and the C8 gate. The
+effort level was never fixed and no development round was run. Reasons: the API budget, and a review of the
+project's scope that kept only features with evidence; these conditions are removed from the product
+(`archive/before-simplification` holds their code).
+
+**Kept unchanged:** C3e against C3 with Claude Haiku 5.5, three runs each, `full_repo: true`, on the 107 bugs of
+Amendment 1 (the 58 D5 test bugs not in `benchmark/escalation_seen.txt` and the 49 D6 test bugs); H16 and H17 with
+their margin, Holm family and bootstrap seed 2053. The escalation rule is the one fixed in Amendment 1.
+
+**Analysis:** `analysis/escalation_analysis.py` takes the H16 and H17 path out of `analysis/deliberate_analysis.py`
+(`archive/before-simplification`). On the same records it gives identical differences, intervals, p-values and
+decisions; the check was run on archived D5 reviews before any test-set review existed.

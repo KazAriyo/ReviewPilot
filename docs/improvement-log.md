@@ -1,5 +1,8 @@
 # Improvement log
 
+The scripts named in this log, other than `analysis/diagnostics.py` and `analysis/simulate_escalation.py`, are on the
+branch `archive/before-simplification`; their results are in the JSON files beside them in `analysis/`.
+
 This log records what was tried after the witness study (8 December 2026), what the evidence showed, and what was
 kept. Every analysis here uses archived reviews and is therefore exploratory. Anything kept is confirmed on new data under
 `docs/preregistration-deliberate.md`.

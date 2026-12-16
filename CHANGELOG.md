@@ -5,6 +5,14 @@ evaluation that uses it.
 
 ## Unreleased (0.7.0, freeze planned for 10 January 2027)
 
+### Removed (16 December 2026)
+
+Every feature was checked against its evidence. Removed from the product, with the evaluated code kept on its
+branch: the verifier and agent tools (`frozen/v0.3`), witnesses (`frozen/v0.6.1`), merged samples, the deliberate
+prompt, thinking, rich and deep context, related tests and history, the whole-pull-request pass, replies, learning
+from feedback and the fork workflows (`archive/before-simplification`). Settings from earlier versions are ignored
+with a notice. The C7 study is withdrawn before any test run; the escalation test (H16, H17) stands.
+
 ### Added
 - Escalation of doubtful or silent reviews to a stronger model (`escalation`, condition C3e).
 - Deeper context: definitions of classes and attributes a change uses, tests that exercise the changed functions,

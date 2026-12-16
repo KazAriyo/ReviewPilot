@@ -1,5 +1,7 @@
 # Witness-gated review: results
 
+The analysis scripts named below ran on `frozen/v0.6.1` and are kept on `archive/before-simplification`.
+
 Outputs of the pre-registered C6 experiment (`docs/preregistration-witness.md`), computed from the archived runs on
 the `results` branch:
 
