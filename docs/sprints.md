@@ -31,4 +31,5 @@ dates are 2026. The product backlog is in [`backlog.md`](backlog.md).
 
 ## Next
 
-0.7.0 is frozen on 10 January, then the pre-registered escalation test runs. Work from here is tracked as GitHub issues under milestones M2 to M6.
+0.7.0 is frozen on 10 January, then the pre-registered escalation test runs. Work from here is tracked as GitHub issues under milestones M3 to M6. M2 was met at the week-7 supervisor
+meeting, which signed off the design, approved the ethics application and confirmed the changes from the plan.

@@ -1,7 +1,7 @@
 # Traceability: proposal and requirements to evidence
 
 Every aim, objective and deliverable of the proposal (25 October 2026), and every requirement in the interim report
-(Section 3.7), is listed below with where it is met and what shows it. Status as of 16 December 2026.
+(Section 3.7), is listed below with where it is met and what shows it. Status as of 18 December 2026.
 
 ## Proposal objectives
 
@@ -11,7 +11,7 @@ Every aim, objective and deliverable of the proposal (25 October 2026), and ever
 | O2 GitHub integration | Runs on every pull request; extracts the changes; line-level comments; median under 60 s | `action.yml`, `reviewpilot/cli.py`, `github_client.py`; tests `test_cli_e2e.py`, `test_github_and_providers.py`, `test_developer_experience.py`; median 33 s over five live reviews (report Section 5.1) | Met for pull requests within the repository. Forks are skipped by design because GitHub gives them no secrets and ReviewPilot never runs their code with one; drafts are reviewed when marked ready |
 | O3 Context, Semgrep, YAML rules | Repository context; Semgrep findings; team rules in YAML | `context.py`, `static.py` with ten bundled Semgrep rules, `config.py` and `.reviewpilot.yml` with `custom_rules`; tests `test_pipeline.py`, `test_config_rules.py`, `test_hardening.py`; context raised recall on context-dependent defects from 0.68 to 1.00 | Met |
 | O4 Benchmark and targets | 50 seeded pull requests; recall 60% or more; precision 70% or more; more recall than Semgrep + Pylint; under £0.05 a review | Seeded recall 0.94 and precision 0.81 (C3, three runs) against 0.38 and 0.60 for the baseline; $0.0005 a review; 50 seeded pull requests (D1-test 40, D1-ext 10) plus 408 further cases, including 227 real bugs | Targets met on D1-test. On the ten D1-ext cases added on 10 December, the baseline found 0.30 at 0.50 precision and the local model gpt-oss-20b 0.80-0.90 at 0.80-0.90 precision, in line with D1-test (run 48549663756), so the new cases are of similar difficulty. Claude runs on D1-ext need API credit (under $0.20) |
-| O5 Deliverables | Dashboard; technical and user documentation; usability study with 8 or more developers; final report | `dashboard/app.py` (tested); [technical documentation](architecture.md); [user guide](user-guide.md); study pack (protocol, information sheet, consent form, SUS questionnaire) written for the ethics application | Study waits for ethics approval (application due in week 7); final report due 30 April 2027 |
+| O5 Deliverables | Dashboard; technical and user documentation; usability study with 8 or more developers; final report | `dashboard/app.py` (tested); [technical documentation](architecture.md); [user guide](user-guide.md); study pack (protocol, information sheet, consent form, SUS questionnaire) approved with the ethics application in week 7 | Study and field pilot in weeks 10-14; final report due 30 April 2027 |
 
 ## Proposal deliverables
 
@@ -34,7 +34,7 @@ Every aim, objective and deliverable of the proposal (25 October 2026), and ever
 | Test-driven development, version control, continuous integration | Tests committed before the code from 12 December (c1fdf0f before 5d90135, for fork reviews, later removed); 106 tests run by CI on every push to `main` and every pull request, with a coverage floor of 80% (currently 94%) and Pylint at 10/10 |
 | Seeded defects in three categories on open-source Python projects | D1-test and D1-ext: 20 logic, 15 security and 15 quality defects in 50 pull requests on seven projects |
 | ReviewPilot and the static baseline on the same pull requests, repeated across runs and two LLMs | Conditions C1 to C3 and C3e in `config.py` and the C0 baseline in `eval/runner.py` (C4 to C6 on their frozen branches); three runs per condition; Claude Haiku 5.5, Claude Sonnet 5.5 and gpt-oss-20b |
-| System Usability Scale questionnaire, subject to ethics approval | Questionnaire and consent form in the study pack; NFR8 sets the target of 68 |
+| System Usability Scale questionnaire, with ethics approval (week 7) | Questionnaire and consent form in the study pack; NFR8 sets the target of 68 |
 
 ## Functional requirements
 
@@ -78,6 +78,6 @@ suggestions. Ideas that were tried and removed are listed in the README under "W
 | NFR5 Reliability | One failure does not stop the review | Failed units are recorded and the rest posted | Met (`test_pipeline.py`) |
 | NFR6 Reproducibility | Frozen, versioned evaluation | Frozen branches, pre-registrations, archived results, `analysis/reproduce.py` | Met |
 | NFR7 Maintainability | Coverage 80%, Pylint 9/10 | 94%, 10/10, enforced by CI | Met |
-| NFR8 Usability | SUS 68 or more | Study protocol ready | Pending ethics approval |
+| NFR8 Usability | SUS 68 or more | Study protocol approved in week 7 | Study in weeks 10-14 |
 | NFR9 Privacy | Only the diff and selected context leave the runner | Prompts hold the diff and bounded context; Ollama keeps everything on the runner | Met |
 | NFR10 Portability | One `uses:` line | `uses: KazAriyo/ReviewPilot@main` with an optional configuration file; the user guide recommends pinning a full commit SHA | Met |
