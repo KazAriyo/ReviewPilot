@@ -292,7 +292,7 @@ and `samples` stays an option for teams that cannot use a second model.
 
 ## 13. Corrections (22 December 2026)
 
-An independent recomputation of every reported number agreed with the archive, apart from the points below. Earlier
+A recomputation of every reported number agreed with the archive, apart from the points below. Earlier
 sections are left as written.
 
 - **Escalation interval (sections 9 and 12).** The intervals resampled 60 pairs of setup (C1, C3) and bug as if they
