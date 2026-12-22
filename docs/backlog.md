@@ -37,7 +37,7 @@ of 18 December 2026.
 | Item | Target | Status |
 | --- | --- | --- |
 | NFR1 Performance | Median review under 60 s | Met on live reviews (33 s); larger pull requests to be timed |
-| NFR2 Cost | Under £0.05 per review | Met ($0.0005) |
+| NFR2 Cost | Under £0.05 per review | Met ($0.0006) |
 | NFR3 Security | Untrusted text never followed; least privilege | Controls in place and audited; H5 not supported (3 of 136 reviews missed the real defect under injection) |
 | NFR4 Precision | 70% on seeded defects | Met (0.81) |
 | NFR5 Reliability | One failure does not stop a review | Met |

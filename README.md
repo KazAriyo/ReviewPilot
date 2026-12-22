@@ -6,7 +6,7 @@ ReviewPilot reviews GitHub pull requests with a large language model and posts i
 | --- | --- |
 | Reviews | Python code in GitHub pull requests; comments only, never approves or merges |
 | Needs | A GitHub repository and one model: an Anthropic, OpenAI or Gemini API key, or Ollama on the runner |
-| Cost | About $0.0005 per review with the default model (Claude Haiku 5.5) |
+| Cost | About $0.0006 per review with the default model (Claude Haiku 5.5) |
 | Accuracy | Found 94% of planted defects and about 31% of real bugs, against 38% and 7% for Semgrep and Pylint ([results](#results)) |
 | Example | [A review on a demonstration pull request](https://github.com/KazAriyo/ReviewPilot/pull/2) |
 | Status | Final-year project (CS6P05, BSc Computer Science, London Metropolitan University), maintained by the author |
@@ -58,8 +58,8 @@ Claude Haiku 5.5, mean of three runs, branch `frozen/v0.3` (7 December 2026). P 
 | Condition | Seeded P | Seeded R | Real bugs R | $ per review |
 | --- | --- | --- | --- | --- |
 | C0 Semgrep + Pylint | 0.60 | 0.38 | 0.07 | 0 |
-| C1 diff only | 0.75 | 0.97 | 0.32 | 0.0005 |
-| C3 default | 0.81 | 0.94 | 0.31 | 0.0005 |
+| C1 diff only | 0.75 | 0.97 | 0.32 | 0.0006 |
+| C3 default | 0.81 | 0.94 | 0.31 | 0.0006 |
 
 - **The gap between planted and real bugs is the main finding.** The same reviewer finds 94% of planted defects and about 31% of real ones. On 30 bugs fixed after the models' June 2026 training cutoff (D5) Haiku found 0.30, the same as on the older BugsInPy bugs, so the gap is not explained by memorised fixes.
 - **Context matters for small models.** On twenty defects that misuse code defined elsewhere (D4), context raised Haiku's recall from 0.68 to 1.00 and cut its false positives on correct counterparts by three quarters. Sonnet found them all without context.
@@ -152,7 +152,7 @@ python -m pytest                                        # about 1.5 minutes
 reviewpilot review --diff benchmark/cases/ex-sec-sqli/change.diff \
                    --repo benchmark/cases/ex-sec-sqli/repo --provider demo
 
-export ANTHROPIC_API_KEY=...                            # a real review costs about $0.0005
+export ANTHROPIC_API_KEY=...                            # a real review costs about $0.0006
 reviewpilot review --diff benchmark/cases/ex-sec-sqli/change.diff \
                    --repo benchmark/cases/ex-sec-sqli/repo
 ```
@@ -207,7 +207,7 @@ Anyone who opens a pull request controls its title, description and code, so the
 
 ## Costs
 
-A review with the default model costs about $0.0005; Claude Sonnet 5.5 costs about 20 times more. Costs are computed from token counts and the price table in `reviewpilot/providers.py` (snapshot of 4 December 2026). A model missing from the table is costed at $0 unless you set `model.input_price_per_mtok` and `model.output_price_per_mtok`. The example workflow keeps each run's record as an artifact for 90 days; pass the files to the dashboard to see costs over time.
+A review with the default model costs about $0.0006; Claude Sonnet 5.5 costs about 20 times more. Costs are computed from token counts and the price table in `reviewpilot/providers.py` (snapshot of 4 December 2026). A model missing from the table is costed at $0 unless you set `model.input_price_per_mtok` and `model.output_price_per_mtok`. The example workflow keeps each run's record as an artifact for 90 days; pass the files to the dashboard to see costs over time.
 
 ## Citing
 

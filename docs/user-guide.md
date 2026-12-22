@@ -50,7 +50,7 @@ small pull request, from the evaluation, at the prices of 4 December 2026.
 
 | Configuration | Settings | Cost per review | Use it when |
 |---|---|---|---|
-| Low cost (default) | Claude Haiku 5.5, repository context, Semgrep hints | about $0.0005 | You want a quick check on every pull request |
+| Low cost (default) | Claude Haiku 5.5, repository context, Semgrep hints | about $0.0006 | You want a quick check on every pull request |
 | Thorough | Low cost plus `features.escalate` (to Claude Sonnet 5.5) | about $0.004 to $0.010 | You want more real bugs found and accept the cost |
 | Private | `provider: ollama` with a local open model | no API cost | Code must not leave your own machines |
 

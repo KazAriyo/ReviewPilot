@@ -32,7 +32,7 @@ open-source projects whose maintainers welcome the trial.
 
 ## Installing (five minutes)
 
-1. The maintainer adds the repository secret `ANTHROPIC_API_KEY`. The cost is about $0.0005 per review with the
+1. The maintainer adds the repository secret `ANTHROPIC_API_KEY`. The cost is about $0.0006 per review with the
    default model; a spending limit on the key caps it.
 2. Copy `examples/workflow/reviewpilot.yml` to `.github/workflows/`, pinned to the release commit.
 3. Optionally add `.reviewpilot.yml` with the team's rules and paths to skip.
