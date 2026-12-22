@@ -20,8 +20,13 @@ def run_llm_condition(
 ) -> None:
     cfg = cfg.model_copy(deep=True)
     cfg.features = CONDITIONS[condition].model_copy()
+    finished = {(r.get("condition"), r.get("model"), r.get("run"), r.get("case_id"))
+                for r in store.read(out) if "error" not in r}
     for run in range(1, runs + 1):
         for c in cases:
+            if (condition, getattr(provider, "name", ""), run, c.id) in finished:
+                progress(f"[{condition} run {run}] {c.id}: already done")
+                continue
             rec = _review_case(c, cfg, provider, condition, run, (repo_map or {}).get(c.id))
             store.append(out, rec)
             progress(f"[{condition} run {run}] {c.id}: {len(rec.get('findings', []))} finding(s)"
@@ -30,7 +35,8 @@ def run_llm_condition(
 
 def _review_case(c: Case, cfg: Config, provider: Provider, condition: str, run: int,
                  tree: str | None = None) -> dict:
-    reviewer = Reviewer(cfg, provider, repo_root=Path(tree) if tree else c.repo, condition=condition)
+    reviewer = Reviewer(cfg, provider, repo_root=Path(tree) if tree else c.repo, condition=condition,
+                        strict=True)
     try:
         res = reviewer.review_diff(c.diff, c.title, c.body)
     except AccountError:
@@ -60,10 +66,12 @@ def summarise(results_path: str | Path, cases: list[Case], adjudications_path: s
               tolerance: int = 5, strict_category: bool = True) -> dict:
     by_id = {c.id: c for c in cases}
     adj = load_adjudications(adjudications_path)
-    groups: dict[tuple[str, str, int], list[dict]] = defaultdict(list)
+    groups: dict[tuple[str, str, int], dict[str, dict]] = defaultdict(dict)
     for rec in store.read(results_path):
         if rec.get("case_id") in by_id:
-            groups[(rec.get("condition", ""), rec.get("model", ""), int(rec.get("run", 1)))].append(rec)
+            done = groups[(rec.get("condition", ""), rec.get("model", ""), int(rec.get("run", 1)))]
+            if "error" not in rec or rec["case_id"] not in done:
+                done[rec["case_id"]] = rec
 
     summary: dict = {"conditions": {}, "tolerance": tolerance, "strict_category": strict_category}
     detections: dict[tuple[str, str], dict[str, list[bool]]] = defaultdict(lambda: defaultdict(list))
@@ -71,11 +79,12 @@ def summarise(results_path: str | Path, cases: list[Case], adjudications_path: s
     for (cond, model, run), recs in sorted(groups.items()):
         scores_by_set: dict[str, list[CaseScore]] = defaultdict(list)
         lat, cost, errors = [], [], 0
-        for rec in recs:
+        for rec in recs.values():
             c = by_id[rec["case_id"]]
             if "error" in rec:
                 errors += 1
-            fs = [Finding.model_validate(f) for f in rec.get("findings", []) if f.get("witness") != "refuted"]
+                continue
+            fs = [Finding.model_validate(f) for f in rec.get("findings", [])]
             sc = score_case(c, fs, tolerance, strict_category, adj.get(c.id, {}))
             scores_by_set[c.set].append(sc)
             for did, hit in sc.detected.items():
@@ -123,9 +132,9 @@ def summarise(results_path: str | Path, cases: list[Case], adjudications_path: s
 
 
 def summary_markdown(summary: dict) -> str:
-    rows = ["| Condition | Model | Run | Set | P | R | R confirmed | F1 | F1 95% CI | FP/PR | Median s "
+    rows = ["| Condition | Model | Run | Failed | Set | P | R | R confirmed | F1 | F1 95% CI | FP/PR | Median s "
             "| $/review | $/TP |",
-            "| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |"]
+            "| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |"]
     for key, e in summary["conditions"].items():
         cond, model, run = key.split("|")
         for set_name in sorted(k for k, v in e.items() if isinstance(v, dict) and "overall" in v):
@@ -133,7 +142,7 @@ def summary_markdown(summary: dict) -> str:
             o = s["overall"]
             ci = s["f1_ci95"]
             rows.append(
-                f"| {cond} | {model} | {run[3:]} | {set_name} | "
+                f"| {cond} | {model} | {run[3:]} | {e['errors']} | {set_name} | "
                 f"{o.get('precision', 0):.2f} | {o.get('recall', 0):.2f} | "
                 f"{o.get('confirmed_recall', 0):.2f}{'*' if s['unconfirmed'] else ''} | "
                 f"{o.get('f1', 0):.2f} | {f'{ci[0]:.2f}-{ci[1]:.2f}' if ci else '-'} | "
@@ -142,9 +151,14 @@ def summary_markdown(summary: dict) -> str:
                 f"{e['cost_per_review_usd']:.4f} | "
                 f"{e['cost_per_tp_usd'] if e['cost_per_tp_usd'] is not None else '-'} |"
             )
+    for key, e in summary["conditions"].items():
+        if e["errors"] == e["n_reviews"]:
+            name = key.replace("|run", "|").replace("|", " | ")
+            rows.append(f"| {name} | {e['errors']} | none" + " | -" * 9 + " |")
     rows.append("")
     rows.append("R confirmed counts a detection only when its diagnosis is confirmed (real-bug cases). "
-                "* = some location matches are not yet judged.")
+                "* = some location matches are not yet judged. "
+                "Failed reviews are left out of the scores.")
     return "\n".join(rows)
 
 

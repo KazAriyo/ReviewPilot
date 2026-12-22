@@ -42,7 +42,7 @@ flowchart LR
 | `prompt.py` | Builds the system and user prompts. Every piece of text from the pull request or the repository is wrapped in `<<<UNTRUSTED label nonce>>>` fences with a random nonce, and fence markers inside the text are neutralised. |
 | `providers.py` | One `complete(system, user)` interface over Anthropic, OpenAI-compatible APIs (OpenAI, Gemini, Ollama), a keyless demo and a mock. Retries, timeouts, token counts, cost from a dated price table, `AccountError` for credit or key failures, and `FallbackProvider`. |
 | `validate.py` | Extracts JSON from model output and turns each item into a `Finding`: schema check, line positions inside the diff (partial spans clamped), thresholds, removal of links, mentions and HTML, secret redaction, clean one-click replacements, de-duplication. |
-| `pipeline.py` | `Reviewer`: runs each unit through context, prompt, model and validation, and with `escalate` repeats a unit with the escalation model when a finding is below the inline confidence or the review is silent on at least four added code lines, merging both. Collects usage, errors and dropped items in a `ReviewResult`. Also `static_baseline` (C0). |
+| `pipeline.py` | `Reviewer`: runs each unit through context, prompt, model and validation, and with `escalate` repeats a unit with the escalation model when a finding is below 0.6 confidence or the review is silent on at least four added code lines, merging both. Collects usage, errors and dropped items in a `ReviewResult`. Also `static_baseline` (C0). |
 | `github_client.py` | REST calls: diffs, comparisons between commits, files at a commit, earlier reviews, posting a review. Formats comments and the summary, splits findings into inline comments and summary notes, and suppresses repeats. Only the Action's own bot account counts as ReviewPilot. |
 | `models.py` | The data types: `Finding`, `ReviewResult`, `Usage` and their enums. |
 | `results.py` | Writes and reads the JSON-lines run records used by the evaluation and the dashboard. |
@@ -62,10 +62,13 @@ flowchart LR
    and units past the sixtieth, are skipped and named in the summary.
 4. **Static hints.** Semgrep runs once on the changed files; its findings are attached to the units they touch.
 5. **Context.** For each unit, the repository index supplies the enclosing definition and the definitions of called
-   functions.
+   functions, read from the pull request's head. (The prompt calls this "the base commit"; the wording is kept
+   because the evaluation used it.)
 6. **Model.** The prompt goes to the configured provider. With `escalate`, a doubtful or silent unit goes to the
-   escalation model too and the two reviews are merged.
-7. **Validation.** Output that is not valid JSON, findings outside the diff or below the thresholds, and links,
+   escalation model too and the two reviews are merged. If that model cannot be reached, the first review is kept
+   and the summary says so. An answer that cannot be read is reported as unread, not as a clean review.
+7. **Validation.** Findings must fall on lines shown in the diff (added lines, or the few unchanged lines around
+   them). Output that is not valid JSON, findings elsewhere or below the thresholds, and links,
    mentions or secrets are dropped or cleaned; every dropped item is recorded with its reason.
 8. **Posting.** Findings already posted are removed, the rest are split into inline comments and summary notes, and
    one review is posted with the `COMMENT` event and a head marker. If GitHub refuses a comment position, the findings

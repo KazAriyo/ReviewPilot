@@ -30,6 +30,8 @@ def make_record(result: ReviewResult | None, findings: list[Finding] | None = No
         })
         if result.units_escalated:
             rec["units_escalated"] = result.units_escalated
+        if result.units_not_escalated:
+            rec["units_not_escalated"] = result.units_not_escalated
         if result.unread:
             rec["unread"] = len(result.unread)
         if result.errors:

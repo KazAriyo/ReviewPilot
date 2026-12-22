@@ -7,9 +7,24 @@ from collections import defaultdict
 from pathlib import Path
 
 from user_study import wilson
-from reviewpilot.github_client import GitHubClient, is_reviewpilot_comment
+from reviewpilot.github_client import GitHubClient, is_own
 
-WITHDRAWN = "<!-- reviewpilot:withdrawn -->"
+SIGNATURE = "<sub>ReviewPilot · "
+
+
+def is_reviewpilot_comment(comment: dict) -> bool:
+    return SIGNATURE in (comment.get("body") or "") and is_own(comment)
+
+
+def review_comments(client: GitHubClient, repo: str, pages: int = 5) -> list[dict]:
+    out: list[dict] = []
+    for page in range(1, pages + 1):
+        found = client.get_json(f"/repos/{repo}/pulls/comments",
+                                {"sort": "created", "direction": "desc", "per_page": 100, "page": page})
+        if not found:
+            break
+        out += found
+    return out
 
 
 def outcome(comment: dict, replies: list[dict]) -> dict:
@@ -21,7 +36,6 @@ def outcome(comment: dict, replies: list[dict]) -> dict:
         "thumbs_up": reactions.get("+1", 0) > 0,
         "thumbs_down": reactions.get("-1", 0) > 0,
         "replied": any(not is_reviewpilot_comment(r) for r in replies),
-        "withdrawn": any(WITHDRAWN in (r.get("body") or "") for r in replies),
     }
 
 
@@ -37,7 +51,7 @@ def outcomes(comments: list[dict]) -> list[dict]:
 def summarise(rows: list[dict]) -> dict:
     n = len(rows)
     result = {"comments": n, "pull_requests": len({r["pull_request"] for r in rows})}
-    for key in ("changed", "thumbs_up", "thumbs_down", "replied", "withdrawn"):
+    for key in ("changed", "thumbs_up", "thumbs_down", "replied"):
         hits = sum(r[key] for r in rows)
         result[key] = {"hits": hits, "share": round(hits / n, 3) if n else None, "ci95": wilson(hits, n)}
     return result
@@ -50,7 +64,7 @@ def main() -> None:
     ap.add_argument("--out", type=Path)
     args = ap.parse_args()
     client = GitHubClient(os.environ["GITHUB_TOKEN"])
-    rows = outcomes(client.repo_review_comments(args.repo, args.pages))
+    rows = outcomes(review_comments(client, args.repo, args.pages))
     result = {"repository": args.repo, **summarise(rows)}
     if args.out:
         args.out.write_text(json.dumps({"summary": result, "comments": rows}, indent=2) + "\n", encoding="utf-8")

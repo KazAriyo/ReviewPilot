@@ -75,6 +75,8 @@ class ReviewResult(BaseModel):
     condition: str = ""
     units_reviewed: int = 0
     units_escalated: int = 0
+    units_not_escalated: int = 0
+    over_limit: int = 0
     errors: list[str] = Field(default_factory=list)
     skipped: list[str] = Field(default_factory=list)
     unread: list[str] = Field(default_factory=list)

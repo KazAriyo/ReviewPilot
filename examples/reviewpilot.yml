@@ -5,7 +5,7 @@
 model:
   provider: anthropic          # anthropic | openai | gemini | ollama | demo (no key, shows the format)
   name: claude-haiku-5-5       # openai: gpt-5-mini; gemini: a Gemini model name; ollama: gpt-oss:20b
-  max_output_tokens: 2000
+  max_output_tokens: 4000
   timeout_s: 90                # raise to 900 for a local model on a CPU runner
   # base_url: http://my-ollama-host:11434/v1   only when the model server is elsewhere
 

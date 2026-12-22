@@ -22,6 +22,7 @@ _INDEXES: dict[tuple[str, tuple[str, ...]], RepoIndex] = {}
 OVERSIZED = 4
 MAX_UNITS = 60
 SILENT_MIN_LINES = 4
+DOUBTFUL_BELOW = 0.6
 
 
 class Reviewer:
@@ -33,6 +34,7 @@ class Reviewer:
         known_secrets: tuple[str, ...] = (),
         condition: str = "",
         escalation: Provider | None = None,
+        strict: bool = False,
     ):
         self.cfg = config
         self.provider = provider
@@ -42,6 +44,7 @@ class Reviewer:
         self.root = Path(repo_root) if repo_root else None
         self.known_secrets = known_secrets
         self.condition = condition
+        self.strict = strict
         self._index: RepoIndex | None = None
 
     @property
@@ -90,6 +93,7 @@ class Reviewer:
             result.dropped += dropped
             if sum(d["reason"] in UNREAD for d in dropped) == 1 + escalated:
                 result.unread.append(unit.path)
+            result.units_not_escalated += any(d["reason"] == "escalation_failed" for d in dropped)
             result.usage.add(usage)
             result.units_reviewed += 1
             result.units_escalated += escalated
@@ -98,6 +102,7 @@ class Reviewer:
             raise ProviderError(f"every review unit failed; first error: {result.errors[0]}")
         kept = dedupe([f for f in found if self.cfg.passes_threshold(f.severity, f.confidence)])
         kept.sort(key=lambda f: (-f.severity.rank, -f.confidence))
+        result.over_limit = max(0, len(kept) - self.cfg.max_comments)
         result.findings = sorted(kept[: self.cfg.max_comments], key=lambda f: (f.file, f.line_start))
         result.wall_time_s = time.perf_counter() - t0
         return result
@@ -115,15 +120,15 @@ class Reviewer:
             return findings, usage, False
         try:
             strong = self._ask(self.escalation, unit, prompt, usage, dropped)
-        except AccountError:
-            raise
         except ProviderError as e:
+            if self.strict:
+                raise
             dropped.append({"file": unit.path, "reason": "escalation_failed", "error": str(e)[:200]})
             return findings, usage, False
         return dedupe(findings + strong), usage, True
 
     def should_escalate(self, unit: ReviewUnit, findings: list[Finding]) -> bool:
-        if any(f.confidence < self.cfg.inline_min_confidence for f in findings):
+        if any(f.confidence < DOUBTFUL_BELOW for f in findings):
             return True
         added = sum(len(h.added_code_lines) for h in unit.hunks)
         return not findings and added >= SILENT_MIN_LINES
@@ -134,6 +139,9 @@ class Reviewer:
         usage.add(c.usage)
         findings, rejected = parse_findings(c.text, unit.path, unit.commentable_lines, self.known_secrets)
         dropped += [{**d, "file": d.get("file", unit.path)} for d in rejected]
+        if not self.cfg.suggest_changes:
+            for f in findings:
+                f.replacement = None
         return findings
 
 

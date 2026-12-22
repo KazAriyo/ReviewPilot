@@ -27,10 +27,14 @@ _SECRET_PATTERNS = [
 ]
 _MD_LINK = re.compile(r"!?\[([^\]]*)\]\((?:[^)]+)\)")
 _URL = re.compile(r"https?://\S+|(?<![\w)\]])//[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)+\S*|\bwww\.\S+")
-_MENTION = re.compile(r"(?<![\w])@(?=[A-Za-z0-9])")
+_MENTION = re.compile(r"(?<![A-Za-z0-9])@(?=[A-Za-z0-9])")
 _HTML_COMMENT = re.compile(r"<!--.*?(?:-->|$)", re.S)
 _TAG_OPEN = re.compile(r"<(?=[A-Za-z/!?])")
 _AT_ENTITY = re.compile(r"&(?:#0*64|#[xX]0*40|commat);")
+_ENTITY = re.compile(r"&(?=#|[A-Za-z][A-Za-z0-9]*;)")
+_LINK_JOIN = re.compile(r"\](?=[(:])")
+_CWE = re.compile(r"CWE-(\d{1,5})", re.I)
+_WHOLE_LIST = re.compile(r"\s*(?:```(?:json)?\s*)?\[.*\]\s*(?:```)?\s*", re.S)
 _JSON_START = re.compile(r"[{\[]")
 _FINDINGS_LIST = re.compile(r'"findings"\s*:\s*\[')
 _DECODER = json.JSONDecoder()
@@ -70,7 +74,7 @@ def read_answer(text: str | None) -> tuple[list, str | None]:
     data = extract_json(text, "findings")
     if isinstance(data, dict) and isinstance(data.get("findings"), list):
         return data["findings"], None
-    if isinstance(data, list) and all(isinstance(x, dict) for x in data) and not _FINDINGS_LIST.search(text or ""):
+    if isinstance(data, list) and _WHOLE_LIST.fullmatch(text):
         return data, None
     items = _complete_items(text or "")
     return ([], "unparseable_output") if items is None else (items, "truncated_output")
@@ -88,11 +92,12 @@ def redact_secrets(text: str, extra_secrets: Iterable[str] = ()) -> str:
 def sanitize_text(text: str | None, limit: int = 1500, extra_secrets: Iterable[str] = ()) -> str | None:
     if text is None:
         return None
-    text = redact_secrets(str(text), extra_secrets)
-    text = _AT_ENTITY.sub("@", text)
-    text = _HTML_COMMENT.sub("", text)
+    text = _HTML_COMMENT.sub("", _AT_ENTITY.sub("@", str(text)))
+    text = redact_secrets(text, extra_secrets)
     text = _MD_LINK.sub(r"\1", text)
     text = _URL.sub("[link removed]", text)
+    text = _LINK_JOIN.sub("]" + ZWSP, text)
+    text = _ENTITY.sub("&" + ZWSP, text)
     text = _TAG_OPEN.sub("<" + ZWSP, text)
     text = _MENTION.sub("@" + ZWSP, text)
     return text[:limit]
@@ -107,30 +112,41 @@ def safe_path(path: str) -> str:
     return cleaned.replace("@", "@" + ZWSP)
 
 
+def _cwe(value: Any) -> str | None:
+    if isinstance(value, list):
+        value = value[0] if value else None
+    if isinstance(value, int):
+        value = f"CWE-{value}"
+    m = _CWE.match(str(value or "").strip())
+    return f"CWE-{m.group(1)}" if m else None
+
+
 def _coerce(item: dict, default_file: str) -> dict:
     item = dict(item)
     cat = str(item.get("category", "")).strip().lower()
     item["category"] = _CATEGORY_ALIASES.get(cat, cat)
     sev = str(item.get("severity", "medium")).strip().lower()
     item["severity"] = _SEVERITY_ALIASES.get(sev, "medium")
-    item.setdefault("file", default_file)
+    item["file"] = item.get("file") or default_file
     if "line" in item and "line_start" not in item:
         item["line_start"] = item["line"]
     item.setdefault("line_end", item.get("line_start"))
     for k in ("line_start", "line_end"):
         try:
             item[k] = int(item[k])
-        except (TypeError, ValueError, KeyError):
+        except (TypeError, ValueError, KeyError, OverflowError):
             pass
     try:
         item["confidence"] = float(item.get("confidence", 0.5))
     except (TypeError, ValueError):
         item["confidence"] = 0.5
     item["confidence"] = min(1.0, max(0.0, item["confidence"]))
-    if item.get("cwe") in ("", "null", "None"):
-        item["cwe"] = None
+    item["cwe"] = _cwe(item.get("cwe"))
     item.setdefault("title", str(item.get("message") or "Issue")[:80])
     item.setdefault("message", item.get("title", ""))
+    for k, limit in (("title", 200), ("message", 2000), ("suggestion", 2000)):
+        if isinstance(item.get(k), str):
+            item[k] = item[k][:limit]
     item["source"] = Source.LLM.value
     if item.get("replacement") in ("", "null", "None"):
         item["replacement"] = None
@@ -181,6 +197,7 @@ def parse_findings(
             else:
                 dropped.append({"reason": "wrong_file", "raw": raw})
                 continue
+        f.line_end = min(f.line_end, max(f.line_start, max(commentable_lines, default=0)))
         span = set(range(f.line_start, f.line_end + 1))
         if not span <= commentable_lines:
             _clamp(f, span, commentable_lines)

@@ -8,7 +8,7 @@ from pydantic import ValidationError
 from reviewpilot.config import Config, parse_config
 from reviewpilot.context import safe_read
 from reviewpilot.diff import parse_unified_diff
-from reviewpilot.github_client import GitHubClient, format_summary, is_own, is_reviewpilot_comment
+from reviewpilot.github_client import GitHubClient, format_summary, is_own
 from reviewpilot.models import Category, Finding, ReviewResult, Severity
 from reviewpilot.pipeline import Reviewer
 from reviewpilot.providers import FallbackProvider, MockProvider, ProviderError, make_provider
@@ -38,8 +38,6 @@ def test_only_the_actions_own_bot_counts():
     assert is_own({"user": OWN})
     assert not is_own({"user": {"type": "Bot", "login": "other-bot[bot]"}})
     assert not is_own({"user": {"type": "User", "login": "github-actions[bot]"}})
-    body = "**ok** · security · x\n\nm\n\n<sub>ReviewPilot · llm · confidence 0.90</sub>"
-    assert not is_reviewpilot_comment({"body": body, "user": {"type": "User"}})
 
 
 def test_markers_and_markup_from_the_model_are_neutralised():

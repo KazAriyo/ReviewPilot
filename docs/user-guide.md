@@ -123,7 +123,7 @@ the whole pull request again.
 | `inline_min_severity` | `medium` | Lowest severity posted on the code; lower findings go to the summary |
 | `inline_min_confidence` | `0.6` | Lowest confidence posted on the code |
 | `min_confidence` | `0.3` | Findings below this are dropped entirely |
-| `max_comments` | `25` | Most findings kept per review |
+| `max_comments` | `25` | Most findings kept per review; the summary says how many more there were |
 | `min_severity` | `low` | Findings below this are dropped; values are `low`, `medium` and `high` |
 | `ignore_paths` | migrations, lock files | Paths never reviewed, as glob patterns |
 | `custom_rules` | none | Your team's own rules, in plain sentences, given to the model as trusted instructions |
@@ -172,7 +172,8 @@ open it with the dashboard:
 ```bash
 git clone https://github.com/KazAriyo/ReviewPilot && cd ReviewPilot
 pip install -e ".[dashboard]"
-streamlit run dashboard/app.py -- --results all.jsonl
+streamlit run dashboard/app.py                            # the main evaluation
+streamlit run dashboard/app.py -- --results all.jsonl     # your own reviews
 ```
 
 The dashboard shows reviews, findings by category, latency, cost per review and, when escalation is on, the share of
@@ -185,10 +186,12 @@ reviews sent to the stronger model. Prices are in `reviewpilot/providers.py` and
 |---|---|---|
 | `skipping: ANTHROPIC_API_KEY is not set` (or `OPENAI_API_KEY`, `GEMINI_API_KEY`) | The secret is missing, misnamed or not passed to the action | Add the secret with exactly that name and map it under `env:` in the workflow |
 | `error: .reviewpilot.yml on the base branch is not valid` | A misspelt or misplaced setting | Fix the key named in the message and merge the fix |
-| `ignoring settings this version no longer has` | The file names settings from an earlier version | Remove them from `.reviewpilot.yml` when convenient |
+| `ignoring settings that have no effect` | The file names settings from an earlier version, or `reasoning_effort` with an Anthropic model | Remove them from `.reviewpilot.yml` when convenient |
 | `part(s) of the change were too large to review` in the summary | A generated or very large file | Add it to `ignore_paths` |
 | `skipping: pull requests from forks get no secrets` | The pull request comes from a fork | Push the branch to the repository and open the pull request from there |
 | `skipping: draft pull request` | The pull request is a draft | Mark it ready for review |
 | `part(s) of the change could not be reviewed` in the summary | The model request failed | Push again to retry; check the provider's status page |
+| `the stronger model could not be reached` in the summary | The escalation model failed | Nothing to fix; the first review is complete |
+| `the pull request is too large` | GitHub gives no diff above 20,000 lines or 300 files | Split the pull request |
 | Comments listed in the summary instead of on the code | GitHub refused a comment position | Nothing to fix; the findings are all still there |
 | The run stops with an account error | Out of credit or the key is invalid | Top up or replace the key |

@@ -68,25 +68,32 @@ class _HttpProvider:
 
     def _post(self, url: str, headers: dict, body: dict) -> dict:
         last: Exception | None = None
+        wait = 0.0
         for attempt in range(4):
+            if attempt:
+                time.sleep(wait)
+            wait = 2.0 ** attempt
             try:
                 r = self.client.post(url, headers=headers, json=body)
                 if r.status_code in (429, 500, 502, 503, 504, 529):
                     last = ProviderError(f"HTTP {r.status_code}")
                     try:
-                        wait = float(r.headers.get("retry-after", ""))
+                        wait = min(60.0, float(r.headers.get("retry-after", "")))
                     except ValueError:
-                        wait = 5 * 2 ** attempt
-                    time.sleep(min(60.0, wait))
+                        wait = 5.0 * 2 ** attempt
                     continue
                 if r.status_code >= 400:
                     kind = AccountError if r.status_code in (400, 401, 403) and any(
                         p in r.text for p in ACCOUNT_PROBLEMS) else ProviderError
                     raise kind(f"HTTP {r.status_code}: {r.text[:300]}")
-                return r.json()
+                data = r.json()
+                if not isinstance(data, dict):
+                    raise ProviderError("the model server sent an unexpected answer")
+                return data
+            except ValueError as e:
+                raise ProviderError("the model server did not send JSON") from e
             except httpx.TransportError as e:
                 last = e
-                time.sleep(2 ** attempt)
         hint = (" (is the model server running? For Ollama, start it with `ollama serve`)"
                 if isinstance(last, httpx.ConnectError) else "")
         raise ProviderError(f"request failed after retries: {last}{hint}")
@@ -111,8 +118,8 @@ class AnthropicProvider(_HttpProvider):
         t0 = time.perf_counter()
         data = self._post(self.cfg.base_url or self.URL, headers, body)
         dt = time.perf_counter() - t0
-        text = "".join(b.get("text", "") for b in data.get("content", []) if b.get("type") == "text")
-        u = data.get("usage", {})
+        text = "".join(b.get("text", "") for b in data.get("content") or [] if b.get("type") == "text")
+        u = data.get("usage") or {}
         tin, tout = int(u.get("input_tokens", 0)), int(u.get("output_tokens", 0))
         return Completion(text, Usage(input_tokens=tin, output_tokens=tout, latency_s=dt, calls=1,
                                       cost_usd=_cost(self.cfg.name, self.cfg, tin, tout)))
@@ -143,7 +150,7 @@ class OpenAICompatibleProvider(_HttpProvider):
         t0 = time.perf_counter()
         data = self._post(base.rstrip("/") + "/chat/completions", headers, body)
         dt = time.perf_counter() - t0
-        text = (data.get("choices") or [{}])[0].get("message", {}).get("content") or ""
+        text = ((data.get("choices") or [{}])[0].get("message") or {}).get("content") or ""
         u = data.get("usage") or {}
         tin, tout = int(u.get("prompt_tokens", 0)), int(u.get("completion_tokens", 0))
         cost = 0.0 if provider == "ollama" else _cost(self.cfg.name, self.cfg, tin, tout)

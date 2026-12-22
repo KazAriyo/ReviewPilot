@@ -136,7 +136,6 @@ def test_field_acceptance_counts_changes_reactions_and_replies():
         bot_comment(2, 3, {"-1": 2}),
         bot_comment(3, 5, pr=8),
         {"id": 4, "in_reply_to_id": 2, "body": "This is fine, the value is clamped earlier.", "user": {"type": "User"}},
-        {"id": 5, "in_reply_to_id": 2, "body": field_acceptance.WITHDRAWN + " Withdrawn.", "user": OWN},
         {"id": 6, "body": "A human comment", "user": {"type": "User"}, "line": 2},
     ]
     rows = field_acceptance.outcomes(comments)
@@ -144,5 +143,5 @@ def test_field_acceptance_counts_changes_reactions_and_replies():
     result = field_acceptance.summarise(rows)
     assert result["comments"] == 3 and result["pull_requests"] == 2
     assert result["changed"]["hits"] == 1 and result["thumbs_up"]["hits"] == 1
-    assert result["thumbs_down"]["hits"] == 1 and result["replied"]["hits"] == 1 and result["withdrawn"]["hits"] == 1
+    assert result["thumbs_down"]["hits"] == 1 and result["replied"]["hits"] == 1
     assert user_study.wilson(0, 15)[0] == 0.0

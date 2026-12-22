@@ -11,6 +11,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from .chunker import ReviewUnit, estimate_tokens
+from .diff import split_lines
 
 _SKIP_DIRS = {".git", ".venv", "venv", "node_modules", "__pycache__", ".tox", "build", "dist", ".mypy_cache"}
 _CALL_RE = re.compile(r"\b([A-Za-z_][A-Za-z0-9_]*)\s*\(")
@@ -52,7 +53,7 @@ def parse(src: str) -> ast.AST | None:
         warnings.simplefilter("ignore", SyntaxWarning)
         try:
             return ast.parse(src)
-        except (SyntaxError, ValueError):
+        except (SyntaxError, ValueError, RecursionError, MemoryError):
             return None
 
 
@@ -88,7 +89,7 @@ class RepoIndex:
             tree = parse(src)
             if tree is None:
                 continue
-            lines = src.splitlines()
+            lines = split_lines(src)
             for node in ast.walk(tree):
                 if isinstance(node, _DEF_NODES):
                     start = min([d.lineno for d in node.decorator_list] + [node.lineno])
@@ -126,10 +127,9 @@ class RepoIndex:
         if not spans:
             return None
         best = min(spans, key=lambda n: n.end_lineno - n.lineno)
-        lines = self.source(rel).splitlines()
+        lines = split_lines(self.source(rel))
         return Definition(best.name, rel, best.lineno, best.end_lineno,
                           "\n".join(lines[best.lineno - 1 : best.end_lineno]))
-
 
 
 def called_names(unit: ReviewUnit) -> list[str]:
@@ -145,7 +145,7 @@ def called_names(unit: ReviewUnit) -> list[str]:
 
 
 def _numbered(src: str, start: int) -> str:
-    return "\n".join(f"{start + i:>5}  {line}" for i, line in enumerate(src.splitlines()))
+    return "\n".join(f"{start + i:>5}  {line}" for i, line in enumerate(split_lines(src)))
 
 
 def build_context(unit: ReviewUnit, index: RepoIndex, budget_tokens: int) -> str:

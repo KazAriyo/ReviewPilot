@@ -3,6 +3,7 @@ from __future__ import annotations
 import os
 import re
 import time
+from typing import NamedTuple
 
 import httpx
 
@@ -14,9 +15,14 @@ API_VERSION = "2022-11-28"
 _SIGNATURE = "<sub>ReviewPilot · "
 _HEADER_RE = re.compile(r"^\*\*.+?\*\* · (logic|security|quality) · ")
 _HEAD_MARK = re.compile(r"\n<!-- reviewpilot:head=([0-9a-f]{7,40}) -->\s*\Z")
+_TITLE_RE = re.compile(r"\*\*(.+?)\*\* · ")
+_WORD = re.compile(r"\w+")
 REPEAT_DISTANCE = 3
+SAME_TITLE = 1 / 3
 RETRY_STATUSES = (429, 500, 502, 503, 504)
+SAFE_TO_REPOST = (429, 503)
 MAX_WAIT_S = 60
+MAX_BODY = 65000
 
 
 def bot_login() -> str:
@@ -42,6 +48,14 @@ class GitHubError(RuntimeError):
     pass
 
 
+class Posted(NamedTuple):
+    path: str
+    category: str
+    start: int
+    end: int
+    title: str
+
+
 class GitHubClient:
     def __init__(self, token: str, api_url: str = "https://api.github.com", client: httpx.Client | None = None):
         if not token:
@@ -57,16 +71,31 @@ class GitHubClient:
 
     def _request(self, method: str, url: str, **kw) -> httpx.Response:
         headers = {**self.headers, **kw.pop("headers", {})}
+        retry_on = RETRY_STATUSES if method == "GET" else SAFE_TO_REPOST
         for attempt in range(4):
-            r = self.client.request(method, self.api + url, headers=headers, **kw)
+            try:
+                r = self.client.request(method, self.api + url, headers=headers, **kw)
+            except httpx.TransportError as e:
+                if attempt == 3 or not (method == "GET" or isinstance(e, httpx.ConnectError)):
+                    raise GitHubError(f"{method} {url}: {type(e).__name__}") from e
+                time.sleep(2 ** attempt)
+                continue
             rate_limited = r.status_code == 403 and "rate limit" in r.text.lower()
-            if r.status_code not in RETRY_STATUSES and not rate_limited or attempt == 3:
-                break
+            if r.status_code not in retry_on and not rate_limited or attempt == 3:
+                return r
             time.sleep(_wait(r, attempt))
-        return r
+        raise GitHubError(f"{method} {url}: no answer")
+
+    def get_json(self, url: str, params: dict):
+        r = self._request("GET", url, params=params)
+        if r.status_code != 200:
+            raise GitHubError(f"{url}: HTTP {r.status_code}")
+        return r.json()
 
     def get_diff(self, repo: str, number: int) -> str:
         r = self._request("GET", f"/repos/{repo}/pulls/{number}", headers={"accept": "application/vnd.github.diff"})
+        if r.status_code == 406:
+            raise GitHubError("the pull request is too large: GitHub does not give a diff of this size")
         if r.status_code != 200:
             raise GitHubError(f"get_diff: HTTP {r.status_code}")
         return r.text
@@ -91,8 +120,8 @@ class GitHubClient:
         r = self._request("GET", url, headers={"accept": "application/vnd.github.diff"})
         return r.text if r.status_code == 200 else None
 
-    def posted_findings(self, repo: str, number: int) -> list[tuple[str, str, int]]:
-        posted: list[tuple[str, str, int]] = []
+    def posted_findings(self, repo: str, number: int) -> list[Posted]:
+        posted: list[Posted] = []
         for page in range(1, 11):
             r = self._request("GET", f"/repos/{repo}/pulls/{number}/comments", params={"per_page": 100, "page": page})
             if r.status_code != 200 or not r.json():
@@ -100,9 +129,10 @@ class GitHubClient:
             for c in r.json():
                 body = c.get("body") or ""
                 m = _HEADER_RE.match(body)
-                line = c.get("line") or c.get("original_line")
+                line = c.get("line")
                 if is_own(c) and _SIGNATURE in body and m and line:
-                    posted.append((c["path"], m.group(1), int(line)))
+                    title = _TITLE_RE.match(body).group(1)
+                    posted.append(Posted(c["path"], m.group(1), int(c.get("start_line") or line), int(line), title))
         return posted
 
     def file_at(self, repo: str, path: str, ref: str) -> str | None:
@@ -114,35 +144,37 @@ class GitHubClient:
             raise GitHubError(f"could not read {path} at {ref[:7]}: {r.status_code}")
         return r.text
 
-    def repo_review_comments(self, repo: str, pages: int = 5) -> list[dict]:
-        out: list[dict] = []
-        for page in range(1, pages + 1):
-            r = self._request("GET", f"/repos/{repo}/pulls/comments",
-                              params={"sort": "created", "direction": "desc", "per_page": 100, "page": page})
-            if r.status_code != 200 or not r.json():
-                break
-            out += r.json()
-        return out
-
     def post_review(self, repo: str, number: int, commit_sha: str, body: str, findings: list[Finding]) -> dict:
         url = f"/repos/{repo}/pulls/{number}/reviews"
         comments = [comment_payload(f) for f in findings]
         r = self._request("POST", url, json={"commit_id": commit_sha, "body": body, "event": "COMMENT",
                                              "comments": comments})
         if r.status_code == 422 and comments:
-            listed = "\n".join(f"- `{safe_path(f.file)}:{f.line_start}` {format_comment(f)}" for f in findings)
-            r = self._request("POST", url, json={"commit_id": commit_sha, "body": f"{body}\n\n{listed}"[:65000],
+            r = self._request("POST", url, json={"commit_id": commit_sha, "body": _with_findings(body, findings),
                                                  "event": "COMMENT"})
         if r.status_code not in (200, 201):
             raise GitHubError(f"post_review: HTTP {r.status_code}: {r.text[:300]}")
         return r.json()
 
 
-def already_posted(f: Finding, posted: list[tuple[str, str, int]]) -> bool:
+def _with_findings(body: str, findings: list[Finding]) -> str:
+    mark = _HEAD_MARK.search(body)
+    summary, end = (body[:mark.start()], mark.group(0)) if mark else (body, "")
+    listed = "\n".join(f"- `{safe_path(f.file)}:{f.line_start}` {format_comment(f)}" for f in findings)
+    return f"{summary}\n\n{listed}"[:MAX_BODY - len(end) - 1] + "\n" + end if end else \
+        f"{summary}\n\n{listed}"[:MAX_BODY]
+
+
+def _alike(a: str, b: str) -> bool:
+    x, y = set(_WORD.findall(a.lower())), set(_WORD.findall(b.lower()))
+    return bool(x | y) and len(x & y) / len(x | y) >= SAME_TITLE
+
+
+def already_posted(f: Finding, posted: list[Posted]) -> bool:
     return any(
-        path == f.file and category == f.category.value
-        and f.line_start - REPEAT_DISTANCE <= line <= f.line_end + REPEAT_DISTANCE
-        for path, category, line in posted
+        p.path == f.file and p.category == f.category.value
+        and (f.overlaps(p.start, p.end) or f.overlaps(p.start, p.end, REPEAT_DISTANCE) and _alike(f.title, p.title))
+        for p in posted
     )
 
 
@@ -152,11 +184,6 @@ def comment_payload(f: Finding) -> dict:
         c["start_line"] = f.line_start
         c["start_side"] = "RIGHT"
     return c
-
-
-def is_reviewpilot_comment(comment: dict) -> bool:
-    body = comment.get("body") or ""
-    return bool(_HEADER_RE.match(body)) and _SIGNATURE in body and is_own(comment)
 
 
 def format_comment(f: Finding) -> str:
@@ -191,13 +218,20 @@ def format_summary(result: ReviewResult, repeated: int = 0, notes: list[Finding]
     if result.errors:
         lines += [f"{len(result.errors)} part(s) of the change could not be reviewed because the model request "
                   "failed. Push again to retry.", ""]
+    if result.units_not_escalated:
+        lines += [f"{result.units_not_escalated} part(s) needed a second look, but the stronger model could not be "
+                  "reached.", ""]
+    if result.over_limit:
+        lines += [f"{result.over_limit} more finding(s) are over the comment limit; the most serious are shown.", ""]
     if result.skipped:
         lines += [f"{len(result.skipped)} part(s) of the change were too large to review and were skipped.", ""]
     if result.unread:
         lines += [f"The model's answer on {len(result.unread)} part(s) of the change could not be read in full, so "
                   "findings there may be missing. Push again to retry.", ""]
     if not (result.findings or result.errors or result.unread):
-        lines += ["No issues found in the changed lines.", ""]
+        lines += ["No issues found in the changed lines." if result.units_reviewed else
+                  "There was no code to review." if result.skipped else
+                  "This change has no files to review.", ""]
     if repeated:
         lines += [f"Already reported in an earlier review, not repeated: {repeated}.", ""]
     lines += [

@@ -3,6 +3,7 @@ from __future__ import annotations
 import json
 import shutil
 import subprocess
+import sys
 import tempfile
 from importlib import resources
 from pathlib import Path
@@ -34,10 +35,11 @@ def bundled_rules_path() -> str:
 
 
 def _run_json(cmd: list[str], root: Path, timeout: int):
-    proc = subprocess.run(cmd, cwd=root, capture_output=True, text=True, timeout=timeout, check=False)
     try:
+        proc = subprocess.run(cmd, cwd=root, capture_output=True, text=True, timeout=timeout, check=False)
         return json.loads(proc.stdout or "null")
-    except json.JSONDecodeError:
+    except (subprocess.TimeoutExpired, OSError, json.JSONDecodeError) as e:
+        print(f"[reviewpilot] {cmd[0]} gave no result ({type(e).__name__}); reviewing without it", file=sys.stderr)
         return None
 
 
@@ -72,8 +74,8 @@ def run_semgrep(paths: list[str], root: str | Path, config: str | None = None, t
             line_end=r["end"]["line"],
             category=category if category in {c.value for c in Category} else Category.SECURITY,
             severity=_SEMGREP_SEVERITY.get(extra.get("severity"), Severity.MEDIUM),
-            title=rule,
-            message=extra.get("message", ""),
+            title=rule[:200],
+            message=extra.get("message", "")[:2000],
             confidence=0.8,
             cwe=_cwe(meta),
             source=Source.SEMGREP,
@@ -109,7 +111,7 @@ def run_pylint(paths: list[str], root: str | Path, timeout: int = 180) -> list[F
             category=category,
             severity=Severity.HIGH if msg_id.startswith("E") else Severity.MEDIUM,
             title=symbol or msg_id,
-            message=m.get("message", ""),
+            message=m.get("message", "")[:2000],
             confidence=0.8,
             source=Source.PYLINT,
             rule_id=msg_id,

@@ -2,8 +2,9 @@ from __future__ import annotations
 
 import fnmatch
 from pathlib import Path
+
 import yaml
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, ValidationError
 
 from .models import Severity
 
@@ -23,7 +24,7 @@ class ModelConfig(Strict):
     name: str = "claude-haiku-5-5"
     base_url: str | None = None
     temperature: float | None = None
-    max_output_tokens: int = 2000
+    max_output_tokens: int = 4000
     input_price_per_mtok: float | None = None
     output_price_per_mtok: float | None = None
     timeout_s: float = 90.0
@@ -83,12 +84,23 @@ def parse_config(text: str | None, retired: list[str] | None = None) -> Config:
         features = data.get("features")
         if isinstance(features, dict):
             dropped += [f"features.{k}" for k in RETIRED_FEATURES if features.pop(k, None) is not None]
+        model = data.get("model")
+        if isinstance(model, dict) and model.get("provider", "anthropic") == "anthropic" \
+                and model.pop("reasoning_effort", None) is not None:
+            dropped.append("model.reasoning_effort (Anthropic models)")
         if retired is not None:
             retired += dropped
     return Config.model_validate(data)
 
 
-def load_config(path: str | Path | None) -> Config:
-    if path is None or not Path(path).exists():
+class ConfigError(ValueError):
+    pass
+
+
+def load_config(path: str | Path | None, retired: list[str] | None = None) -> Config:
+    if path is None:
         return Config()
-    return parse_config(Path(path).read_text(encoding="utf-8"))
+    try:
+        return parse_config(Path(path).read_text(encoding="utf-8"), retired)
+    except (OSError, yaml.YAMLError, ValidationError) as e:
+        raise ConfigError(f"cannot use the configuration {path}: {str(e)[:300]}") from e

@@ -3,6 +3,8 @@ from __future__ import annotations
 import re
 from dataclasses import dataclass, field
 
+_ESCAPE = re.compile(r"\\(?:([0-3][0-7]{2})|(.))")
+_ESCAPED = {"n": "\n", "t": "\t", "r": "\r", "a": "\a", "b": "\b", "f": "\f", "v": "\v"}
 _HUNK_RE = re.compile(r"^@@ -\d+(?:,(\d+))? \+(\d+)(?:,(\d+))? @@")
 
 
@@ -16,7 +18,6 @@ class DiffLine:
 @dataclass
 class Hunk:
     header: str
-    new_start: int
     lines: list[DiffLine] = field(default_factory=list)
 
     @property
@@ -45,8 +46,22 @@ class FilePatch:
         return set().union(*(h.new_lines for h in self.hunks))
 
 
+def split_lines(text: str) -> list[str]:
+    lines = text.split("\n")
+    if lines[-1] == "":
+        lines.pop()
+    return [l.removesuffix("\r") for l in lines]
+
+
+def _unquote(p: str) -> str:
+    raw = _ESCAPE.sub(lambda m: chr(int(m[1], 8)) if m[1] else _ESCAPED.get(m[2], m[2]), p[1:-1])
+    return raw.encode("latin-1", "replace").decode("utf-8", "replace")
+
+
 def _strip_prefix(p: str) -> str:
     p = p.split("\t")[0].strip()
+    if len(p) > 1 and p[0] == p[-1] == '"':
+        p = _unquote(p)
     return p[2:] if p.startswith(("a/", "b/")) else p
 
 
@@ -61,7 +76,7 @@ def parse_unified_diff(text: str) -> list[FilePatch]:
     new_no = 0
     old_left = new_left = 0
 
-    for raw in text.splitlines():
+    for raw in split_lines(text):
         inside = hunk is not None and (old_left > 0 or new_left > 0)
         if not inside:
             if raw.startswith("diff --git ") or raw.startswith("Binary files"):
@@ -80,7 +95,7 @@ def parse_unified_diff(text: str) -> list[FilePatch]:
             m = _HUNK_RE.match(raw)
             if m and cur is not None:
                 old_left, new_no, new_left = _count(m.group(1)), int(m.group(2)), _count(m.group(3))
-                hunk = Hunk(header=raw, new_start=new_no)
+                hunk = Hunk(header=raw)
                 cur.hunks.append(hunk)
                 continue
         if hunk is None or raw.startswith("\\"):

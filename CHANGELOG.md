@@ -5,6 +5,8 @@ evaluation that uses it.
 
 ## Unreleased (0.7.0, freeze planned for 10 January 2027)
 
+The prompts of all 458 benchmark cases are unchanged by the fixes below, so the published results still apply.
+
 ### Removed (16 December 2026)
 
 Every feature was checked against its evidence. Removed from the product, with the evaluated code kept on its
@@ -14,17 +16,15 @@ from feedback and the fork workflows (`archive/before-simplification`). Settings
 with a notice. The C7 study is withdrawn before any test run; the escalation test (H16, H17) stands.
 
 ### Added
-- Escalation of doubtful or silent reviews to a stronger model (`escalation`, condition C3e).
-- Deeper context: definitions of classes and attributes a change uses, tests that exercise the changed functions,
-  and the recent history of changed files (`deep_context`, `related_tests`, `history`; condition C8).
-- Whole-pull-request pass with a walkthrough and a list of callers a changed signature may break (`pr_pass`).
-- Answers to developers' replies, with withdrawal of wrong comments (`conversation`).
-- Learning from rejected comments: similar new findings move to the summary (`learn_from_feedback`).
+- Escalation of doubtful or silent reviews to a stronger model (`features.escalate`, condition C3e), off until its
+  registered test.
 - Incremental reviews of new commits and one-click GitHub suggestions (`incremental`, `suggest_changes`).
 - Fallback to a second model when the first fails (`fallback`).
-- Reviews of pull requests from forks through two optional workflows, without exposing secrets to fork code.
-- Product backlog (`docs/backlog.md`) and sprint log (`docs/sprints.md`) mapping each requirement to the release that delivered it.
-- Merged reviews from several samples (`samples`, condition C3x3), and the careful-reasoning switches of C7.
+- A results dashboard that opens on the main evaluation with no arguments, and a view of what every reviewer said
+  about one change.
+- `study/`: one command builds the user-study repository; answer keys are fixed before the first participant.
+- Product backlog (`docs/backlog.md`) and sprint log (`docs/sprints.md`) mapping each requirement to the release that
+  delivered it.
 - User-study, field-pilot and second-rater analysis scripts.
 
 ### Security
@@ -37,15 +37,31 @@ with a notice. The C7 study is withdrawn before any test run; the escalation tes
   workspace.
 - File names and verifier candidates are fenced as untrusted in prompts; HTML, hidden markers, `www.` links and
   every form of @-mention are neutralised in posted text.
-- Team feedback counts only votes from collaborators and is limited to the same folder.
+- Form feeds and other unusual line breaks can no longer hide code from the reviewer or shift line numbers.
+- The weakness id must be a CWE number; links rebuilt from entities or reference definitions, mentions after an
+  underscore and keys split by a hidden comment are neutralised.
 
 ### Fixed
 - Findings partly outside the diff are narrowed to the changed lines instead of making GitHub refuse the review.
 - Malformed model answers, a failed escalation and API rate limits no longer stop a review.
 - A review with failed parts no longer records its commit, so the next push retries them.
 - Very large generated files are skipped and reported instead of sent whole to the model.
+- An answer that was cut off or could not be read is reported as unread, never as "No issues found".
+- The default `max_output_tokens` is 4000, the value used in the evaluation (was 2000).
+- When the stronger model cannot be reached the first review is kept and the summary says so; an evaluation counts it
+  as failed.
+- The workflows check out the pull request's head, the commit its diff describes, instead of the merge commit.
+- Repeats are recognised by overlap or by a similar title nearby, so a new defect beside an old comment is posted.
+- Files with non-ASCII names are reviewed; one unreadable file no longer stops context for the whole repository.
+- Over-long messages, a numeric CWE or a missing file name no longer lose a finding.
+- Dropped GitHub connections are retried and a review is never posted twice; Semgrep failures no longer stop a review.
+- Findings over `max_comments` are counted in the summary; one-click suggestions appear only when switched on.
+- Evaluation: failed reviews are left out of the scores and counted, a repeated command continues where it stopped, and
+  verdicts already paid for survive a judge failure.
 
 ### Changed
+- A missing or invalid configuration file given on the command line is an error.
+- A finding counts as doubtful for escalation below a fixed 0.6, as registered, whatever `inline_min_confidence` is.
 - Unknown configuration keys are refused with an error. The `demo` provider shows the review format without a key.
 
 ## 0.6.1 (8 December 2026)

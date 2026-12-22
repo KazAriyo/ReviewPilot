@@ -10,7 +10,7 @@ import yaml
 from pydantic import ValidationError
 
 from . import results as store
-from .config import CONDITIONS, Config, load_config, parse_config
+from .config import CONDITIONS, Config, ConfigError, load_config, parse_config
 from .diff import parse_unified_diff
 from .eval.benchmark import load_benchmark, make_diff
 from .eval.judge import judge_agreement, run_judge
@@ -43,6 +43,18 @@ def _client() -> GitHubClient:
     return GitHubClient(os.environ.get("GITHUB_TOKEN", ""), os.environ.get("GITHUB_API_URL", "https://api.github.com"))
 
 
+def _ignored(retired: list[str]) -> None:
+    if retired:
+        _log(f"ignoring settings that have no effect: {', '.join(retired)}")
+
+
+def _local_config(path: str | None) -> Config:
+    retired: list[str] = []
+    cfg = load_config(path, retired)
+    _ignored(retired)
+    return cfg
+
+
 def _settings(gh: GitHubClient, repo: str, pr: dict, args: argparse.Namespace) -> Config | int:
     config_path = str(args.config or ".reviewpilot.yml")
     retired: list[str] = []
@@ -51,8 +63,7 @@ def _settings(gh: GitHubClient, repo: str, pr: dict, args: argparse.Namespace) -
     except (yaml.YAMLError, ValidationError) as e:
         _log(f"error: {config_path} on the base branch is not valid: {str(e)[:300]}")
         return 1
-    if retired:
-        _log(f"ignoring settings this version no longer has: {', '.join(retired)}")
+    _ignored(retired)
     key_env = KEY_ENV.get(cfg.model.provider)
     if key_env and not os.environ.get(key_env):
         if not _usable(cfg.fallback):
@@ -75,7 +86,7 @@ def cmd_action(args: argparse.Namespace) -> int:
     if (pr["head"].get("repo") or {}).get("full_name") != pr["base"]["repo"]["full_name"]:
         _log("skipping: pull requests from forks get no secrets, and ReviewPilot never runs their code with one")
         return 0
-    if pr.get("draft") and not args.review_drafts:
+    if pr.get("draft"):
         _log("skipping: draft pull request")
         return 0
     gh = _client()
@@ -130,7 +141,7 @@ def cmd_review(args: argparse.Namespace) -> int:
     if not Path(args.diff).is_file():
         _log(f"error: no diff file at {args.diff}; create one with: git diff > change.diff")
         return 2
-    cfg = load_config(args.config or (".reviewpilot.yml" if Path(".reviewpilot.yml").is_file() else None))
+    cfg = _local_config(args.config or (".reviewpilot.yml" if Path(".reviewpilot.yml").is_file() else None))
     if args.condition:
         cfg.features = CONDITIONS[args.condition].model_copy()
     if args.provider:
@@ -173,7 +184,7 @@ def cmd_eval(args: argparse.Namespace) -> int:
     if getattr(args, "skip", None):
         drop = set(Path(args.skip).read_text(encoding="utf-8").split())
         cases = [c for c in cases if c.id not in drop]
-    cfg = load_config(args.config)
+    cfg = _local_config(args.config)
     if args.eval_cmd == "baseline":
         run_baseline(cases, cfg, args.out)
     elif args.eval_cmd == "run":
@@ -244,7 +255,6 @@ def build_parser() -> argparse.ArgumentParser:
     a = sub.add_parser("action", help="run inside GitHub Actions")
     a.add_argument("--config", help="configuration file, read from the base commit (default .reviewpilot.yml)")
     a.add_argument("--results", help="append a JSON-lines record here")
-    a.add_argument("--review-drafts", action="store_true", help="also review draft pull requests")
     a.set_defaults(func=cmd_action)
 
     r = sub.add_parser("review", help="review a local diff",
@@ -270,6 +280,9 @@ def main(argv: list[str] | None = None) -> int:
     args = build_parser().parse_args(argv)
     try:
         return args.func(args)
+    except ConfigError as e:
+        _log(f"error: {e}")
+        return 2
     except (ProviderError, GitHubError) as e:
         _log(f"error: {e}")
         return 1

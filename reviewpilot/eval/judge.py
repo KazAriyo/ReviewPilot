@@ -37,6 +37,18 @@ def run_judge(
     by_id = {c.id: c for c in cases if any(d.confirm for d in c.defects)}
     adj = load_adjudications(adjudications_path)
     log_path = Path(adjudications_path).with_suffix(".judge.jsonl")
+    for line in store.read(log_path):
+        adj.setdefault(line["case_id"], {}).setdefault(line["key"], line["verdict"])
+    try:
+        return _judge_all(results_path, by_id, provider, adj, log_path, progress)
+    finally:
+        Path(adjudications_path).parent.mkdir(parents=True, exist_ok=True)
+        Path(adjudications_path).write_text(yaml.safe_dump({k: v for k, v in adj.items() if v}, sort_keys=True,
+                                                           allow_unicode=True), encoding="utf-8")
+
+
+def _judge_all(results_path: str | Path, by_id: dict[str, Case], provider: Provider, adj: dict, log_path: Path,
+               progress) -> int:
     judged = 0
     for rec in store.read(results_path):
         case = by_id.get(rec.get("case_id"))
@@ -58,9 +70,6 @@ def run_judge(
                                     "reason": str(data.get("reason", ""))[:300], "judge": provider.name,
                                     "cost_usd": c.usage.cost_usd})
             progress(f"[judge] {case.id}: {verdict} - {f.title[:60]}")
-    Path(adjudications_path).parent.mkdir(parents=True, exist_ok=True)
-    Path(adjudications_path).write_text(yaml.safe_dump({k: v for k, v in adj.items() if v}, sort_keys=True,
-                                                       allow_unicode=True), encoding="utf-8")
     return judged
 
 

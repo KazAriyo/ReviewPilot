@@ -63,6 +63,13 @@ def load_benchmark(root: str | Path, sets: list[str] | None = None) -> list[Case
     return cases
 
 
+def _lines(path: Path) -> list[str]:
+    if not path.exists():
+        return []
+    text = path.read_text(encoding="utf-8")
+    return [l + "\n" for l in text.split("\n")[:-1]] + ([text.split("\n")[-1]] if text and text[-1] != "\n" else [])
+
+
 def make_diff(before: str | Path, after: str | Path) -> str:
     before, after = Path(before), Path(after)
     rels = sorted({p.relative_to(before).as_posix() for p in before.rglob("*") if p.is_file()}
@@ -70,14 +77,11 @@ def make_diff(before: str | Path, after: str | Path) -> str:
     out: list[str] = []
     for rel in rels:
         a, b = before / rel, after / rel
-        a_lines = a.read_text(encoding="utf-8").splitlines(keepends=True) if a.exists() else []
-        b_lines = b.read_text(encoding="utf-8").splitlines(keepends=True) if b.exists() else []
+        a_lines, b_lines = _lines(a), _lines(b)
         if a_lines == b_lines:
             continue
         out.append(f"diff --git a/{rel} b/{rel}\n")
-        out.extend(difflib.unified_diff(a_lines, b_lines,
-                                        fromfile=f"a/{rel}" if a.exists() else "/dev/null",
-                                        tofile=f"b/{rel}" if b.exists() else "/dev/null", n=3))
-        if out and not out[-1].endswith("\n"):
-            out[-1] += "\n"
+        changes = difflib.unified_diff(a_lines, b_lines, fromfile=f"a/{rel}" if a.exists() else "/dev/null",
+                                       tofile=f"b/{rel}" if b.exists() else "/dev/null", n=3)
+        out.extend(l if l.endswith("\n") else l + "\n\\ No newline at end of file\n" for l in changes)
     return "".join(out)

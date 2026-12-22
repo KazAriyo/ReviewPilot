@@ -31,7 +31,7 @@ def test_summary_never_approves_and_counts():
     r = ReviewResult(findings=[_finding(), _finding(category="logic")], model="m")
     s = format_summary(r)
     assert "| 1 | 1 | 0 |" in s and "No issues" not in s
-    assert "No issues found" in format_summary(ReviewResult(model="m"))
+    assert "No issues found" in format_summary(ReviewResult(model="m", units_reviewed=1))
 
 
 def test_post_review_uses_comment_event_and_falls_back_on_422():
@@ -132,7 +132,7 @@ def test_temperature_sent_only_when_configured(monkeypatch):
 
 def test_posted_findings_are_not_repeated():
     existing = [
-        {"path": "a.py", "line": 5, "body": format_comment(_finding()),
+        {"path": "a.py", "start_line": 3, "line": 5, "body": format_comment(_finding()),
          "user": {"type": "Bot", "login": "github-actions[bot]"}},
         {"path": "a.py", "line": 9, "body": "a human comment"},
         {"path": "a.py", "line": 20, "body": format_comment(_finding()), "user": {"type": "User", "login": "author"}},
@@ -144,8 +144,8 @@ def test_posted_findings_are_not_repeated():
 
     gh = GitHubClient("tok", client=httpx.Client(transport=httpx.MockTransport(handler)))
     posted = gh.posted_findings("o/r", 1)
-    assert posted == [("a.py", "security", 5)]
-    assert already_posted(_finding(title="Reworded", line_start=7, line_end=7), posted)
+    assert posted == [("a.py", "security", 3, 5, "SQLi")]
+    assert already_posted(_finding(title="Reworded", line_start=5, line_end=7), posted)
     assert not already_posted(_finding(line_start=9, line_end=9), posted)
     assert not already_posted(_finding(category="logic"), posted)
     assert "not repeated: 1." in format_summary(ReviewResult(findings=[_finding()], model="m"), repeated=1)

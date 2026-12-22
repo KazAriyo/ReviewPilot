@@ -14,7 +14,6 @@ ReviewPilot's comments only:
 | changed | GitHub marks the comment outdated: the commented line changed after the comment |
 | thumbs_up, thumbs_down | someone reacted with 👍 or 👎 |
 | replied | a person replied in the thread |
-| withdrawn | ReviewPilot withdrew the comment after a reply |
 
 "Changed" is the measure used in the Atlassian study (Tantithamthavorn et al., 2026), which found 38.7% of LLM
 comments led to code changes. It over-counts when a line changes for another reason, so 20 comments drawn at

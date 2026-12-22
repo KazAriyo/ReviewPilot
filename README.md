@@ -177,9 +177,9 @@ Locally (the sets are described in [`benchmark/README.md`](benchmark/README.md))
 ```bash
 B=benchmark/cases; R=my-results/eval.jsonl; S=D1-test,D1-clean,D2,D2r,D3
 mkdir -p my-results
-reviewpilot eval baseline --bench $B --sets $S --out $R
+reviewpilot eval baseline --bench $B --sets $S --config .reviewpilot.yml --out $R
 for c in C1 C2 C3; do
-  reviewpilot eval run --bench $B --sets $S --condition $c --runs 3 --out $R
+  reviewpilot eval run --bench $B --sets $S --condition $c --runs 3 --config .reviewpilot.yml --out $R
 done
 reviewpilot eval judge --bench $B --out $R --adjudications my-results/adjudications.yaml
 reviewpilot eval score --bench $B --out $R --adjudications my-results/adjudications.yaml --json my-results/summary.json
@@ -203,7 +203,7 @@ Anyone who opens a pull request controls its title, description and code, so the
 - No code execution: pull-request code is read for context and Semgrep but never built, installed or run.
 - Fencing: pull-request text and code sit inside markers with a random nonce, and forged markers are neutralised.
 - No tools: the model has no shell, network, file or write access.
-- Output validation: schema-checked JSON only, comments only on changed lines, mentions, links, HTML and hidden markers neutralised, known key formats and the run's secrets redacted, and the review event is always `COMMENT`.
+- Output validation: schema-checked JSON only, comments only on lines shown in the diff, mentions, links, HTML and hidden markers neutralised, known key formats and the run's secrets redacted, and the review event is always `COMMENT`.
 
 ## Costs
 

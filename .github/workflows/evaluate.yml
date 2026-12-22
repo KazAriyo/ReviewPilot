@@ -207,7 +207,7 @@ jobs:
               r = json.loads(line)
               found = [(f['line_start'], f['line_end'], f['category'], f['title'][:70]) for f in r['findings']]
               u = r.get('usage', {})
-              print('REC', r.get('condition'), r.get('model'), r.get('run'), r['case_id'], r.get('tool_calls', ''),
+              print('REC', r.get('condition'), r.get('model'), r.get('run'), r['case_id'],
                     round(u.get('cost_usd', 0), 5), r.get('wall_time_s', ''), r.get('error', ''), found)
           "
       - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
