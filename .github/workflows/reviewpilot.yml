@@ -28,3 +28,10 @@ jobs:
         with:
           config: .reviewpilot.yml
           results-file: results/live.jsonl
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        if: always()
+        with:
+          name: live-review-${{ github.run_id }}
+          path: results/live.jsonl
+          if-no-files-found: ignore
+          retention-days: 90

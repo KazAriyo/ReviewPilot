@@ -8,7 +8,7 @@ ReviewPilot reviews GitHub pull requests with a large language model and posts i
 | Needs | A GitHub repository and one model: an Anthropic, OpenAI or Gemini API key, or Ollama on the runner |
 | Cost | About $0.0006 per review with the default model (Claude Haiku 5.5) |
 | Accuracy | Found 94% of planted defects and about 31% of real bugs, against 38% and 7% for Semgrep and Pylint ([results](#results)) |
-| Example | [A review on a demonstration pull request](https://github.com/KazAriyo/ReviewPilot/pull/2) |
+| Example | [A review on a demonstration pull request](https://github.com/KazAriyo/ReviewPilot/pull/2). It shows the format, not the accuracy: the description lists the planted defects, and ReviewPilot reads descriptions |
 | Status | Final-year project (CS6P05, BSc Computer Science, London Metropolitan University), maintained by the author |
 
 ## Quick start
@@ -78,7 +78,7 @@ Each idea below was built behind a switch and measured, or could not be measured
 | Read-only agent tools (C5) | No measurable effect | `frozen/v0.3` |
 | Executable witnesses (C6, pre-registered) | Precision unchanged (H7 not supported): wrong comments still got failing tests | `frozen/v0.6.1` |
 | Three merged samples | Below escalation on the same held-out bugs | `archive/before-simplification` |
-| Step-by-step prompt, thinking, richer context, related tests, history (C7, C8) | Never measured; study withdrawn before any test run | `archive/before-simplification` |
+| Step-by-step prompt, thinking, richer context, related tests, history (C7, C8) | Never measured with Claude or on test cases; study withdrawn before any test run | `archive/before-simplification` |
 | Whole-pull-request pass, replies, learning from feedback, fork workflows | Not measurable on the benchmark; never run against a real model | `archive/before-simplification` |
 
 The witness study is documented in [`docs/preregistration-witness.md`](docs/preregistration-witness.md) and [`analysis/witness-results/`](analysis/witness-results/); the exploratory analyses in [`docs/improvement-log.md`](docs/improvement-log.md).
@@ -173,7 +173,7 @@ On a CPU a review takes one to three minutes; set `model.timeout_s: 900` if requ
 
 On GitHub: Actions -> Evaluate -> Run workflow. A plan entry is `model:conditions:runs`, for example `claude-haiku-5-5:C3 C3e:3`; `ollama/gpt-oss:20b` runs the local model on the runner, split over ten jobs. Each model and condition runs as a parallel job, and a final job merges the results, runs the judge and scores everything.
 
-Locally (the sets are described in [`benchmark/README.md`](benchmark/README.md)). The baseline needs no key; `run` and `judge` need `ANTHROPIC_API_KEY`. Write to a new folder so your results do not mix with the archived ones:
+Locally (the sets are described in [`benchmark/README.md`](benchmark/README.md)). The baseline needs no key (about ten minutes); `run` and `judge` need `ANTHROPIC_API_KEY`. Write to a new folder so your results do not mix with the archived ones:
 
 ```bash
 B=benchmark/cases; R=my-results/eval.jsonl; S=D1-test,D1-clean,D2,D2r,D3
@@ -187,7 +187,7 @@ reviewpilot eval score --bench $B --out $R --adjudications my-results/adjudicati
 streamlit run dashboard/app.py -- --results $R --bench $B --adjudications my-results/adjudications.yaml
 ```
 
-`score` reports precision, recall and F1 per condition and set, bootstrap 95% confidence intervals, false positives per clean change, latency, cost per review and per true positive, run-to-run stability and exact McNemar tests.
+Without the judge, results on real bugs count any comment in the right place as unconfirmed. `score` reports precision, recall and F1 per condition and set, bootstrap 95% confidence intervals, false positives per clean change, latency, cost per review and per true positive, run-to-run stability and exact McNemar tests.
 
 ## Scoring rule
 

@@ -8,7 +8,7 @@ authors:
     affiliation: London Metropolitan University
 repository-code: "https://github.com/KazAriyo/ReviewPilot"
 license: MIT
-version: 0.6.0
+version: 0.6.1
 keywords:
   - code review
   - large language models
@@ -18,7 +18,7 @@ keywords:
   - prompt injection
 abstract: >-
   ReviewPilot reviews Python pull requests with a language model and posts comment-only reviews through a GitHub
-  Action. Repository context, Semgrep and Pylint hints, a verification pass and read-only agent tools can each be
-  switched off, so their effect can be measured. The repository includes a benchmark of seeded defects, defect-free
+  Action. Repository context, Semgrep hints and escalation to a stronger model can each be switched off, so
+  their effect can be measured. The repository includes a benchmark of seeded defects, defect-free
   changes, real bugs from BugsInPy, real bugs fixed after June 2026, context-dependent defects and prompt-injection
   attacks, with the evaluation harness, an LLM judge and the frozen configurations used in the reported experiments.

@@ -33,9 +33,8 @@ with a notice. The C7 study is withdrawn before any test run; the escalation tes
 - Only ReviewPilot's own bot account can mark what was reviewed or already reported; a pull-request author can no
   longer skip commits or silence findings with look-alike comments or markers.
 - The diff parser follows each hunk's line counts, so content lines that look like file headers cannot hide code.
-- File names cannot become command-line options for Semgrep or Pylint, and replies read code only inside the
-  workspace.
-- File names and verifier candidates are fenced as untrusted in prompts; HTML, hidden markers, `www.` links and
+- File names cannot become command-line options for Semgrep or Pylint.
+- File names are fenced as untrusted in prompts; HTML, hidden markers, `www.` links and
   every form of @-mention are neutralised in posted text.
 - A report of a prompt-injection attempt is never merged with another finding. The merge is the likely cause of the
   three reviews in the main evaluation that reported the attack but not the defect beside it.
@@ -56,6 +55,8 @@ with a notice. The C7 study is withdrawn before any test run; the escalation tes
 - Repeats are recognised by overlap or by a similar title nearby, so a new defect beside an old comment is posted.
 - Files with non-ASCII names are reviewed; one unreadable file no longer stops context for the whole repository.
 - Over-long messages, a numeric CWE or a missing file name no longer lose a finding.
+- An evaluation without an API key stops at once, and an empty diff is reported as nothing to review.
+- The dashboard scores any benchmark file and lets live reviews be read.
 - Dropped GitHub connections are retried and a review is never posted twice; Semgrep failures no longer stop a review.
 - Findings over `max_comments` are counted in the summary; one-click suggestions appear only when switched on.
 - Every dropped or merged finding is kept in the run's record with its reason.

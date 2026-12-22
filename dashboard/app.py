@@ -64,11 +64,32 @@ def height(chart: alt.LayerChart, rows: int, step: int = 34) -> alt.LayerChart:
     return chart.properties(height=max(120, rows * step))
 
 
-def show_results(table: pd.DataFrame) -> None:
-    pair = table[table["set"].isin([PLANTED, REAL])]
-    if pair.empty:
-        st.info("These reviews have no benchmark cases to score against.")
+def show_live(records: list[dict]) -> None:
+    st.subheader("Live reviews")
+    st.caption("These reviews are not of benchmark cases, so there is no known answer to score them against.")
+    for r in reversed(records):
+        found = [Finding.model_validate(f) for f in r.get("findings", [])]
+        name = f"{r.get('repo', '')} #{r['pr']}" if "pr" in r else str(r.get("diff", "review"))
+        with st.expander(f"{name}, {str(r.get('timestamp', ''))[:16].replace('T', ' ')}: {len(found)} comment(s)"):
+            for f in found:
+                st.markdown(f"**{f.title}** `{f.file}:{f.line_start}` ({f.category.value}, {f.severity.value}, "
+                            f"confidence {f.confidence:.2f})")
+                st.write(f.message)
+            if r.get("error"):
+                st.write(f"Failed: {r['error']}")
+
+
+def show_results(table: pd.DataFrame, records: list[dict]) -> None:
+    if table.empty:
+        show_live(records)
         return
+    pair = table[table["set"].isin([PLANTED, REAL])]
+    if not pair.empty:
+        show_headline(pair)
+    show_sets(table)
+
+
+def show_headline(pair: pd.DataFrame) -> None:
     lookup = {(r.configuration, r.set): r for r in pair.itertuples()}
     ours, base = HEADLINE[1], HEADLINE[0]
     if (ours, PLANTED) in lookup and (base, PLANTED) in lookup:
@@ -86,12 +107,17 @@ def show_results(table: pd.DataFrame) -> None:
                "confirms that it describes the bug the developers fixed. The default gives the model the change, "
                "related code from the repository and Semgrep's findings as hints.")
     everything = st.toggle("Show every configuration", value=False)
-    shown = pair if everything or not set(HEADLINE) & set(pair["configuration"]) else pair[
-        pair["configuration"].isin(HEADLINE)]
-    order = list(shown[shown["set"] == PLANTED].sort_values("recall", ascending=False)["configuration"])
+    known = set(HEADLINE[1:]) & set(pair["configuration"])
+    shown = pair[pair["configuration"].isin(HEADLINE)] if known and not everything else pair
+    first = PLANTED if PLANTED in set(shown["set"]) else REAL
+    order = list(shown[shown["set"] == first].sort_values("recall", ascending=False)["configuration"])
     chart = bars(shown[["configuration", "set", "recall", "precision"]], "recall", "Defects found", "set", order,
                  groups=[PLANTED, REAL])
     st.altair_chart(height(chart, shown["configuration"].nunique(), 62), width="stretch")
+    st.caption("Planted bars rest on 40 defects and real bars on 30, so a real-bug share can be 15 points off.")
+
+
+def show_sets(table: pd.DataFrame) -> None:
     st.subheader("Every benchmark set")
     picked = st.selectbox("Set", sorted(table["set"].unique(), key=list(overview.SETS.values()).index)
                           if set(table["set"]) <= set(overview.SETS.values()) else sorted(table["set"].unique()))
@@ -220,13 +246,15 @@ totals[2].metric("Median response time", f"{times.median():.1f} s" if len(times)
 paid = frame[frame["cost_usd"].fillna(0) > 0]["cost_usd"]
 totals[3].metric("API cost of the reviews", f"${paid.sum():.2f}" if len(paid) else "-")
 
+st.caption("Every reviewer is included. The cost leaves out the judge that checks comments on real bugs.")
+
 score_table = pd.DataFrame(overview.scores(frame.to_dict("records")),
                            columns=["configuration", "set", "reviews", "recall", "precision",
                                     "false_alarms_per_change"])
 score_table["set"] = score_table["set"].map(lambda s: overview.SETS.get(s, s))
 tabs = st.tabs(["Results", "Defects by category", "Speed and cost", "Browse a change", "All reviews"])
 with tabs[0]:
-    show_results(score_table)
+    show_results(score_table, all_records)
 with tabs[1]:
     show_categories(frame)
 with tabs[2]:

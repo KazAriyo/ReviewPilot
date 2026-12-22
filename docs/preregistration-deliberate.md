@@ -1,5 +1,8 @@
 # Pre-registration: deliberate review (C7)
 
+**Read sections 9 and 10 first.** They withdraw C7 and keep only the escalation test (H16 and H17). The text from here to
+section 7 is the draft of 8 December, left as written.
+
 Status: **draft**. It was written on 8 December 2026, before any C7 review existed. Development has not started.
 The items marked *to be fixed at the freeze* are settled on development cases only. They are recorded, with the
 commit of the freeze, before any test-set review in condition C7, C7a or C7b.

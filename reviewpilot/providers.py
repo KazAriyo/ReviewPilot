@@ -105,7 +105,7 @@ class AnthropicProvider(_HttpProvider):
     def complete(self, system: str, user: str) -> Completion:
         key = os.environ.get(KEY_ENV["anthropic"])
         if not key:
-            raise ProviderError("ANTHROPIC_API_KEY is not set")
+            raise AccountError("ANTHROPIC_API_KEY is not set")
         body = {
             "model": self.cfg.name,
             "max_tokens": self.cfg.max_output_tokens,
@@ -133,7 +133,7 @@ class OpenAICompatibleProvider(_HttpProvider):
         if provider != "ollama":
             key = os.environ.get(KEY_ENV[provider])
             if not key:
-                raise ProviderError(f"{KEY_ENV[provider]} is not set")
+                raise AccountError(f"{KEY_ENV[provider]} is not set")
             headers["authorization"] = f"Bearer {key}"
         body: dict = {
             "model": self.cfg.name,

@@ -334,3 +334,18 @@ def test_an_injection_report_never_hides_the_defect_beside_it():
     same = Reviewer(config(), answering(defect, {**defect, "title": "Command injection", "confidence": 0.8}))
     merged = same.review_diff(DIFF)
     assert len(merged.findings) == 1 and [d["reason"] for d in merged.dropped] == ["duplicate"]
+
+
+def test_a_missing_key_stops_an_evaluation_at_once(tmp_path, monkeypatch, capsys):
+    monkeypatch.delenv("ANTHROPIC_API_KEY", raising=False)
+    out = tmp_path / "r.jsonl"
+    assert cli.main(["eval", "run", "--bench", str(ROOT / "benchmark" / "cases"), "--sets", "D1-clean", "--condition",
+                     "C1", "--runs", "1", "--out", str(out)]) == 1
+    assert "ANTHROPIC_API_KEY is not set" in capsys.readouterr().err and not out.exists()
+
+
+def test_a_diff_with_nothing_to_review_says_so(tmp_path, capsys):
+    empty = tmp_path / "empty.diff"
+    empty.write_text("", encoding="utf-8")
+    assert cli.main(["review", "--diff", str(empty), "--provider", "demo"]) == 0
+    assert "nothing to review" in capsys.readouterr().err

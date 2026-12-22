@@ -46,6 +46,6 @@ so the mining script is kept to draw a fresh set with a later `--since`.
 
 ## Distribution and maintenance
 
-Each case keeps the licence of its source project, recorded with the commit in `case.yaml`. The sets will be
-released with the project's code after June 2027. They are maintained by the author; errors can be reported as
+Each case keeps the licence of its source project, recorded with the commit in `case.yaml`. The sets are
+public with the project's code. They are maintained by the author; errors can be reported as
 issues on the repository.

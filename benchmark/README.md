@@ -14,8 +14,8 @@
 | D4 | 20 | Calls that break the contract of a function defined elsewhere in the project; only visible with repository context. Each has the corrected code in `fix.diff` | RQ2 |
 | D4-clean | 7 | Correct calls to the same functions that look suspicious without context | False positives with and without context |
 | D5 | 100 | Real bugs fixed in 66 open-source projects between 1 July and 7 December 2026, after the June 2026 training cutoff of the Claude 5.5 models; the buggy function shown as new code. The ten cases in `d5_dev.txt`, drawn with seed 2026, are reserved for developing the witness prompt | RQ3 (contamination), witness study |
-| D6 | 97 | More recent real bugs mined with the D5 rules from fixes no D5 case uses (`import_recent.py --set D6 --used`). 85 passed the developer-test check: 36 of the development split in `d6_dev.txt` and 49 test cases; both appear in the C7 lists `c7_dev.txt` and `c7_test.txt` | C7 study |
-| D6-fixed | 97 | Each D6 change with the developer's fix applied, the fixed region recorded; a paired clean control | False alarms on corrected code (C7) |
+| D6 | 97 | More recent real bugs mined with the D5 rules from fixes no D5 case uses (`import_recent.py --set D6 --used`). 85 passed the developer-test check: 36 of the development split in `d6_dev.txt` and 49 test cases; the test cases are in `escalation_test.txt` | Escalation test (H16, H17) |
+| D6-fixed | 97 | Each D6 change with the developer's fix applied, the fixed region recorded; a paired clean control | False alarms on corrected code; not used by a current study |
 
 Build scripts: `build_examples.py` (D1-dev), `build_seeded.py` (D1-test, D1-clean, D3, and D1-ext from `extended_cases.py`), `import_bugsinpy.py` (D2, D2r), `build_context.py` (D4, D4-clean), `import_recent.py` (D5, D6) and `make_fixed.py` (D6-fixed).
 
@@ -66,7 +66,7 @@ Line numbers are new-side lines in the file after the change. The build scripts 
 
 ## Execution environments (condition C6)
 
-Witness-gated review (C6) runs tests, and every case it uses needs a working environment. `validate_env.py` builds one
+Witness-gated review (C6, evaluated on `frozen/v0.6.1`) ran tests, and every case it used needed a working environment. `validate_env.py` builds one
 per case, and `.github/workflows/validate-envs.yml` runs it for every case on GitHub-hosted runners. The final pass
 is in `validation.jsonl`, and the cases C6 may use are listed in `executable.txt`.
 

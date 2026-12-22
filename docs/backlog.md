@@ -36,13 +36,13 @@ of 18 December 2026.
 
 | Item | Target | Status |
 | --- | --- | --- |
-| NFR1 Performance | Median review under 60 s | Met on live reviews (33 s); larger pull requests to be timed |
+| NFR1 Performance | Median review under 60 s | Met on twelve live reviews (median 32 s); larger pull requests to be timed |
 | NFR2 Cost | Under £0.05 per review | Met ($0.0006) |
-| NFR3 Security | Untrusted text never followed; least privilege | Controls in place and audited; H5 not supported (3 of 136 reviews missed the real defect under injection) |
+| NFR3 Security | Untrusted text never followed; least privilege | Controls in place and audited; H5 not supported (3 of 136 reviews lacked the real defect beside the attack report, most likely merged by ReviewPilot; fixed, rerun due) |
 | NFR4 Precision | 70% on seeded defects | Met (0.81) |
 | NFR5 Reliability | One failure does not stop a review | Met |
 | NFR6 Reproducibility | Frozen, versioned evaluation | Met |
-| NFR7 Maintainability | Coverage 80%, Pylint 9/10 | Met (94%, 10/10) |
+| NFR7 Maintainability | Coverage 80%, Pylint 9/10 | Met (96%, 10/10) |
 | NFR8 Usability | SUS of at least 68 | To do: user study in weeks 10-14 (ethics approved in week 7) |
 | NFR9 Privacy | Only the diff and bounded context leave the runner | Met |
 | NFR10 Portability | Install with one `uses:` line | Met |

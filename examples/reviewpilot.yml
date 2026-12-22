@@ -1,4 +1,5 @@
-# ReviewPilot configuration. Optional: without this file the defaults below apply.
+# ReviewPilot configuration. Optional: every setting has a default. This example also turns on
+# one-click suggestions, which are off by default.
 # It is read from the pull request's base branch, so a pull request cannot change its own review.
 # Unknown keys are refused with an error, so a typo cannot be silently ignored.
 
@@ -30,6 +31,7 @@ max_comments: 25
 ignore_paths:
   - "migrations/**"
   - "**/migrations/**"
+  - "**/*.lock"
   - "tests/fixtures/**"
 include_extensions: [".py"]
 

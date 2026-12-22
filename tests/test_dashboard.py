@@ -76,3 +76,18 @@ def test_speed_and_categories_cover_only_scored_reviews(tmp_path):
     assert not overview.scores(rows) and not overview.categories(rows)
     speed = overview.speed_and_cost(rows)[0]
     assert (speed["reviews"], speed["median_s"], speed["cost_per_defect_usd"]) == (3, 3.0, None)
+
+
+def test_other_benchmark_files_and_live_reviews_can_be_read(tmp_path, monkeypatch, cases_dir):
+    case = next(c for c in load_benchmark(cases_dir) if c.set == "D5")
+    d = case.defects[0]
+    finding = Finding(file=d.file, line_start=d.line_start, line_end=d.line_end, category="logic", title="Hit",
+                      message="Something is wrong here.")
+    result = ReviewResult(findings=[finding], model="claude-haiku-5-5", condition="C3e", units_reviewed=1)
+    store.append(tmp_path / "d5.jsonl", store.make_record(result, case_id=case.id, set="D5", run=1))
+    at = open_dashboard(monkeypatch, "--results", str(tmp_path / "d5.jsonl"))
+    assert not at.exception and not any("no benchmark cases" in i.value for i in at.info)
+    assert any(overview.SETS["D5"] in str(s.options) for s in at.selectbox)
+    write(tmp_path / "live.jsonl", [0])
+    at = open_dashboard(monkeypatch, "--results", str(tmp_path / "live.jsonl"))
+    assert not at.exception and any("me/repo" in e.label for e in at.expander)

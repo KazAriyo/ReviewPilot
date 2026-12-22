@@ -173,7 +173,7 @@ open it with the dashboard:
 git clone https://github.com/KazAriyo/ReviewPilot && cd ReviewPilot
 pip install -e ".[dashboard]"
 streamlit run dashboard/app.py                            # the main evaluation
-streamlit run dashboard/app.py -- --results all.jsonl     # your own reviews
+streamlit run dashboard/app.py -- --results ../all.jsonl  # your own reviews
 ```
 
 The dashboard shows reviews, findings by category, latency, cost per review and, when escalation is on, the share of

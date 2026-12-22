@@ -151,6 +151,8 @@ def cmd_review(args: argparse.Namespace) -> int:
     diff = Path(args.diff).read_text(encoding="utf-8")
     reviewer = Reviewer(cfg, make_provider(cfg.model), repo_root=args.repo, condition=args.condition or "")
     result = reviewer.review_diff(diff, args.title or "", args.body or "")
+    if not (result.units_reviewed or result.skipped or result.errors):
+        _log(f"nothing to review: {args.diff} changes no files of the types {', '.join(cfg.include_extensions)}")
     print(json.dumps(result.model_dump(mode="json"), indent=2))
     if args.results:
         store.append(args.results, store.make_record(result, diff=str(args.diff)))
