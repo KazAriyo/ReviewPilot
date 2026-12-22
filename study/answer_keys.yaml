@@ -53,8 +53,20 @@ P2:
       summary: mutable default list shared between calls
       tool_found: null
 P3:
-  source: to be chosen from the development cases after the v0.7 comments exist (one bug the tool finds)
-  defects: []
+  source: spotify/luigi#3491 (case rec-luigi-3491); Claude Haiku found it in 3 of 3 archived reviews
+  defects:
+    - id: P3-1
+      file: luigi/safe_extractor.py
+      line: 77
+      category: logic
+      summary: commonprefix compares characters, not folders, so /data/extract_evil counts as inside /data/extract
+      tool_found: null
 P4:
-  source: to be chosen from the development cases after the v0.7 comments exist (one bug the tool misses)
-  defects: []
+  source: pypa/pipenv#6818 (case rec-pipenv-6818); Claude Haiku missed it in 3 of 3 archived reviews
+  defects:
+    - id: P4-1
+      file: pipenv/utils/dependencies.py
+      line: 252
+      category: logic
+      summary: a condition holding "or" is joined with "and" without brackets, so the combined marker means something else
+      tool_found: null

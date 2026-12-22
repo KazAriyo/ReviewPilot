@@ -60,7 +60,8 @@ def review_row(record: dict, cases: dict[str, Case], adjudications: dict[str, di
     row = {
         "time": record.get("timestamp"), "configuration": configuration(record),
         "condition": record.get("condition") or "live", "model": record.get("model", ""),
-        "set": record.get("set", ""), "case": record.get("case_id") or f"{record.get('repo', '')}#{record.get('pr', '')}",
+        "set": record.get("set", ""),
+        "case": record.get("case_id") or f"{record.get('repo', '')}#{record.get('pr', '')}",
         "run": record.get("run", 1), "findings": len(findings),
         **{c: sum(f.category.value == c for f in findings) for c in ("logic", "security", "quality")},
         "seconds": record.get("wall_time_s") if usage else None, "cost_usd": usage.get("cost_usd"),

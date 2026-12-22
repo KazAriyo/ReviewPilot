@@ -1,0 +1,30 @@
+P1:
+  title: Add checkout totals, shipping and receipts
+  body: |
+    Adds the checkout module.
+
+    - Orders over £50 get free shipping; other orders pay £4.99.
+    - `read_receipt` returns a saved receipt for the "my receipts" page. The file name comes from the request.
+    - `send_receipt` emails the order total and says whether it was sent.
+    - Prices arrive as text, such as "12.50". `demo_app/money.py` has the money helpers.
+P2:
+  title: Add product search, coupons and pagination
+  body: |
+    Adds the store module.
+
+    - `search_products` backs the search box on the home page.
+    - `apply_coupon` takes the code a customer typed. An unknown code leaves the total unchanged.
+    - `paginate` returns one page of results. Pages are numbered from 1.
+    - `add_tag` adds a tag to a product.
+P3:
+  title: Check that an archive member stays inside the extraction folder
+  body: |
+    `safe_extract` unpacks archives that users upload. Before it writes a file, it calls the new
+    `_is_within_directory(directory, target)`, which must return True only when `target` is inside `directory`.
+P4:
+  title: Turn Pipfile entries into one marker string
+  body: |
+    A marker is a condition that says when a package is installed, such as
+    `python_version < "3.8" or sys_platform == "win32"`. A Pipfile entry can hold several conditions, some under
+    `markers` and some under their own key. `translate_markers` joins them into one string that is true only when
+    every condition is true. `os_name` is handled elsewhere and is dropped here on purpose.

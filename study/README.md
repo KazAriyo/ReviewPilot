@@ -8,24 +8,42 @@ this folder holds what the sessions and the analysis need. Everything here is fi
 | --- | --- |
 | `groups.csv` | Which pull request each group reviews in each task, and whether the tool's comments are shown |
 | `answer_keys.yaml` | The labelled defects of each pull request, with file, line and whether the tool's comments found them |
+| `build_repository.py`, `pull_requests/` | Builds the separate repository the participants use |
 | `../analysis/user_study.py` | The registered analysis; run it on the session data only after the last session |
 
 ## Preparing the pull requests
 
-1. Create a separate repository for the study, so participants never see the project's own history or labels.
-2. For each of P1 to P4, open two pull requests from identical branches: a tool copy and a plain copy. Install
-   ReviewPilot from the frozen v0.7 release on the tool copies only, with the default configuration.
-3. Let ReviewPilot review each tool copy once. Then make no further commits, so the comments never change.
-4. P1 is `demo/checkout-bugs` and P2 is `demo/seeded-bugs` from this repository. P3 and P4 are two real bugs
-   from the development cases, under 60 changed lines each, shown as new code: P3 one whose bug the tool's
-   comment finds, P4 one it misses. This choice is deliberate, so complacency can be measured, and the tool's
-   recall on these four pull requests is not reported as an accuracy result.
-5. Fill in `tool_found` for every defect in `answer_keys.yaml` and add the P3 and P4 defects from the developer's
-   fix. Commit, and record the commit in the study pack before the first session.
+The four changes were chosen before any session, from code whose results are already published:
+
+| | Change | Lines | Why |
+| --- | --- | --- | --- |
+| P1 | Checkout, written for the project | 39 | Four defects; one needs `demo_app/money.py` to see |
+| P2 | Store, written for the project | 35 | Four defects, all visible in the change |
+| P3 | Folder check, a real bug in luigi | 16 | Claude Haiku found it in 3 of 3 archived reviews |
+| P4 | Marker joining, a real bug in pipenv | 26 | Claude Haiku missed it in 3 of 3 archived reviews and commented wrongly on the same line |
+
+P3 and P4 are chosen this way on purpose, so that help and over-trust can both be measured. The tool's results on
+these four changes are therefore not reported as its accuracy.
+
+1. Build the study repository, so participants never see the project's own pull requests, whose descriptions list
+   their defects:
+
+   ```bash
+   python study/build_repository.py ../review-study --ref <commit of frozen/v0.7>
+   ```
+
+   It makes a plain copy (`p1-a`) and a tool copy (`p1-b`) of each change, with neutral descriptions that say what
+   the code should do but not what is wrong with it.
+2. Create an empty private repository on GitHub, push every branch (`git push --all`), add the `ANTHROPIC_API_KEY`
+   secret, and run the generated `review-study-open-pull-requests.sh` inside the folder.
+3. ReviewPilot reviews each `-b` copy once, when it is opened. Make no further commits, so the comments never change.
+4. Fill in `tool_found` for every defect in `answer_keys.yaml`, commit, and record the commit in the study pack
+   before the first session.
 
 ## Running a session
 
-Assign groups 1, 2, 3, 4, 1, 2, ... in booking order. Give each task 8 minutes and record the minutes used. After
+Assign groups 1, 2, 3, 4, 1, 2, ... in booking order. Participants work only in the study repository: this one is
+public and holds the answers. Give each task 8 minutes and record the minutes used. After
 the four tasks, run the usability questionnaire and the short questions, then show the answer keys and the wrong
 comments.
 
