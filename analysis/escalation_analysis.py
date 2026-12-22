@@ -88,7 +88,8 @@ def failed(record: dict) -> bool:
     return "error" in record or bool(record.get("units_not_escalated"))
 
 
-def problems(records: list[dict], cases: dict, adjudications: dict, expected: set[str], baseline: str = "C3") -> list[str]:
+def problems(records: list[dict], cases: dict, adjudications: dict, expected: set[str],
+             baseline: str = "C3") -> list[str]:
     found = []
     for arm in (baseline, f"{baseline}e"):
         runs = Counter(r["case_id"] for r in records if r["condition"] == arm)

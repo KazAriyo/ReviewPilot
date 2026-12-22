@@ -1,3 +1,4 @@
+import importlib
 import json
 import sys
 
@@ -11,9 +12,9 @@ from reviewpilot.models import Finding
 from .conftest import ROOT
 
 sys.path.insert(0, str(ROOT / "analysis"))
-import escalation_analysis
-import reproduce
-import simulate_escalation
+escalation_analysis = importlib.import_module("escalation_analysis")
+reproduce = importlib.import_module("reproduce")
+simulate_escalation = importlib.import_module("simulate_escalation")
 
 IDS = sorted((ROOT / "benchmark" / "escalation_test.txt").read_text(encoding="utf-8").split())
 

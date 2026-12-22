@@ -132,8 +132,10 @@ def comment_shares(ratings: list[dict]) -> dict:
     acted = sum(r["action"] in ("fix", "investigate") for r in right)
     return {"over_trust": {"wrong_rated_correct": trusted, "wrong_comments": len(wrong),
                            "ci95": by_participant(wrong, lambda r: r["rated"] == "correct")},
-            "useful": {"hits": useful, "n": len(right), "ci95": by_participant(right, lambda r: r["useful"] == "useful")},
-            "acted_on": {"hits": acted, "n": len(right), "ci95": by_participant(right, lambda r: r["action"] in ("fix", "investigate"))}}
+            "useful": {"hits": useful, "n": len(right),
+                       "ci95": by_participant(right, lambda r: r["useful"] == "useful")},
+            "acted_on": {"hits": acted, "n": len(right),
+                         "ci95": by_participant(right, lambda r: r["action"] in ("fix", "investigate"))}}
 
 
 def sus_score(row: dict) -> float:

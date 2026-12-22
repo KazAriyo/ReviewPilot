@@ -253,7 +253,7 @@ def test_semgrep_problems_never_stop_a_review(tmp_path, monkeypatch):
         raise subprocess.TimeoutExpired("semgrep", 1)
     monkeypatch.setattr("reviewpilot.static.shutil.which", lambda name: name)
     monkeypatch.setattr("reviewpilot.static.subprocess.run", slow)
-    assert run_semgrep(["a.py"], tmp_path) == []
+    assert not run_semgrep(["a.py"], tmp_path)
     long = {"results": [{"path": "a.py", "start": {"line": 1}, "end": {"line": 1}, "check_id": "x",
                          "extra": {"message": "m" * 5000}}]}
     monkeypatch.setattr("reviewpilot.static._run_json", lambda *a: long)

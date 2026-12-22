@@ -31,26 +31,26 @@ def tally(records: list[dict], cases: dict, adjudications: dict, sets: set[str],
             "right": right, "wrong": wrong, "precision": round(right / (right + wrong), 3) if right + wrong else None}
 
 
-def report(records: list[dict], cases: dict, adjudications: dict) -> dict:
-    out: dict = {}
-    for condition, model in SETUPS.items():
-        mine = [r for r in records if r["condition"] == condition and r["model"] == model]
+def views(records: list[dict], cases: dict, adjudications: dict) -> dict:
+    def score(sets, *args, **kwargs):
+        return tally(records, cases, adjudications, set(sets), *args, **kwargs)
+    return {
+        "seeded": score(["D1-test"]),
+        "seeded_with_clean_changes": score(["D1-test", "D1-clean"]),
+        "seeded_any_category": score(["D1-test"], strict=False),
+        "seeded_by_category": {c: score(["D1-test"], category=c) for c in ("logic", "security", "quality")},
+        "seeded_inline_only": score(["D1-test"], is_inline),
+        "real": score(["D2"]),
+        "real_location_only": score(["D2"], judged=False),
+        "real_inline_only": score(["D2"], is_inline),
+        "recent": score(["D5"]),
+        "recent_inline_only": score(["D5"], is_inline),
+    }
 
-        def score(sets, *args, **kwargs):
-            return tally(mine, cases, adjudications, set(sets), *args, **kwargs)
-        out[condition] = {
-            "seeded": score(["D1-test"]),
-            "seeded_with_clean_changes": score(["D1-test", "D1-clean"]),
-            "seeded_any_category": score(["D1-test"], strict=False),
-            "seeded_by_category": {c: score(["D1-test"], category=c) for c in ("logic", "security", "quality")},
-            "seeded_inline_only": score(["D1-test"], is_inline),
-            "real": score(["D2"]),
-            "real_location_only": score(["D2"], judged=False),
-            "real_inline_only": score(["D2"], is_inline),
-            "recent": score(["D5"]),
-            "recent_inline_only": score(["D5"], is_inline),
-        }
-    return out
+
+def report(records: list[dict], cases: dict, adjudications: dict) -> dict:
+    return {condition: views([r for r in records if r["condition"] == condition and r["model"] == model],
+                             cases, adjudications) for condition, model in SETUPS.items()}
 
 
 def main() -> None:
