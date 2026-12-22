@@ -166,7 +166,7 @@ def analyse(data: Path, keys_path: Path) -> dict:
         "complacency": complacency(detections, tool, keys),
         "comments": comment_shares(read_csv(data / "ratings.csv")),
         "sus": {"mean": round(mean(sus), 1), "ci95": t_mean(sus), "benchmark": SUS_BENCHMARK,
-                "above_benchmark": t_mean(sus)[0] > SUS_BENCHMARK},
+                "mean_at_benchmark": mean(sus) >= SUS_BENCHMARK, "above_benchmark": t_mean(sus)[0] > SUS_BENCHMARK},
     }
 
 

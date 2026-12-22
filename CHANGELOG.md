@@ -61,8 +61,8 @@ with a notice. The C7 study is withdrawn before any test run; the escalation tes
 - Every dropped or merged finding is kept in the run's record with its reason.
 - The registered escalation analysis stops unless each of the 107 bugs in `benchmark/escalation_test.txt` has three
   judged reviews in each arm; the offline escalation interval resamples bugs, not (setup, bug) pairs.
-- User study: the main test compares within the two arrangements of the crossover, usability needs the whole interval
-  above 68, and the analysis refuses to run while an answer key is incomplete.
+- User study: the analysis also compares within the two arrangements of the crossover and checks usability against the
+  whole interval (both proposed to the supervisor beside the approved rules), and refuses to run while an answer key is incomplete.
 - Evaluation: failed reviews are left out of the scores and counted, a repeated command continues where it stopped, and
   verdicts already paid for survive a judge failure.
 
