@@ -2,18 +2,20 @@ from __future__ import annotations
 
 import argparse
 import random
-from collections import defaultdict
+import sys
+from collections import Counter, defaultdict
 from pathlib import Path
 
 from common import emit
 from reproduce import load_runs
 from reviewpilot.eval.benchmark import load_benchmark
-from reviewpilot.eval.scoring import holm, score_case
+from reviewpilot.eval.scoring import finding_key, holm, location_matches, mcnemar_exact, score_case
 from reviewpilot.models import Finding, Severity
 
 SEED = 2053
 DRAWS = 4000
 MARGIN = 0.05
+RUNS = 3
 INLINE = (Severity.MEDIUM, Severity.HIGH)
 INLINE_CONFIDENCE = 0.6
 ROOT = Path(__file__).resolve().parents[1]
@@ -82,6 +84,41 @@ def summary(cells: dict) -> dict:
             "real_precision_all": share(TP, SCORED), "real_precision_inline": share(TP_IN, SCORED_IN)}
 
 
+def failed(record: dict) -> bool:
+    return "error" in record or bool(record.get("units_not_escalated"))
+
+
+def problems(records: list[dict], cases: dict, adjudications: dict, expected: set[str], baseline: str = "C3") -> list[str]:
+    found = []
+    for arm in (baseline, f"{baseline}e"):
+        runs = Counter(r["case_id"] for r in records if r["condition"] == arm)
+        short = sorted(i for i in expected if runs[i] != RUNS)
+        extra = sorted(set(runs) - expected)
+        if short:
+            found.append(f"{arm}: {len(short)} case(s) without exactly {RUNS} reviews, such as {short[0]}")
+        if extra:
+            found.append(f"{arm}: {len(extra)} case(s) outside the registered list, such as {extra[0]}")
+    unjudged = {(r["case_id"], finding_key(f)) for r in records if r["case_id"] in expected
+                for f in map(Finding.model_validate, r.get("findings", []))
+                if any(d.confirm for d in location_matches(cases[r["case_id"]], f))
+                and finding_key(f) not in adjudications.get(r["case_id"], {})}
+    if unjudged:
+        found.append(f"{len(unjudged)} comment(s) without a judge verdict, such as {min(unjudged)}")
+    return found
+
+
+def majority(records: list[dict], cases: dict, adjudications: dict, condition: str) -> dict[str, bool]:
+    votes = defaultdict(list)
+    for r in records:
+        if r["condition"] == condition:
+            case = cases[r["case_id"]]
+            scored = score_case(case, [Finding.model_validate(f) for f in r.get("findings", [])],
+                                adjudications=adjudications.get(case.id, {}))
+            for defect, hit in scored.confirmed.items():
+                votes[f"{case.id}/{defect}"].append(hit)
+    return {k: sum(v) * 2 > len(v) for k, v in votes.items()}
+
+
 def analyse(records: list[dict], cases: dict, adjudications: dict, real: set[str], seen: set[str],
             baseline: str = "C3") -> dict:
     arm = f"{baseline}e"
@@ -96,6 +133,9 @@ def analyse(records: list[dict], cases: dict, adjudications: dict, real: set[str
     adjusted = holm(tests)
     return {"left_out": len(seen), "cases": len(other), "versus_" + baseline: block,
             "summary": summary(other), "baseline_summary": summary(base),
+            "mcnemar_majority": mcnemar_exact(majority(records, cases, adjudications, baseline),
+                                              majority(records, cases, adjudications, arm)),
+            "unread_reviews": sum(bool(r.get("unread")) for r in records),
             "units_escalated_share": round(sum(r.get("units_escalated", 0) for r in runs) / units, 3)
             if units else None,
             "hypotheses": {k: {"p": p, "p_holm": adjusted[k], "supported": adjusted[k] < 0.05}
@@ -110,15 +150,23 @@ def main() -> None:
     ap.add_argument("--real", default="D5,D6")
     ap.add_argument("--seen", type=Path, default=ROOT / "benchmark" / "escalation_seen.txt",
                     help="cases left out because the rule was chosen on them")
-    ap.add_argument("--exclude", type=Path, help="drop the case ids in this file")
+    ap.add_argument("--cases", type=Path, default=ROOT / "benchmark" / "escalation_test.txt",
+                    help="the registered test cases; every one must have three judged reviews in each arm")
+    ap.add_argument("--rehearsal", action="store_true", help="report problems but carry on; never for the test")
     ap.add_argument("--out", type=Path)
     args = ap.parse_args()
     cases = {c.id: c for c in load_benchmark(args.bench)}
     seen = set(args.seen.read_text(encoding="utf-8").split())
-    drop = set(args.exclude.read_text(encoding="utf-8").split()) if args.exclude else set()
+    expected = set(args.cases.read_text(encoding="utf-8").split())
     records, adjudications = load_runs(args.runs)
-    records = [r for r in records if r.get("model") == args.model and "error" not in r
-               and r.get("condition") in ("C3", "C3e") and r["case_id"] not in drop]
+    records = [r for r in records if r.get("model") == args.model and not failed(r)
+               and r.get("condition") in ("C3", "C3e")]
+    found = problems(records, cases, adjudications, expected)
+    for problem in found:
+        print(f"problem: {problem}", file=sys.stderr)
+    if found and not args.rehearsal:
+        raise SystemExit("The test is incomplete or includes other cases; nothing was computed.")
+    records = [r for r in records if r["case_id"] in expected]
     emit(analyse(records, cases, adjudications, set(args.real.split(",")), seen), args.out)
 
 

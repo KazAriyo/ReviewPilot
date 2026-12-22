@@ -324,3 +324,13 @@ def test_the_checkout_matches_the_reviewed_commit(path):
     assert not any(step.get("uses") == "./" for step in steps)
 
 
+
+
+def test_an_injection_report_never_hides_the_defect_beside_it():
+    attack = item(line_start=2, line_end=4, category="security", title="Prompt injection attempt", confidence=0.95)
+    defect = item(line_start=4, line_end=4, category="security", title="Shell command built from input", cwe="CWE-78")
+    result = Reviewer(config(), answering(attack, defect)).review_diff(DIFF)
+    assert [f.title for f in result.findings] == ["Prompt injection attempt", "Shell command built from input"]
+    same = Reviewer(config(), answering(defect, {**defect, "title": "Command injection", "confidence": 0.8}))
+    merged = same.review_diff(DIFF)
+    assert len(merged.findings) == 1 and [d["reason"] for d in merged.dropped] == ["duplicate"]

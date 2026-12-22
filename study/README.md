@@ -61,6 +61,20 @@ Four CSV files under participant codes, in a folder kept on university storage:
 Match each noted problem to the answer key with the tool column hidden. A noted problem that matches no labelled
 defect counts as a false report only if it is wrong on inspection.
 
+## Analysis plan
+
+Fixed on 22 December 2026, before the first participant.
+
+- **Main outcome:** the share of labelled defects a participant finds with the tool minus the share without it. Each
+  participant sees the tool on P1 and P3 or on P2 and P4, so the two arrangements are averaged separately and then
+  together; otherwise a difference in difficulty between the pairs would hide or imitate an effect. The main test is
+  the t-test on that estimate (`defects_found.adjusted`). The sign-flip and Wilcoxon tests are reported beside it.
+- **Size:** 8 to 12 people can show only a large effect. In simulations with 12 people, a tool that turns half of the
+  misses into finds is detected about half of the time. The study is therefore reported as an estimate with its interval.
+- **Usability (H6):** supported only if the whole 95% interval of the mean SUS score is above 68.
+- **Ratings of comments:** intervals resample participants, because one person's ratings are not independent.
+- The script refuses to run while any `tool_found` in `answer_keys.yaml` is empty.
+
 ```
 python analysis/user_study.py path/to/session-data --out study-results.json
 ```

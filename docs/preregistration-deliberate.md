@@ -188,3 +188,25 @@ their margin, Holm family and bootstrap seed 2053. The escalation rule is the on
 **Analysis:** `analysis/escalation_analysis.py` takes the H16 and H17 path out of `analysis/deliberate_analysis.py`
 (`archive/before-simplification`). On the same records it gives identical differences, intervals, p-values and
 decisions; the check was run on archived D5 reviews before any test-set review existed.
+
+## 10. Amendment 3 (22 December 2026)
+
+Written before any test-set review in either arm. An independent check of the analysis, run on synthetic records, found
+ways in which an incomplete run could give a false result. The hypotheses, margin, Holm family, seed, escalation rule
+and formulas are unchanged.
+
+- **The cases are listed.** `benchmark/escalation_test.txt` holds the 107 bugs of Amendment 1 (58 from D5, 49 from
+  D6). `analysis/escalation_analysis.py` stops unless each has exactly three reviews in each arm, no other case is
+  present and every comment that matches a bug has a judge verdict. A comment without a verdict had counted as correct
+  in O2.
+- **Failed escalations** count as failed reviews and are repeated, not analysed as C3e reviews. Answers that could not
+  be read stay in as reviews that found nothing, and their number is reported.
+- **Exact McNemar** on per-bug majority detection is reported beside H16 and H17, as section 6 says; it had been left
+  out when the script was extracted for Amendment 2.
+- **Power.** The figure of 0.96 in Amendment 1 treated the gain on 30 bugs as exact. That gain (0.067) comes from 3
+  of the 30 bugs, and its interval is 0.00 to 0.16 when bugs are resampled. In the check's simulations, power for H16
+  is about 0.8 if the true gain is 0.067 and about 0.5 if it is 0.04, before Holm correction. No power was registered
+  for H17: "not supported" will not be read as "precision fell".
+- **The reviewer** used by both arms is v0.7, frozen after this amendment. It contains the fixes of 22 December
+  (`CHANGELOG.md`). The prompts of all 458 benchmark cases are unchanged by them. One fix changes output: a report of
+  a prompt-injection attempt is no longer merged with another finding. No D5 or D6 change contains an attack.

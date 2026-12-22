@@ -100,7 +100,10 @@ class Reviewer:
 
         if units and len(result.errors) == len(units):
             raise ProviderError(f"every review unit failed; first error: {result.errors[0]}")
-        kept = dedupe([f for f in found if self.cfg.passes_threshold(f.severity, f.confidence)])
+        passed = [f for f in found if self.cfg.passes_threshold(f.severity, f.confidence)]
+        kept = dedupe(passed)
+        result.dropped += [{"file": f.file, "line": f.line_start, "title": f.title, "reason": "duplicate"}
+                           for f in passed if not any(f is k for k in kept)]
         kept.sort(key=lambda f: (-f.severity.rank, -f.confidence))
         result.over_limit = max(0, len(kept) - self.cfg.max_comments)
         result.findings = sorted(kept[: self.cfg.max_comments], key=lambda f: (f.file, f.line_start))

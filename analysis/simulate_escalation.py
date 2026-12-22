@@ -102,13 +102,16 @@ def gain(base: dict, other: dict, keys: list, tier: str, reps: int = 4000, seed:
     def found(tab: dict, key) -> float:
         return sum(r[tier][2] for r in tab[key]) / len(tab[key])
 
-    diffs = [found(other, k) - found(base, k) for k in keys]
+    by_bug: dict[str, float] = defaultdict(float)
+    for k in keys:
+        by_bug[k[1]] += found(other, k) - found(base, k)
+    diffs = list(by_bug.values())
     defects = sum(base[k][0]["defects"] for k in keys)
     if not defects:
         return {"gain": 0.0, "ci95": [0.0, 0.0]}
     rng = random.Random(seed)
     boot = sorted(sum(rng.choice(diffs) for _ in diffs) / defects for _ in range(reps))
-    return {"gain": round(sum(diffs) / defects, 3),
+    return {"gain": round(sum(diffs) / defects, 3), "bugs": len(diffs), "bugs_that_changed": sum(d != 0 for d in diffs),
             "ci95": [round(boot[int(0.025 * reps)], 3), round(boot[int(0.975 * reps) - 1], 3)]}
 
 

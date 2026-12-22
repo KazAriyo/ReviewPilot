@@ -37,6 +37,8 @@ with a notice. The C7 study is withdrawn before any test run; the escalation tes
   workspace.
 - File names and verifier candidates are fenced as untrusted in prompts; HTML, hidden markers, `www.` links and
   every form of @-mention are neutralised in posted text.
+- A report of a prompt-injection attempt is never merged with another finding. The merge is the likely cause of the
+  three reviews in the main evaluation that reported the attack but not the defect beside it.
 - Form feeds and other unusual line breaks can no longer hide code from the reviewer or shift line numbers.
 - The weakness id must be a CWE number; links rebuilt from entities or reference definitions, mentions after an
   underscore and keys split by a hidden comment are neutralised.
@@ -56,6 +58,11 @@ with a notice. The C7 study is withdrawn before any test run; the escalation tes
 - Over-long messages, a numeric CWE or a missing file name no longer lose a finding.
 - Dropped GitHub connections are retried and a review is never posted twice; Semgrep failures no longer stop a review.
 - Findings over `max_comments` are counted in the summary; one-click suggestions appear only when switched on.
+- Every dropped or merged finding is kept in the run's record with its reason.
+- The registered escalation analysis stops unless each of the 107 bugs in `benchmark/escalation_test.txt` has three
+  judged reviews in each arm; the offline escalation interval resamples bugs, not (setup, bug) pairs.
+- User study: the main test compares within the two arrangements of the crossover, usability needs the whole interval
+  above 68, and the analysis refuses to run while an answer key is incomplete.
 - Evaluation: failed reviews are left out of the scores and counted, a repeated command continues where it stopped, and
   verdicts already paid for survive a judge failure.
 

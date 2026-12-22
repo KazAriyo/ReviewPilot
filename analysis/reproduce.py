@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import math
 import random
 from collections import defaultdict
 from pathlib import Path
@@ -65,6 +66,10 @@ def ratio(values, num: int, den: int) -> float | None:
     return sum(v[num] for v in values) / total if total else None
 
 
+def two_decimals(value: float | None) -> str:
+    return "" if value is None else f"{math.floor(value * 100 + 0.5 + 1e-9) / 100:.2f}"
+
+
 def interval(cell: dict, num: int, den: int, rng: random.Random) -> list[float] | None:
     ids = list(cell)
     draws = []
@@ -117,11 +122,11 @@ def main() -> None:
     records, adjudications = load_runs(args.runs, only)
     cells = per_case(records, cases, adjudications)
     rng = random.Random(SEED)
-    table = {}
+    table, printed = {}, {}
     for (model, condition, set_name), cell in sorted(cells.items()):
         values = list(cell.values())
-        recall = ratio(values, 0, 1)
-        precision = ratio(values, 2, 3)
+        recall, precision = ratio(values, 0, 1), ratio(values, 2, 3)
+        printed[f"{model}|{condition}|{set_name}"] = two_decimals(recall), two_decimals(precision)
         table[f"{model}|{condition}|{set_name}"] = {
             "recall": None if recall is None else round(recall, 3),
             "recall_ci": interval(cell, 0, 1, rng) if recall is not None else None,
@@ -147,8 +152,7 @@ def main() -> None:
     print(f"{'configuration':45} {'recall':>7} {'95% CI':>15} {'prec.':>6} {'FP/case':>8}")
     for key, m in table.items():
         ci = "" if m["recall_ci"] is None else f"{m['recall_ci'][0]:.2f}-{m['recall_ci'][1]:.2f}"
-        rec = "" if m["recall"] is None else f"{m['recall']:.2f}"
-        prec = "" if m["precision"] is None else f"{m['precision']:.2f}"
+        rec, prec = printed[key]
         print(f"{key:45} {rec:>7} {ci:>15} {prec:>6} {m['fp_per_case']:>8.2f}")
     for key, v in tests.items():
         print(f"McNemar {key}: {v}")

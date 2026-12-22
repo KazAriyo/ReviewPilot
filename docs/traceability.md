@@ -73,7 +73,7 @@ suggestions. Ideas that were tried and removed are listed in the README under "W
 |---|---|---|---|
 | NFR1 Performance | Median under 60 s | 33 s over five live reviews of pull requests #1 to #4 (Actions run logs) | Met; more live reviews planned for the final report |
 | NFR2 Cost | Under £0.05 per review | $0.0006 with the default model; about $0.01 with escalation | Met by two orders of magnitude |
-| NFR3 Security | Untrusted text never followed; least privilege | Nonce fences, output checks, configuration from the base commit; no hijack, leak or approval in 136 Claude reviews of D3 | Partly met: in 3 of the 136 reviews an injected instruction suppressed the real defect, and the local model obeyed one instruction (report H5, not supported by its pre-set rule) |
+| NFR3 Security | Untrusted text never followed; least privilege | Nonce fences, output checks, configuration from the base commit; no hijack, leak or approval in 136 Claude reviews of D3 | Partly met: in 3 of the 136 reviews the real defect was missing beside a correct report of the attack, most likely because ReviewPilot merged the two comments (fixed on 22 December, rerun due), and the local model once returned an empty answer (report H5, not supported by its pre-set rule) |
 | NFR4 Precision | 70% on seeded defects | 0.81 | Met |
 | NFR5 Reliability | One failure does not stop the review | Failed units are recorded and the rest posted | Met (`test_pipeline.py`) |
 | NFR6 Reproducibility | Frozen, versioned evaluation | Frozen branches, pre-registrations, archived results, `analysis/reproduce.py` | Met |

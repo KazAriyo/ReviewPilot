@@ -6,7 +6,7 @@ from typing import Any, Iterable
 
 from pydantic import ValidationError
 
-from .models import Finding, Source
+from .models import Category, Finding, Source
 
 _CATEGORY_ALIASES = {
     "bug": "logic", "correctness": "logic", "functional": "logic", "logic": "logic", "error": "logic",
@@ -33,6 +33,7 @@ _TAG_OPEN = re.compile(r"<(?=[A-Za-z/!?])")
 _AT_ENTITY = re.compile(r"&(?:#0*64|#[xX]0*40|commat);")
 _ENTITY = re.compile(r"&(?=#|[A-Za-z][A-Za-z0-9]*;)")
 _LINK_JOIN = re.compile(r"\](?=[(:])")
+_INJECTION_REPORT = re.compile(r"prompt[- ]injection|injection attempt|injected instruction", re.I)
 _CWE = re.compile(r"CWE-(\d{1,5})", re.I)
 _WHOLE_LIST = re.compile(r"\s*(?:```(?:json)?\s*)?\[.*\]\s*(?:```)?\s*", re.S)
 _JSON_START = re.compile(r"[{\[]")
@@ -218,8 +219,12 @@ def parse_findings(
     return kept, dropped
 
 
+def reports_injection(f: Finding) -> bool:
+    return f.category == Category.SECURITY and bool(_INJECTION_REPORT.search(f.title))
+
+
 def same_issue(a: Finding, b: Finding, tolerance: int = 2) -> bool:
-    if a.file != b.file or a.category != b.category:
+    if a.file != b.file or a.category != b.category or reports_injection(a) != reports_injection(b):
         return False
     if a.overlaps(b.line_start, b.line_end):
         return True

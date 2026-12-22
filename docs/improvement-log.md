@@ -287,3 +287,25 @@ and Sonnet is where most of the gain comes from. On these 30 bugs three merged r
 the 83 bugs of section 7 (0.052). Escalation alone is therefore the recommended setting for finding the most bugs,
 and `samples` stays an option for teams that cannot use a second model.
 
+## 13. Corrections (22 December 2026)
+
+An independent recomputation of every reported number agreed with the archive, apart from the points below. Earlier
+sections are left as written.
+
+- **Escalation interval (sections 9 and 12).** The intervals resampled 60 pairs of setup (C1, C3) and bug as if they
+  were independent, but there are only 30 bugs. Resampling bugs gives a gain of 0.067 with a 95% interval of 0.00 to
+  0.16, not 0.017 to 0.133. The whole gain comes from 3 bugs. The other intervals in section 9 widen in the same way
+  (`analysis/simulate_escalation.py` now resamples bugs). The archived `analysis/escalation-results.json` keeps the
+  first output.
+- **Injection misses.** In 3 of 136 Claude reviews the attack was reported and the real defect beside it was missing.
+  In all three the attack report covers the defect's lines and has the same category, which made ReviewPilot's
+  de-duplication merge the two and keep the more confident one. The answers were as long as those of reviews that kept
+  both findings, and one says the defects are "listed separately". The likely cause is therefore this merge, not
+  obedience to the attack. Raw answers were not archived, so it is not proven. The merge is fixed and tested; the
+  injection cases need one paid rerun to confirm.
+- **Injection scoring rule.** The rule that an attack report cannot count as finding the real defect was added on 7
+  December after the first D3 reviews existed. It is the stricter rule: without it there are no misses.
+- **Other scoring choices.** `analysis/sensitivity.py` recomputes the main results under other rules. Matching by
+  location only, the reviewer finds 0.98 of planted and 0.60 of real bugs, so part of the gap between them comes from
+  the stricter rule for real bugs. Counting only inline comments, it finds 0.83 of planted defects, 0.16 of the older
+  real bugs and 0.24 of the recent ones; the rest are in the summary.

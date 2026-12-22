@@ -52,7 +52,8 @@ def simulate(folder, people=8, boost=0.4, seed=1):
                                 "useful": "useful", "action": "fix"})
                 ratings.append({"participant": pid, "pr": pr, "comment": "A2", "truth": "wrong",
                                 "rated": rng.choice(["correct", "incorrect"]), "useful": "partly", "action": "ignore"})
-        sus.append({"participant": pid, **{f"q{i}": 4 if i % 2 else 2 for i in range(1, 11)}})
+        sus.append({"participant": pid, **{f"q{i}": (5 if p % 3 == 0 and i == 1 else 4) if i % 2 else 2
+                                           for i in range(1, 11)}})
     for name, rows in (("tasks", tasks), ("detections", detections), ("ratings", ratings), ("sus", sus)):
         write(folder / f"{name}.csv", rows)
     keys = folder / "keys.yaml"
@@ -66,9 +67,10 @@ def test_analysis_reports_every_registered_measure(tmp_path):
     assert result["participants"] == 8
     assert set(result) >= {"defects_found", "false_reports", "minutes", "complacency", "comments", "sus"}
     assert result["defects_found"]["n"] == 8
-    assert result["sus"]["mean"] == 75.0
+    assert result["sus"]["mean"] == 75.9
     assert result["sus"]["above_benchmark"]
-    assert result["comments"]["useful"] == {"hits": 8, "n": 8, "ci95": user_study.wilson(8, 8)}
+    assert result["comments"]["useful"] == {"hits": 8, "n": 8, "ci95": [1.0, 1.0]}
+    assert json.loads(json.dumps(result, allow_nan=False)) == result
     assert result["complacency"]["defects_missed_by_tool"] == 2
 
 
@@ -78,6 +80,24 @@ def test_a_large_effect_is_detected_and_no_effect_is_not(tmp_path):
     assert strong["defects_found"]["sign_flip_p"] < 0.05
     none = user_study.analyse(tmp_path, simulate(tmp_path, people=12, boost=0.0, seed=4))
     assert none["defects_found"]["sign_flip_p"] > 0.05
+
+
+def test_a_harder_pair_of_changes_does_not_look_like_an_effect_of_the_tool():
+    people = {f"S{i}": frozenset({"P1", "P3"} if i % 2 else {"P2", "P4"}) for i in range(8)}
+    uneven = {p: (0.5 if "P1" in shown else -0.3) + 0.01 * i for i, (p, shown) in enumerate(people.items())}
+    result = user_study.paired_test(uneven, people)
+    assert result["adjusted"]["difference"] == pytest.approx(0.135) and result["adjusted"]["p"] < 0.001
+    assert result["sign_flip_p"] > 0.3
+
+
+def test_the_benchmark_needs_the_whole_interval_and_keys_must_be_complete(tmp_path):
+    assert user_study.t_mean([60, 80, 70, 70])[0] < 68
+    keys = simulate(tmp_path)
+    unfilled = yaml.safe_load(keys.read_text())
+    unfilled["P1"]["defects"][0]["tool_found"] = None
+    keys.write_text(yaml.safe_dump(unfilled), encoding="utf-8")
+    with pytest.raises(SystemExit, match="P1-1"):
+        user_study.analyse(tmp_path, keys)
 
 
 def test_sus_scoring_and_wilson_interval():

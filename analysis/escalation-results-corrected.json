@@ -1,0 +1,137 @@
+{
+ "pairs": {
+  "train": 236,
+  "holdout": 60
+ },
+ "selection": "highest training recall with escalation rate <= 0.4 and inline precision no more than 0.02 below the cheap model alone",
+ "chosen": "security=False, doubt=True, silent>=4, union",
+ "cheap_only": {
+  "train": {
+   "escalation_rate": 0.0,
+   "cost_per_review": 0.0005,
+   "all_recall": 0.7891,
+   "all_precision": 0.6868,
+   "inline_recall": 0.6726,
+   "inline_precision": 0.8786
+  },
+  "holdout": {
+   "escalation_rate": 0.0,
+   "cost_per_review": 0.0008,
+   "all_recall": 0.3167,
+   "all_precision": 0.3725,
+   "inline_recall": 0.2667,
+   "inline_precision": 0.6486
+  },
+  "real_train": {
+   "escalation_rate": 0.0,
+   "cost_per_review": 0.0006,
+   "all_recall": 0.6333,
+   "all_precision": 0.5802,
+   "inline_recall": 0.4889,
+   "inline_precision": 0.8341
+  },
+  "real_holdout": {
+   "escalation_rate": 0.0,
+   "cost_per_review": 0.0008,
+   "all_recall": 0.3167,
+   "all_precision": 0.3725,
+   "inline_recall": 0.2667,
+   "inline_precision": 0.6486
+  }
+ },
+ "strong_only": {
+  "train": {
+   "escalation_rate": 1.0,
+   "cost_per_review": 0.0091,
+   "all_recall": 0.8186,
+   "all_precision": 0.7227,
+   "inline_recall": 0.7124,
+   "inline_precision": 0.8956
+  },
+  "holdout": {
+   "escalation_rate": 1.0,
+   "cost_per_review": 0.0135,
+   "all_recall": 0.3667,
+   "all_precision": 0.44,
+   "inline_recall": 0.2167,
+   "inline_precision": 0.7222
+  },
+  "real_train": {
+   "escalation_rate": 1.0,
+   "cost_per_review": 0.0108,
+   "all_recall": 0.7083,
+   "all_precision": 0.6855,
+   "inline_recall": 0.575,
+   "inline_precision": 0.9221
+  },
+  "real_holdout": {
+   "escalation_rate": 1.0,
+   "cost_per_review": 0.0135,
+   "all_recall": 0.3667,
+   "all_precision": 0.44,
+   "inline_recall": 0.2167,
+   "inline_precision": 0.7222
+  }
+ },
+ "chosen_results": {
+  "train": {
+   "escalation_rate": 0.3588,
+   "cost_per_review": 0.0042,
+   "all_recall": 0.8319,
+   "all_precision": 0.6746,
+   "inline_recall": 0.7448,
+   "inline_precision": 0.8699
+  },
+  "holdout": {
+   "escalation_rate": 0.6833,
+   "cost_per_review": 0.0097,
+   "all_recall": 0.3833,
+   "all_precision": 0.377,
+   "inline_recall": 0.3056,
+   "inline_precision": 0.6548
+  },
+  "real_train": {
+   "escalation_rate": 0.4889,
+   "cost_per_review": 0.0062,
+   "all_recall": 0.7056,
+   "all_precision": 0.5786,
+   "inline_recall": 0.6056,
+   "inline_precision": 0.8633
+  },
+  "real_holdout": {
+   "escalation_rate": 0.6833,
+   "cost_per_review": 0.0097,
+   "all_recall": 0.3833,
+   "all_precision": 0.377,
+   "inline_recall": 0.3056,
+   "inline_precision": 0.6548
+  }
+ },
+ "holdout_real_recall_gain": {
+  "gain": 0.067,
+  "bugs": 30,
+  "bugs_that_changed": 3,
+  "ci95": [
+   0.0,
+   0.161
+  ]
+ },
+ "holdout_real_inline_recall_gain": {
+  "gain": 0.039,
+  "bugs": 30,
+  "bugs_that_changed": 3,
+  "ci95": [
+   0.0,
+   0.094
+  ]
+ },
+ "train_real_recall_gain": {
+  "gain": 0.072,
+  "bugs": 60,
+  "bugs_that_changed": 7,
+  "ci95": [
+   0.019,
+   0.136
+  ]
+ }
+}

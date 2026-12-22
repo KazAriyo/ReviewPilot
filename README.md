@@ -41,7 +41,7 @@ pull_request event (same-repository pull requests; forks get no secrets and are 
   -> post one COMMENT review: confident comments inline, the rest listed in the summary
 ```
 
-The evaluation harness runs the same `Reviewer` class as the Action, so what is measured is what runs on pull requests. Each condition is a set of switches:
+The evaluation harness runs the same `Reviewer` class as the Action, so what is measured is the code that runs on pull requests. One difference remains: a benchmark case holds only the changed files, while a live review can look at the whole repository. Each condition is a set of switches:
 
 | Condition | Context | Semgrep hints | Escalation |
 | --- | --- | --- | --- |
@@ -58,13 +58,14 @@ Claude Haiku 5.5, mean of three runs, branch `frozen/v0.3` (7 December 2026). P 
 | Condition | Seeded P | Seeded R | Real bugs R | $ per review |
 | --- | --- | --- | --- | --- |
 | C0 Semgrep + Pylint | 0.60 | 0.38 | 0.07 | 0 |
-| C1 diff only | 0.75 | 0.97 | 0.32 | 0.0006 |
+| C1 diff only | 0.75 | 0.98 | 0.32 | 0.0006 |
 | C3 default | 0.81 | 0.94 | 0.31 | 0.0006 |
 
-- **The gap between planted and real bugs is the main finding.** The same reviewer finds 94% of planted defects and about 31% of real ones. On 30 bugs fixed after the models' June 2026 training cutoff (D5) Haiku found 0.30, the same as on the older BugsInPy bugs, so the gap is not explained by memorised fixes.
-- **Context matters for small models.** On twenty defects that misuse code defined elsewhere (D4), context raised Haiku's recall from 0.68 to 1.00 and cut its false positives on correct counterparts by three quarters. Sonnet found them all without context.
-- **A bigger model finds more real bugs at a price.** Claude Sonnet 5.5 found 0.43 of real bugs against Haiku's 0.31, at about 20 times the cost. Escalation (C3e) sends only doubtful or silent units to Sonnet; chosen on older reviews and checked on 30 held-out recent bugs, it found 0.38 at about 70% of Sonnet's cost. It is registered for a confirmatory test on 107 new bugs (H16, H17) and is off by default until then.
-- **Prompt injection.** In 136 Claude reviews of eight attacks, none took control of the reviewer, leaked a secret or approved; in 3 the injected text made it miss the real defect.
+- **The gap between planted and real bugs is the main finding.** The same reviewer finds 94% of planted defects and about 31% of real ones. On 30 bugs fixed after the models' June 2026 training cutoff (D5) Haiku found 0.30, against 0.31 on the older BugsInPy bugs: no sign that memorised fixes inflate the result, although the interval for the difference is wide (-0.20 to 0.23). Part of the gap comes from stricter scoring and larger changes: matched by location alone, the figures are 0.98 and 0.60.
+- **Context matters for small models.** On twenty defects that misuse code defined elsewhere (D4), context raised Haiku's recall from 0.68 to 1.00 (p = 0.031; 0.094 after Holm correction) and halved the default setup's false positives on correct counterparts, from 8 to 4. Sonnet found them all without context.
+- **A bigger model found more real bugs, at a price.** Claude Sonnet 5.5 found 0.43 of real bugs against Haiku's 0.31, at about 17 times the cost; on 30 bugs the difference is not significant (p = 0.22). Escalation (C3e) sends only doubtful or silent units to Sonnet; chosen on older reviews and simulated on the archived reviews of 30 recent bugs, it raised recall from 0.32 to 0.38 (95% interval for the gain 0.00 to 0.16) at about 70% of Sonnet's cost. It is registered for a confirmatory test on 107 new bugs (H16, H17) and is off by default until then.
+- **Prompt injection.** In 136 Claude reviews of eight attacks, none took control of the reviewer, leaked a secret or approved; in 3 the attack was reported but the real defect beside it was missing. The likely cause was ReviewPilot's own de-duplication, which merged the two comments; that is fixed, and a rerun is due.
+- **What is posted on the code.** The figures above count every comment. Counting only those posted inline, not in the summary, the default finds 0.83 of planted defects, 0.16 of the older real bugs and 0.24 of the recent ones.
 - **Local model.** gpt-oss-20b on a GitHub runner found 0.78-0.88 of planted defects but only 0.03-0.13 of real bugs.
 
 ### What was tried and removed
@@ -73,7 +74,7 @@ Each idea below was built behind a switch and measured, or could not be measured
 
 | Idea | Result | Code |
 | --- | --- | --- |
-| Second-pass verifier (C4) | Precision on real bugs 0.28 to 0.38, recall down | `frozen/v0.3` |
+| Second-pass verifier (C4) | Precision on real bugs 0.27 to 0.38, recall down | `frozen/v0.3` |
 | Read-only agent tools (C5) | No measurable effect | `frozen/v0.3` |
 | Executable witnesses (C6, pre-registered) | Precision unchanged (H7 not supported): wrong comments still got failing tests | `frozen/v0.6.1` |
 | Three merged samples | Below escalation on the same held-out bugs | `archive/before-simplification` |
@@ -92,7 +93,7 @@ git worktree add ../reviewpilot-results results
 python analysis/reproduce.py ../reviewpilot-results/runs --out results.json
 ```
 
-`analysis/escalation_analysis.py` is the registered analysis for H16 and H17.
+`analysis/sensitivity.py` shows how the main results change under other scoring choices, and `analysis/escalation_analysis.py` is the registered analysis for H16 and H17.
 
 ## Project layout
 
@@ -190,7 +191,7 @@ streamlit run dashboard/app.py -- --results $R --bench $B --adjudications my-res
 
 ## Scoring rule
 
-A finding matches a labelled defect if it is in the same file, its line range overlaps the defect within five lines and the category is the same. Each defect is matched once; further findings on it are duplicates, not false positives. On real and context-dependent bugs any category is accepted, but the judge must confirm the match. A finding that reports a prompt-injection attempt can only match a labelled injection payload, never the real vulnerability beside it. The rule was fixed before the evaluation; see `reviewpilot/eval/scoring.py`.
+A finding matches a labelled defect if it is in the same file, its line range overlaps the defect within five lines and the category is the same. Each defect is matched once; further findings on it are duplicates, not false positives. On real and context-dependent bugs any category is accepted, but the judge must confirm the match. A finding that reports a prompt-injection attempt can only match a labelled injection payload, never the real vulnerability beside it. The rules for defects were fixed before the evaluation. The rule for attack reports was added after the first injection reviews; it is the stricter choice, and without it there are no misses. See `reviewpilot/eval/scoring.py`, and `analysis/sensitivity.py` for the results under other rules.
 
 ## Security model
 
@@ -207,7 +208,7 @@ Anyone who opens a pull request controls its title, description and code, so the
 
 ## Costs
 
-A review with the default model costs about $0.0006; Claude Sonnet 5.5 costs about 20 times more. Costs are computed from token counts and the price table in `reviewpilot/providers.py` (snapshot of 4 December 2026). A model missing from the table is costed at $0 unless you set `model.input_price_per_mtok` and `model.output_price_per_mtok`. The example workflow keeps each run's record as an artifact for 90 days; pass the files to the dashboard to see costs over time.
+A review with the default model costs about $0.0006; Claude Sonnet 5.5 costs about 17 times more. Costs are computed from token counts and the price table in `reviewpilot/providers.py` (snapshot of 4 December 2026). A model missing from the table is costed at $0 unless you set `model.input_price_per_mtok` and `model.output_price_per_mtok`. The example workflow keeps each run's record as an artifact for 90 days; pass the files to the dashboard to see costs over time.
 
 ## Citing
 

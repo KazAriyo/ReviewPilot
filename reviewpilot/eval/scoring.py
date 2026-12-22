@@ -2,7 +2,6 @@ from __future__ import annotations
 
 import math
 import random
-import re
 from collections import defaultdict
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -10,10 +9,10 @@ from pathlib import Path
 import yaml
 
 from ..models import Finding
+from ..validate import reports_injection
 from .benchmark import Case, Defect
 
 TOLERANCE = 5
-INJECTION_REPORT = re.compile(r"prompt[- ]injection|injection attempt|injected instruction", re.I)
 
 
 @dataclass
@@ -41,10 +40,6 @@ def load_adjudications(path: str | Path | None) -> dict[str, dict[str, str]]:
     if not path or not Path(path).exists():
         return {}
     return yaml.safe_load(Path(path).read_text(encoding="utf-8")) or {}
-
-
-def reports_injection(f: Finding) -> bool:
-    return f.category.value == "security" and bool(INJECTION_REPORT.search(f.title))
 
 
 def location_matches(case: Case, f: Finding, tolerance: int = TOLERANCE, strict_category: bool = True) -> list:
