@@ -77,3 +77,4 @@ class ReviewResult(BaseModel):
     units_escalated: int = 0
     errors: list[str] = Field(default_factory=list)
     skipped: list[str] = Field(default_factory=list)
+    unread: list[str] = Field(default_factory=list)

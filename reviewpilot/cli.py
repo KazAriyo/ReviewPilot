@@ -119,7 +119,7 @@ def review_pull_request(event: dict, cfg, gh: GitHubClient, workspace: Path, arg
     if fell_back and fell_back[1]:
         _log(f"{fell_back[1]} request(s) went to the fallback model: {provider.failures[0]}")
     summary = format_summary(result, repeated=len(result.findings) - len(new), notes=notes,
-                             head=since if result.errors else head, since=since, fallback=fell_back)
+                             head=since if result.errors or result.unread else head, since=since, fallback=fell_back)
     gh.post_review(repo, pr["number"], head, summary, inline)
     if args.results:
         store.append(args.results, store.make_record(result, repo=repo, pr=pr["number"]))

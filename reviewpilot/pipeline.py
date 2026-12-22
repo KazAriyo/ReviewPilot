@@ -11,7 +11,7 @@ from .models import Finding, ReviewResult, Usage
 from .prompt import PromptParts, build_review_prompt
 from .providers import AccountError, Provider, ProviderError, make_provider
 from .static import run_pylint, run_semgrep
-from .validate import dedupe, parse_findings
+from .validate import UNREAD, dedupe, parse_findings
 
 
 def _touches(f: Finding, lines: set[int]) -> bool:
@@ -75,8 +75,9 @@ class Reviewer:
         found: list[Finding] = []
         for unit in units:
             unit_static = [f for f in static if f.file == unit.path and _touches(f, unit.commentable_lines)]
+            dropped: list[dict] = []
             try:
-                findings, usage, escalated = self._review_unit(unit, pr_title, pr_body, unit_static, result.dropped)
+                findings, usage, escalated = self._review_unit(unit, pr_title, pr_body, unit_static, dropped)
             except AccountError:
                 raise
             except ProviderError as e:
@@ -86,6 +87,9 @@ class Reviewer:
                 result.errors.append(f"{unit.path}: the model's answer could not be used ({type(e).__name__})")
                 continue
             found += findings
+            result.dropped += dropped
+            if sum(d["reason"] in UNREAD for d in dropped) == 1 + escalated:
+                result.unread.append(unit.path)
             result.usage.add(usage)
             result.units_reviewed += 1
             result.units_escalated += escalated

@@ -193,7 +193,10 @@ def format_summary(result: ReviewResult, repeated: int = 0, notes: list[Finding]
                   "failed. Push again to retry.", ""]
     if result.skipped:
         lines += [f"{len(result.skipped)} part(s) of the change were too large to review and were skipped.", ""]
-    if not result.findings and not result.errors:
+    if result.unread:
+        lines += [f"The model's answer on {len(result.unread)} part(s) of the change could not be read in full, so "
+                  "findings there may be missing. Push again to retry.", ""]
+    if not (result.findings or result.errors or result.unread):
         lines += ["No issues found in the changed lines.", ""]
     if repeated:
         lines += [f"Already reported in an earlier review, not repeated: {repeated}.", ""]

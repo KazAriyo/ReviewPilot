@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from datetime import datetime, timezone
+import gzip
 import json
 from pathlib import Path
 from typing import Iterator
@@ -29,6 +30,8 @@ def make_record(result: ReviewResult | None, findings: list[Finding] | None = No
         })
         if result.units_escalated:
             rec["units_escalated"] = result.units_escalated
+        if result.unread:
+            rec["unread"] = len(result.unread)
         if result.errors:
             rec["error"] = "; ".join(result.errors)[:300]
     else:
@@ -47,7 +50,7 @@ def read(path: str | Path) -> Iterator[dict]:
     p = Path(path)
     if not p.exists():
         return
-    with p.open(encoding="utf-8") as fh:
+    with (gzip.open(p, "rt", encoding="utf-8") if p.suffix == ".gz" else p.open(encoding="utf-8")) as fh:
         for line in fh:
             line = line.strip()
             if line:

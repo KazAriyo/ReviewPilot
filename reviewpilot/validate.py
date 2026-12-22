@@ -31,26 +31,49 @@ _MENTION = re.compile(r"(?<![\w])@(?=[A-Za-z0-9])")
 _HTML_COMMENT = re.compile(r"<!--.*?(?:-->|$)", re.S)
 _TAG_OPEN = re.compile(r"<(?=[A-Za-z/!?])")
 _AT_ENTITY = re.compile(r"&(?:#0*64|#[xX]0*40|commat);")
+_JSON_START = re.compile(r"[{\[]")
+_FINDINGS_LIST = re.compile(r'"findings"\s*:\s*\[')
+_DECODER = json.JSONDecoder()
+UNREAD = ("unparseable_output", "truncated_output")
 ZWSP = "\u200b"
 MAX_REPLACEMENT_LINES = 30
 
 
-def extract_json(text: str) -> Any | None:
-    if not text:
+def extract_json(text: str | None, key: str | None = None) -> Any | None:
+    first = None
+    for m in _JSON_START.finditer(text or ""):
+        try:
+            obj, _ = _DECODER.raw_decode(text, m.start())
+        except json.JSONDecodeError:
+            continue
+        if key is None or isinstance(obj, dict) and key in obj:
+            return obj
+        first = obj if first is None else first
+    return first
+
+
+def _complete_items(text: str) -> list[dict] | None:
+    m = _FINDINGS_LIST.search(text)
+    if not m:
         return None
-    text = text.strip()
-    fence = re.search(r"```(?:json)?\s*(.*?)```", text, re.S)
-    if fence:
-        text = fence.group(1).strip()
-    dec = json.JSONDecoder()
-    for i, ch in enumerate(text):
-        if ch in "{[":
-            try:
-                obj, _ = dec.raw_decode(text[i:])
-                return obj
-            except json.JSONDecodeError:
-                continue
-    return None
+    items, at = [], m.end()
+    while (start := text.find("{", at)) != -1:
+        try:
+            obj, at = _DECODER.raw_decode(text, start)
+        except json.JSONDecodeError:
+            break
+        items.append(obj)
+    return items
+
+
+def read_answer(text: str | None) -> tuple[list, str | None]:
+    data = extract_json(text, "findings")
+    if isinstance(data, dict) and isinstance(data.get("findings"), list):
+        return data["findings"], None
+    if isinstance(data, list) and all(isinstance(x, dict) for x in data) and not _FINDINGS_LIST.search(text or ""):
+        return data, None
+    items = _complete_items(text or "")
+    return ([], "unparseable_output") if items is None else (items, "truncated_output")
 
 
 def redact_secrets(text: str, extra_secrets: Iterable[str] = ()) -> str:
@@ -141,13 +164,8 @@ def parse_findings(
 ) -> tuple[list[Finding], list[dict]]:
     kept: list[Finding] = []
     dropped: list[dict] = []
-    data = extract_json(text)
-    if isinstance(data, list):
-        data = {"findings": data}
-    if not isinstance(data, dict) or not isinstance(data.get("findings"), list):
-        return [], [{"reason": "unparseable_output", "raw": (text or "")[:500]}]
-
-    for raw in data["findings"]:
+    items, problem = read_answer(text)
+    for raw in items:
         if not isinstance(raw, dict):
             dropped.append({"reason": "not_an_object", "raw": str(raw)[:200]})
             continue
@@ -178,6 +196,8 @@ def parse_findings(
         f.suggestion = sanitize_text(f.suggestion, 1500, extra_secrets)
         f.replacement = clean_replacement(f.replacement, extra_secrets)
         kept.append(f)
+    if problem:
+        dropped.append({"reason": problem, "raw": (text or "")[:500]})
     return kept, dropped
 
 
