@@ -161,7 +161,7 @@ def cmd_review(args: argparse.Namespace) -> int:
 
 def _run_condition(args: argparse.Namespace, cases: list, cfg) -> None:
     for attr, field in (("provider", "provider"), ("model", "name"), ("timeout", "timeout_s"),
-                        ("reasoning_effort", "reasoning_effort")):
+                        ("reasoning_effort", "reasoning_effort"), ("max_output_tokens", "max_output_tokens")):
         if getattr(args, attr):
             setattr(cfg.model, field, getattr(args, attr))
     if args.shard:
@@ -227,6 +227,7 @@ def _add_eval_parser(sub) -> None:
             x.add_argument("--provider")
             x.add_argument("--model")
             x.add_argument("--timeout", type=float, help="seconds per model call")
+            x.add_argument("--max-output-tokens", type=int, help="limit per model call, thinking included")
             x.add_argument("--reasoning-effort", help="passed to OpenAI-compatible providers")
             x.add_argument("--shard", help="k/n: run every n-th case starting at case k")
             x.add_argument("--repo-map", help="JSON map of case id to a full checkout used as the repository")

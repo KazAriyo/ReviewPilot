@@ -52,7 +52,8 @@ def test_eval_run_shards_split_the_cases(cases_dir, tmp_path):
         out = tmp_path / f"s{k}.jsonl"
         assert cli.main(["eval", "run", "--bench", str(cases_dir), "--sets", "D1-dev", "--out", str(out),
                          "--condition", "C1", "--runs", "1", "--provider", "mock", "--model", "mock",
-                         "--shard", f"{k}/2", "--timeout", "5", "--reasoning-effort", "low"]) == 0
+                         "--shard", f"{k}/2", "--timeout", "5", "--reasoning-effort", "low",
+                         "--max-output-tokens", "16000"]) == 0
         ids.append({r["case_id"] for r in store.read(out)})
     assert ids[0] and ids[1] and not ids[0] & ids[1]
 

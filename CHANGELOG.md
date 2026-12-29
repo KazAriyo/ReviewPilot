@@ -3,7 +3,7 @@
 Versions follow semantic versioning. Each released version is frozen as a `frozen/vX.Y` branch before any
 evaluation that uses it.
 
-## Unreleased (0.7.0, freeze planned for 10 January 2027)
+## 0.7.0 (29 December 2026, `frozen/v0.7`)
 
 The prompts of all 458 benchmark cases are unchanged by the fixes below, so the published results still apply.
 
@@ -16,6 +16,7 @@ from feedback and the fork workflows (`archive/before-simplification`). Settings
 with a notice. The C7 study is withdrawn before any test run; the escalation test (H16, H17) stands.
 
 ### Added
+- Prices for Claude Opus 5.6 and Claude Sonnet 5.6, and `--max-output-tokens` for evaluation runs.
 - Escalation of doubtful or silent reviews to a stronger model (`features.escalate`, condition C3e), off until its
   registered test.
 - Incremental reviews of new commits and one-click GitHub suggestions (`incremental`, `suggest_changes`).

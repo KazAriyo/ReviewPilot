@@ -21,6 +21,9 @@ on:
       reuse_run:
         description: Also score the results of this earlier Evaluate run id (blank for none)
         default: ""
+      max_output:
+        description: Output tokens per model call, thinking included (blank for the configured limit)
+        default: ""
       full_repo:
         description: Review each case against a full checkout of its project ("true" or blank)
         default: ""
@@ -120,6 +123,7 @@ jobs:
           SLUG: ${{ matrix.slug }}
           ONLY: ${{ inputs.only }}
           SKIP: ${{ inputs.skip }}
+          MAX_OUTPUT: ${{ inputs.max_output }}
         run: |
           mkdir -p results
           out="results/${SLUG}.jsonl"
@@ -136,6 +140,7 @@ jobs:
             if [ -f /tmp/repo-map.json ]; then args+=(--repo-map /tmp/repo-map.json); fi
             if [ -n "$ONLY" ]; then args+=(--only "$ONLY"); fi
             if [ -n "$SKIP" ]; then args+=(--skip "$SKIP"); fi
+            if [ -n "$MAX_OUTPUT" ]; then args+=(--max-output-tokens "$MAX_OUTPUT"); fi
             reviewpilot eval run "${args[@]}" --out "$out"
           fi
       - name: Ollama log

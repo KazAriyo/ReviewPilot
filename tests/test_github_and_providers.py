@@ -187,3 +187,12 @@ def test_account_problems_stop_the_run(monkeypatch, tmp_path):
         run_llm_condition([Case(id="a1", set="D6", path=case_dir)], cfg, provider, "C3", 1, out,
                           progress=lambda m: None)
     assert not out.exists()
+
+
+def test_an_evaluation_can_raise_the_output_limit(tmp_path, monkeypatch):
+    seen = []
+    monkeypatch.setattr("reviewpilot.cli.make_provider", lambda cfg: seen.append(cfg.max_output_tokens))
+    monkeypatch.setattr("reviewpilot.cli.run_llm_condition", lambda *a, **k: None)
+    args = ["eval", "run", "--bench", str(tmp_path), "--condition", "C3", "--out", str(tmp_path / "r.jsonl")]
+    assert cli.main(args) == 0 and cli.main([*args, "--max-output-tokens", "16000"]) == 0
+    assert seen == [4000, 16000]

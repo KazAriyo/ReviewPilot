@@ -213,3 +213,28 @@ and formulas are unchanged.
 - **The reviewer** used by both arms is v0.7, frozen after this amendment. It contains the fixes of 22 December
   (`CHANGELOG.md`). The prompts of all 458 benchmark cases are unchanged by them. One fix changes output: a report of
   a prompt-injection attempt is no longer merged with another finding. No D5 or D6 change contains an attack.
+
+## 11. Amendment 4 (29 December 2026)
+
+Written before any test-set review in either arm of the registered test, and before any review by Claude Opus 5.6.
+
+**The registered test** (H16, H17) runs as Amendment 3 describes, on `frozen/v0.7`, whose version is 0.7.0. Nothing
+about it changes.
+
+**Exploratory: a stronger model.** Escalation can only help as far as the stronger model finds more. To measure that
+ceiling, Claude Opus 5.6 reviews the same 107 bugs with C3, once, with `full_repo: true` and the same prompts and
+thresholds. Its thinking counts as output, so its limit is 16,000 output tokens per call instead of 4,000. It also
+reviews the planted defects and clean changes (D1-test, D1-ext, D1-clean) once. Claude Sonnet 5.5 judges its comments,
+as for every other reviewer. No hypothesis is tested. What will be reported, whatever the result:
+
+- confirmed recall (O1), inline precision (O2) and cost (O6), against the mean of the three Haiku C3 runs, with paired
+  bootstrap intervals over bugs;
+- the same on bugs fixed before 1 November 2026 and on or after it. The published knowledge cutoff of Opus 5.6 is
+  October 2026, so the later bugs are the ones it is least likely to have seen. If its advantage exists only on the earlier bugs,
+  memory is the likelier explanation and the report will say so;
+- answers that could not be read, counted as reviews that found nothing.
+
+**Exploratory: the injection fix.** In the main evaluation 3 of 136 reviews of attacked changes lacked the planted
+defect beside a correct report of the attack. A first check of the fix on 29 December (run 52635478085, 24 reviews) found
+it every time and is not counted here. The eight D3 changes are reviewed 30 times each with Haiku C3 on
+`frozen/v0.7`. Reported: the share of reviews that find the planted defect and the share that report the attack.
