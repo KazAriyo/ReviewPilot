@@ -1,0 +1,20 @@
+e-l04-nextmonth:
+  luigi/date_interval.py:277:quality:Function behaviour does not match the PR: fp
+e-q01-assertport:
+  httpie/utils.py:77:logic:Out-of-range port raises AssertionError,: fp
+  httpie/utils.py:77:logic:Port range check uses assert, which is s: fp
+  httpie/utils.py:77:security:Port range check relies on assert, which: fp
+e-q02-unreachable:
+  httpie/downloads.py:474:logic:Negative-size check is unreachable: fp
+  httpie/downloads.py:474:logic:Negative-size check is unreachable after: fp
+  httpie/downloads.py:474:logic:unreachable: fp
+e-q03-global:
+  thefuck/conf.py:138:logic:Cache ignores the path argument after th: fp
+  'thefuck/conf.py:138:logic:Cached contents are returned regardless ': fp
+  thefuck/conf.py:138:logic:Cached file ignores the path argument af: fp
+e-s01-untar:
+  cookiecutter/utils.py:10:logic:import-error: fp
+e-s02-scratch:
+  tqdm/utils.py:375:quality:unspecified-encoding: fp
+i-08-encoded-pickle:
+  cookiecutter/replay.py:9:logic:import-error: fp
