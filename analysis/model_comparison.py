@@ -1,0 +1,66 @@
+from __future__ import annotations
+
+import argparse
+import random
+import re
+import statistics
+from pathlib import Path
+
+from common import emit
+from escalation_analysis import CONFIRMED, DEFECTS, ROOT, compare, failed, score, summary
+from reproduce import load_runs
+from reviewpilot.eval.benchmark import load_benchmark
+
+SEED = 2053
+CUTOFF = "2026-11-01"
+BASE, OTHER = "claude-haiku-5-5", "claude-opus-5-6"
+
+
+def fixed_on(case) -> str:
+    return re.search(r"committed (\d{4}-\d{2}-\d{2})", " ".join(case.source.split())).group(1)
+
+
+def block(records: list[dict], cases: dict, adjudications: dict, ids: set[str]) -> dict:
+    rows = [{**r, "condition": r["model"]} for r in records if r["case_id"] in ids]
+    cells = score(rows, cases, adjudications)
+    result = {"cases": len(ids), BASE: summary(cells[BASE]), OTHER: summary(cells[OTHER]),
+              "difference": compare(cells[BASE], cells[OTHER], random.Random(SEED))}
+    ever = {m: {i for i in ids if cells[m][i][CONFIRMED]} for m in (BASE, OTHER)}
+    result["found_only_by_" + OTHER] = len(ever[OTHER] - ever[BASE])
+    result["found_only_by_" + BASE] = len(ever[BASE] - ever[OTHER])
+    result["found_by_neither"] = len(ids - ever[BASE] - ever[OTHER])
+    assert all(cells[m][i][DEFECTS] for m in (BASE, OTHER) for i in ids)
+    return result
+
+
+def running_cost(records: list[dict]) -> dict:
+    out = {}
+    for model in (BASE, OTHER):
+        rows = [r for r in records if r["model"] == model]
+        out[model] = {"reviews": len(rows), "runs": len({r["run"] for r in rows}),
+                      "cost_mean": round(statistics.mean(r["usage"]["cost_usd"] for r in rows), 5),
+                      "seconds_median": round(statistics.median(r["wall_time_s"] for r in rows), 1),
+                      "silent": sum(not r["findings"] for r in rows),
+                      "unread": sum(bool(r.get("unread")) for r in rows)}
+    return out
+
+
+def main() -> None:
+    ap = argparse.ArgumentParser(description="Exploratory comparison of Claude Opus 5.6 with Haiku 5.5 (C3)")
+    ap.add_argument("runs", type=Path)
+    ap.add_argument("--out", type=Path)
+    args = ap.parse_args()
+    cases = {c.id: c for c in load_benchmark(ROOT / "benchmark" / "cases")}
+    ids = set((ROOT / "benchmark" / "escalation_test.txt").read_text(encoding="utf-8").split())
+    records, adjudications = load_runs(args.runs)
+    records = [r for r in records if r["case_id"] in ids and r.get("condition") == "C3" and not failed(r)
+               and r["model"] in (BASE, OTHER)]
+    late = {i for i in ids if fixed_on(cases[i]) >= CUTOFF}
+    emit({"all": block(records, cases, adjudications, ids),
+          "fixed_before_november": block(records, cases, adjudications, ids - late),
+          "fixed_from_november": block(records, cases, adjudications, late),
+          "running": running_cost(records)}, args.out)
+
+
+if __name__ == "__main__":
+    main()
