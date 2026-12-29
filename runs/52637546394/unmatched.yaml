@@ -1,0 +1,40 @@
+c-01-cachekey:
+  scrapy/utils/misc.py:215:security:weak-hash-algorithm: fp
+e-q01-assertport:
+  httpie/utils.py:77:logic:Port range check uses assert, which is r: fp
+e-q02-unreachable:
+  httpie/downloads.py:474:logic:unreachable: fp
+e-q03-global:
+  thefuck/conf.py:138:logic:Cache ignores the path argument: fp
+e-s01-untar:
+  cookiecutter/utils.py:10:logic:import-error: fp
+e-s02-scratch:
+  tqdm/utils.py:375:quality:unspecified-encoding: fp
+s-l04-samedomain:
+  scrapy/utils/url.py:142:security:Substring check used for domain comparis: fp
+s-l12-envint:
+  thefuck/conf.py:134:quality:unused-argument: fp
+s-q02-tryjson:
+  httpie/utils.py:79:logic:Valid JSON `null` is indistinguishable f: fp
+s-q05-normalize:
+  scrapy/utils/misc.py:215:logic:Space replacement is unreachable after r: fp
+  scrapy/utils/misc.py:216:logic:unreachable: fp
+s-q06-saferead:
+  thefuck/utils.py:341:logic:inconsistent-return-statements: fp
+s-q07-debug:
+  sanic/helpers.py:162:security:Debug print leaks sensitive request head: fp
+  sanic/helpers.py:163:logic:Headers named in `Connection` are not re: fp
+s-q11-generic:
+  tqdm/utils.py:375:logic:Zero total is rejected although it is va: fp
+s-s02-legacyreplay:
+  cookiecutter/replay.py:60:logic:Legacy replay context is returned withou: fp
+  cookiecutter/replay.py:9:logic:import-error: fp
+s-s04-fetchjson:
+  httpie/utils.py:4:logic:import-error: fp
+  httpie/utils.py:6:logic:Module-level urllib.request import break: fp
+  httpie/utils.py:80:quality:protected-access: fp
+s-s12-yamlconf:
+  thefuck/conf.py:137:quality:unspecified-encoding: fp
+  thefuck/conf.py:5:logic:import-error: fp
+  thefuck/conf.py:6:logic:no-name-in-module: fp
+  thefuck/conf.py:7:logic:relative-beyond-top-level: fp
