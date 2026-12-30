@@ -82,3 +82,9 @@ kept reviews only from jobs that finished, so the reviews made until then were l
 shows only how many comments each review had. The workflow now keeps the reviews of a stopped job and continues from them
 (`reuse_run`), and `frozen/v0.8` was given this change and no other. The reviewer, bugs, arms, hypotheses and analysis are
 unchanged. The test starts again when credit is available.
+
+## 9. Amendment 2 (30 December 2026)
+
+The test is withdrawn before any test result. API spending on the project had reached about $33 against the £20 planned, so no
+further paid experiment will be run. H18 to H21 are therefore untested. The only evidence for C10 is the development run
+on the bugs that shaped it, which is reported as such. By section 7, C10 stays off by default.

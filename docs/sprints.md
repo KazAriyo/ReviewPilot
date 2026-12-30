@@ -11,7 +11,7 @@ dates are 2026. The product backlog is in [`backlog.md`](backlog.md).
 | --- | --- | --- | --- |
 | 1. GitHub integration: Action on pull requests, diffs, comments | 10-12 | Week 5 (4 Dec) | 0.1.0 |
 | 2. AI review engine: prompts, structured output, inline comments | 13-14 | Week 5 (4 Dec) | 0.1.0 |
-| 3. Context and security checks: repository context, Semgrep merged into reviews | 13-15 | Week 5 (4 Dec) | 0.1.0 |
+| 3. Context and security checks: repository context, Semgrep merged into reviews | 14-16 | Week 5 (4 Dec) | 0.1.0 |
 | 4. Configuration rules and dashboard: YAML team rules, Streamlit dashboard | 17-18 | Week 5 (4 Dec) | 0.1.0 |
 | 4. Local-model fallback | 17-18 | Ollama provider in week 5 (4 Dec); evaluation runner 7 Dec; automatic fallback 10 Dec | 0.1.0; 0.5.0; 0.7.0 |
 
@@ -34,5 +34,5 @@ dates are 2026. The product backlog is in [`backlog.md`](backlog.md).
 
 ## Next
 
-The registered test of the three viewpoints (H18 to H21) is ready to run. The rest of the remaining work is listed in the [backlog](backlog.md) under milestones M3 to M6. M2 was met at the week-7 supervisor
+The registered test of the three viewpoints (H18 to H21) is withdrawn, to stop API spending. The remaining work is listed in the [backlog](backlog.md) under milestones M3 to M6. M2 was met at the week-7 supervisor
 meeting, which signed off the design, approved the ethics application and confirmed the changes from the plan.

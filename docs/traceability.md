@@ -23,7 +23,7 @@ Every aim, objective and deliverable of the proposal (25 October 2026), and ever
 | Review dashboard: reviews, defects by category, response times, API cost | `dashboard/app.py`: reviews, findings by category, latency, cost per review, scores by condition and set, escalation share |
 | Reusable benchmark of 50 seeded pull requests with scripts and results | `benchmark/` (458 cases in twelve sets, build and validation scripts), results on the `results` branch, `analysis/reproduce.py` recomputes every reported figure |
 | Precision, recall, F1, latency, cost and baseline comparison | `reviewpilot eval score`; README results table; report Chapter 5 |
-| Technical documentation, user guide, final report, live demonstration | `docs/architecture.md`, `docs/user-guide.md`, interim report; demonstration pull requests #1 to #4 in the repository. The descriptions of #1 and #2 list their planted defects, so they show the format and the timing, not detection; new ones with neutral descriptions are due for the final demonstration |
+| Technical documentation, user guide, final report, live demonstration | `docs/architecture.md`, `docs/user-guide.md`, interim report; demonstration pull requests #1 to #4 in the repository. The descriptions of the first three list their planted defects, so they show the format and the timing, not detection; new ones with neutral descriptions are due for the final demonstration |
 
 ## Proposal methodology
 

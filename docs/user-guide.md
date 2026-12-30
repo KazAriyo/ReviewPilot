@@ -51,7 +51,7 @@ small pull request, from the evaluation, at the prices of 4 December 2026.
 | Configuration | Settings | Cost per review | Use it when |
 |---|---|---|---|
 | Low cost (default) | Claude Haiku 5.5, repository context, Semgrep hints | about $0.0006 | You want a quick check on every pull request |
-| Three viewpoints (experimental) | Low cost plus `features.viewpoints` | about $0.004 | You want more real bugs found at low cost and accept more comments in the summary; its registered test has not run yet |
+| Three viewpoints (experimental) | Low cost plus `features.viewpoints` | about $0.004 | You want more real bugs found at low cost and accept more comments in the summary; it has not been confirmed on other bugs |
 | Thorough | Low cost plus `features.escalate` (to Claude Sonnet 5.5) | about $0.004 to $0.014 | You want the most real bugs found and accept the cost |
 | Confident | `name: claude-opus-5-6`, `max_output_tokens: 16000` | about $0.012 to $0.028 | You want more of the real bugs marked on the exact lines |
 | Private | `provider: ollama` with a local open model | no API cost | Code must not leave your own machines |

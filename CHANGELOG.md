@@ -8,8 +8,8 @@ evaluation that uses it.
 ### Added
 - Three viewpoints (`features.viewpoints`, condition C10): the ordinary review, one that compares the change with its
   callers, overridden methods and similar code, and one that reads it path by path, run in parallel and merged. Each
-  comment says how many of the reviews agreed, and only comments that two of them make are posted on the code. Off until
-  its registered test (`docs/preregistration-viewpoints.md`).
+  comment says how many of the reviews agreed, and only comments that two of them make are posted on the code. Off by
+  default: its confirming test (`docs/preregistration-viewpoints.md`) was withdrawn to stop API spending.
 - Repeated, merged reviews (`features.repeat`, condition C9).
 - `reviewpilot review --format markdown` shows a local review as it would look on GitHub; `reviewpilot --version`.
 - `analysis/baseline_check.py` compares the static baseline with stock Bandit, Pylint and Ruff.
