@@ -1,0 +1,348 @@
+new-aiohttp-12983:
+  aiohttp/client_middleware_digest_auth.py:407:logic:Only the first WWW-Authenticate header i: fp
+  aiohttp/client_middleware_digest_auth.py:411:quality:Misleading name for the parameter string: fp
+  aiohttp/client_middleware_digest_auth.py:430:logic:Challenge and protection space are overw: check
+  aiohttp/client_middleware_digest_auth.py:430:logic:Challenge state is overwritten before th: fp
+  aiohttp/client_middleware_digest_auth.py:432:logic:Empty challenge values are accepted as v: fp
+new-aiohttp-14519:
+  aiohttp/http_writer.py:365:logic:not-callable: fp
+new-babel-1291:
+  babel/dates.py:417:quality:redefined-outer-name: fp
+new-babel-1293:
+  babel/messages/catalog.py:570:logic:Project-Id-Version without a version par: fp
+new-beets-6875:
+  beets/util/__init__.py:657:logic:Existence check in the loop skips syspat: fp
+  'beets/util/__init__.py:657:logic:Existence check on candidate path skips ': fp
+  'beets/util/__init__.py:657:quality:Existence check on candidate path skips ': fp
+new-beets-7031:
+  beetsplug/mbsubmit.py:65:quality:unused-argument: fp
+new-celery-10906:
+  celery/backends/base.py:470:quality:protected-access: fp
+  celery/backends/base.py:477:quality:protected-access: fp
+  celery/backends/base.py:483:logic:import-error: fp
+  celery/backends/base.py:503:quality:protected-access: fp
+new-conan-20179:
+  conan/tools/gnu/autotoolsdeps.py:34:logic:rpath flag is one string with an embedde: check
+new-dateutil-393c770c:
+  src/dateutil/tz/_tzfile.py:303:logic:Post-transition fixed ttinfo ignored whe: check
+new-django-36998:
+  django/template/defaulttags.py:792:quality:Docstring closes autoescape with an inva: fp
+  django/template/defaulttags.py:792:quality:Docstring closes autoescape with the wro: fp
+  django/template/defaulttags.py:792:quality:Docstring closes the autoescape block wi: fp
+  'django/template/defaulttags.py:792:quality:Docstring closing tag for autoescape is ': fp
+  django/template/defaulttags.py:792:quality:Docstring closing tag is wrong: fp
+  django/template/defaulttags.py:792:quality:Docstring example closes autoescape bloc: fp
+new-django-rest-framework-10071:
+  rest_framework/filters.py:117:quality:protected-access: fp
+new-filesystem_spec-2296:
+  fsspec/implementations/cached.py:777:logic:Caller's callback ignored when downloadi: fp
+  'fsspec/implementations/cached.py:777:logic:Caller''s callback is ignored during the ': fp
+  fsspec/implementations/cached.py:777:logic:Download ignores the caller's callback: fp
+  fsspec/implementations/cached.py:777:logic:User-supplied callback is ignored during: fp
+  fsspec/implementations/cached.py:777:logic:cat() ignores the callback argument duri: fp
+  fsspec/implementations/cached.py:777:quality:Caller's callback ignored for the downlo: fp
+  fsspec/implementations/cached.py:785:logic:Glob matching a single file returns byte: fp
+  fsspec/implementations/cached.py:785:logic:Return type depends on how many paths su: fp
+  fsspec/implementations/cached.py:785:logic:Single-path return type is wrong when on: fp
+  'fsspec/implementations/cached.py:785:logic:Single-path return value depends on how ': fp
+  fsspec/implementations/cached.py:785:logic:Single-path string call returns a dict w: fp
+new-hatch-2369:
+  src/hatch/cli/application.py:56:logic:`resolved_commands` may be unbound if `a: fp
+  src/hatch/cli/application.py:57:quality:Broad exception handler relies on abort(: fp
+  src/hatch/cli/application.py:58:logic:`resolved_commands` is unbound if `abort: fp
+  src/hatch/cli/application.py:58:quality:Broad exception handler converts all scr: fp
+  src/hatch/cli/application.py:58:quality:broad-exception-caught: fp
+new-hatch-2390:
+  src/hatch/cli/application.py:166:quality:uv imported even when not needed: check
+new-isort-2267:
+  isort/wrap.py:126:logic:Hoisted comment is silently dropped when: fp
+  'isort/wrap.py:126:logic:Hoisted noqa comment is dropped for ''as ': fp
+  'isort/wrap.py:127:logic:Comment is dropped when wrapping on "as ': fp
+  isort/wrap.py:127:logic:Hoisted comment is dropped when splittin: fp
+  'isort/wrap.py:147:quality:Reassigns `content` and `comment` after ': fp
+  isort/wrap.py:147:quality:Reassigns content and comment inside the: fp
+  isort/wrap.py:147:quality:Reuses `content` and `comment` names dur: fp
+  isort/wrap.py:147:quality:Unpacking reassigns `content` and `comme: fp
+  isort/wrap.py:147:quality:Variables `content` and `comment` are re: fp
+  isort/wrap.py:158:quality:Duplicate public and private names for t: fp
+new-kivy-9434:
+  kivy/geometry.py:10:logic:import-error: fp
+new-luigi-3492:
+  luigi/contrib/hadoop.py:118:quality:consider-using-with: fp
+new-matplotlib-32306:
+  lib/mpl_toolkits/mplot3d/art3d.py:369:quality:protected-access: fp
+new-mitmproxy-8495:
+  mitmproxy/contrib/wbxml/ASWBXML.py:825:quality:bare-except: fp
+  mitmproxy/contrib/wbxml/ASWBXML.py:870:logic:unreachable: fp
+new-more-itertools-73b4b905:
+  more_itertools/recipes.py:588:quality:redefined-outer-name: fp
+new-mypy-22430:
+  mypy/errors.py:1034:quality:Dead initial assignment to s: fp
+  mypy/errors.py:1034:quality:Redundant initial assignment to s: fp
+  mypy/errors.py:1068:logic:Negative end_column is sliced as an inde: fp
+  mypy/errors.py:1068:logic:Sentinel end_column of -1 is turned into: fp
+  mypy/errors.py:1068:logic:Unknown end_column (-1) is converted int: fp
+  mypy/errors.py:1068:logic:Unset end_column (-1) is sliced as a neg: fp
+new-networkx-9037:
+  networkx/algorithms/chordal.py:175:quality:protected-access: fp
+  networkx/algorithms/chordal.py:249:quality:protected-access: fp
+new-packaging-1330:
+  src/packaging/metadata.py:640:quality:Error message built eagerly from an unor: fp
+  src/packaging/metadata.py:640:quality:Error message lists allowed types in non: fp
+  src/packaging/metadata.py:642:quality:Error message lists set members in arbit: fp
+new-pandas-69450:
+  pandas/core/sorting.py:577:quality:protected-access: fp
+  pandas/core/sorting.py:583:quality:protected-access: fp
+new-pandas-71769:
+  pandas/io/common.py:277:logic:__fspath__ may return bytes, violating t: fp
+  pandas/io/common.py:277:logic:__fspath__ may return bytes, which the s: fp
+new-pdm-3956:
+  src/pdm/models/repositories/lock.py:164:logic:import-error: fp
+new-pillow-10591:
+  src/PIL/Image.py:2954:logic:Rounded dimension can become 0: fp
+  src/PIL/Image.py:2968:logic:Zero height candidate is always preferre: fp
+new-pillow-10689:
+  src/PIL/GimpGradientFile.py:103:logic:ZeroDivisionError when entries is 1: fp
+  src/PIL/GimpGradientFile.py:103:logic:ZeroDivisionError when entries is 1 or l: fp
+  src/PIL/GimpGradientFile.py:105:logic:Segment index can run past the end of th: fp
+  src/PIL/GimpGradientFile.py:105:logic:Segment lookup can run past the end of t: fp
+  src/PIL/GimpGradientFile.py:107:logic:IndexError if the gradient segments do n: fp
+  'src/PIL/GimpGradientFile.py:107:logic:Possible IndexError if the last segment ': fp
+  src/PIL/GimpGradientFile.py:107:logic:Unbounded segment index can raise IndexE: fp
+new-pipenv-6757:
+  pipenv/utils/locking.py:193:logic:Passing encoding with binary=True raises: fp
+new-poetry-10982:
+  src/poetry/console/commands/show.py:645:logic:import-error: fp
+  src/poetry/console/commands/show.py:647:logic:import-error: fp
+  src/poetry/console/commands/show.py:648:logic:import-error: fp
+new-pylint-11676:
+  'pylint/checkers/refactoring/recommendation_checker.py:120:logic:User-class exclusion is based on nested ': fp
+  pylint/checkers/refactoring/recommendation_checker.py:120:logic:User-class guard does not detect user-de: fp
+  'pylint/checkers/refactoring/recommendation_checker.py:157:logic:Loop-mutation check crashes on non-Name ': check
+new-pylint-11732:
+  pylint/checkers/classes/class_checker.py:1519:logic:Uninferable decorator aborts all remaini: fp
+  pylint/checkers/classes/class_checker.py:1519:logic:Uninferable decorator aborts the whole m: fp
+  'pylint/checkers/classes/class_checker.py:1519:logic:Unresolvable decorator aborts the whole ': fp
+  pylint/checkers/classes/class_checker.py:1520:logic:Decorator loop returns early and skips t: fp
+  pylint/checkers/classes/class_checker.py:1529:logic:StopIteration not handled when a decorat: fp
+  pylint/checkers/classes/class_checker.py:1529:logic:next() on call result may raise StopIter: fp
+  pylint/checkers/classes/class_checker.py:1529:logic:next() on call-result iterator can raise: fp
+new-scikit-learn-35093:
+  sklearn/utils/_repr_html/estimator.py:503:logic:import-error: fp
+  sklearn/utils/_repr_html/estimator.py:504:logic:import-error: fp
+new-scikit-learn-35531:
+  sklearn/covariance/_robust_covariance.py:123:quality:Unused variable `n_features`: fp
+  sklearn/covariance/_robust_covariance.py:123:quality:Unused variable n_features: fp
+  sklearn/covariance/_robust_covariance.py:123:quality:unused-variable: fp
+  sklearn/covariance/_robust_covariance.py:124:quality:Unused variable `n_features`: fp
+  sklearn/covariance/_robust_covariance.py:205:logic:Early-stop check overwrites the fallback: fp
+  sklearn/covariance/_robust_covariance.py:205:logic:Iteration-limit check overrides the fall: fp
+  sklearn/covariance/_robust_covariance.py:210:logic:possibly-used-before-assignment: fp
+new-sympy-31312:
+  sympy/matrices/expressions/diagonal.py:192:logic:import-error: fp
+  sympy/matrices/expressions/diagonal.py:195:quality:unused-argument: fp
+  sympy/matrices/expressions/diagonal.py:196:logic:import-error: fp
+  sympy/matrices/expressions/diagonal.py:212:quality:Scalar filter uses equality instead of t: fp
+  sympy/matrices/expressions/diagonal.py:212:quality:Scalar split relies on equality membersh: fp
+  sympy/matrices/expressions/diagonal.py:214:logic:Mul is not imported in doit and matrices: fp
+  'sympy/matrices/expressions/diagonal.py:214:logic:Mul is used but not imported in the new ': fp
+  sympy/matrices/expressions/diagonal.py:214:logic:Mul is used without being imported in th: fp
+  sympy/matrices/expressions/diagonal.py:214:logic:`Mul` may be undefined in `doit`: fp
+  sympy/matrices/expressions/diagonal.py:214:logic:`Mul` may not be imported in this method: fp
+new-tornado-3763:
+  tornado/web.py:712:quality:attribute-defined-outside-init: fp
+new-tornado-3880:
+  tornado/http1connection.py:952:logic:Exceptions from delegate.start_request a: fp
+  tornado/http1connection.py:952:logic:Exceptions from start_request escape the: fp
+new-urllib3-5254:
+  src/urllib3/http2/probe.py:37:quality:Lock can leak if interrupted between acq: fp
+new-wagtail-14778:
+  wagtail/utils/sendfile.py:68:logic:import-error: fp
+  wagtail/utils/sendfile.py:87:logic:import-error: fp
+  wagtail/utils/sendfile.py:89:logic:import-error: fp
+  'wagtail/utils/sendfile.py:93:logic:Double quotes in the filename break the ': fp
+  wagtail/utils/sendfile.py:93:security:Filename not escaped inside quoted Conte: fp
+  wagtail/utils/sendfile.py:93:security:Unescaped filename interpolated into quo: fp
+  'wagtail/utils/sendfile.py:93:security:Unescaped filename placed inside quoted ': fp
+  'wagtail/utils/sendfile.py:93:security:Unescaped quotes in Content-Disposition ': fp
+  'wagtail/utils/sendfile.py:93:security:Unescaped quotes in the quoted filename ': fp
+new-yt-dlp-17845:
+  yt_dlp/utils/_utils.py:2789:logic:Possible IndexError on empty template ex: fp
+  yt_dlp/utils/_utils.py:2790:logic:IndexError when a template expression co: fp
+  'yt_dlp/utils/_utils.py:2790:logic:IndexError when a template substitution ': fp
+  yt_dlp/utils/_utils.py:2790:logic:IndexError when template expression eval: fp
+  'yt_dlp/utils/_utils.py:2801:logic:Logical negation `!` is dropped instead ': fp
+  yt_dlp/utils/_utils.py:2801:logic:Logical negation `!` silently dropped: fp
+  'yt_dlp/utils/_utils.py:2829:logic:`strict` is not propagated when parsing ': fp
+  yt_dlp/utils/_utils.py:2832:logic:Array regex matches inside identifiers a: fp
+  yt_dlp/utils/_utils.py:2832:logic:Array() rewrite breaks on nested parenth: fp
+  yt_dlp/utils/_utils.py:2832:logic:Pre-processing regexes also rewrite stri: fp
+new-zulip-45f98143:
+  zerver/lib/users.py:40:logic:import-error: fp
+rec-aiohttp-13069:
+  aiohttp/multipart.py:126:logic:Trailing whitespace before ';' is not st: fp
+  aiohttp/multipart.py:126:logic:Trailing whitespace before ';' makes val: fp
+  aiohttp/multipart.py:136:logic:RFC 2231 continued extended parameters a: fp
+  aiohttp/multipart.py:136:logic:RFC 5987 continuation parameters (name*N: fp
+  aiohttp/multipart.py:145:logic:Unknown charset in RFC 5987 parameter ra: fp
+  aiohttp/multipart.py:152:logic:Unknown charset in RFC 5987 value raises: fp
+rec-babel-1198:
+  babel/messages/checkers.py:47:quality:unused-argument: fp
+rec-beets-7052:
+  beetsplug/titlecase.py:239:quality:unused-argument: fp
+rec-celery-11109:
+  celery/canvas.py:477:quality:unused-argument: fp
+rec-conan-20150:
+  conan/api/subapi/workspace.py:219:quality:Unused loop variable `info`: fp
+  conan/api/subapi/workspace.py:219:quality:unused-variable: fp
+rec-dateutil-950abb6d:
+  src/dateutil/rrule.py:1704:logic:import-error: fp
+rec-django-37520:
+  django/db/models/expressions.py:1593:quality:redefined-outer-name: fp
+rec-filesystem_spec-2196:
+  fsspec/implementations/ftp.py:227:logic:Negative `start` is passed straight to F: fp
+  fsspec/implementations/ftp.py:227:logic:Negative `start` is passed straight to t: fp
+  fsspec/implementations/ftp.py:228:security:Unsanitised path interpolated into FTP c: fp
+  fsspec/implementations/ftp.py:228:security:Unvalidated path concatenated into FTP R: fp
+  fsspec/implementations/ftp.py:228:security:Unvalidated path concatenated into an FT: fp
+  fsspec/implementations/ftp.py:228:security:Unvalidated path interpolated into FTP R: fp
+  fsspec/implementations/ftp.py:228:security:Unvalidated path is interpolated into an: fp
+  fsspec/implementations/ftp.py:230:logic:Negative start offset is passed straight: fp
+  fsspec/implementations/ftp.py:233:logic:All FTP errors are reported as FileNotFo: fp
+  'fsspec/implementations/ftp.py:233:logic:All error_perm failures are reported as ': fp
+  fsspec/implementations/ftp.py:233:logic:Every permission error is reported as Fi: fp
+  fsspec/implementations/ftp.py:233:quality:All FTP errors are converted to FileNotF: fp
+  fsspec/implementations/ftp.py:233:quality:All FTP errors are reported as FileNotFo: fp
+  fsspec/implementations/ftp.py:233:quality:All permission and protocol errors are r: fp
+  fsspec/implementations/ftp.py:238:quality:unused-argument: fp
+rec-gunicorn-3687:
+  gunicorn/dirty/arbiter.py:573:logic:Client write failures are treated as wor: fp
+  gunicorn/dirty/arbiter.py:573:quality:broad-exception-caught: fp
+  'gunicorn/dirty/arbiter.py:576:logic:Error response written after chunks may ': fp
+  gunicorn/dirty/arbiter.py:581:logic:Unguarded write to client inside the exc: fp
+rec-hypothesis-4986:
+  hypothesis/src/hypothesis/internal/conjecture/shrinker.py:1527:logic:node1 is not checked for was_forced befo: fp
+  'hypothesis/src/hypothesis/internal/conjecture/shrinker.py:1527:logic:node1 may be a forced node, which makes ': fp
+rec-isort-986b53f1:
+  'isort/output.py:794:logic:Iterable parameter is consumed multiple ': fp
+  isort/output.py:794:quality:Iterable parameter is consumed several t: fp
+  isort/output.py:794:quality:Iterable parameter is iterated several t: fp
+  isort/output.py:805:logic:Iterable parameter is consumed before be: fp
+  isort/output.py:805:logic:Iterable parameter may be consumed befor: fp
+  isort/output.py:805:logic:Iterable straight_modules may be exhaust: fp
+  isort/output.py:815:logic:remove_imports ignored when combining st: fp
+rec-kivy-9393:
+  'kivy/lang/parser.py:240:logic:Subscript slice not handled on Python < ': fp
+  kivy/lang/parser.py:249:logic:Comprehension element and conditions are: fp
+  kivy/lang/parser.py:253:logic:Comprehension element and conditions are: fp
+  'kivy/lang/parser.py:253:logic:Comprehensions only scan the iterables, ': fp
+  'kivy/lang/parser.py:260:logic:Dict branch ignores keys, so names used ': fp
+  kivy/lang/parser.py:260:logic:Dict keys are not scanned for names: fp
+  kivy/lang/parser.py:260:logic:Dict keys are skipped when collecting na: fp
+  kivy/lang/parser.py:267:logic:Wrong attribute access on ast.comprehens: fp
+  'kivy/lang/parser.py:267:logic:`ast.comprehension` branch dereferences ': fp
+  kivy/lang/parser.py:267:logic:ast.comprehension branch accesses a non-: fp
+  'kivy/lang/parser.py:267:logic:ast.comprehension branch is unreachable ': fp
+  kivy/lang/parser.py:267:logic:ast.comprehension branch reads a non-exi: fp
+  kivy/lang/parser.py:267:logic:comprehension branch dereferences `node.: fp
+  kivy/lang/parser.py:267:quality:Dead and incorrect ast.comprehension bra: fp
+  kivy/lang/parser.py:270:logic:Attribute chains not rooted in a Name ar: fp
+  kivy/lang/parser.py:270:logic:Attribute chains rooted in non-Name node: fp
+  kivy/lang/parser.py:270:logic:Attributes on non-Name bases drop all ne: fp
+rec-kivy-9493:
+  kivy/core/text/__init__.py:953:quality:unused-variable: fp
+  kivy/core/text/__init__.py:973:quality:unused-argument: fp
+rec-markdown-1621:
+  markdown/treeprocessors.py:270:quality:Docstring return description does not ma: fp
+  markdown/treeprocessors.py:271:quality:Docstring return description does not ma: fp
+  markdown/treeprocessors.py:288:logic:Search offset advanced by an absolute in: fp
+  'markdown/treeprocessors.py:288:logic:Search offset is incremented instead of ': fp
+  markdown/treeprocessors.py:288:logic:Start index advanced by a relative offse: fp
+  markdown/treeprocessors.py:288:logic:startIndex advanced by a match offset th: fp
+  markdown/treeprocessors.py:288:logic:startIndex advanced by an absolute match: fp
+  markdown/treeprocessors.py:288:quality:Ineffective and misleading update of `st: fp
+  markdown/treeprocessors.py:311:logic:Condition checks the parent node instead: fp
+  markdown/treeprocessors.py:311:logic:Loop checks `node` instead of `child`: fp
+  'markdown/treeprocessors.py:311:logic:Type check applied to `node` instead of ': fp
+  'markdown/treeprocessors.py:311:logic:Type check uses the parent node instead ': fp
+  markdown/treeprocessors.py:311:logic:Wrong variable in child check: fp
+  'markdown/treeprocessors.py:311:quality:Redundant check tests `node` instead of ': fp
+  markdown/treeprocessors.py:311:quality:Type check applied to the wrong variable: fp
+  markdown/treeprocessors.py:313:quality:Ancestor stack not restored if inline pr: fp
+rec-marshmallow-3016:
+  src/marshmallow/validate.py:135:quality:Domain label pattern duplicated in the d: fp
+rec-mistune-505:
+  src/mistune/renderers/_list.py:39:logic:Nested list receives the outer list's pa: fp
+rec-more-itertools-1200:
+  more_itertools/more.py:1517:logic:No validation of n; n=0 or negative n gi: fp
+  'more_itertools/more.py:1520:quality:Docstring examples use ''>›>'' instead of ': fp
+rec-parsel-369:
+  parsel/selector.py:812:quality:Docstring says 'nodes' but the method dr: fp
+rec-pdm-3951:
+  src/pdm/models/markers.py:130:logic:Non-integer version segments raise Value: fp
+  src/pdm/models/markers.py:130:logic:Unhandled ValueError when bumping non-nu: fp
+rec-pipenv-6818:
+  pipenv/utils/dependencies.py:231:logic:import-error: fp
+rec-pipenv-6823:
+  pipenv/utils/markers.py:42:quality:raise-missing-from: fp
+  pipenv/utils/markers.py:48:quality:Unused `name` parameter: fp
+  pipenv/utils/markers.py:48:quality:unused-argument: fp
+rec-pluggy-772:
+  src/pluggy/_manager.py:298:logic:Unregistering a plugin that is not regis: fp
+  src/pluggy/_manager.py:312:logic:Returns the plugin even when it was neve: fp
+  'src/pluggy/_manager.py:312:logic:Returns the plugin even when it was not ': fp
+  src/pluggy/_manager.py:315:quality:protected-access: fp
+  src/pluggy/_manager.py:321:logic:Returns the plugin when nothing was unre: fp
+rec-poetry-11175:
+  src/poetry/console/commands/source/add.py:51:logic:import-error: fp
+rec-pydantic-13374:
+  pydantic/fields.py:477:quality:protected-access: fp
+  pydantic/fields.py:555:quality:protected-access: fp
+  pydantic/fields.py:558:quality:protected-access: fp
+rec-pygithub-3487:
+  github/GitRelease.py:425:logic:Missing str type check before parsing ur: fp
+  github/GitRelease.py:425:logic:Non-string 'url' value can raise Attribu: fp
+  github/GitRelease.py:425:logic:URL fallback for id assumes a string wit: fp
+  github/GitRelease.py:425:logic:id fallback from url assumes a string wi: fp
+  github/GitRelease.py:426:quality:Local variable 'id' shadows the built-in: fp
+  github/GitRelease.py:426:quality:Local variable `id` shadows the builtin: fp
+rec-pygments-3215:
+  pygments/formatters/other.py:77:quality:raise-missing-from: fp
+  pygments/formatters/other.py:83:quality:raise-missing-from: fp
+rec-rq-2506:
+  rq/scheduler.py:262:quality:protected-access: fp
+rec-scikit-learn-35216:
+  sklearn/ensemble/_hist_gradient_boosting/binning.py:28:logic:import-error: fp
+rec-scrapy-8386:
+  scrapy/downloadermiddlewares/robotstxt.py:184:logic:Parser cache keyed by netloc ignores sch: fp
+  scrapy/downloadermiddlewares/robotstxt.py:184:logic:robots.txt cache is keyed by netloc only: fp
+  scrapy/downloadermiddlewares/robotstxt.py:202:quality:broad-exception-caught: fp
+rec-sentry-python-7201:
+  sentry_sdk/integrations/starlette.py:597:quality:protected-access: fp
+  sentry_sdk/integrations/starlette.py:613:quality:unused-argument: fp
+  sentry_sdk/integrations/starlette.py:616:quality:unused-argument: fp
+  sentry_sdk/integrations/starlette.py:629:quality:protected-access: fp
+rec-sqlalchemy-a1a59d3a:
+  lib/sqlalchemy/engine/url.py:589:quality:Query parameter order is lost by iterati: fp
+rec-tornado-3842:
+  tornado/web.py:712:quality:attribute-defined-outside-init: fp
+rec-tox-4142:
+  src/tox/tox_env/python/dependency_groups.py:37:logic:Requested group names are not canonicali: fp
+  src/tox/tox_env/python/dependency_groups.py:37:logic:Requested group names are not normalized: fp
+  src/tox/tox_env/python/dependency_groups.py:37:logic:Top-level group names are not canonicali: fp
+  src/tox/tox_env/python/dependency_groups.py:38:logic:Requested group names are not canonicali: fp
+rec-wagtail-14191:
+  wagtail/models/pages.py:1173:logic:Alias-loop guard never records updated I: fp
+  wagtail/models/pages.py:1180:quality:Duplicate "path" entry in exclude_fields: fp
+  wagtail/models/pages.py:1186:quality:Duplicate "path" entry in exclude_fields: fp
+  wagtail/models/pages.py:1216:logic:cell-var-from-loop: fp
+  wagtail/models/pages.py:1221:logic:cell-var-from-loop: fp
+  wagtail/models/pages.py:1224:quality:unused-variable: fp
+  wagtail/models/pages.py:1269:logic:Alias-loop guard never records updated I: fp
+rec-yt-dlp-17311:
+  yt_dlp/utils/traversal.py:376:quality:Loop variable shadows the `subs` paramet: fp
+  yt_dlp/utils/traversal.py:377:quality:Side effect inside sort key function: fp
+  yt_dlp/utils/traversal.py:377:quality:Sort key has a side effect: fp
+  yt_dlp/utils/traversal.py:377:quality:Sort key mutates the dicts it sorts: fp
+rec-zulip-411cab73:
+  zerver/actions/message_edit.py:458:quality:dangerous-default-value: fp
