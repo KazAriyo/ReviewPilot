@@ -1,0 +1,153 @@
+{
+  "conditions": {
+    "C0|semgrep+pylint|run1": {
+      "errors": 0,
+      "n_reviews": 227,
+      "D2": {
+        "overall": {
+          "precision": 0.6154,
+          "recall": 0.2667,
+          "f1": 0.3721,
+          "confirmed_recall": 0.0,
+          "tp": 8,
+          "fp": 5,
+          "detected": 8,
+          "confirmed": 0,
+          "defects": 30
+        },
+        "by_category": {
+          "quality": {
+            "precision": 0.6154,
+            "recall": 0.0,
+            "f1": 0.0,
+            "confirmed_recall": 0.0,
+            "tp": 8,
+            "fp": 5,
+            "detected": 0,
+            "confirmed": 0,
+            "defects": 0
+          },
+          "logic": {
+            "precision": 0.0,
+            "recall": 0.2667,
+            "f1": 0.0,
+            "confirmed_recall": 0.0,
+            "tp": 0,
+            "fp": 0,
+            "detected": 8,
+            "confirmed": 0,
+            "defects": 30
+          }
+        },
+        "f1_ci95": [
+          0.1818,
+          0.5455
+        ],
+        "fp_per_pr": 0.167,
+        "duplicates": 4,
+        "unadjudicated_fp": 5,
+        "unconfirmed": 12
+      },
+      "D6": {
+        "overall": {
+          "precision": 0.3519,
+          "recall": 0.1959,
+          "f1": 0.2517,
+          "confirmed_recall": 0.0,
+          "tp": 19,
+          "fp": 35,
+          "detected": 19,
+          "confirmed": 0,
+          "defects": 97
+        },
+        "by_category": {
+          "logic": {
+            "precision": 0.2917,
+            "recall": 0.1959,
+            "f1": 0.2344,
+            "confirmed_recall": 0.0,
+            "tp": 7,
+            "fp": 17,
+            "detected": 19,
+            "confirmed": 0,
+            "defects": 97
+          },
+          "quality": {
+            "precision": 0.4,
+            "recall": 0.0,
+            "f1": 0.0,
+            "confirmed_recall": 0.0,
+            "tp": 12,
+            "fp": 18,
+            "detected": 0,
+            "confirmed": 0,
+            "defects": 0
+          }
+        },
+        "f1_ci95": [
+          0.1618,
+          0.3356
+        ],
+        "fp_per_pr": 0.361,
+        "duplicates": 9,
+        "unadjudicated_fp": 35,
+        "unconfirmed": 28
+      },
+      "D5": {
+        "overall": {
+          "precision": 0.3191,
+          "recall": 0.15,
+          "f1": 0.2041,
+          "confirmed_recall": 0.0,
+          "tp": 15,
+          "fp": 32,
+          "detected": 15,
+          "confirmed": 0,
+          "defects": 100
+        },
+        "by_category": {
+          "logic": {
+            "precision": 0.1429,
+            "recall": 0.15,
+            "f1": 0.1463,
+            "confirmed_recall": 0.0,
+            "tp": 1,
+            "fp": 6,
+            "detected": 15,
+            "confirmed": 0,
+            "defects": 100
+          },
+          "quality": {
+            "precision": 0.35,
+            "recall": 0.0,
+            "f1": 0.0,
+            "confirmed_recall": 0.0,
+            "tp": 14,
+            "fp": 26,
+            "detected": 0,
+            "confirmed": 0,
+            "defects": 0
+          }
+        },
+        "f1_ci95": [
+          0.1184,
+          0.2953
+        ],
+        "fp_per_pr": 0.32,
+        "duplicates": 7,
+        "unadjudicated_fp": 32,
+        "unconfirmed": 22
+      },
+      "latency_median_s": null,
+      "latency_p90_s": null,
+      "cost_per_review_usd": 0.0,
+      "cost_per_tp_usd": null
+    }
+  },
+  "tolerance": 5,
+  "strict_category": true,
+  "stability": {
+    "C0|semgrep+pylint": null
+  },
+  "mcnemar": {}
+}

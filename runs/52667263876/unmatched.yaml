@@ -1,0 +1,212 @@
+bip-ansible-15:
+  lib/ansible/modules/network/eos/eos_eapi.py:219:quality:unused-argument: fp
+bip-cookiecutter-1:
+  cookiecutter/generate.py:85:quality:unspecified-encoding: check
+  cookiecutter/generate.py:96:quality:raise-missing-from: fp
+bip-fastapi-10:
+  fastapi/routing.py:37:quality:dangerous-default-value: fp
+  fastapi/routing.py:66:quality:dangerous-default-value: fp
+bip-luigi-1:
+  luigi/server.py:282:quality:protected-access: check
+bip-matplotlib-10:
+  lib/matplotlib/axis.py:805:quality:protected-access: fp
+  lib/matplotlib/axis.py:822:quality:protected-access: check
+  lib/matplotlib/axis.py:826:quality:protected-access: check
+bip-matplotlib-9:
+  lib/matplotlib/projections/polar.py:949:quality:protected-access: check
+  lib/matplotlib/projections/polar.py:950:quality:protected-access: check
+bip-pysnooper-3:
+  pysnooper/pysnooper.py:26:logic:undefined-variable: check
+  pysnooper/pysnooper.py:26:quality:unspecified-encoding: check
+bip-scrapy-21:
+  scrapy/downloadermiddlewares/robotstxt.py:103:quality:unused-argument: check
+bip-spacy-4:
+  spacy/cli/converters/conllu2json.py:68:quality:unused-variable: check
+bip-thefuck-32:
+  thefuck/rules/ls_lah.py:1:quality:unused-argument: check
+  thefuck/rules/ls_lah.py:5:quality:unused-argument: check
+new-aiohttp-14519:
+  aiohttp/http_writer.py:365:logic:not-callable: fp
+new-babel-1291:
+  babel/dates.py:417:quality:redefined-outer-name: fp
+  babel/dates.py:467:logic:consider-using-in: check
+new-beets-7031:
+  beetsplug/mbsubmit.py:56:quality:unused-argument: check
+  beetsplug/mbsubmit.py:65:quality:unused-argument: fp
+new-celery-10906:
+  celery/backends/base.py:470:quality:protected-access: fp
+  celery/backends/base.py:477:quality:protected-access: fp
+  celery/backends/base.py:483:logic:import-error: fp
+  celery/backends/base.py:503:quality:protected-access: fp
+new-django-37407:
+  django/db/models/lookups.py:789:logic:import-error: check
+new-django-rest-framework-10071:
+  rest_framework/filters.py:117:quality:protected-access: fp
+new-filesystem_spec-2296:
+  fsspec/implementations/cached.py:769:quality:broad-exception-caught: check
+new-hatch-2369:
+  src/hatch/cli/application.py:58:quality:broad-exception-caught: fp
+new-hatch-2390:
+  src/hatch/cli/application.py:166:logic:import-error: check
+  src/hatch/cli/application.py:168:logic:import-error: check
+  src/hatch/cli/application.py:169:logic:import-error: check
+  src/hatch/cli/application.py:172:logic:import-error: check
+new-hypothesis-4965:
+  hypothesis/src/hypothesis/internal/scrutineer.py:143:logic:no-member: check
+  hypothesis/src/hypothesis/internal/scrutineer.py:145:logic:no-member: check
+new-kivy-9395:
+  kivy/utils.py:499:quality:raise-missing-from: check
+new-kivy-9434:
+  kivy/geometry.py:10:logic:import-error: fp
+new-luigi-3492:
+  luigi/contrib/hadoop.py:118:quality:consider-using-with: fp
+  luigi/contrib/hadoop.py:148:logic:raising-bad-type: check
+new-matplotlib-32306:
+  lib/mpl_toolkits/mplot3d/art3d.py:369:quality:protected-access: fp
+new-mitmproxy-8469:
+  mitmproxy/addons/proxyauth.py:175:quality:raise-missing-from: check
+new-mitmproxy-8495:
+  mitmproxy/contrib/wbxml/ASWBXML.py:825:quality:bare-except: fp
+  mitmproxy/contrib/wbxml/ASWBXML.py:870:logic:unreachable: fp
+new-more-itertools-73b4b905:
+  more_itertools/recipes.py:588:quality:redefined-outer-name: fp
+new-networkx-9037:
+  networkx/algorithms/chordal.py:175:quality:protected-access: fp
+  networkx/algorithms/chordal.py:234:logic:cell-var-from-loop: check
+  networkx/algorithms/chordal.py:234:quality:protected-access: check
+  networkx/algorithms/chordal.py:249:quality:protected-access: fp
+new-pandas-69450:
+  pandas/core/sorting.py:577:quality:protected-access: fp
+  pandas/core/sorting.py:583:quality:protected-access: fp
+  pandas/core/sorting.py:585:quality:protected-access: check
+new-pdm-3956:
+  src/pdm/models/repositories/lock.py:164:logic:import-error: fp
+new-poetry-10982:
+  src/poetry/console/commands/show.py:645:logic:import-error: fp
+  src/poetry/console/commands/show.py:647:logic:import-error: fp
+  src/poetry/console/commands/show.py:648:logic:import-error: fp
+  src/poetry/console/commands/show.py:672:logic:import-error: check
+new-pydantic-14115:
+  pydantic/_internal/_mock_val_ser.py:97:quality:unused-variable: check
+new-pylint-11732:
+  pylint/checkers/classes/class_checker.py:1543:quality:unknown-option-value: check
+new-scikit-learn-35093:
+  sklearn/utils/_repr_html/estimator.py:503:logic:import-error: fp
+  sklearn/utils/_repr_html/estimator.py:504:logic:import-error: fp
+  sklearn/utils/_repr_html/estimator.py:565:quality:unspecified-encoding: check
+new-scikit-learn-35531:
+  sklearn/covariance/_robust_covariance.py:123:quality:unused-variable: fp
+  sklearn/covariance/_robust_covariance.py:210:logic:possibly-used-before-assignment: fp
+new-sqlalchemy-bef5d9a8:
+  lib/sqlalchemy/dialects/postgresql/base.py:4066:quality:unused-argument: check
+  lib/sqlalchemy/dialects/postgresql/base.py:4074:quality:redefined-outer-name: check
+new-sympy-31312:
+  sympy/matrices/expressions/diagonal.py:192:logic:import-error: fp
+  sympy/matrices/expressions/diagonal.py:195:quality:unused-argument: fp
+  sympy/matrices/expressions/diagonal.py:196:logic:import-error: fp
+  sympy/matrices/expressions/diagonal.py:197:logic:import-error: check
+  sympy/matrices/expressions/diagonal.py:198:logic:import-error: check
+  sympy/matrices/expressions/diagonal.py:199:logic:import-error: check
+  sympy/matrices/expressions/diagonal.py:200:logic:import-error: check
+new-tornado-3763:
+  tornado/web.py:712:quality:attribute-defined-outside-init: fp
+new-tornado-3880:
+  tornado/http1connection.py:961:quality:broad-exception-caught: check
+new-wagtail-14778:
+  wagtail/utils/sendfile.py:68:logic:import-error: fp
+  wagtail/utils/sendfile.py:87:logic:import-error: fp
+  wagtail/utils/sendfile.py:89:logic:import-error: fp
+new-yt-dlp-17845:
+  yt_dlp/utils/_utils.py:2768:quality:dangerous-default-value: check
+new-zulip-45f98143:
+  zerver/lib/users.py:40:logic:import-error: fp
+rec-aiohttp-13468:
+  aiohttp/web_protocol.py:809:quality:protected-access: check
+rec-babel-1198:
+  babel/messages/checkers.py:47:quality:unused-argument: fp
+rec-beets-7052:
+  beetsplug/titlecase.py:239:quality:unused-argument: fp
+rec-black-5564:
+  src/black/linegen.py:410:quality:unused-argument: check
+rec-celery-11109:
+  celery/canvas.py:477:quality:unused-argument: fp
+rec-conan-20150:
+  conan/api/subapi/workspace.py:219:quality:unused-variable: fp
+rec-dateutil-950abb6d:
+  src/dateutil/rrule.py:1704:logic:import-error: fp
+rec-django-37242:
+  django/contrib/gis/gdal/field.py:216:quality:unused-variable: check
+rec-django-37520:
+  django/db/models/expressions.py:1593:quality:redefined-outer-name: fp
+rec-django-rest-framework-10073:
+  rest_framework/filters.py:298:quality:protected-access: check
+rec-falcon-2673:
+  falcon/responders.py:107:quality:unused-argument: check
+  falcon/responders.py:99:quality:unused-argument: check
+rec-filesystem_spec-2196:
+  fsspec/implementations/ftp.py:238:quality:unused-argument: fp
+rec-gunicorn-3687:
+  gunicorn/dirty/arbiter.py:573:quality:broad-exception-caught: fp
+rec-hatch-2397:
+  src/hatch/env/utils.py:5:logic:import-error: check
+rec-kivy-9493:
+  kivy/core/text/__init__.py:953:quality:unused-variable: fp
+  kivy/core/text/__init__.py:973:quality:unused-argument: fp
+rec-mistune-462:
+  src/mistune/renderers/markdown.py:42:quality:unused-argument: check
+rec-parsel-369:
+  parsel/selector.py:819:quality:raise-missing-from: check
+  parsel/selector.py:835:quality:raise-missing-from: check
+rec-pip-14418:
+  src/pip/_internal/configuration.py:321:quality:raise-missing-from: check
+  src/pip/_internal/configuration.py:327:quality:raise-missing-from: check
+rec-pipenv-6818:
+  pipenv/utils/dependencies.py:231:logic:import-error: fp
+rec-pipenv-6823:
+  pipenv/utils/markers.py:42:quality:raise-missing-from: fp
+  pipenv/utils/markers.py:48:quality:unused-argument: fp
+rec-pluggy-772:
+  src/pluggy/_manager.py:315:quality:protected-access: fp
+rec-poetry-11175:
+  src/poetry/console/commands/source/add.py:51:logic:import-error: fp
+rec-pydantic-13374:
+  pydantic/fields.py:477:quality:protected-access: fp
+  pydantic/fields.py:555:quality:protected-access: fp
+  pydantic/fields.py:558:quality:protected-access: fp
+rec-pygments-3215:
+  pygments/formatters/other.py:77:quality:raise-missing-from: fp
+  pygments/formatters/other.py:83:quality:raise-missing-from: fp
+rec-pyinstaller-9490:
+  PyInstaller/hooks/rthooks/pyi_rth_gstreamer.py:20:logic:no-member: check
+  PyInstaller/hooks/rthooks/pyi_rth_gstreamer.py:20:quality:protected-access: check
+  PyInstaller/hooks/rthooks/pyi_rth_gstreamer.py:24:logic:no-member: check
+  PyInstaller/hooks/rthooks/pyi_rth_gstreamer.py:24:quality:protected-access: check
+rec-pyupgrade-1086:
+  pyupgrade/_plugins/type_checking_imports.py:46:quality:unused-argument: check
+rec-rq-2505:
+  rq/registry.py:225:quality:protected-access: check
+  rq/registry.py:227:quality:protected-access: check
+rec-rq-2506:
+  rq/scheduler.py:262:quality:protected-access: fp
+  rq/scheduler.py:271:quality:protected-access: check
+rec-scikit-learn-35216:
+  sklearn/ensemble/_hist_gradient_boosting/binning.py:28:logic:import-error: fp
+rec-scrapy-8386:
+  scrapy/downloadermiddlewares/robotstxt.py:202:quality:broad-exception-caught: fp
+rec-sentry-python-7201:
+  sentry_sdk/integrations/starlette.py:597:quality:protected-access: fp
+  sentry_sdk/integrations/starlette.py:613:quality:unused-argument: fp
+  sentry_sdk/integrations/starlette.py:616:quality:unused-argument: fp
+  sentry_sdk/integrations/starlette.py:629:quality:protected-access: fp
+rec-sqlalchemy-b4e04dc2:
+  lib/sqlalchemy/engine/characteristics.py:143:quality:protected-access: check
+rec-streamlit-15949:
+  lib/streamlit/web/bootstrap.py:41:quality:unused-argument: check
+rec-tornado-3842:
+  tornado/web.py:712:quality:attribute-defined-outside-init: fp
+rec-wagtail-14191:
+  wagtail/models/pages.py:1216:logic:cell-var-from-loop: fp
+  wagtail/models/pages.py:1221:logic:cell-var-from-loop: fp
+  wagtail/models/pages.py:1224:quality:unused-variable: fp
+rec-zulip-411cab73:
+  zerver/actions/message_edit.py:458:quality:dangerous-default-value: fp
