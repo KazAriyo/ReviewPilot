@@ -1,0 +1,215 @@
+new-aiohttp-12983:
+  aiohttp/client_middleware_digest_auth.py:404:quality:Early returns leave challenge state from: fp
+  aiohttp/client_middleware_digest_auth.py:407:logic:Only the first WWW-Authenticate header i: fp
+new-aiohttp-14519:
+  aiohttp/http_writer.py:365:logic:not-callable: fp
+new-babel-1291:
+  babel/dates.py:417:quality:redefined-outer-name: fp
+new-babel-1293:
+  babel/messages/catalog.py:570:logic:Single-word Project-Id-Version is stored: fp
+  babel/messages/catalog.py:589:logic:Unvalidated charset from Content-Type is: fp
+new-beets-6875:
+  beets/util/__init__.py:638:quality:Mismatched backticks in docstring: fp
+  beets/util/__init__.py:657:logic:Candidate path is not passed through sys: fp
+  beets/util/__init__.py:657:quality:Candidate existence check skips the sysp: fp
+new-beets-7031:
+  beetsplug/mbsubmit.py:65:quality:unused-argument: fp
+new-build-1183:
+  'src/build/env.py:128:logic:Empty-string path is not treated as ''no ': fp
+  src/build/env.py:143:logic:Second call to __enter__ orphans the fir: fp
+new-celery-10906:
+  celery/backends/base.py:470:quality:protected-access: fp
+  celery/backends/base.py:477:quality:protected-access: fp
+  celery/backends/base.py:483:logic:import-error: fp
+  celery/backends/base.py:503:quality:protected-access: fp
+new-dateutil-393c770c:
+  src/dateutil/tz/_tzfile.py:280:quality:Input validation duplicated instead of u: fp
+new-django-36998:
+  django/template/defaulttags.py:792:quality:Docstring closes the autoescape block wi: fp
+new-django-rest-framework-10071:
+  rest_framework/filters.py:117:quality:protected-access: fp
+new-filesystem_spec-2296:
+  fsspec/implementations/cached.py:776:logic:on_error is ignored for download and rea: fp
+  fsspec/implementations/cached.py:785:logic:Single-path return shape wrong when on_e: fp
+new-hatch-2369:
+  src/hatch/cli/application.py:58:logic:Resolution failure does not guarantee ex: fp
+  src/hatch/cli/application.py:58:quality:broad-exception-caught: fp
+new-isort-2267:
+  isort/wrap.py:113:logic:Wrap loop never runs when wrap_length ex: fp
+  isort/wrap.py:121:quality:Recursive call goes through an alias def: fp
+  isort/wrap.py:128:logic:Trailing comment is silently dropped for: fp
+  isort/wrap.py:147:quality:Loop-local split reuses and overwrites `: fp
+new-kivy-9434:
+  kivy/geometry.py:10:logic:import-error: fp
+new-luigi-3492:
+  luigi/contrib/hadoop.py:118:quality:consider-using-with: fp
+new-matplotlib-32306:
+  lib/mpl_toolkits/mplot3d/art3d.py:369:quality:protected-access: fp
+new-mitmproxy-8495:
+  mitmproxy/contrib/wbxml/ASWBXML.py:825:quality:bare-except: fp
+  mitmproxy/contrib/wbxml/ASWBXML.py:870:logic:unreachable: fp
+new-more-itertools-73b4b905:
+  more_itertools/recipes.py:588:quality:redefined-outer-name: fp
+new-mypy-22430:
+  mypy/errors.py:1068:logic:Negative end_column is sliced instead of: fp
+new-networkx-9037:
+  networkx/algorithms/chordal.py:175:quality:protected-access: fp
+  networkx/algorithms/chordal.py:249:quality:protected-access: fp
+new-packaging-1330:
+  src/packaging/metadata.py:642:quality:Error message lists a set in arbitrary o: fp
+  src/packaging/metadata.py:658:quality:Defect is set as the cause twice: fp
+  src/packaging/metadata.py:677:logic:Markdown variant check is case-sensitive: fp
+new-pandas-69450:
+  pandas/core/sorting.py:577:quality:protected-access: fp
+  pandas/core/sorting.py:583:quality:protected-access: fp
+new-pdm-3956:
+  src/pdm/models/repositories/lock.py:164:logic:import-error: fp
+new-pillow-10591:
+  src/PIL/Image.py:2955:logic:round_aspect can return 0, producing a z: fp
+  'src/PIL/Image.py:2968:logic:Zero candidate is always preferred when ': fp
+new-pillow-10689:
+  src/PIL/GimpGradientFile.py:103:logic:Division by zero when entries is 1: fp
+  src/PIL/GimpGradientFile.py:106:logic:Segment index can run past the end of th: fp
+  src/PIL/GimpGradientFile.py:96:logic:Empty gradient list is not handled: fp
+  src/PIL/GimpGradientFile.py:96:quality:Runtime None check uses assert: fp
+new-pipenv-6744:
+  'pipenv/utils/dependencies.py:1570:logic:No guard for a None or missing lockfile ': fp
+new-poetry-10982:
+  src/poetry/console/commands/show.py:645:logic:import-error: fp
+  src/poetry/console/commands/show.py:647:logic:import-error: fp
+  src/poetry/console/commands/show.py:648:logic:import-error: fp
+  src/poetry/console/commands/show.py:656:quality:Direct-origin lookup mutates the project: fp
+new-pylint-11732:
+  pylint/checkers/classes/class_checker.py:1464:quality:Possible duplicate visit_functiondef def: fp
+  pylint/checkers/classes/class_checker.py:1519:logic:Uninferable decorator returns from the w: fp
+  pylint/checkers/classes/class_checker.py:1529:logic:StopIteration escapes when decorator cal: fp
+new-scikit-learn-35093:
+  sklearn/utils/_repr_html/estimator.py:503:logic:import-error: fp
+  sklearn/utils/_repr_html/estimator.py:504:logic:import-error: fp
+new-scikit-learn-35531:
+  sklearn/covariance/_robust_covariance.py:123:quality:unused variable n_features: fp
+  sklearn/covariance/_robust_covariance.py:123:quality:unused-variable: fp
+  sklearn/covariance/_robust_covariance.py:141:quality:support-to-estimate step duplicated in t: fp
+  'sklearn/covariance/_robust_covariance.py:205:logic:Early-stop check overrides the rollback ': fp
+  sklearn/covariance/_robust_covariance.py:210:logic:possibly-used-before-assignment: fp
+  sklearn/covariance/_robust_covariance.py:210:logic:results is unbound for negative remainin: fp
+new-sympy-31312:
+  sympy/matrices/expressions/diagonal.py:192:logic:import-error: fp
+  sympy/matrices/expressions/diagonal.py:195:quality:unused-argument: fp
+  sympy/matrices/expressions/diagonal.py:196:logic:import-error: fp
+  sympy/matrices/expressions/diagonal.py:214:logic:Mul is used but not imported in the meth: fp
+new-tornado-3763:
+  tornado/web.py:712:quality:attribute-defined-outside-init: fp
+new-wagtail-14778:
+  wagtail/utils/sendfile.py:67:logic:Directory paths pass the existence check: fp
+  wagtail/utils/sendfile.py:68:logic:import-error: fp
+  wagtail/utils/sendfile.py:87:logic:import-error: fp
+  wagtail/utils/sendfile.py:89:logic:import-error: fp
+  wagtail/utils/sendfile.py:93:security:Unescaped double quote or backslash in q: fp
+new-yt-dlp-17845:
+  yt_dlp/utils/_utils.py:2790:logic:IndexError when a template expression co: fp
+  yt_dlp/utils/_utils.py:2830:logic:strict flag not propagated in create_map: fp
+new-zulip-45f98143:
+  zerver/lib/users.py:40:logic:import-error: fp
+rec-aiohttp-13069:
+  aiohttp/multipart.py:126:logic:Trailing whitespace before ';' makes val: fp
+  aiohttp/multipart.py:136:logic:Continuation parameter with RFC 5987 enc: fp
+rec-babel-1198:
+  babel/messages/checkers.py:47:quality:unused-argument: fp
+rec-beets-7052:
+  beetsplug/titlecase.py:239:quality:unused-argument: fp
+rec-borg-9871:
+  src/borg/storelocking.py:175:logic:Created lock is not cleaned up if a late: fp
+rec-celery-11109:
+  celery/canvas.py:477:quality:unused-argument: fp
+rec-conan-20150:
+  conan/api/subapi/workspace.py:219:quality:Unused loop variable `info`: fp
+  conan/api/subapi/workspace.py:219:quality:unused-variable: fp
+rec-dateutil-950abb6d:
+  src/dateutil/rrule.py:1704:logic:import-error: fp
+rec-django-37520:
+  django/db/models/expressions.py:1593:quality:redefined-outer-name: fp
+rec-falcon-2673:
+  falcon/responders.py:94:logic:A single string passed as allowed_method: fp
+rec-filesystem_spec-2196:
+  fsspec/implementations/ftp.py:233:logic:All FTP errors are reported as FileNotFo: fp
+  fsspec/implementations/ftp.py:233:quality:Every ftplib error is reported as FileNo: fp
+  fsspec/implementations/ftp.py:238:quality:unused-argument: fp
+rec-gunicorn-3687:
+  gunicorn/dirty/arbiter.py:573:logic:Failure writing to the client tears down: fp
+  gunicorn/dirty/arbiter.py:573:quality:broad-exception-caught: fp
+rec-hypothesis-4986:
+  'hypothesis/src/hypothesis/internal/conjecture/shrinker.py:1528:logic:node1 may be a forced node, which makes ': fp
+rec-isort-986b53f1:
+  isort/output.py:808:logic:Combined straight-import path ignores re: fp
+  isort/output.py:846:quality:Lazy/eager key recomputed instead of reu: fp
+rec-kivy-9393:
+  'kivy/lang/parser.py:240:logic:Subscript slice handling depends on the ': fp
+  kivy/lang/parser.py:256:logic:Comprehension element and condition expr: fp
+  kivy/lang/parser.py:267:logic:comprehension branch accesses a non-exis: fp
+  kivy/lang/parser.py:267:quality:ast.comprehension branch is wrong and un: fp
+  kivy/lang/parser.py:270:logic:Attribute chains with a non-Name base lo: fp
+  kivy/lang/parser.py:283:logic:Starred arguments in calls are not trave: fp
+rec-kivy-9493:
+  kivy/core/text/__init__.py:953:quality:unused-variable: fp
+  kivy/core/text/__init__.py:973:quality:unused-argument: fp
+rec-pdm-3951:
+  src/pdm/models/markers.py:153:logic:Empty python marker raises TypeError ins: fp
+rec-pipenv-6818:
+  pipenv/utils/dependencies.py:231:logic:import-error: fp
+rec-pipenv-6823:
+  pipenv/utils/markers.py:42:quality:raise-missing-from: fp
+  pipenv/utils/markers.py:48:quality:Unused `name` parameter: fp
+  pipenv/utils/markers.py:48:quality:unused-argument: fp
+  'pipenv/utils/markers.py:51:logic:Marker strings are built as ''key value'' ': fp
+  'pipenv/utils/markers.py:53:logic:Non-string `markers` value crashes with ': fp
+rec-pluggy-772:
+  src/pluggy/_manager.py:312:quality:Plugin matching mixes identity and equal: fp
+  src/pluggy/_manager.py:315:quality:protected-access: fp
+  src/pluggy/_manager.py:321:logic:Returns the plugin even when it was neve: fp
+rec-poetry-11175:
+  src/poetry/console/commands/source/add.py:51:logic:import-error: fp
+rec-pydantic-13374:
+  pydantic/fields.py:477:quality:protected-access: fp
+  pydantic/fields.py:555:quality:protected-access: fp
+  pydantic/fields.py:558:quality:protected-access: fp
+rec-pygithub-3487:
+  github/GitRelease.py:425:logic:Non-string truthy 'url' crashes the id f: fp
+  github/GitRelease.py:426:quality:Local variable `id` shadows the built-in: fp
+rec-pygments-3215:
+  pygments/formatters/other.py:77:quality:raise-missing-from: fp
+  pygments/formatters/other.py:83:quality:raise-missing-from: fp
+rec-pyinstaller-9490:
+  PyInstaller/hooks/rthooks/pyi_rth_gstreamer.py:31:quality:Hook function name left in module namesp: fp
+rec-rq-2505:
+  rq/registry.py:201:quality:HTML entity written literally in docstri: fp
+  rq/registry.py:215:logic:Missing job ID raises NoSuchJobError, wh: fp
+rec-rq-2506:
+  rq/scheduler.py:229:quality:Status left as WORKING if scheduling rai: fp
+  rq/scheduler.py:262:quality:protected-access: fp
+rec-scikit-learn-35216:
+  sklearn/ensemble/_hist_gradient_boosting/binning.py:28:logic:import-error: fp
+rec-scrapy-8386:
+  'scrapy/downloadermiddlewares/robotstxt.py:184:logic:robots.txt cache is keyed by netloc but ': fp
+  scrapy/downloadermiddlewares/robotstxt.py:202:quality:broad-exception-caught: fp
+rec-sentry-python-7201:
+  sentry_sdk/integrations/starlette.py:597:quality:protected-access: fp
+  sentry_sdk/integrations/starlette.py:613:quality:unused-argument: fp
+  sentry_sdk/integrations/starlette.py:616:quality:unused-argument: fp
+  sentry_sdk/integrations/starlette.py:629:quality:protected-access: fp
+rec-tornado-3842:
+  tornado/web.py:712:quality:attribute-defined-outside-init: fp
+rec-tox-4142:
+  src/tox/tox_env/python/dependency_groups.py:37:logic:Requested group names are not canonicali: fp
+rec-wagtail-14191:
+  wagtail/models/pages.py:1173:logic:Alias loop guard never records updated I: fp
+  wagtail/models/pages.py:1180:quality:Duplicate entry and per-iteration rebuil: fp
+  wagtail/models/pages.py:1216:logic:cell-var-from-loop: fp
+  wagtail/models/pages.py:1221:logic:cell-var-from-loop: fp
+  wagtail/models/pages.py:1224:quality:unused-variable: fp
+  wagtail/models/pages.py:1229:logic:Child object list passed to process_chil: fp
+  wagtail/models/pages.py:1269:logic:Alias-loop guard never records visited a: fp
+rec-yt-dlp-17311:
+  yt_dlp/utils/traversal.py:376:quality:Loop variable shadows the `subs` paramet: fp
+rec-zulip-411cab73:
+  zerver/actions/message_edit.py:458:quality:dangerous-default-value: fp

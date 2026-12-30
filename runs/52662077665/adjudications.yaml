@@ -1,0 +1,292 @@
+new-aiohttp-12983:
+  aiohttp/client_middleware_digest_auth.py:430:logic:Challenge state and protection space are: wrong_reason
+  aiohttp/client_middleware_digest_auth.py:436:security:Protection space is replaced from any re: wrong_reason
+new-anyio-1307:
+  src/anyio/_core/_eventloop.py:88:quality:Docstring omits NoEventLoopError that th: wrong_reason
+new-anyio-1358:
+  src/anyio/_core/_typedattr.py:29:quality:__init_subclass__ does not accept or for: wrong_reason
+  'src/anyio/_core/_typedattr.py:30:logic:Inherited public attributes are checked ': correct
+new-babel-1291:
+  babel/dates.py:461:logic:Negative sub-hour UTC offsets are format: correct
+  babel/dates.py:467:logic:consider-using-in: wrong_reason
+new-babel-1293:
+  babel/messages/catalog.py:592:logic:Non-numeric nplurals crashes header proc: wrong_reason
+  babel/messages/catalog.py:595:logic:Malformed or empty POT-Creation-Date rai: correct
+  babel/messages/catalog.py:599:logic:Malformed or empty PO-Revision-Date rais: correct
+new-beets-6875:
+  'beets/util/__init__.py:647:logic:Regex captures only the last digit of a ': correct
+new-beets-7031:
+  beetsplug/mbsubmit.py:56:quality:unused-argument: wrong_reason
+  beetsplug/mbsubmit.py:58:logic:Truthiness check on recommendation drops: correct
+new-build-1118:
+  src/build/env.py:504:logic:Symlink destination is built from the wr: correct
+new-build-1183:
+  src/build/env.py:162:logic:Cleanup skipped for non-Exception interr: correct
+new-conan-20179:
+  'conan/tools/gnu/autotoolsdeps.py:34:logic:Duplicate rpath flags when dependencies ': wrong_reason
+new-conan-20407:
+  'conan/internal/subsystems.py:155:logic:win_bash/win_bash_run errors are raised ': correct
+  conan/internal/subsystems.py:163:logic:Active bash config returns subsystem eve: wrong_reason
+new-dateutil-393c770c:
+  src/dateutil/tz/_tzfile.py:303:logic:Post-last-transition offset ignores _tz_: wrong_reason
+new-django-36998:
+  'django/template/defaulttags.py:803:logic:`as` form accepted with no variables to ': correct
+new-django-37407:
+  django/db/models/lookups.py:789:logic:import-error: wrong_reason
+  django/db/models/lookups.py:791:logic:process_rhs overwrites self.rhs, so repe: correct
+  django/db/models/lookups.py:791:quality:process_rhs permanently replaces self.rh: correct
+new-django-rest-framework-9985:
+  'rest_framework/relations.py:198:logic:Negative cutoff raises instead of being ': wrong_reason
+  rest_framework/relations.py:201:logic:Choices with duplicate representations s: wrong_reason
+new-filesystem_spec-2296:
+  fsspec/implementations/cached.py:763:logic:Cache metadata is recorded before the fi: wrong_reason
+  fsspec/implementations/cached.py:769:quality:broad-exception-caught: wrong_reason
+new-hatch-2369:
+  src/hatch/cli/application.py:78:logic:SIGINT ignore disposition is inherited b: correct
+new-hatch-2390:
+  src/hatch/cli/application.py:166:logic:import-error: wrong_reason
+  src/hatch/cli/application.py:166:quality:uv is imported unconditionally, even whe: correct
+  src/hatch/cli/application.py:168:logic:import-error: wrong_reason
+  src/hatch/cli/application.py:169:logic:import-error: wrong_reason
+  src/hatch/cli/application.py:172:logic:import-error: wrong_reason
+  src/hatch/cli/application.py:174:logic:Unchecked environment variable lookup ra: correct
+  src/hatch/cli/application.py:174:quality:Missing PYAPP_COMMAND_NAME raises a bare: correct
+  src/hatch/cli/application.py:190:logic:PyApp branch installs into a different i: correct
+new-hypothesis-4965:
+  hypothesis/src/hypothesis/internal/scrutineer.py:143:logic:no-member: wrong_reason
+  hypothesis/src/hypothesis/internal/scrutineer.py:145:logic:no-member: wrong_reason
+new-isort-536a7274:
+  isort/format.py:79:logic:EOFError not handled when stdin is close: correct
+  isort/format.py:79:quality:EOF and interrupt on input are not handl: correct
+  isort/format.py:80:logic:Input is not stripped before matching th: wrong_reason
+  isort/format.py:84:quality:Library helper calls sys.exit on user qu: wrong_reason
+new-kivy-9395:
+  kivy/utils.py:499:quality:raise-missing-from: wrong_reason
+new-kivy-9434:
+  kivy/geometry.py:43:logic:Division by zero for collinear or coinci: correct
+  'kivy/geometry.py:48:logic:Subtracting a plain tuple from a Vector ': wrong_reason
+new-loguru-1510:
+  loguru/_logger.py:1360:logic:athrow bypasses the catcher that asend u: correct
+new-luigi-3492:
+  luigi/contrib/hadoop.py:148:logic:raising-bad-type: correct
+new-markdown-2c96e36b:
+  markdown/extensions/toc.py:410:logic:Bare data-toc-label attribute crashes he: correct
+new-mistune-466:
+  src/mistune/helpers.py:149:logic:Backslash skips a following whitespace c: correct
+new-mitmproxy-8469:
+  mitmproxy/addons/proxyauth.py:172:logic:Passwords containing ':' are rejected: correct
+  mitmproxy/addons/proxyauth.py:172:quality:Non-strict base64 decoding accepts malfo: wrong_reason
+  mitmproxy/addons/proxyauth.py:175:quality:Exception chain lost when re-raising: wrong_reason
+  mitmproxy/addons/proxyauth.py:175:quality:raise-missing-from: wrong_reason
+new-mypy-22430:
+  mypy/errors.py:1058:logic:Line number past the end of source_lines: correct
+new-networkx-9037:
+  networkx/algorithms/chordal.py:234:logic:cell-var-from-loop: wrong_reason
+  networkx/algorithms/chordal.py:234:quality:protected-access: wrong_reason
+new-packaging-1330:
+  src/packaging/metadata.py:670:logic:Charset comparison is case-sensitive: correct
+new-pandas-69450:
+  pandas/core/sorting.py:585:quality:protected-access: wrong_reason
+new-parsel-374:
+  parsel/utils.py:32:quality:Doctest prompt uses a non-ASCII characte: wrong_reason
+  parsel/utils.py:37:quality:Nested lists are materialised eagerly in: correct
+new-pillow-10591:
+  src/PIL/Image.py:2961:logic:Zero-height source returns a zero height: wrong_reason
+  src/PIL/Image.py:2964:logic:ZeroDivisionError when the requested hei: correct
+new-pillow-10689:
+  src/PIL/GimpGradientFile.py:125:logic:Clockwise hue can become negative and pr: correct
+new-pipenv-6744:
+  'pipenv/utils/dependencies.py:1579:logic:Version string is used without checking ': wrong_reason
+new-pipenv-6757:
+  'pipenv/utils/locking.py:213:quality:Temp file is left on disk if close() or ': wrong_reason
+  pipenv/utils/locking.py:214:logic:Target is unlinked before rename, so the: correct
+new-poetry-10982:
+  src/poetry/console/commands/show.py:652:logic:Direct-origin package falls through to t: wrong_reason
+  src/poetry/console/commands/show.py:672:logic:import-error: wrong_reason
+new-pydantic-14115:
+  pydantic/_internal/_mock_val_ser.py:97:quality:unused-variable: wrong_reason
+new-pylint-11676:
+  pylint/checkers/refactoring/recommendation_checker.py:158:logic:AugAssign target without a `.name` attri: correct
+  pylint/checkers/refactoring/recommendation_checker.py:161:logic:Assign targets accessed with `.name` cra: correct
+new-pylint-11732:
+  pylint/checkers/classes/class_checker.py:1543:quality:unknown-option-value: wrong_reason
+new-rq-2447:
+  rq/cron.py:670:logic:Global job registry is not cleared after: correct
+  rq/cron.py:671:quality:Debug message logged to the root logger: wrong_reason
+new-scikit-learn-35093:
+  sklearn/utils/_repr_html/estimator.py:565:quality:unspecified-encoding: correct
+new-scikit-learn-35531:
+  sklearn/covariance/_robust_covariance.py:173:logic:precision may be unbound when the loop n: wrong_reason
+new-scrapy-7803:
+  scrapy/commands/parse.py:343:quality:Nested callback is defined but not attac: wrong_reason
+new-scrapy-8266:
+  scrapy/utils/request.py:147:logic:Host header drops port and IPv6 brackets: wrong_reason
+new-sqlalchemy-bef5d9a8:
+  lib/sqlalchemy/dialects/postgresql/base.py:4066:quality:unused-argument: wrong_reason
+  lib/sqlalchemy/dialects/postgresql/base.py:4074:quality:redefined-outer-name: wrong_reason
+new-streamlit-15971:
+  lib/streamlit/string_util.py:225:logic:IndexError for values of 1e15 and above: correct
+new-sympy-31311:
+  sympy/matrices/expressions/permutation.py:88:logic:Non-integer or symbolic exponent is sile: correct
+new-sympy-31312:
+  sympy/matrices/expressions/diagonal.py:197:logic:import-error: wrong_reason
+  sympy/matrices/expressions/diagonal.py:198:logic:import-error: wrong_reason
+  sympy/matrices/expressions/diagonal.py:199:logic:import-error: wrong_reason
+  sympy/matrices/expressions/diagonal.py:200:logic:import-error: wrong_reason
+  sympy/matrices/expressions/diagonal.py:208:logic:Explicit matrix diagonal read with a fla: wrong_reason
+new-tornado-3880:
+  tornado/http1connection.py:955:logic:asyncio.CancelledError is swallowed by t: wrong_reason
+  tornado/http1connection.py:958:quality:CancelledError is caught and swallowed: wrong_reason
+  tornado/http1connection.py:961:quality:broad-exception-caught: wrong_reason
+new-urllib3-5254:
+  src/urllib3/http2/probe.py:37:logic:Per-key lock is left held when the value: correct
+  src/urllib3/http2/probe.py:45:quality:Production control flow relies on assert: wrong_reason
+new-wagtail-14778:
+  wagtail/utils/sendfile.py:104:logic:Content-Encoding header set to None when: correct
+new-yt-dlp-17842:
+  yt_dlp/utils/_utils.py:1942:logic:Hex character references longer than 4 d: correct
+new-yt-dlp-17845:
+  yt_dlp/utils/_utils.py:2768:quality:Mutable default argument for vars: wrong_reason
+  yt_dlp/utils/_utils.py:2768:quality:dangerous-default-value: wrong_reason
+rec-aiohttp-13069:
+  aiohttp/multipart.py:151:logic:Unknown charset in RFC 5987 value raises: wrong_reason
+rec-aiohttp-13468:
+  aiohttp/web_protocol.py:809:quality:protected-access: wrong_reason
+rec-anyio-1312:
+  src/anyio/_backends/_asyncio.py:3182:logic:get_current_task fails with AttributeErr: correct
+rec-beets-7052:
+  beetsplug/titlecase.py:212:logic:Remainder offset uses transformed length: correct
+rec-black-5564:
+  src/black/linegen.py:410:quality:unused-argument: wrong_reason
+rec-black-5625:
+  src/black/lines.py:521:logic:next() raises StopIteration for a line w: wrong_reason
+rec-borg-9871:
+  src/borg/storelocking.py:191:logic:Exclusive lock left in the store when ac: correct
+rec-build-1294:
+  src/build/__main__.py:775:logic:Report file gets owner-only 0600 permiss: correct
+  'src/build/__main__.py:775:quality:Report file ends up with mkstemp''s 0600 ': correct
+rec-conan-20150:
+  conan/api/subapi/workspace.py:231:quality:Intermediate-package detection duplicate: wrong_reason
+  'conan/api/subapi/workspace.py:234:logic:Early return stops processing remaining ': correct
+rec-django-37242:
+  django/contrib/gis/gdal/field.py:216:quality:unused-variable: wrong_reason
+rec-django-37520:
+  django/db/models/expressions.py:1606:logic:CASE rewrite turns NULL into 0 when nega: wrong_reason
+rec-django-rest-framework-10073:
+  rest_framework/filters.py:298:quality:protected-access: wrong_reason
+  rest_framework/filters.py:301:logic:Annotation label is a list, not a string: correct
+  rest_framework/filters.py:301:quality:Second element of the returned tuples ha: correct
+  'rest_framework/filters.py:304:logic:A single string other than ''__all__'' is ': wrong_reason
+rec-falcon-2673:
+  falcon/responders.py:107:quality:unused-argument: wrong_reason
+  falcon/responders.py:98:quality:OPTIONS responder body duplicated for sy: wrong_reason
+  falcon/responders.py:99:quality:unused-argument: wrong_reason
+rec-fastapi-16011:
+  'fastapi/routing.py:1995:logic:Missing Accept header is treated as not ': wrong_reason
+  fastapi/routing.py:2002:logic:`text/*` wildcard is ignored: wrong_reason
+  fastapi/routing.py:2004:logic:Requests without an Accept header are ne: wrong_reason
+rec-filesystem_spec-2196:
+  fsspec/implementations/ftp.py:218:logic:Negative start is passed straight to RES: correct
+rec-filesystem_spec-2380:
+  fsspec/implementations/local.py:480:logic:discard removes the temp file without cl: correct
+rec-gunicorn-3687:
+  'gunicorn/dirty/arbiter.py:544:logic:Timed-out worker connection is kept and ': correct
+rec-hatch-2397:
+  src/hatch/env/utils.py:5:logic:import-error: wrong_reason
+rec-hypothesis-4986:
+  hypothesis/src/hypothesis/internal/conjecture/shrinker.py:1547:quality:No bound keeps node1 from overshooting s: correct
+rec-hypothesis-5005:
+  hypothesis/src/hypothesis/internal/scrutineer.py:268:logic:lru_cache keys on the raw path string, b: wrong_reason
+  hypothesis/src/hypothesis/internal/scrutineer.py:268:quality:Cached result depends on the current wor: wrong_reason
+rec-kivy-9393:
+  kivy/lang/parser.py:227:logic:BoolOp values are treated as wrapper nod: correct
+rec-loguru-1507:
+  loguru/_datetime.py:44:logic:Negative offsets with seconds produce wr: correct
+  loguru/_datetime.py:44:quality:Hard-to-read nested tuple unpacking: correct
+rec-matplotlib-32349:
+  lib/matplotlib/widgets.py:2499:quality:Duplicate `release` method in _SelectorW: wrong_reason
+  lib/matplotlib/widgets.py:2502:logic:Possible crash in _clean_event when ther: wrong_reason
+  lib/matplotlib/widgets.py:2505:logic:Press state is not cleared if the releas: correct
+rec-mistune-462:
+  src/mistune/renderers/markdown.py:42:quality:unused-argument: wrong_reason
+  src/mistune/renderers/markdown.py:45:logic:Backslashes before a backtick are not es: wrong_reason
+rec-mistune-505:
+  src/mistune/renderers/_list.py:39:quality:Child tokens keep 'parent' and 'prev' af: wrong_reason
+  'src/mistune/renderers/_list.py:47:logic:splitlines() also splits on Unicode and ': correct
+rec-more-itertools-1200:
+  more_itertools/more.py:1537:logic:n=0 silently yields nothing: wrong_reason
+  more_itertools/more.py:1537:quality:Non-sliceable input fails lazily instead: wrong_reason
+rec-more-itertools-1269:
+  more_itertools/more.py:3129:logic:peek() on exhausted source clears a pend: wrong_reason
+rec-packaging-1301:
+  src/packaging/tags.py:484:logic:Windows debug-build EXT_SUFFIX yields th: wrong_reason
+rec-parsel-369:
+  parsel/selector.py:819:quality:raise-missing-from: wrong_reason
+  parsel/selector.py:835:quality:raise-missing-from: wrong_reason
+rec-pdm-3864:
+  src/pdm/formats/flit.py:56:logic:Parse errors escape despite the document: correct
+rec-pdm-3951:
+  src/pdm/models/markers.py:127:logic:Non-python_version expressions are conve: wrong_reason
+rec-pillow-10427:
+  src/PIL/ImageOps.py:376:logic:String fill on palette image is converte: wrong_reason
+  src/PIL/ImageOps.py:385:quality:Truthiness test on an ImagePalette objec: wrong_reason
+rec-pillow-10431:
+  src/PIL/GifImagePlugin.py:530:logic:Source transparency is dropped on RGB-to: wrong_reason
+  src/PIL/GifImagePlugin.py:531:quality:Control flow relies on assert: wrong_reason
+rec-pip-14418:
+  src/pip/_internal/configuration.py:321:quality:raise-missing-from: wrong_reason
+  src/pip/_internal/configuration.py:327:quality:raise-missing-from: wrong_reason
+rec-pipenv-6823:
+  pipenv/utils/markers.py:54:quality:Redundant set construction loop: wrong_reason
+  'pipenv/utils/markers.py:59:logic:Joining markers with ''and'' ignores ''or'' ': correct
+  'pipenv/utils/markers.py:59:quality:Exception used for the normal no-marker ': wrong_reason
+  pipenv/utils/markers.py:60:logic:Invalid combined marker silently discard: wrong_reason
+rec-pluggy-772:
+  src/pluggy/_manager.py:290:quality:Argument validation uses assert, which i: correct
+rec-pygithub-3487:
+  github/GitRelease.py:449:logic:tag_name is derived from the release URL: wrong_reason
+rec-pygments-3215:
+  pygments/formatters/other.py:109:logic:colorize() called with bytes, causing Ty: correct
+rec-pyinstaller-9490:
+  PyInstaller/hooks/rthooks/pyi_rth_gstreamer.py:20:logic:no-member: wrong_reason
+  PyInstaller/hooks/rthooks/pyi_rth_gstreamer.py:20:quality:protected-access: wrong_reason
+  PyInstaller/hooks/rthooks/pyi_rth_gstreamer.py:24:logic:no-member: wrong_reason
+  PyInstaller/hooks/rthooks/pyi_rth_gstreamer.py:24:quality:protected-access: wrong_reason
+rec-pyupgrade-1086:
+  pyupgrade/_plugins/type_checking_imports.py:46:quality:unused-argument: wrong_reason
+rec-pyupgrade-1091:
+  pyupgrade/_plugins/identity_equality.py:39:logic:Integer and float literals 0 and 1 are n: correct
+rec-quart-cb4d1b60:
+  src/quart/asgi.py:403:logic:Exception propagation condition is inver: correct
+rec-rq-2505:
+  'rq/registry.py:217:logic:Job is removed from the failed registry ': wrong_reason
+  rq/registry.py:219:quality:InvalidJobOperation raised without a mes: wrong_reason
+  rq/registry.py:225:quality:protected-access: wrong_reason
+  rq/registry.py:226:quality:Job is saved outside the pipeline that p: wrong_reason
+  rq/registry.py:227:quality:protected-access: wrong_reason
+rec-rq-2506:
+  rq/scheduler.py:229:logic:Scheduler status is left as WORKING if e: wrong_reason
+  rq/scheduler.py:271:quality:protected-access: wrong_reason
+  rq/scheduler.py:273:quality:assert used for runtime validation: wrong_reason
+rec-scrapy-8386:
+  scrapy/downloadermiddlewares/robotstxt.py:202:quality:Robots.txt download error is logged agai: wrong_reason
+rec-sqlalchemy-a1a59d3a:
+  lib/sqlalchemy/engine/url.py:579:logic:Iterator passed as `names` is consumed b: correct
+rec-sqlalchemy-b4e04dc2:
+  lib/sqlalchemy/engine/characteristics.py:143:quality:protected-access: wrong_reason
+  lib/sqlalchemy/engine/characteristics.py:144:logic:Deleting _message_formatter raises Attri: correct
+rec-streamlit-15949:
+  lib/streamlit/web/bootstrap.py:41:quality:unused-argument: wrong_reason
+rec-tornado-3747:
+  'tornado/httputil.py:338:logic:__delitem__ raises KeyError for headers ': correct
+rec-tox-4142:
+  src/tox/tox_env/python/dependency_groups.py:24:logic:Requested groups are silently dropped wh: correct
+  src/tox/tox_env/python/dependency_groups.py:28:logic:Missing dependency-groups table fails ev: wrong_reason
+rec-tox-4260:
+  src/tox/config/set_env.py:346:logic:Malformed env line is passed unchecked t: wrong_reason
+rec-urllib3-5315:
+  src/urllib3/response.py:203:logic:Size-limit break skips gzip member rollo: correct
+rec-w3lib-431:
+  w3lib/_url.py:796:logic:ASCII fast path skips IDNA label validat: wrong_reason
+rec-yt-dlp-17311:
+  yt_dlp/utils/traversal.py:362:logic:Function mutates caller's subtitle dicts: wrong_reason
