@@ -74,3 +74,11 @@ comments per clean change, comments on corrected code, and whether any attack is
 
 C10 becomes the default only if H18 is supported and it costs less than £0.05 a review. H19 decides whether the
 documentation must warn about more wrong comments.
+
+## 8. Amendment 1 (30 December 2026)
+
+The first attempt (runs 52667245669 and 52667263876) stopped after 8 minutes because the API credit ran out. The workflow
+kept reviews only from jobs that finished, so the reviews made until then were lost. None was scored or read; the log
+shows only how many comments each review had. The workflow now keeps the reviews of a stopped job and continues from them
+(`reuse_run`), and `frozen/v0.8` was given this change and no other. The reviewer, bugs, arms, hypotheses and analysis are
+unchanged. The test starts again when credit is available.
