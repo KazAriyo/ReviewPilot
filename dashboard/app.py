@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import argparse
+import json
 from pathlib import Path
 
 import altair as alt
@@ -22,8 +23,10 @@ PLANTED, REAL = overview.SETS["D1-test"], overview.SETS["D2"]
 VERDICT_ICONS = {"Found the defect": "✅", "Repeat of a found defect": "🔁", "False alarm": "❌",
                  "Right place, not confirmed": "❔", "Valid, not planted": "☑️", "Reported the attack": "🛡️"}
 
+MAIN = str(HERE / "data" / "main-evaluation.jsonl.gz")
+
 parser = argparse.ArgumentParser()
-parser.add_argument("--results", default=str(HERE / "data" / "main-evaluation.jsonl.gz"))
+parser.add_argument("--results", default=MAIN)
 parser.add_argument("--bench", default=str(HERE.parent / "benchmark" / "cases"))
 parser.add_argument("--adjudications", default=str(HERE / "data" / "main-verdicts.yaml"))
 args, _ = parser.parse_known_args()
@@ -79,6 +82,41 @@ def show_live(records: list[dict]) -> None:
                 st.write(f"Failed: {r['error']}")
 
 
+def interval_chart(data: pd.DataFrame, measure: str, title: str) -> alt.LayerChart:
+    order = list(data["reviewer"])
+    top = data.loc[data["found"].idxmax(), "reviewer"]
+    best = alt.condition(alt.datum.reviewer == top, alt.value(ORANGE), alt.value(BLUE))
+    base = alt.Chart(data).encode(y=alt.Y("reviewer:N", sort=order, title=None, axis=alt.Axis(labelLimit=330)),
+                                  color=best)
+    scale = alt.Scale(domain=[0, 1])
+    line = base.mark_rule(strokeWidth=3, opacity=0.45).encode(
+        x=alt.X(f"{measure}_low:Q", title=title, scale=scale, axis=alt.Axis(format=".0%")), x2=f"{measure}_high:Q")
+    point = base.mark_circle(size=130, opacity=1).encode(x=alt.X(f"{measure}:Q", scale=scale))
+    text = base.mark_text(dy=-15, fontSize=13).encode(x=f"{measure}:Q", text=alt.Text(f"{measure}:Q", format=".0%"))
+    return (line + point + text).properties(height=230)
+
+
+def show_study(path: Path) -> None:
+    study = json.loads(path.read_text(encoding="utf-8"))
+    data = pd.DataFrame(study["rows"])
+    st.subheader(study["title"])
+    st.caption(f"{study['bugs']} real bugs, fixed after the models were trained and unused before this test, "
+               "which was registered in advance. Lines show 95% intervals.")
+    left, right = st.columns(2)
+    left.markdown("**Bugs found**")
+    left.altair_chart(interval_chart(data, "found", "Share of the bugs"), width="stretch")
+    right.markdown("**Bugs marked on the exact lines**")
+    right.altair_chart(interval_chart(data, "marked", "Share of the bugs"), width="stretch")
+    shown = data[["reviewer", "found", "marked", "right", "cost", "seconds"]].copy()
+    shown[["found", "marked", "right"]] *= 100
+    st.dataframe(shown, hide_index=True, width="stretch", column_config={
+        "reviewer": "Reviewer", "found": st.column_config.NumberColumn("Bugs found", format="%.0f%%"),
+        "marked": st.column_config.NumberColumn("Marked on the code", format="%.0f%%"),
+        "right": st.column_config.NumberColumn("Comments on the code that are right", format="%.0f%%"),
+        "cost": st.column_config.NumberColumn("Cost per review", format="$%.4f"),
+        "seconds": st.column_config.NumberColumn("Median seconds", format="%.1f")})
+
+
 def show_results(table: pd.DataFrame, records: list[dict]) -> None:
     if table.empty:
         show_live(records)
@@ -121,11 +159,13 @@ def show_sets(table: pd.DataFrame) -> None:
     st.subheader("Every benchmark set")
     picked = st.selectbox("Set", sorted(table["set"].unique(), key=list(overview.SETS.values()).index)
                           if set(table["set"]) <= set(overview.SETS.values()) else sorted(table["set"].unique()))
-    st.dataframe(table[table["set"] == picked].drop(columns="set").sort_values("configuration"), hide_index=True,
+    rows = table[table["set"] == picked].drop(columns="set").sort_values("configuration")
+    rows[["recall", "precision"]] = rows[["recall", "precision"]].astype(float) * 100
+    st.dataframe(rows, hide_index=True,
                  width="stretch", column_config={
                      "configuration": "Reviewer", "reviews": "Reviews",
-                     "recall": st.column_config.NumberColumn("Defects found", format="percent"),
-                     "precision": st.column_config.NumberColumn("Comments right", format="percent"),
+                     "recall": st.column_config.NumberColumn("Defects found", format="%.0f%%"),
+                     "precision": st.column_config.NumberColumn("Comments right", format="%.0f%%"),
                      "false_alarms_per_change": st.column_config.NumberColumn("False alarms per change",
                                                                              format="%.2f")})
 
@@ -222,16 +262,26 @@ def show_case(records: list[dict], cases: dict, verdict_path: str) -> None:
 def show_reviews(rows: pd.DataFrame) -> None:
     columns = ["time", "configuration", "set", "case", "run", "findings", "logic", "security", "quality", "seconds",
                "cost_usd", "tokens", "error"]
-    st.dataframe(rows[columns].sort_values("time", ascending=False), hide_index=True, width="stretch", height=620)
+    shown = rows[columns].assign(time=pd.to_datetime(rows["time"], errors="coerce", utc=True),
+                                 set=rows["set"].map(lambda s: overview.SETS.get(s, s)))
+    st.dataframe(shown.sort_values("time", ascending=False), hide_index=True, width="stretch", height=620,
+                 column_config={
+                     "time": st.column_config.DatetimeColumn("Time", format="D MMM YYYY, HH:mm"),
+                     "configuration": "Reviewer", "set": "Set", "case": "Change", "run": "Run",
+                     "findings": "Comments", "logic": "Logic", "security": "Security", "quality": "Quality",
+                     "seconds": st.column_config.NumberColumn("Seconds", format="%.1f"),
+                     "cost_usd": st.column_config.NumberColumn("Cost", format="$%.4f"),
+                     "tokens": "Tokens", "error": "Error"})
 
 
 with st.sidebar:
-    st.header("Data")
-    st.caption("Opens on the main evaluation of 7 December 2026. Point it at other results, such as the review "
-               "records the Action saves, to see those instead.")
-    results_path = st.text_input("Results file", args.results)
-    bench_path = st.text_input("Benchmark folder", args.bench)
-    verdict_file = st.text_input("Judge verdicts", args.adjudications)
+    st.header("ReviewPilot")
+    st.caption("Opens on the main evaluation of 7 December 2026.")
+    with st.expander("Open other results"):
+        st.caption("For example, the review records that the Action saves.")
+        results_path = st.text_input("Results file", args.results)
+        bench_path = st.text_input("Benchmark folder", args.bench)
+        verdict_file = st.text_input("Judge verdicts", args.adjudications)
 
 st.title("ReviewPilot results")
 all_records, frame = read(results_path, bench_path, verdict_file)
@@ -252,14 +302,13 @@ score_table = pd.DataFrame(overview.scores(frame.to_dict("records")),
                            columns=["configuration", "set", "reviews", "recall", "precision",
                                     "false_alarms_per_change"])
 score_table["set"] = score_table["set"].map(lambda s: overview.SETS.get(s, s))
-tabs = st.tabs(["Results", "Defects by category", "Speed and cost", "Browse a change", "All reviews"])
-with tabs[0]:
-    show_results(score_table, all_records)
-with tabs[1]:
-    show_categories(frame)
-with tabs[2]:
-    show_speed(frame)
-with tabs[3]:
-    show_case(all_records, benchmark(bench_path), verdict_file)
-with tabs[4]:
-    show_reviews(frame)
+STUDY = HERE / "data" / "real-bug-study.json"
+views = {"Results": lambda: show_results(score_table, all_records)}
+if STUDY.is_file() and results_path == MAIN:
+    views["Finding more real bugs"] = lambda: show_study(STUDY)
+views |= {"Defects by category": lambda: show_categories(frame), "Speed and cost": lambda: show_speed(frame),
+          "Browse a change": lambda: show_case(all_records, benchmark(bench_path), verdict_file),
+          "All reviews": lambda: show_reviews(frame)}
+for tab, show in zip(st.tabs(list(views)), views.values()):
+    with tab:
+        show()

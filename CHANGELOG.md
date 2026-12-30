@@ -18,7 +18,9 @@ evaluation that uses it.
 - A model outage no longer fails the check of a one-file pull request: the review says which part was not reviewed.
 - The prompt no longer says that repository context comes from the base commit; it comes from the checkout.
 - Evaluation only: a judge's verdict is read when its reason breaks the JSON, and scoring an earlier run again keeps all
-  of its reviews and verdicts.
+  of its reviews and verdicts. The evaluation workflow keeps the reviews of a job that stops and continues from them
+  (`reuse_run`).
+- The dashboard shows the study on 107 recent bugs beside the main evaluation.
 
 ## 0.7.0 (29 December 2026, `frozen/v0.7`)
 

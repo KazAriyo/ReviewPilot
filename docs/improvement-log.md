@@ -316,10 +316,34 @@ sections are left as written.
 ## 14. What the paid runs settled (30 December 2026)
 
 - **Escalation** (sections 9 and 12) was confirmed on 107 bugs it had never seen: recall 0.39 to 0.45. The gain is close
-  to the 0.067 of the simulation, but 82% of reviews were escalated instead of 68%, and inline precision fell from 0.66 to
-  0.60, which the simulation had not shown. Details are in section 12 of `preregistration-deliberate.md`.
+  to the 0.067 of the simulation, but 82% of reviews were escalated instead of 68%, and inline precision was 0.60
+  against 0.66, so a loss above the 0.05 margin cannot be excluded. Details are in section 12 of `preregistration-deliberate.md`.
 - **Injection misses** (section 13) do not recur: with the merge fixed, 240 of 240 reviews found the real defect. This
   supports the merge as the cause.
 - **A much larger model,** Claude Opus 5.6, finds 0.41 of the same bugs against 0.39 for the cheapest, so on
   these bugs a larger model alone barely narrows the gap between planted and real bugs. Opus 5.6 is more certain, not more thorough: it places 0.36 of the
   bugs on the code against 0.22.
+
+## 15. Why bugs are missed, and three viewpoints (30 December 2026)
+
+This section is development work on the 107 bugs of the escalation test. It is not a test of anything.
+
+- **Repeating a review helps.** Three merged ordinary reviews found 0.48 of the bugs, against 0.39 for one, at $0.0027.
+  Comments that all three made were right 53% of the time, the others about 24%.
+- **What the misses needed.** 42 bugs were missed by all seven reviews (three C3, three C3e, one Opus 5.6). Two
+  language-model annotators read them separately. Two bugs had been described outside the scored lines and are left out here.
+
+  | Knowledge needed | Annotator A | Annotator B | Both |
+  | --- | --- | --- | --- |
+  | Code elsewhere in the project | 19 | 19 | 17 |
+  | Behaviour of a library or the language | 8 | 4 | 3 |
+  | Nothing more: visible in the change | 5 | 11 | 5 |
+  | An unusual input | 6 | 3 | 3 |
+  | The author's intention | 2 | 3 | 1 |
+
+  Cohen's kappa is 0.61 on the 40 bugs (0.63 on all 42). These labels come from models, not people.
+- **Finding the missing code.** Callers, other versions of a method, similar functions and other uses of rare names
+  (`context.build_neighbours`) put the deciding fact in the prompt for 14 of 21 such cases, against 5 before.
+- **Three viewpoints (C10).** One run found 0.55 of the 102 bugs it completed, or 0.52 with the five failed reviews counted as
+  misses. Comments on the code found 0.40 at a precision of 0.59; precision over all comments was 0.30, against 0.42 for one
+  review. Cost $0.0038, median 16 s. The registered test is in `preregistration-viewpoints.md`.

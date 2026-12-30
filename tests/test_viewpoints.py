@@ -1,3 +1,5 @@
+import re
+
 from reviewpilot.chunker import make_units
 from reviewpilot.config import CONDITIONS, Config
 from reviewpilot.context import RepoIndex, build_neighbours
@@ -109,7 +111,6 @@ def test_the_first_viewpoint_is_the_ordinary_review(tmp_path):
                  repo_root=tmp_path).review_diff(DIFF)
 
     def plain(text):
-        import re
         return re.sub(r"[0-9a-f]{16}", "N", text)
     assert plain(seen["C3"][0]) in [plain(u) for u in seen["C10"]]
 

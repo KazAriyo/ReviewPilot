@@ -14,6 +14,7 @@ features:
   context: true                # definitions the change uses, from the repository
   semgrep: true                # Semgrep findings on the changed lines, passed to the model as hints
   escalate: false              # re-review doubtful or silent parts with escalation_model and merge both reviews
+  viewpoints: false            # three merged reviews, one beside callers and similar code; experimental
 
 # escalation_model: {provider: anthropic, name: claude-sonnet-5-5}
 

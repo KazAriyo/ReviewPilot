@@ -51,6 +51,7 @@ small pull request, from the evaluation, at the prices of 4 December 2026.
 | Configuration | Settings | Cost per review | Use it when |
 |---|---|---|---|
 | Low cost (default) | Claude Haiku 5.5, repository context, Semgrep hints | about $0.0006 | You want a quick check on every pull request |
+| Three viewpoints (experimental) | Low cost plus `features.viewpoints` | about $0.004 | You want more real bugs found at low cost and accept more comments in the summary; its registered test has not run yet |
 | Thorough | Low cost plus `features.escalate` (to Claude Sonnet 5.5) | about $0.004 to $0.014 | You want the most real bugs found and accept the cost |
 | Confident | `name: claude-opus-5-6`, `max_output_tokens: 16000` | about $0.012 to $0.028 | You want more of the real bugs marked on the exact lines |
 | Private | `provider: ollama` with a local open model | no API cost | Code must not leave your own machines |
@@ -132,9 +133,11 @@ the whole pull request again.
 | `incremental` | `true` | Review only new commits after a push |
 | `fallback` | none | A second model used when the main model fails or its key is missing |
 | `features.escalate` | `false` | Re-review doubtful or silent parts with `escalation_model` and merge |
+| `features.viewpoints` | `false` | Three reviews at once: the ordinary one, one beside the callers and similar code, one path by path. Only comments that two of them make are posted on the code |
+| `features.repeat` | `1` | Repeat the ordinary review up to 5 times and merge |
 | `model.timeout_s` | `90` | Seconds to wait for one model answer; 900 for a local model on a CPU |
 
-Settings added in 0.7 (`features.escalate`, `escalation_model`, `fallback`, `suggest_changes`, `incremental`) are
+Settings added in 0.8 (`features.viewpoints`, `features.repeat`) and in 0.7 (`features.escalate`, `escalation_model`, `fallback`, `suggest_changes`, `incremental`) are
 on `main`; a pinned older commit refuses them as unknown.
 
 Fewer, surer comments: raise `inline_min_confidence` to 0.7. More bugs caught at the cost of more noise: lower it to

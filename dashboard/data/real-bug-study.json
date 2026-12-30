@@ -1,0 +1,51 @@
+{
+ "title": "A second opinion finds more real bugs",
+ "bugs": 107,
+ "rows": [
+  {
+   "reviewer": "One review by Haiku",
+   "reviews": 321,
+   "cost": 0.0009119641744548286,
+   "seconds": 7.464,
+   "found": 0.3925233644859813,
+   "found_low": 0.308411214953271,
+   "found_high": 0.48286604361370716,
+   "marked": 0.22118380062305296,
+   "marked_low": 0.14641744548286603,
+   "marked_high": 0.29906542056074764,
+   "right": 0.6635514018691588,
+   "right_low": 0.5227272727272727,
+   "right_high": 0.7959183673469388
+  },
+  {
+   "reviewer": "Haiku, then Sonnet when unsure",
+   "reviews": 321,
+   "cost": 0.013535980062305296,
+   "seconds": 13.827,
+   "found": 0.4485981308411215,
+   "found_low": 0.3644859813084112,
+   "found_high": 0.5327102803738317,
+   "marked": 0.2554517133956386,
+   "marked_low": 0.1806853582554517,
+   "marked_high": 0.3395638629283489,
+   "right": 0.6029411764705882,
+   "right_low": 0.47540983606557374,
+   "right_high": 0.7288135593220338
+  },
+  {
+   "reviewer": "One review by Opus 5.6",
+   "reviews": 107,
+   "cost": 0.02835173831775701,
+   "seconds": 8.698,
+   "found": 0.411214953271028,
+   "found_low": 0.3177570093457944,
+   "found_high": 0.5046728971962616,
+   "marked": 0.35514018691588783,
+   "marked_low": 0.2616822429906542,
+   "marked_high": 0.4392523364485981,
+   "right": 0.6129032258064516,
+   "right_low": 0.4791666666666667,
+   "right_high": 0.7627118644067796
+  }
+ ]
+}

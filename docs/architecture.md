@@ -34,10 +34,10 @@ flowchart LR
 | Module | Responsibility |
 |---|---|
 | `cli.py` | Entry points: `action` (live reviews), `review` (a local diff) and `eval` (baseline, run, judge, score, agreement). Reads the GitHub event, skips forks and drafts, loads the configuration from the base commit, checks keys and decides what to review. |
-| `config.py` | Pydantic models for `.reviewpilot.yml`: model, escalation model, fallback, three feature switches, thresholds and team rules. Unknown keys are refused; settings from earlier versions are dropped with a notice. Also the evaluation conditions C1, C2, C3 and C3e. |
+| `config.py` | Pydantic models for `.reviewpilot.yml`: model, escalation model, fallback, five feature switches, thresholds and team rules. Unknown keys are refused; settings from earlier versions are dropped with a notice. Also the evaluation conditions C1, C2, C3, C3e, C9 and C10. |
 | `diff.py` | Parses a unified diff into `FilePatch` and `Hunk` objects with new-side line numbers, and the set of lines a comment may be placed on. |
 | `chunker.py` | Splits patches into review units that fit the model's budget, keeping hunks of one file together. |
-| `context.py` | `RepoIndex`: a syntax-tree index of the repository's Python files, built in one pass with a bounded tree cache. `build_context` adds the enclosing definition of each changed line and the definitions of functions the change calls, within a token budget. Files outside the repository root, links pointing outside it and secret files are never read. |
+| `context.py` | `RepoIndex`: a syntax-tree index of the repository's Python files, built in one pass with a bounded tree cache. `build_context` adds the enclosing definition of each changed line and the definitions of functions the change calls, within a token budget. `build_neighbours` adds callers, other versions of a method, similar functions and other uses of rare names for the second viewpoint. Files outside the repository root, links pointing outside it and secret files are never read. |
 | `static.py` | Runs Semgrep with the bundled rules (`rules/reviewpilot-python.yml`) and Pylint, and turns their output into `Finding` objects: Semgrep's as hints, both as the C0 baseline. |
 | `prompt.py` | Builds the system and user prompts. Every piece of text from the pull request or the repository is wrapped in `<<<UNTRUSTED label nonce>>>` fences with a random nonce, and fence markers inside the text are neutralised. |
 | `providers.py` | One `complete(system, user)` interface over Anthropic, OpenAI-compatible APIs (OpenAI, Gemini, Ollama), a keyless demo and a mock. Retries, timeouts, token counts, cost from a dated price table, `AccountError` for credit or key failures, and `FallbackProvider`. |
@@ -62,11 +62,11 @@ flowchart LR
    and units past the sixtieth, are skipped and named in the summary.
 4. **Static hints.** Semgrep runs once on the changed files; its findings are attached to the units they touch.
 5. **Context.** For each unit, the repository index supplies the enclosing definition and the definitions of called
-   functions, read from the pull request's head. (The prompt calls this "the base commit"; the wording is kept
-   because the evaluation used it.)
+   functions, read from the pull request's head.
 6. **Model.** The prompt goes to the configured provider. With `escalate`, a doubtful or silent unit goes to the
    escalation model too and the two reviews are merged. If that model cannot be reached, the first review is kept
-   and the summary says so. An answer that cannot be read is reported as unread, not as a clean review.
+   and the summary says so. With `viewpoints` or `repeat`, several reviews run in parallel and are merged, and a comment
+   goes on the code only if two of them made it. An answer that cannot be read is reported as unread, not as a clean review.
 7. **Validation.** Findings must fall on lines shown in the diff (added lines, or the few unchanged lines around
    them). Output that is not valid JSON, findings elsewhere or below the thresholds, and links,
    mentions or secrets are dropped or cleaned; every dropped item is recorded with its reason.

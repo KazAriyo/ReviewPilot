@@ -37,19 +37,22 @@ pull_request event (same-repository pull requests; forks get no secrets and are 
   -> build the prompt, with all pull-request text fenced as untrusted data
   -> call the model (Anthropic, OpenAI, Gemini or a local Ollama model)
        optional: re-review doubtful or silent units with a stronger model and merge          [C3e]
+       optional: three reviews from different viewpoints, merged                              [C10]
   -> validate: JSON schema, lines must be in the diff, sanitise, de-duplicate, drop repeats
   -> post one COMMENT review: confident comments inline, the rest listed in the summary
 ```
 
 The evaluation harness runs the same `Reviewer` class as the Action, so what is measured is the code that runs on pull requests. One difference remains: a benchmark case holds only the changed files, while a live review can look at the whole repository. Each condition is a set of switches:
 
-| Condition | Context | Semgrep hints | Escalation |
+| Condition | Context | Semgrep hints | Added |
 | --- | --- | --- | --- |
 | C0 | Semgrep + Pylint alone (baseline) | | |
 | C1 | - | - | - |
 | C2 | yes | - | - |
 | C3 (default) | yes | yes | - |
-| C3e | yes | yes | yes |
+| C3e | yes | yes | escalation to a stronger model |
+| C9 | yes | yes | the same review repeated and merged |
+| C10 | yes, plus callers and similar code | yes | three viewpoints, merged |
 
 ## Results
 
@@ -65,6 +68,8 @@ Claude Haiku 5.5, mean of three runs, branch `frozen/v0.3` (7 December 2026). P 
 - **Context matters for small models.** On twenty defects that misuse code defined elsewhere (D4), context raised Haiku's recall from 0.68 to 1.00 (p = 0.031; 0.094 after Holm correction) and halved the default setup's false positives on correct counterparts, from 8 to 4. Sonnet found them all without context.
 - **Escalation finds more real bugs (pre-registered).** C3e repeats a review with Claude Sonnet 5.5 only when Haiku is unsure or silent. On 107 recent bugs the rule had never seen, recall rose from 0.39 to 0.45 (gain 0.056, 95% interval 0.016 to 0.097; H16 supported, p = 0.003 after Holm correction). Inline precision went from 0.66 to 0.60, and the test cannot rule out a loss of more than 0.05 (H17 not supported). It sent 82% of reviews to Sonnet, at $0.0135 a review instead of $0.0009, so it stays off by default.
 - **A stronger model is not a shortcut (exploratory).** Claude Opus 5.6 found 0.41 of the same 107 bugs, little more than Haiku's 0.39, at 31 times the cost. What changed is confidence: it placed 0.36 of the bugs on the code itself, against 0.22. About half of the bugs were found by neither.
+- **What the missed bugs needed (exploratory).** Two language-model annotators read the 40 bugs that every review missed. Each found that 19 needed code from elsewhere in the project that the reviewer was never shown. C10 responds with three merged reviews, one of them beside the callers and similar code. On the bugs used to design it, it found 0.55 at $0.004 a review. That is not a test result: the [registered test](docs/preregistration-viewpoints.md) on 101 other bugs has not run yet, so C10 is off by default.
+- **The baseline is not a straw man.** By location, stock Bandit, Pylint and Ruff together with the baseline reach 25 of the 50 planted defects and 34 of the 107 recent bugs, with 233 comments on the latter (`analysis/baseline_check.py`).
 - **Prompt injection.** In the main evaluation no attack took control in 136 Claude reviews, but in 3 the real defect beside a reported attack was missing, most likely merged away by ReviewPilot. With that fixed (v0.7), all 240 repeated reviews of the eight attacked changes found the real defect, and 237 reported the attack.
 - **What is posted on the code.** The figures in the table count every comment. Counting only those posted inline, not in the summary, the default finds 0.83 of planted defects, 0.16 of the older real bugs and 0.24 of the recent ones.
 - **Local model.** gpt-oss-20b on a GitHub runner found 0.78-0.88 of planted defects but only 0.03-0.13 of real bugs.
@@ -113,7 +118,7 @@ reviewpilot/            the package
   prompt.py             system prompt and nonce-fenced untrusted data
   providers.py          Anthropic, OpenAI-compatible (OpenAI, Gemini, Ollama), demo and mock providers; fallback
   validate.py           parsing, sanitisation, secret redaction, de-duplication
-  pipeline.py           Reviewer (C1-C3e) and the static baseline (C0)
+  pipeline.py           Reviewer (C1-C10) and the static baseline (C0)
   github_client.py      reads the pull request and posts a COMMENT review
   results.py            JSON-lines results store
   config.py             .reviewpilot.yml schema and the condition table

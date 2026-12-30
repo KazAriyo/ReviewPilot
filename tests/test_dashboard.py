@@ -91,3 +91,17 @@ def test_other_benchmark_files_and_live_reviews_can_be_read(tmp_path, monkeypatc
     write(tmp_path / "live.jsonl", [0])
     at = open_dashboard(monkeypatch, "--results", str(tmp_path / "live.jsonl"))
     assert not at.exception and any("me/repo" in e.label for e in at.expander)
+
+
+def test_the_study_tab_shows_the_registered_results(monkeypatch):
+    at = open_dashboard(monkeypatch)
+    assert "Finding more real bugs" in [t.label for t in at.tabs]
+    table = next(d.value for d in at.dataframe if "marked" in d.value.columns)
+    found = dict(zip(table["reviewer"], table["found"].round()))
+    assert found["One review by Haiku"] == 39 and found["Haiku, then Sonnet when unsure"] == 45
+
+
+def test_other_results_do_not_show_the_published_study(tmp_path, monkeypatch):
+    write(tmp_path / "live.jsonl", [0])
+    at = open_dashboard(monkeypatch, "--results", str(tmp_path / "live.jsonl"), "--bench", str(tmp_path / "none"))
+    assert "Finding more real bugs" not in [t.label for t in at.tabs]

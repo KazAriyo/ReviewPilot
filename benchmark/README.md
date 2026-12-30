@@ -15,13 +15,28 @@
 | D4-clean | 7 | Correct calls to the same functions that look suspicious without context | False positives with and without context |
 | D5 | 100 | Real bugs fixed in 66 open-source projects between 1 July and 7 December 2026, after the June 2026 training cutoff of the Claude 5.5 models; the buggy function shown as new code. The ten cases in `d5_dev.txt`, drawn with seed 2026, are reserved for developing the witness prompt | RQ3 (contamination), witness study |
 | D6 | 97 | More recent real bugs mined with the D5 rules from fixes no D5 case uses (`import_recent.py --set D6 --used`). 85 passed the developer-test check: 36 of the development split in `d6_dev.txt` and 49 test cases; the test cases are in `escalation_test.txt` | Escalation test (H16, H17) |
-| D6-fixed | 97 | Each D6 change with the developer's fix applied, the fixed region recorded; a paired clean control | False alarms on corrected code; not used by a current study |
+| D6-fixed | 97 | Each D6 change with the developer's fix applied, the fixed region recorded; a paired clean control | False alarms on corrected code; a guardrail of the three-viewpoint test |
 
 Build scripts: `build_examples.py` (D1-dev), `build_seeded.py` (D1-test, D1-clean, D3, and D1-ext from `extended_cases.py`), `import_bugsinpy.py` (D2, D2r), `build_context.py` (D4, D4-clean), `import_recent.py` (D5, D6) and `make_fixed.py` (D6-fixed).
 
 **D5 selection.** `import_recent.py` clones each listed project and walks its main-branch history from 1 July to 1 December 2026. A commit is a candidate when its subject reports a fix, it changes exactly one non-test Python file in a single hunk of at most 20 lines, it also changes at least one test file and nothing else apart from documentation, and the changed lines sit inside a function of under 120 lines. Cases are drawn with seed 2026, at most two per project. Eight fixes were excluded by a written rule before any model saw them, listed in `EXCLUDED` with the reason: they change only logging, printed output, message text or where a warning is reported, or they work around a bug in a third-party library. The first 30 cases were drawn on 7 December 2026 from the original project list with fixes up to 1 December; the set was then topped up to 100 with `--keep-existing --n 100 --until 2026-12-07` over the extended project list, at most two cases per project.
 
 **Freeze rule:** only D1-dev is used to tune prompts. Code, prompts and benchmark were frozen on branch `frozen/v0.3` before the evaluation of 7 December 2026. Later branches add sets and evaluation options without changing the prompts: `frozen/v0.4` adds D4, `frozen/v0.5` adds D5, the injection-report scoring rule and the local-model runner.
+
+## Conditions
+
+| Condition | What it adds | Code |
+| --- | --- | --- |
+| C0 | Semgrep and Pylint alone | `main` |
+| C1, C2, C3 | Diff only; repository context; Semgrep hints (C3 is the default) | `main` |
+| C4, C5 | A verifier; read-only agent tools | `frozen/v0.3` |
+| C6 | A failing test for every comment ([registration](../docs/preregistration-witness.md)) | `frozen/v0.6.1` |
+| C7, C8 | Withdrawn before any test run | `archive/before-simplification` |
+| C3e | Escalation to a stronger model ([registration](../docs/preregistration-deliberate.md)) | `frozen/v0.7` |
+| C9 | The C3 review repeated and merged; development only | `frozen/v0.8` |
+| C10 | Three viewpoints, merged ([registration](../docs/preregistration-viewpoints.md)) | `frozen/v0.8` |
+
+`viewpoints_test.txt` and `escalation_test.txt` list the bugs of the two registered tests. They do not overlap.
 
 ## Case format
 
