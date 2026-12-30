@@ -24,14 +24,14 @@ class FakeGitHub:
     def __init__(self):
         self.reviews = []
 
-    def get_diff(self, repo, number):
+    def get_diff(self, *_):
         return DIFF
 
-    def posted_findings(self, repo, number):
+    def posted_findings(self, *_):
         return []
 
-    def post_review(self, repo, number, head, summary, findings):
-        self.reviews.append((summary, findings))
+    def post_review(self, *args):
+        self.reviews.append(args[-2:])
 
 
 def event():

@@ -23,7 +23,8 @@ def merged(tmp_path, *args):
 
 
 def test_a_stopped_run_continues_where_it_ended(tmp_path):
-    earlier = write(tmp_path / "earlier.jsonl", record("a"), record("b", error="HTTP 429"), record("a", condition="C10"))
+    earlier = write(tmp_path / "earlier.jsonl", record("a"), record("b", error="HTTP 429"),
+                    record("a", condition="C10"))
     assert merged(tmp_path, earlier, "--condition", "C3", "--model", "m") == [record("a")]
 
 

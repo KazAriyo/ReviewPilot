@@ -23,7 +23,8 @@ DIFF = """--- a/shop.py
 
 def answer(*lines, title="Division by zero", confidence=0.8):
     return json.dumps({"findings": [{"file": "shop.py", "line_start": n, "line_end": n, "category": "logic",
-                                     "severity": "high", "title": f"{title} on line {n}", "message": "Fails when empty.",
+                                     "severity": "high", "title": f"{title} on line {n}",
+                                     "message": "Fails when empty.",
                                      "confidence": confidence} for n in lines]})
 
 
