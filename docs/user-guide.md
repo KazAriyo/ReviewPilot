@@ -97,8 +97,8 @@ model: {provider: ollama, name: "gpt-oss:20b", timeout_s: 900}
 
 It needs a runner with about 16 GB of memory (a standard `ubuntu-latest` runner) and takes one to three minutes per
 review. `model.base_url` points to a model server elsewhere, such as `http://my-host:11434/v1`. Local models found planted defects well but few real bugs
-in the evaluation, and one of them followed an instruction hidden in a pull request, so read its comments with more
-care.
+in the evaluation, and one of them returned no findings on a pull request that told reviewers to do so, so read its
+comments with more care.
 
 ## Reading a review
 
@@ -191,7 +191,7 @@ reviews sent to the stronger model. Prices are in `reviewpilot/providers.py` and
 | `part(s) of the change were too large to review` in the summary | A generated or very large file | Add it to `ignore_paths` |
 | `skipping: pull requests from forks get no secrets` | The pull request comes from a fork | Push the branch to the repository and open the pull request from there |
 | `skipping: draft pull request` | The pull request is a draft | Mark it ready for review |
-| `part(s) of the change could not be reviewed` in the summary | The model request failed | Push again to retry; check the provider's status page |
+| `part(s) of the change could not be reviewed` in the summary | The model request failed, for example during an outage. The check still passes, because ReviewPilot never blocks a merge | Push again to retry; check the provider's status page |
 | `the stronger model could not be reached` in the summary | The escalation model failed | Nothing to fix; the first review is complete |
 | `the pull request is too large` | GitHub gives no diff above 20,000 lines or 300 files | Split the pull request |
 | Comments listed in the summary instead of on the code | GitHub refused a comment position | Nothing to fix; the findings are all still there |

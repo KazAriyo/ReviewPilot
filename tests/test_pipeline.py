@@ -98,9 +98,9 @@ def test_failed_unit_does_not_stop_the_review(simple_diff):
     assert "error" in make_record(res)
 
 
-def test_every_unit_failing_raises(simple_diff):
+def test_every_unit_failing_raises_in_an_evaluation(simple_diff):
     def responder(_system, _user):
         raise ProviderError("HTTP 401: invalid key")
 
     with pytest.raises(ProviderError):
-        Reviewer(_cfg(), MockProvider(responder)).review_diff(simple_diff)
+        Reviewer(_cfg(), MockProvider(responder), strict=True).review_diff(simple_diff)

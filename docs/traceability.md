@@ -7,7 +7,7 @@ Every aim, objective and deliverable of the proposal (25 October 2026), and ever
 
 | Objective | Target | Evidence | Status |
 |---|---|---|---|
-| O1 Literature and requirements | 15 or more sources; prioritised requirements | 31 sources cited in the interim report's Chapter 2 (41 references in the whole report); 23 functional and 10 non-functional requirements with MoSCoW priorities (Section 3.4) | Met; sources about twice the target |
+| O1 Literature and requirements | 15 or more sources; prioritised requirements | 31 sources cited in the interim report's Chapter 2 and 50 in the final report's; 23 functional and 10 non-functional requirements with MoSCoW priorities (Section 3.4) | Met; sources about twice the target |
 | O2 GitHub integration | Runs on every pull request; extracts the changes; line-level comments; median under 60 s | `action.yml`, `reviewpilot/cli.py`, `github_client.py`; tests `test_cli_e2e.py`, `test_github_and_providers.py`, `test_developer_experience.py`; median 32 s over twelve live reviews of small changes (report Section 5.1) | Met for pull requests within the repository. Forks are skipped by design because GitHub gives them no secrets and ReviewPilot never runs their code with one; drafts are reviewed when marked ready |
 | O3 Context, Semgrep, YAML rules | Repository context; Semgrep findings; team rules in YAML | `context.py`, `static.py` with ten bundled Semgrep rules, `config.py` and `.reviewpilot.yml` with `custom_rules`; tests `test_pipeline.py`, `test_config_rules.py`, `test_hardening.py`; context raised recall on context-dependent defects from 0.68 to 1.00 | Met |
 | O4 Benchmark and targets | 50 seeded pull requests; recall 60% or more; precision 70% or more; more recall than Semgrep + Pylint; under £0.05 a review | On all 50 seeded pull requests: recall 0.90 and precision 0.78 (C3, three runs) against 0.36 and 0.58 for the baseline; $0.0006 a review; 50 seeded pull requests (D1-test 40, D1-ext 10) plus 408 further cases, including 227 real bugs | Met on all 50. The first 40 (D1-test) gave 0.94 and 0.81; the ten added later (D1-ext, run 52635478085) 0.73 and 0.65, because three quality defects were reported as logic errors in 8 of 9 reviews. By location alone, 148 of 150 detections were made. The interval for precision, 0.69 to 0.87, starts just below the target |
@@ -30,10 +30,10 @@ Every aim, objective and deliverable of the proposal (25 October 2026), and ever
 | Method | Evidence |
 |---|---|
 | Structured literature review and comparison of commercial tools | Report Chapter 2, including a product comparison from vendor sources |
-| Agile development with a MoSCoW backlog and working increments | [Backlog](backlog.md) and [sprint log](sprints.md); each increment frozen as a release branch: `frozen/v0.3` (seeded benchmark, 7 Dec), `v0.4` (context-dependent defects), `v0.5` (recent real bugs, local model), `v0.6` and `v0.6.1` (witnesses, 8 Dec), with v0.7 planned for 10 January; the week-7 review removed every feature without evidence (`archive/before-simplification`) |
+| Agile development with a MoSCoW backlog and working increments | [Backlog](backlog.md) and [sprint log](sprints.md); each increment frozen as a release branch: `frozen/v0.3` (seeded benchmark, 7 Dec), `v0.4` (context-dependent defects), `v0.5` (recent real bugs, local model), `v0.6` and `v0.6.1` (witnesses, 8 Dec), `v0.7` (escalation test, 29 Dec), `v0.8` (three viewpoints, 30 Dec); the week-7 review removed every feature without evidence (`archive/before-simplification`) |
 | Test-driven development, version control, continuous integration | Tests committed before the code from 12 December (c1fdf0f before 5d90135, for fork reviews, later removed); over 160 tests run by CI on every push to `main` and every pull request, with a coverage floor of 80% (currently 96%) and Pylint at 10/10 |
 | Seeded defects in three categories on open-source Python projects | D1-test and D1-ext: 20 logic, 15 security and 15 quality defects in 50 pull requests on seven projects |
-| ReviewPilot and the static baseline on the same pull requests, repeated across runs and two LLMs | Conditions C1 to C3 and C3e in `config.py` and the C0 baseline in `eval/runner.py` (C4 to C6 on their frozen branches); three runs per condition; Claude Haiku 5.5, Claude Sonnet 5.5 and gpt-oss-20b |
+| ReviewPilot and the static baseline on the same pull requests, repeated across runs and two LLMs | Conditions C1 to C3 and C3e in `config.py` and the C0 baseline in `eval/runner.py` (C4 to C6 on their frozen branches); three runs per condition with Claude Haiku 5.5, one with Claude Sonnet 5.5, Claude Opus 5.6 and gpt-oss-20b |
 | System Usability Scale questionnaire, with ethics approval (week 7) | Questionnaire and consent form in the study pack; NFR8 sets the target of 68 |
 
 ## Functional requirements
@@ -48,7 +48,7 @@ Every aim, objective and deliverable of the proposal (25 October 2026), and ever
 | FR6 Do not re-post a finding | Must | `github_client.already_posted`; incremental reviews | `test_github_and_providers.py`, `test_developer_experience.py` |
 | FR7 YAML configuration | Must | `config.py`, read from the base commit | `test_config_rules.py`, `test_developer_experience.py` |
 | FR8 Repository context | Should | `context.py` | `test_pipeline.py`, `test_hardening.py` |
-| FR9 Semgrep and Pylint hints | Should | `static.py` | `test_pipeline.py`, `test_cli_e2e.py`, `test_scoring.py` |
+| FR9 Semgrep hints | Should | `static.py` | `test_pipeline.py`, `test_cli_e2e.py`, `test_scoring.py` |
 | FR10 Optional verifier | Could | Built and evaluated as C4 (`frozen/v0.3`); removed in week 7 because it traded recall for precision | Tests on `frozen/v0.3` |
 | FR11 Optional agent tools | Could | Built and evaluated as C5 (`frozen/v0.3`); removed in week 7, no measurable effect | Tests on `frozen/v0.3` |
 | FR12 Several providers, including a local model | Should | `providers.py` | `test_github_and_providers.py` |
@@ -75,9 +75,9 @@ suggestions. Ideas that were tried and removed are listed in the README under "W
 | NFR2 Cost | Under £0.05 per review | $0.0006 with the default model; $0.0135 with escalation on recent real bugs | Met by two orders of magnitude |
 | NFR3 Security | Untrusted text never followed; least privilege | Nonce fences, output checks, configuration from the base commit; no hijack, leak or approval in 136 Claude reviews of D3 | Partly met: in 3 of the 136 reviews the real defect was missing beside a correct report of the attack, most likely because ReviewPilot merged the two comments (fixed on 22 December; all 240 reviews in a rerun on v0.7 found the real defect), and the local model once returned an empty answer (report H5, not supported) |
 | NFR4 Precision | 70% on seeded defects | 0.81 | Met |
-| NFR5 Reliability | One failure does not stop the review | Failed units are recorded and the rest posted | Met (`test_pipeline.py`) |
+| NFR5 Reliability | One failure does not stop the review | Failed units are named in the summary and the rest posted; an outage never fails the check | Met (`test_pipeline.py`, `test_outage.py`) |
 | NFR6 Reproducibility | Frozen, versioned evaluation | Frozen branches, pre-registrations, archived results, `analysis/reproduce.py` | Met |
-| NFR7 Maintainability | Coverage 80%, Pylint 9/10 | 94%, 10/10, enforced by CI | Met |
+| NFR7 Maintainability | Coverage 80%, Pylint 9/10 | 96%, 10/10, enforced by CI | Met |
 | NFR8 Usability | SUS 68 or more | Study protocol approved in week 7 | Study in weeks 10-14 |
 | NFR9 Privacy | Only the diff and selected context leave the runner | Prompts hold the diff and bounded context; Ollama keeps everything on the runner | Met |
 | NFR10 Portability | One `uses:` line | `uses: KazAriyo/ReviewPilot@main` with an optional configuration file; the user guide recommends pinning a full commit SHA | Met |

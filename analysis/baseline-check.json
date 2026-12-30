@@ -1,0 +1,102 @@
+{
+ "ReviewPilot's baseline (C0)": {
+  "50 seeded": {
+   "found": 21,
+   "defects": 50,
+   "comments": 31,
+   "recall": 0.42
+  },
+  "clean changes": {
+   "found": 0,
+   "defects": 0,
+   "comments": 2,
+   "recall": null
+  },
+  "107 recent real bugs": {
+   "found": 19,
+   "defects": 107,
+   "comments": 62,
+   "recall": 0.178
+  }
+ },
+ "Bandit": {
+  "50 seeded": {
+   "found": 14,
+   "defects": 50,
+   "comments": 17,
+   "recall": 0.28
+  },
+  "clean changes": {
+   "found": 0,
+   "defects": 0,
+   "comments": 1,
+   "recall": null
+  },
+  "107 recent real bugs": {
+   "found": 4,
+   "defects": 107,
+   "comments": 6,
+   "recall": 0.037
+  }
+ },
+ "Pylint, every error and warning": {
+  "50 seeded": {
+   "found": 14,
+   "defects": 50,
+   "comments": 21,
+   "recall": 0.28
+  },
+  "clean changes": {
+   "found": 0,
+   "defects": 0,
+   "comments": 2,
+   "recall": null
+  },
+  "107 recent real bugs": {
+   "found": 20,
+   "defects": 107,
+   "comments": 72,
+   "recall": 0.187
+  }
+ },
+ "Ruff, bug and security rules": {
+  "50 seeded": {
+   "found": 23,
+   "defects": 50,
+   "comments": 29,
+   "recall": 0.46
+  },
+  "clean changes": {
+   "found": 0,
+   "defects": 0,
+   "comments": 3,
+   "recall": null
+  },
+  "107 recent real bugs": {
+   "found": 21,
+   "defects": 107,
+   "comments": 93,
+   "recall": 0.196
+  }
+ },
+ "All of them together": {
+  "50 seeded": {
+   "found": 25,
+   "defects": 50,
+   "comments": 98,
+   "recall": 0.5
+  },
+  "clean changes": {
+   "found": 0,
+   "defects": 0,
+   "comments": 8,
+   "recall": null
+  },
+  "107 recent real bugs": {
+   "found": 34,
+   "defects": 107,
+   "comments": 233,
+   "recall": 0.318
+  }
+ }
+}

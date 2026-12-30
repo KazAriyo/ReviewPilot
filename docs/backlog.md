@@ -16,7 +16,7 @@ of 18 December 2026.
 | FR6 Never re-post a finding | Must | Done | 0.1.0 |
 | FR7 YAML configuration | Must | Done | 0.1.0 |
 | FR8 Repository context | Should | Done | 0.1.0 |
-| FR9 Semgrep and Pylint hints | Should | Done | 0.1.0 |
+| FR9 Semgrep hints | Should | Done | 0.1.0 |
 | FR10 Optional verifier | Could | Evaluated (C4), removed in week 7: recall cost | 0.1.0 to 0.6.1 |
 | FR11 Optional read-only agent tools | Could | Evaluated (C5), removed in week 7: no effect | 0.1.0 to 0.6.1 |
 | FR12 Several providers, including a local model | Should | Done | 0.1.0; local runner 0.5.0 |

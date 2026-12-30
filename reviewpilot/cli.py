@@ -9,13 +9,14 @@ from pathlib import Path
 import yaml
 from pydantic import ValidationError
 
+from . import __version__
 from . import results as store
 from .config import CONDITIONS, Config, ConfigError, load_config, parse_config
 from .diff import parse_unified_diff
 from .eval.benchmark import load_benchmark, make_diff
 from .eval.judge import judge_agreement, run_judge
 from .eval.runner import run_baseline, run_llm_condition, summarise, summary_markdown, unmatched_template
-from .github_client import GitHubClient, GitHubError, already_posted, format_summary, split_tiers
+from .github_client import GitHubClient, GitHubError, already_posted, format_comment, format_summary, split_tiers
 from .pipeline import Reviewer
 from .providers import KEY_ENV, FallbackProvider, ProviderError, make_provider
 
@@ -153,9 +154,17 @@ def cmd_review(args: argparse.Namespace) -> int:
     result = reviewer.review_diff(diff, args.title or "", args.body or "")
     if not (result.units_reviewed or result.skipped or result.errors):
         _log(f"nothing to review: {args.diff} changes no files of the types {', '.join(cfg.include_extensions)}")
-    print(json.dumps(result.model_dump(mode="json"), indent=2))
+    if args.format == "markdown":
+        inline, notes = split_tiers(result.findings, cfg.inline_min_severity, cfg.inline_min_confidence)
+        print("\n\n---\n\n".join([format_summary(result, notes=notes)] + [
+            f"`{f.file}:{f.line_start}`\n\n{format_comment(f)}" for f in inline]))
+    else:
+        print(json.dumps(result.model_dump(mode="json"), indent=2))
     if args.results:
         store.append(args.results, store.make_record(result, diff=str(args.diff)))
+    if result.errors and not result.units_reviewed:
+        _log(f"error: {result.errors[0]}")
+        return 1
     return 0
 
 
@@ -253,6 +262,7 @@ def _add_eval_parser(sub) -> None:
 
 def build_parser() -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(prog="reviewpilot", description="LLM-based pull request reviewer")
+    p.add_argument("--version", action="version", version=f"reviewpilot {__version__}")
     sub = p.add_subparsers(dest="cmd", required=True)
 
     a = sub.add_parser("action", help="run inside GitHub Actions")
@@ -272,6 +282,8 @@ def build_parser() -> argparse.ArgumentParser:
     r.add_argument("--provider", choices=["anthropic", "openai", "gemini", "ollama", "demo", "mock"],
                    help="model provider; demo needs no key and shows the comment format")
     r.add_argument("--model", help="model name, e.g. claude-haiku-5-5, gpt-5-mini, gpt-oss:20b")
+    r.add_argument("--format", choices=["json", "markdown"], default="json",
+                   help="markdown shows the review as it would look on GitHub")
     r.add_argument("--results", help="append a JSON-lines record of the review here")
     r.set_defaults(func=cmd_review)
 

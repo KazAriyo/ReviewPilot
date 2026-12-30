@@ -4,7 +4,8 @@ import threading
 import pytest
 
 from reviewpilot.config import CONDITIONS, Config, parse_config
-from reviewpilot.github_client import format_comment
+from reviewpilot.github_client import format_comment, split_tiers
+from reviewpilot.models import Finding, Severity
 from reviewpilot.pipeline import Reviewer
 from reviewpilot.providers import AccountError, MockProvider, ProviderError
 
@@ -69,8 +70,10 @@ def test_an_account_problem_stops_the_review():
 
 
 def test_all_repeats_failing_is_an_error():
+    result = review(Scripted(*[ProviderError("down")] * 3))
+    assert result.errors and not result.units_reviewed
     with pytest.raises(ProviderError):
-        review(Scripted(*[ProviderError("down")] * 3))
+        review(Scripted(*[ProviderError("down")] * 3), strict=True)
 
 
 def test_a_single_review_is_unchanged():
@@ -94,3 +97,13 @@ def test_the_setting_and_the_condition():
     assert CONDITIONS["C9"].repeat == 3 and CONDITIONS["C3"].repeat == 1
     with pytest.raises(ValueError):
         parse_config("features: {repeat: 9}")
+
+
+def test_a_comment_goes_on_the_code_only_when_two_views_agree():
+    def found(votes, confidence, reviews=3):
+        text = json.loads(answer(2, confidence=confidence))["findings"][0]
+        return Finding(**text, votes=votes, reviews=reviews)
+    agreed, doubted, alone, weak = found(2, 0.5), found(3, 0.45), found(1, 0.9), found(None, 0.7, None)
+    inline, notes = split_tiers([agreed, doubted, alone, weak], Severity.MEDIUM, 0.6)
+    assert inline == [agreed, weak] and notes == [doubted, alone]
+    assert split_tiers([found(1, 0.7, 1)], Severity.MEDIUM, 0.6)[0]

@@ -96,7 +96,7 @@ def build_review_prompt(
 
     if context:
         sections.append(
-            "Related code from the repository at the base commit (for understanding only; "
+            "Related code from the repository (for understanding only; "
             "do not report issues in it):\n" + fence("CONTEXT", context, nonce)
         )
 

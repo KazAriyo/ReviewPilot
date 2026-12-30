@@ -101,7 +101,7 @@ class Reviewer:
             result.units_reviewed += 1
             result.units_escalated += escalated
 
-        if units and len(result.errors) == len(units):
+        if self.strict and units and len(result.errors) == len(units):
             raise ProviderError(f"every review unit failed; first error: {result.errors[0]}")
         passed = [f for f in found if self.cfg.passes_threshold(f.severity, f.confidence)]
         kept = dedupe(passed)

@@ -3,9 +3,20 @@
 Versions follow semantic versioning. Each released version is frozen as a `frozen/vX.Y` branch before any
 evaluation that uses it.
 
-## Unreleased
+## 0.8.0 (30 December 2026, `frozen/v0.8`)
+
+### Added
+- Three viewpoints (`features.viewpoints`, condition C10): the ordinary review, one that compares the change with its
+  callers, overridden methods and similar code, and one that reads it path by path, run in parallel and merged. Each
+  comment says how many of the reviews agreed, and only comments that two of them make are posted on the code. Off until
+  its registered test (`docs/preregistration-viewpoints.md`).
+- Repeated, merged reviews (`features.repeat`, condition C9).
+- `reviewpilot review --format markdown` shows a local review as it would look on GitHub; `reviewpilot --version`.
+- `analysis/baseline_check.py` compares the static baseline with stock Bandit, Pylint and Ruff.
 
 ### Fixed
+- A model outage no longer fails the check of a one-file pull request: the review says which part was not reviewed.
+- The prompt no longer says that repository context comes from the base commit; it comes from the checkout.
 - Evaluation only: a judge's verdict is read when its reason breaks the JSON, and scoring an earlier run again keeps all
   of its reviews and verdicts.
 
