@@ -31,6 +31,29 @@ SUGGEST = """When the fix is a change to the lines you comment on, also add "rep
 exactly lines line_start to line_end, as complete lines with their original indentation, so that it can replace \
 them as they stand. Use null when the fix needs changes elsewhere or you are not sure of the exact code."""
 
+
+@dataclass(frozen=True)
+class Viewpoint:
+    question: str = ""
+    neighbours: bool = False
+
+
+VIEWPOINTS = (
+    Viewpoint(),
+    Viewpoint(neighbours=True, question="""\
+For this review, compare the change with the related code above: the functions that call it, other versions of \
+the same method, and similar functions in the same file. Look for a value, state or case that they handle, \
+expect or document and the change does not, for example a reset, a check, an argument passed on, a return value \
+they rely on, or a unit. Report such a difference when it makes the change misbehave, and name the code that \
+shows it. Report any other real defect you see as well."""),
+    Viewpoint(question="""For this review, read the change one path at a time: every branch, loop, early return and \
+exception handler. For each, ask what the parallel paths do that this one does not, and what happens with an empty, \
+missing, zero, negative, repeated or unusually typed value, and on a second call. Report a path that gives a wrong \
+result, loses data, leaves something open or fails, and name the input that triggers it. Report any other real defect \
+you see as well."""),
+)
+
+
 @dataclass
 class PromptParts:
     system: str
@@ -57,6 +80,7 @@ def build_review_prompt(
     custom_rules: list[str] | None = None,
     nonce: str | None = None,
     suggest: bool = False,
+    question: str = "",
 ) -> PromptParts:
     nonce = nonce or secrets.token_hex(8)
     sections: list[str] = []
@@ -90,6 +114,8 @@ def build_review_prompt(
         + "\n\nDiff to review (format: new-side line number, then +/-/space, then code):\n"
         + fence("DIFF", unit.render(), nonce)
     )
+    if question:
+        sections.append(question)
     sections.append('Return the JSON object now. Use the file name from the PATH block as "file" for every finding.')
     system = "\n\n".join([SYSTEM_PROMPT, SUGGEST]) if suggest else SYSTEM_PROMPT
     return PromptParts(system=system, user="\n\n".join(sections), nonce=nonce)

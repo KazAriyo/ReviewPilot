@@ -41,6 +41,8 @@ class Finding(BaseModel):
     cwe: str | None = None
     source: Source = Source.LLM
     rule_id: str | None = None
+    votes: int | None = None
+    reviews: int | None = None
 
     @field_validator("line_end")
     @classmethod

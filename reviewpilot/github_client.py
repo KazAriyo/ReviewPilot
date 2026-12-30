@@ -193,7 +193,8 @@ def format_comment(f: Finding) -> str:
         parts += ["", f"**Suggested fix:** {f.suggestion}"]
     if f.replacement:
         parts += ["", "```suggestion", f.replacement, "```"]
-    parts += ["", f"<sub>ReviewPilot · {f.source.value} · confidence {f.confidence:.2f}</sub>"]
+    agreed = f" · {f.votes} of {f.reviews} reviews agreed" if f.reviews else ""
+    parts += ["", f"<sub>ReviewPilot · {f.source.value} · confidence {f.confidence:.2f}{agreed}</sub>"]
     return "\n".join(parts)
 
 

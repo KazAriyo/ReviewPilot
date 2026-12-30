@@ -231,6 +231,12 @@ def same_issue(a: Finding, b: Finding, tolerance: int = 2) -> bool:
     return a.cwe is not None and a.cwe == b.cwe and a.overlaps(b.line_start, b.line_end, tolerance)
 
 
+def merge_reviews(reviews: list[list[Finding]]) -> list[Finding]:
+    merged = dedupe([f for found in reviews for f in found])
+    return [f.model_copy(update={"votes": sum(any(g is f or same_issue(g, f) for g in found) for found in reviews),
+                                 "reviews": len(reviews)}) for f in merged]
+
+
 def dedupe(findings: list[Finding]) -> list[Finding]:
     out: list[Finding] = []
 

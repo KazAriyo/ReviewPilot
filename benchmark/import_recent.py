@@ -127,13 +127,15 @@ def main() -> None:
                     help="keep the cases already in --out and add new ones until there are --n in total")
     ap.add_argument("--set", dest="set_name", default="D5")
     ap.add_argument("--prefix", default="rec")
+    ap.add_argument("--projects", type=Path, help="file of more projects to search, one per line")
     ap.add_argument("--used", type=Path, help="skip every fix already used by a case under this directory")
     args = ap.parse_args()
 
     args.work.mkdir(parents=True, exist_ok=True)
     pool: dict[str, list[dict]] = defaultdict(list)
     repos: dict[str, Path] = {}
-    for name in PROJECTS:
+    extra = args.projects.read_text(encoding="utf-8").split() if args.projects else []
+    for name in dict.fromkeys(PROJECTS + extra):
         repo = clone(name, args.work, "2026-06-01")
         if repo is None:
             print(f"{name}: clone failed", flush=True)

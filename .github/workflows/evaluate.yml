@@ -24,6 +24,9 @@ on:
       max_output:
         description: Output tokens per model call, thinking included (blank for the configured limit)
         default: ""
+      shards:
+        description: Split each model's cases over this many parallel jobs (blank for one; ten for local models)
+        default: ""
       full_repo:
         description: Review each case against a full checkout of its project ("true" or blank)
         default: ""
@@ -41,6 +44,7 @@ jobs:
       - id: plan
         env:
           PLAN: ${{ inputs.plan }}
+          SHARDS: ${{ inputs.shards }}
         run: |
           python3 -c "
           import json, os, re
@@ -48,7 +52,7 @@ jobs:
           plan = '' if os.environ['PLAN'].strip().lower() == 'none' else os.environ['PLAN']
           for part in filter(None, (p.strip() for p in plan.split(';'))):
               model, conditions, runs = (x.strip() for x in part.rsplit(':', 2))
-              shards = 10 if model.startswith('ollama/') else 1
+              shards = int(os.environ['SHARDS'] or (10 if model.startswith('ollama/') else 1))
               safe = re.sub(r'[^A-Za-z0-9.-]', '_', model)
               for c in conditions.split():
                   for k in range(1, shards + 1):

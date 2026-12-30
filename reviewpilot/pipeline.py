@@ -1,17 +1,18 @@
 from __future__ import annotations
 
 import time
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 from .chunker import ReviewUnit, estimate_tokens, make_units
 from .config import Config
-from .context import RepoIndex, build_context
+from .context import RepoIndex, build_context, build_neighbours
 from .diff import parse_unified_diff
 from .models import Finding, ReviewResult, Usage
-from .prompt import PromptParts, build_review_prompt
+from .prompt import VIEWPOINTS, PromptParts, build_review_prompt
 from .providers import AccountError, Provider, ProviderError, make_provider
 from .static import run_pylint, run_semgrep
-from .validate import UNREAD, dedupe, parse_findings
+from .validate import UNREAD, dedupe, merge_reviews, parse_findings
 
 
 def _touches(f: Finding, lines: set[int]) -> bool:
@@ -91,7 +92,9 @@ class Reviewer:
                 continue
             found += findings
             result.dropped += dropped
-            if sum(d["reason"] in UNREAD for d in dropped) == 1 + escalated:
+            asked = len(VIEWPOINTS) if self.cfg.features.viewpoints else self.cfg.features.repeat
+            answers = asked + escalated - sum(d["reason"] == "repeat_failed" for d in dropped)
+            if sum(d["reason"] in UNREAD for d in dropped) == answers:
                 result.unread.append(unit.path)
             result.units_not_escalated += any(d["reason"] == "escalation_failed" for d in dropped)
             result.usage.add(usage)
@@ -115,10 +118,16 @@ class Reviewer:
         context = ""
         if self.cfg.features.context and self.index is not None:
             context = build_context(unit, self.index, self.cfg.context_tokens)
-        prompt = build_review_prompt(unit, title, body, context, static, self.cfg.custom_rules,
-                                     suggest=self.cfg.suggest_changes)
+        def prompt_for(background: str, question: str = "") -> PromptParts:
+            return build_review_prompt(unit, title, body, background, static, self.cfg.custom_rules,
+                                       suggest=self.cfg.suggest_changes, question=question)
+        prompt = prompt_for(context)
+        prompts = [prompt] * self.cfg.features.repeat
+        if self.cfg.features.viewpoints:
+            near = build_neighbours(unit, self.index, self.cfg.context_tokens) if self.index is not None else ""
+            prompts = [prompt_for(near or context if v.neighbours else context, v.question) for v in VIEWPOINTS]
         usage = Usage()
-        findings = self._ask(self.provider, unit, prompt, usage, dropped)
+        findings = self._ask_all(unit, prompts, usage, dropped)
         if self.escalation is None or not self.should_escalate(unit, findings):
             return findings, usage, False
         try:
@@ -129,6 +138,33 @@ class Reviewer:
             dropped.append({"file": unit.path, "reason": "escalation_failed", "error": str(e)[:200]})
             return findings, usage, False
         return dedupe(findings + strong), usage, True
+
+    def _ask_all(self, unit: ReviewUnit, prompts: list[PromptParts], usage: Usage,
+                 dropped: list[dict]) -> list[Finding]:
+        if len(prompts) == 1:
+            return self._ask(self.provider, unit, prompts[0], usage, dropped)
+
+        def once(prompt: PromptParts) -> tuple[list[Finding], Usage, list[dict], ProviderError | None]:
+            used, lost = Usage(), []
+            try:
+                return self._ask(self.provider, unit, prompt, used, lost), used, lost, None
+            except ProviderError as e:
+                return [], used, lost, e
+
+        with ThreadPoolExecutor(max_workers=len(prompts)) as pool:
+            answers = list(pool.map(once, prompts))
+        failures = [error for *_, error in answers if error]
+        for error in failures:
+            if self.strict or isinstance(error, AccountError) or len(failures) == len(prompts):
+                raise error
+            dropped.append({"file": unit.path, "reason": "repeat_failed", "error": str(error)[:200]})
+        reviews = []
+        for found, used, lost, error in answers:
+            usage.add(used)
+            dropped += lost
+            if error is None:
+                reviews.append([f for f in found if self.cfg.passes_threshold(f.severity, f.confidence)])
+        return merge_reviews(reviews)
 
     def should_escalate(self, unit: ReviewUnit, findings: list[Finding]) -> bool:
         if any(f.confidence < DOUBTFUL_BELOW for f in findings):

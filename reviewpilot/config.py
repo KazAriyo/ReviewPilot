@@ -17,6 +17,8 @@ class Features(Strict):
     context: bool = True
     semgrep: bool = True
     escalate: bool = False
+    repeat: int = Field(default=1, ge=1, le=5)
+    viewpoints: bool = False
 
 
 class ModelConfig(Strict):
@@ -65,6 +67,8 @@ CONDITIONS: dict[str, Features] = {
     "C2": Features(context=True, semgrep=False),
     "C3": Features(context=True, semgrep=True),
     "C3e": Features(context=True, semgrep=True, escalate=True),
+    "C9": Features(context=True, semgrep=True, repeat=3),
+    "C10": Features(context=True, semgrep=True, viewpoints=True),
 }
 
 

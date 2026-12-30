@@ -15,6 +15,8 @@ SETUPS = {
     "C4": "with a verifier",
     "C5": "with agent tools",
     "C3e": "with escalation",
+    "C9": "three merged reviews",
+    "C10": "three viewpoints",
 }
 MODELS = {"claude-haiku-5-5": "Claude Haiku 5.5", "claude-sonnet-5-5": "Claude Sonnet 5.5",
           "claude-sonnet-5-6": "Claude Sonnet 5.6", "claude-opus-5-6": "Claude Opus 5.6",
