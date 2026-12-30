@@ -100,8 +100,8 @@ def show_study(path: Path) -> None:
     study = json.loads(path.read_text(encoding="utf-8"))
     data = pd.DataFrame(study["rows"])
     st.subheader(study["title"])
-    st.caption(f"{study['bugs']} real bugs, fixed after the models were trained and unused before this test, "
-               "which was registered in advance. Lines show 95% intervals.")
+    st.caption(f"{study['bugs']} real bugs, fixed after the models were trained and not used to choose the escalation "
+               "rule. The test was registered in advance. Lines show 95% intervals.")
     left, right = st.columns(2)
     left.markdown("**Bugs found**")
     left.altair_chart(interval_chart(data, "found", "Share of the bugs"), width="stretch")

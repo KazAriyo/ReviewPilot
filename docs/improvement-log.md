@@ -315,7 +315,7 @@ sections are left as written.
 
 ## 14. What the paid runs settled (30 December 2026)
 
-- **Escalation** (sections 9 and 12) was confirmed on 107 bugs it had never seen: recall 0.39 to 0.45. The gain is close
+- **Escalation** (sections 9 and 12) was confirmed on 107 bugs not used to choose the rule: recall 0.39 to 0.45. The gain is close
   to the 0.067 of the simulation, but 82% of reviews were escalated instead of 68%, and inline precision was 0.60
   against 0.66, so a loss above the 0.05 margin cannot be excluded. Details are in section 12 of `preregistration-deliberate.md`.
 - **Injection misses** (section 13) do not recur: with the merge fixed, 240 of 240 reviews found the real defect. This

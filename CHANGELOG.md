@@ -15,7 +15,7 @@ evaluation that uses it.
 - `analysis/baseline_check.py` compares the static baseline with stock Bandit, Pylint and Ruff.
 
 ### Fixed
-- A model outage no longer fails the check of a one-file pull request: the review says which part was not reviewed.
+- A model outage no longer fails the check of a one-file pull request: the review says that a part was not reviewed.
 - The prompt no longer says that repository context comes from the base commit; it comes from the checkout.
 - Evaluation only: a judge's verdict is read when its reason breaks the JSON, and scoring an earlier run again keeps all
   of its reviews and verdicts. The evaluation workflow keeps the reviews of a job that stops and continues from them
