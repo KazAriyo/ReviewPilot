@@ -9,10 +9,13 @@ from pathlib import Path
 from common import emit
 from escalation_analysis import CONFIRMED, DEFECTS, ROOT, compare, failed, score, summary
 from reproduce import load_runs
+from simulate_escalation import code_lines, escalates, findings
 from reviewpilot.eval.benchmark import load_benchmark
+from reviewpilot.validate import dedupe
 
 SEED = 2053
 CUTOFF = "2026-11-01"
+RULE = (False, True, 4, "union")
 BASE, OTHER = "claude-haiku-5-5", "claude-opus-5-6"
 
 
@@ -45,6 +48,24 @@ def running_cost(records: list[dict]) -> dict:
     return out
 
 
+def escalated(records: list[dict], cases: dict, adjudications: dict, ids: set[str]) -> dict:
+    strong = {r["case_id"]: r for r in records if r["model"] == OTHER}
+    sent, cost, merged = 0, 0.0, []
+    cheap = [r for r in records if r["model"] == BASE]
+    for r in cheap:
+        first = findings(r)
+        kept = first
+        cost += r["usage"]["cost_usd"]
+        if escalates(RULE, first, code_lines(cases[r["case_id"]].diff)):
+            kept = dedupe(first + findings(strong[r["case_id"]]))
+            cost += strong[r["case_id"]]["usage"]["cost_usd"]
+            sent += 1
+        merged.append({**r, "model": OTHER, "findings": [f.model_dump(mode="json") for f in kept]})
+    result = block(cheap + merged, cases, adjudications, ids)
+    return {"summary": result[OTHER], "gain_over_haiku": result["difference"], "escalated": round(sent / len(cheap), 3),
+            "cost_mean": round(cost / len(cheap), 5)}
+
+
 def main() -> None:
     ap = argparse.ArgumentParser(description="Exploratory comparison of Claude Opus 5.6 with Haiku 5.5 (C3)")
     ap.add_argument("runs", type=Path)
@@ -59,7 +80,8 @@ def main() -> None:
     emit({"all": block(records, cases, adjudications, ids),
           "fixed_before_november": block(records, cases, adjudications, ids - late),
           "fixed_from_november": block(records, cases, adjudications, late),
-          "running": running_cost(records)}, args.out)
+          "running": running_cost(records),
+          "simulated_escalation_to_opus": escalated(records, cases, adjudications, ids)}, args.out)
 
 
 if __name__ == "__main__":

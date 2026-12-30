@@ -19,7 +19,7 @@ on:
         description: File of case ids to leave out (blank for none)
         default: ""
       reuse_run:
-        description: Also score the results of this earlier Evaluate run id (blank for none)
+        description: Also score the results of this earlier Evaluate run id, keeping its verdicts (blank for none)
         default: ""
       max_output:
         description: Output tokens per model call, thinking included (blank for the configured limit)
@@ -178,6 +178,14 @@ jobs:
           path: parts
           merge-multiple: true
       - run: mkdir -p results && cat parts/*.jsonl > results/eval.jsonl && wc -l results/eval.jsonl
+      - name: Keep the verdicts of the reused run
+        if: inputs.reuse_run != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REUSE_RUN: ${{ inputs.reuse_run }}
+        run: |
+          gh run download "$REUSE_RUN" --repo "$GITHUB_REPOSITORY" --name evaluation-results --dir earlier
+          if [ -f earlier/adjudications.judge.jsonl ]; then cp earlier/adjudications.judge.jsonl results/; fi
       - name: Judge diagnoses
         if: inputs.judge_model != ''
         continue-on-error: true
