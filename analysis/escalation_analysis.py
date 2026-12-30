@@ -146,6 +146,7 @@ def analyse(records: list[dict], cases: dict, adjudications: dict, real: set[str
 def main() -> None:
     ap = argparse.ArgumentParser(description="Pre-registered escalation test: C3e against C3 (H16, H17)")
     ap.add_argument("runs", type=Path)
+    ap.add_argument("--run", nargs="+", help="use only these run folders")
     ap.add_argument("--bench", type=Path, default=ROOT / "benchmark" / "cases")
     ap.add_argument("--model", default="claude-haiku-5-5")
     ap.add_argument("--real", default="D5,D6")
@@ -159,7 +160,7 @@ def main() -> None:
     cases = {c.id: c for c in load_benchmark(args.bench)}
     seen = set(args.seen.read_text(encoding="utf-8").split())
     expected = set(args.cases.read_text(encoding="utf-8").split())
-    records, adjudications = load_runs(args.runs)
+    records, adjudications = load_runs(args.runs, set(args.run) if args.run else None)
     records = [r for r in records if r.get("model") == args.model and not failed(r)
                and r.get("condition") in ("C3", "C3e")]
     found = problems(records, cases, adjudications, expected)

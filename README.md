@@ -94,7 +94,12 @@ git worktree add ../reviewpilot-results results
 python analysis/reproduce.py ../reviewpilot-results/runs --out results.json
 ```
 
-`analysis/sensitivity.py` shows how the main results change under other scoring choices, and `analysis/escalation_analysis.py` is the registered analysis for H16 and H17 (output in `analysis/escalation-test.json`, from run 52655191150). `analysis/model_comparison.py` compares Claude Opus 5.6 with Haiku on the same bugs.
+`analysis/sensitivity.py` shows how the main results change under other scoring choices, `analysis/escalation_analysis.py` is the registered analysis for H16 and H17, and `analysis/model_comparison.py` compares Claude Opus 5.6 with Haiku on the same bugs:
+
+```bash
+python analysis/escalation_analysis.py ../reviewpilot-results/runs --run 52655191150
+python analysis/model_comparison.py ../reviewpilot-results/runs --run 52655191150 52639281227
+```
 
 ## Project layout
 

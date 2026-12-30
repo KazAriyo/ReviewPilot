@@ -320,6 +320,6 @@ sections are left as written.
   0.60, which the simulation had not shown. Details are in section 12 of `preregistration-deliberate.md`.
 - **Injection misses** (section 13) do not recur: with the merge fixed, 240 of 240 reviews found the real defect. This
   supports the merge as the cause.
-- **The strongest model** finds 0.41 of the same bugs against 0.39 for the cheapest, so on
+- **A much larger model,** Claude Opus 5.6, finds 0.41 of the same bugs against 0.39 for the cheapest, so on
   these bugs a larger model alone barely narrows the gap between planted and real bugs. Opus 5.6 is more certain, not more thorough: it places 0.36 of the
   bugs on the code against 0.22.

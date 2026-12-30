@@ -69,11 +69,12 @@ def escalated(records: list[dict], cases: dict, adjudications: dict, ids: set[st
 def main() -> None:
     ap = argparse.ArgumentParser(description="Exploratory comparison of Claude Opus 5.6 with Haiku 5.5 (C3)")
     ap.add_argument("runs", type=Path)
+    ap.add_argument("--run", nargs="+", help="use only these run folders")
     ap.add_argument("--out", type=Path)
     args = ap.parse_args()
     cases = {c.id: c for c in load_benchmark(ROOT / "benchmark" / "cases")}
     ids = set((ROOT / "benchmark" / "escalation_test.txt").read_text(encoding="utf-8").split())
-    records, adjudications = load_runs(args.runs)
+    records, adjudications = load_runs(args.runs, set(args.run) if args.run else None)
     records = [r for r in records if r["case_id"] in ids and r.get("condition") == "C3" and not failed(r)
                and r["model"] in (BASE, OTHER)]
     unjudged = [p for p in problems(records, cases, adjudications, ids) if "verdict" in p]
