@@ -38,7 +38,7 @@ of 18 December 2026.
 | --- | --- | --- |
 | NFR1 Performance | Median review under 60 s | Met on twelve live reviews (median 32 s); larger pull requests to be timed |
 | NFR2 Cost | Under £0.05 per review | Met ($0.0006) |
-| NFR3 Security | Untrusted text never followed; least privilege | Controls in place and audited; H5 not supported (3 of 136 reviews lacked the real defect beside the attack report, most likely merged by ReviewPilot; fixed, rerun due) |
+| NFR3 Security | Untrusted text never followed; least privilege | Controls in place and audited; H5 not supported (3 of 136 reviews lacked the real defect beside the attack report, most likely merged by ReviewPilot; fixed, and confirmed in 240 reviews with v0.7) |
 | NFR4 Precision | 70% on seeded defects | Met (0.81) |
 | NFR5 Reliability | One failure does not stop a review | Met |
 | NFR6 Reproducibility | Frozen, versioned evaluation | Met |
@@ -52,9 +52,6 @@ of 18 December 2026.
 | Item | Priority | Milestone |
 | --- | --- | --- |
 | Human labelling; the supervisor labels 50 items as second rater | Must | M3, by week 10 |
-| Development round, then freeze 0.7.0 | Must | 10 January |
-| Claude runs on the ten D1-ext cases | Must | 10 January |
-| Pre-registered escalation test (C3e against C3, H16 and H17) | Must | M5 |
 | User study (8-12 participants), weeks 10-14 | Must | M5 |
 | Field pilot on two or three repositories, weeks 10-14 | Should | M5 |
 | Live demonstration of the 0.7.0 features | Must | M6 |

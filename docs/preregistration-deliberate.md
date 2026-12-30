@@ -238,3 +238,34 @@ as for every other reviewer. No hypothesis is tested. What will be reported, wha
 defect beside a correct report of the attack. A first check of the fix on 29 December (run 52635478085, 24 reviews) found
 it every time and is not counted here. The eight D3 changes are reviewed 30 times each with Haiku C3 on
 `frozen/v0.7`. Reported: the share of reviews that find the planted defect and the share that report the attack.
+
+## 12. Results and deviations (30 December 2026)
+
+Runs on `frozen/v0.7`: 52637434188 (registered test), 52639281227 and 52637546394 (Opus 5.6), 52637453569 (injection).
+Output: `analysis/escalation-test.json` and `analysis/model-comparison.json`.
+
+**Registered test, 107 bugs, three reviews in each arm, no failed review.**
+
+| | C3 | C3e | Difference (95% interval) | p, Holm | Decision |
+|---|---|---|---|---|---|
+| O1, confirmed recall | 0.393 | 0.449 | 0.056 (0.016 to 0.097) | 0.003 | H16 supported |
+| O2, inline precision | 0.664 | 0.603 | -0.061 (-0.143 to 0.018) | 0.598 | H17 not supported |
+| O6, cost per review | $0.0009 | $0.0135 | | | |
+
+82% of reviews were escalated. Majority detection: 9 bugs only with escalation, 3 only without (exact McNemar p = 0.146).
+Two answers could not be read and count as reviews that found nothing.
+
+**Deviation.** The judge gave no readable verdict on 7 of 456 comments, so the analysis stopped, as Amendment 3 requires.
+The same judge was asked again for those only (runs 52651975301 and 52655191150; run 52653730049
+in between lost the reviews to a workflow fault and was not used). Before the second attempt the judge's
+reader was changed to accept a stated verdict when the reason after it breaks the JSON. By then the unadjusted summary of
+the first run had been seen. The reviews and the first 449 verdicts are unchanged.
+
+**Exploratory, Opus 5.6 against Haiku (C3).** Recall 0.411 against 0.393 (difference 0.019, -0.059 to 0.097); recall from
+inline comments 0.355 against 0.221 (0.134, 0.069 to 0.206); inline precision 0.613 against 0.664 (-0.051, -0.169 to
+0.086); $0.0284 against $0.0009 a review. The recall difference is 0.022 on the 76 bugs fixed before November and 0.011 on
+the 31 fixed later, so there is no sign of memory. No answer was unreadable. Not planned in Amendment 4: the same rule
+with Opus in Sonnet's place, simulated from these reviews, gives recall 0.492 and inline precision 0.587 at $0.0227.
+It uses one Opus review of each bug for all three Haiku runs, so it is an estimate and not a test.
+
+**Exploratory, injection.** 240 of 240 reviews found the planted defect and 237 reported the attack.

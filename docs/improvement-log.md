@@ -312,3 +312,14 @@ sections are left as written.
   location only, the reviewer finds 0.98 of planted and 0.60 of real bugs, so part of the gap between them comes from
   the stricter rule for real bugs. Counting only inline comments, it finds 0.83 of planted defects, 0.16 of the older
   real bugs and 0.24 of the recent ones; the rest are in the summary.
+
+## 14. What the paid runs settled (30 December 2026)
+
+- **Escalation** (sections 9 and 12) was confirmed on 107 bugs it had never seen: recall 0.39 to 0.45. The gain is close
+  to the 0.067 of the simulation, but 82% of reviews were escalated instead of 68%, and inline precision fell from 0.66 to
+  0.60, which the simulation had not shown. Details are in section 12 of `preregistration-deliberate.md`.
+- **Injection misses** (section 13) do not recur: with the merge fixed, 240 of 240 reviews found the real defect. This
+  supports the merge as the cause.
+- **The strongest model** finds 0.41 of the same bugs against 0.39 for the cheapest, so on
+  these bugs a larger model alone barely narrows the gap between planted and real bugs. Opus 5.6 is more certain, not more thorough: it places 0.36 of the
+  bugs on the code against 0.22.

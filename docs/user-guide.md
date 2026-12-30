@@ -51,13 +51,14 @@ small pull request, from the evaluation, at the prices of 4 December 2026.
 | Configuration | Settings | Cost per review | Use it when |
 |---|---|---|---|
 | Low cost (default) | Claude Haiku 5.5, repository context, Semgrep hints | about $0.0006 | You want a quick check on every pull request |
-| Thorough | Low cost plus `features.escalate` (to Claude Sonnet 5.5) | about $0.004 to $0.010 | You want more real bugs found and accept the cost |
+| Thorough | Low cost plus `features.escalate` (to Claude Sonnet 5.5) | about $0.004 to $0.014 | You want the most real bugs found and accept the cost |
+| Confident | `name: claude-opus-5-6`, `max_output_tokens: 16000` | about $0.012 to $0.028 | You want more of the real bugs marked on the exact lines |
 | Private | `provider: ollama` with a local open model | no API cost | Code must not leave your own machines |
 
 **Thorough** sends a part of the change to the stronger model only when Haiku reports a finding below 0.6
-confidence or says nothing about at least four added lines of code, then combines both reviews. In an offline
-simulation on 30 recent real bugs it found 38% of them against 32% for Haiku alone, at about 70% of the cost of
-using Sonnet for everything. A test on 107 bugs it has never seen is registered and not yet run. Turn it on with:
+confidence or says nothing about at least four added lines of code, then combines both reviews. In a
+pre-registered test on 107 recent real bugs it found 45% of them against 39% for Haiku alone, at about 15 times the
+cost. The comments posted on the code were right 60% of the time instead of 66%. Turn it on with:
 
 ```yaml
 features: {escalate: true}

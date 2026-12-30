@@ -1,0 +1,65 @@
+{
+ "left_out": 30,
+ "cases": 107,
+ "versus_C3": {
+  "recall": {
+   "difference": 0.056,
+   "ci95": [
+    0.016,
+    0.097
+   ],
+   "p_superior": 0.0015,
+   "p_noninferior": 0.0
+  },
+  "recall_inline": {
+   "difference": 0.034,
+   "ci95": [
+    0.006,
+    0.069
+   ],
+   "p_superior": 0.0075,
+   "p_noninferior": 0.0
+  },
+  "precision_inline": {
+   "difference": -0.061,
+   "ci95": [
+    -0.143,
+    0.018
+   ],
+   "p_superior": 0.9335,
+   "p_noninferior": 0.5975
+  }
+ },
+ "summary": {
+  "real_recall": 0.449,
+  "real_recall_inline": 0.255,
+  "real_precision_all": 0.392,
+  "real_precision_inline": 0.603
+ },
+ "baseline_summary": {
+  "real_recall": 0.393,
+  "real_recall_inline": 0.221,
+  "real_precision_all": 0.42,
+  "real_precision_inline": 0.664
+ },
+ "mcnemar_majority": {
+  "only_a": 3,
+  "only_b": 9,
+  "p_value": 0.1459960938,
+  "n_pairs": 107
+ },
+ "unread_reviews": 2,
+ "units_escalated_share": 0.822,
+ "hypotheses": {
+  "H16_recall_up": {
+   "p": 0.0015,
+   "p_holm": 0.003,
+   "supported": true
+  },
+  "H17_inline_precision_noninferior": {
+   "p": 0.5975,
+   "p_holm": 0.5975,
+   "supported": false
+  }
+ }
+}

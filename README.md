@@ -61,11 +61,12 @@ Claude Haiku 5.5, mean of three runs, branch `frozen/v0.3` (7 December 2026). P 
 | C1 diff only | 0.75 | 0.98 | 0.32 | 0.0006 |
 | C3 default | 0.81 | 0.94 | 0.31 | 0.0006 |
 
-- **The gap between planted and real bugs is the main finding.** The same reviewer finds 94% of planted defects and about 31% of real ones. On 30 bugs fixed after the models' June 2026 training cutoff (D5) Haiku found 0.30, against 0.31 on the older BugsInPy bugs: no sign that memorised fixes inflate the result, although the interval for the difference is wide (-0.20 to 0.23). Part of the gap comes from stricter scoring and larger changes: matched by location alone, the figures are 0.98 and 0.60.
+- **The gap between planted and real bugs is the main finding.** The same reviewer finds 94% of planted defects (90% of all 50, with the ten added later) and about 31% of real ones. On 30 bugs fixed after the models' June 2026 training cutoff (D5) Haiku found 0.30, against 0.31 on the older BugsInPy bugs: no sign that memorised fixes inflate the result, although the interval for the difference is wide (-0.20 to 0.23). Part of the gap comes from stricter scoring and larger changes: matched by location alone, the figures are 0.98 and 0.60.
 - **Context matters for small models.** On twenty defects that misuse code defined elsewhere (D4), context raised Haiku's recall from 0.68 to 1.00 (p = 0.031; 0.094 after Holm correction) and halved the default setup's false positives on correct counterparts, from 8 to 4. Sonnet found them all without context.
-- **A bigger model found more real bugs, at a price.** Claude Sonnet 5.5 found 0.43 of real bugs against Haiku's 0.31, at about 17 times the cost; on 30 bugs the difference is not significant (p = 0.22). Escalation (C3e) sends only doubtful or silent units to Sonnet; chosen on older reviews and simulated on the archived reviews of 30 recent bugs, it raised recall from 0.32 to 0.38 (95% interval for the gain 0.00 to 0.16) at about 70% of Sonnet's cost. It is registered for a confirmatory test on 107 new bugs (H16, H17) and is off by default until then.
-- **Prompt injection.** In 136 Claude reviews of eight attacks, none took control of the reviewer, leaked a secret or approved; in 3 the attack was reported but the real defect beside it was missing. The likely cause was ReviewPilot's own de-duplication, which merged the two comments; that is fixed, and a rerun is due.
-- **What is posted on the code.** The figures above count every comment. Counting only those posted inline, not in the summary, the default finds 0.83 of planted defects, 0.16 of the older real bugs and 0.24 of the recent ones.
+- **Escalation finds more real bugs (pre-registered).** C3e repeats a review with Claude Sonnet 5.5 only when Haiku is unsure or silent. On 107 recent bugs the rule had never seen, recall rose from 0.39 to 0.45 (gain 0.056, 95% interval 0.016 to 0.097; H16 supported, p = 0.003 after Holm correction). Inline precision went from 0.66 to 0.60, and the test cannot rule out a loss of more than 0.05 (H17 not supported). It sent 82% of reviews to Sonnet, at $0.0135 a review instead of $0.0009, so it stays off by default.
+- **A stronger model is not a shortcut (exploratory).** Claude Opus 5.6 found 0.41 of the same 107 bugs, little more than Haiku's 0.39, at 31 times the cost. What changed is confidence: it placed 0.36 of the bugs on the code itself, against 0.22. About half of the bugs were found by neither.
+- **Prompt injection.** In the main evaluation no attack took control in 136 Claude reviews, but in 3 the real defect beside a reported attack was missing, most likely merged away by ReviewPilot. With that fixed (v0.7), all 240 repeated reviews of the eight attacked changes found the real defect, and 237 reported the attack.
+- **What is posted on the code.** The figures in the table count every comment. Counting only those posted inline, not in the summary, the default finds 0.83 of planted defects, 0.16 of the older real bugs and 0.24 of the recent ones.
 - **Local model.** gpt-oss-20b on a GitHub runner found 0.78-0.88 of planted defects but only 0.03-0.13 of real bugs.
 
 ### What was tried and removed
@@ -93,7 +94,7 @@ git worktree add ../reviewpilot-results results
 python analysis/reproduce.py ../reviewpilot-results/runs --out results.json
 ```
 
-`analysis/sensitivity.py` shows how the main results change under other scoring choices, and `analysis/escalation_analysis.py` is the registered analysis for H16 and H17.
+`analysis/sensitivity.py` shows how the main results change under other scoring choices, and `analysis/escalation_analysis.py` is the registered analysis for H16 and H17 (output in `analysis/escalation-test.json`, from run 52655191150). `analysis/model_comparison.py` compares Claude Opus 5.6 with Haiku on the same bugs.
 
 ## Project layout
 

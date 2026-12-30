@@ -108,7 +108,8 @@ pull-request code.
 `Evaluate` workflow runs a plan of models and conditions in parallel shards on GitHub runners, including local
 models through Ollama, and `archive.yml` copies a run's results to the `results` branch. `analysis/reproduce.py`
 recomputes the main evaluation from the archive; `analysis/escalation_analysis.py` is the registered analysis for
-H16 and H17.
+H16 and H17, and `analysis/model_comparison.py` compares Claude Opus 5.6 with the default on the same bugs. A run can be
+scored again with `reuse_run`, which keeps its reviews and verdicts and judges only what is missing.
 
 Conditions that were evaluated and then removed from the product (verifier C4, agent tools C5, witnesses C6) are
 on the branches `frozen/v0.3` and `frozen/v0.6.1`, where they ran. Features that were built but never measured are

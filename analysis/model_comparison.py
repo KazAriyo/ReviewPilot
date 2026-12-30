@@ -7,10 +7,11 @@ import statistics
 from pathlib import Path
 
 from common import emit
-from escalation_analysis import CONFIRMED, DEFECTS, ROOT, compare, failed, score, summary
+from escalation_analysis import DEFECTS, ROOT, compare, failed, majority, problems, score, summary
 from reproduce import load_runs
 from simulate_escalation import code_lines, escalates, findings
 from reviewpilot.eval.benchmark import load_benchmark
+from reviewpilot.eval.scoring import mcnemar_exact
 from reviewpilot.validate import dedupe
 
 SEED = 2053
@@ -28,10 +29,9 @@ def block(records: list[dict], cases: dict, adjudications: dict, ids: set[str]) 
     cells = score(rows, cases, adjudications)
     result = {"cases": len(ids), BASE: summary(cells[BASE]), OTHER: summary(cells[OTHER]),
               "difference": compare(cells[BASE], cells[OTHER], random.Random(SEED))}
-    ever = {m: {i for i in ids if cells[m][i][CONFIRMED]} for m in (BASE, OTHER)}
-    result["found_only_by_" + OTHER] = len(ever[OTHER] - ever[BASE])
-    result["found_only_by_" + BASE] = len(ever[BASE] - ever[OTHER])
-    result["found_by_neither"] = len(ids - ever[BASE] - ever[OTHER])
+    base, other = (majority(rows, cases, adjudications, m) for m in (BASE, OTHER))
+    result["majority"] = mcnemar_exact(base, other)
+    result["found_by_neither"] = sum(not base[k] and not other[k] for k in base)
     assert all(cells[m][i][DEFECTS] for m in (BASE, OTHER) for i in ids)
     return result
 
@@ -76,6 +76,9 @@ def main() -> None:
     records, adjudications = load_runs(args.runs)
     records = [r for r in records if r["case_id"] in ids and r.get("condition") == "C3" and not failed(r)
                and r["model"] in (BASE, OTHER)]
+    unjudged = [p for p in problems(records, cases, adjudications, ids) if "verdict" in p]
+    if unjudged:
+        raise SystemExit(unjudged[0])
     late = {i for i in ids if fixed_on(cases[i]) >= CUTOFF}
     emit({"all": block(records, cases, adjudications, ids),
           "fixed_before_november": block(records, cases, adjudications, ids - late),

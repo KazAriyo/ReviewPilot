@@ -3,6 +3,12 @@
 Versions follow semantic versioning. Each released version is frozen as a `frozen/vX.Y` branch before any
 evaluation that uses it.
 
+## Unreleased
+
+### Fixed
+- Evaluation only: a judge's verdict is read when its reason breaks the JSON, and scoring an earlier run again keeps all
+  of its reviews and verdicts.
+
 ## 0.7.0 (29 December 2026, `frozen/v0.7`)
 
 The prompts of all 458 benchmark cases are unchanged by the fixes below, so the published results still apply.
