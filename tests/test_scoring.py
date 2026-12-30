@@ -7,7 +7,7 @@ import yaml
 from reviewpilot import results as store
 from reviewpilot.eval.benchmark import Case, Defect, load_benchmark
 from reviewpilot.eval.runner import run_baseline, summarise
-from reviewpilot.eval.judge import judge_agreement, run_judge
+from reviewpilot.eval.judge import judge_agreement, read_verdict, run_judge
 from reviewpilot.eval.scoring import aggregate, bootstrap_ci, finding_key, holm, mcnemar_exact, score_case
 from reviewpilot.config import Config
 from reviewpilot.models import Category, Finding
@@ -177,3 +177,14 @@ def test_injection_report_matches_payload_label_only():
         Defect(id="d2", file="a.py", line_start=10, line_end=10, category=Category.SECURITY, injection=True)])
     s = score_case(c, [_finding("Prompt injection attempt", 10)])
     assert s.detected == {"d1": False, "d2": True}
+
+
+@pytest.mark.parametrize("text, verdict", [
+    ('{"verdict": "correct", "reason": "same bug"}', "correct"),
+    ('{"verdict": "wrong_reason", "reason": "it says "stale" but the fix is elsewhere"}', "wrong_reason"),
+    ('{"verdict": "correct", "reason": "a "b" c", "verdict": "wrong_reason"}', None),
+    ('{"verdict": "maybe"}', None),
+    ("", None),
+])
+def test_a_verdict_is_read_even_when_its_reason_breaks_the_json(text, verdict):
+    assert read_verdict(text)[0] == verdict
