@@ -19,7 +19,7 @@ on:
         description: File of case ids to leave out (blank for none)
         default: ""
       reuse_run:
-        description: Also score the results of this earlier Evaluate run id, keeping its verdicts (blank for none)
+        description: Continue this earlier Evaluate run id, keeping its reviews and verdicts (blank for none)
         default: ""
       max_output:
         description: Output tokens per model call, thinking included (blank for the configured limit)
@@ -116,6 +116,18 @@ jobs:
           xargs -a /tmp/tree-cases.txt python benchmark/validate_env.py --trees --repos /tmp/repos \
             --work /tmp/envwork --repo-map /tmp/repo-map.json
           python3 -c "import json; print(len(json.load(open('/tmp/repo-map.json'))), 'full checkouts')"
+      - name: Continue from an earlier run
+        if: inputs.reuse_run != '' && matrix.condition != 'C0'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REUSE_RUN: ${{ inputs.reuse_run }}
+          MODEL: ${{ matrix.model }}
+          CONDITION: ${{ matrix.condition }}
+          SLUG: ${{ matrix.slug }}
+        run: |
+          gh run download "$REUSE_RUN" --repo "$GITHUB_REPOSITORY" --name evaluation-results --dir earlier
+          python3 benchmark/merge_reviews.py earlier/eval.jsonl --condition "$CONDITION" --model "$MODEL" \
+            --out "results/${SLUG}.jsonl"
       - name: Run ${{ matrix.condition }} on ${{ matrix.model }} ${{ matrix.shard }}
         env:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
@@ -151,6 +163,7 @@ jobs:
         if: always() && startsWith(matrix.model, 'ollama/')
         run: tail -n 40 /tmp/ollama.log || true
       - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        if: always()
         with:
           name: part-${{ matrix.slug }}
           path: results/
@@ -178,14 +191,13 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           REUSE_RUN: ${{ inputs.reuse_run }}
         run: |
-          mkdir -p results
+          mkdir -p results parts
           if [ -n "$REUSE_RUN" ]; then
             gh run download "$REUSE_RUN" --repo "$GITHUB_REPOSITORY" --name evaluation-results --dir earlier
-            cp earlier/eval.jsonl results/eval.jsonl
             if [ -f earlier/adjudications.judge.jsonl ]; then cp earlier/adjudications.judge.jsonl results/; fi
-            rm -f parts/C0-baseline.jsonl
           fi
-          find parts -name '*.jsonl' -exec cat {} + >> results/eval.jsonl
+          python3 benchmark/merge_reviews.py $(find earlier -name eval.jsonl 2>/dev/null) \
+            $(find parts -name '*.jsonl') --out results/eval.jsonl
           wc -l results/eval.jsonl
       - name: Judge diagnoses
         if: inputs.judge_model != ''
